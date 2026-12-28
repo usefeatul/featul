@@ -19,6 +19,8 @@ interface CommentHeaderProps {
   isCollapsed: boolean
   onToggleCollapse?: () => void
   hidePublicMemberIdentity?: boolean
+  /** Set on the activity timeline: avatar first, then what they did, menu at the end. */
+  timeline?: { verb: string; avatar: React.ReactNode; actions: React.ReactNode }
 }
 
 export default function CommentHeader({
@@ -28,18 +30,30 @@ export default function CommentHeader({
   isCollapsed,
   onToggleCollapse,
   hidePublicMemberIdentity,
+  timeline,
 }: CommentHeaderProps) {
   const isGuest = !comment.authorName || comment.authorName === "Guest"
   const displayName = hidePublicMemberIdentity && !isGuest ? "Member" : comment.authorName
   const editedAt = comment.editedAt || comment.updatedAt || comment.createdAt
   const editedLabel = relativeTime(editedAt)
 
-  return (
-    <div className="flex min-w-0 flex-wrap items-center gap-2 leading-none">
+  const header = (
+    <div
+      className={
+        timeline
+          ? "flex min-h-7 min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-1 leading-5"
+          : "flex min-w-0 flex-wrap items-center gap-2 leading-none"
+      }
+    >
+      {timeline && <span className="mr-0.5 flex shrink-0">{timeline.avatar}</span>}
       <span className="text-sm font-semibold text-foreground">
         {displayName}
       </span>
-      <span className="text-xs text-muted-foreground/60">
+      {timeline && (
+        <span className="text-[13.5px] text-muted-foreground">{timeline.verb}</span>
+      )}
+      <span className={timeline ? "text-xs text-muted-foreground" : "text-xs text-muted-foreground/60"}>
+        {timeline ? "· " : ""}
         {relativeTime(comment.createdAt)}
       </span>
       {comment.isEdited && (
@@ -56,7 +70,7 @@ export default function CommentHeader({
         </Tooltip>
       )}
       {comment.isPinned && <PinnedBadge />}
-      {comment.isInternal && (
+      {comment.isInternal && !timeline && (
         <Tooltip>
           <TooltipTrigger asChild>
             <span className={commentBadgeClass}>
@@ -79,6 +93,15 @@ export default function CommentHeader({
       {isOwner && (
         <ReportIndicator count={comment.reportCount || 0} />
       )}
+    </div>
+  )
+
+  if (!timeline) return header
+
+  return (
+    <div className="flex min-w-0 items-start gap-2">
+      {header}
+      {timeline.actions ? <span className="flex shrink-0">{timeline.actions}</span> : null}
     </div>
   )
 }

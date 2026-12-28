@@ -10,7 +10,7 @@ export type ActivityChange =
   | { kind: "tags"; added: ActivityTag[]; removed: ActivityTag[] }
   | { kind: "pinned" | "locked" | "featured" | "private"; enabled: boolean }
   | { kind: "snooze"; until: string | null }
-  | { kind: "merge"; title: string }
+  | { kind: "merge"; title: string; sourceId?: string }
   | { kind: "images"; added: number; removed: number };
 export type ActivityKind = ActivityChange["kind"] | "created" | "updated";
 
@@ -93,7 +93,11 @@ export function getPostActivityDetails(
       action === ACTIVITY_ACTIONS.POST_MERGED &&
       typeof data.sourcePostTitle === "string"
     )
-      changes.push({ kind: "merge", title: data.sourcePostTitle });
+      changes.push({
+        kind: "merge",
+        title: data.sourcePostTitle,
+        sourceId: text(data.sourcePostId),
+      });
     const imagesAdded =
       typeof data.imagesAdded === "number" &&
       Number.isSafeInteger(data.imagesAdded) &&

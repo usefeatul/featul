@@ -31,6 +31,8 @@ interface CommentActionsProps {
   canToggleVisibility?: boolean
   onEdit?: () => void
   onDeleteSuccess?: () => void
+  /** Just the menu button, without the toolbar frame around it. */
+  bare?: boolean
 }
 
 export default function CommentActions({
@@ -45,24 +47,33 @@ export default function CommentActions({
   canToggleVisibility = false,
   onEdit,
   onDeleteSuccess,
+  bare = false,
 }: CommentActionsProps) {
   const [open, setOpen] = React.useState(false)
   const [showReportDialog, setShowReportDialog] = React.useState(false)
 
-  return (
-    <>
-      <Toolbar variant="soft" size="sm" className="w-fit">
+  const menu = (
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
-            <Button
-              type="button"
-              variant="plain"
-              size="xs"
-              className={cn(toolbarItemClass, "h-8 w-8 px-0")}
-              aria-label="More options"
-            >
-              <MoreVertical className="size-3.5" />
-            </Button>
+            {bare ? (
+              <button
+                type="button"
+                className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                aria-label="More options"
+              >
+                <MoreVertical className="size-3.5" />
+              </button>
+            ) : (
+              <Button
+                type="button"
+                variant="plain"
+                size="xs"
+                className={cn(toolbarItemClass, "h-8 w-8 px-0")}
+                aria-label="More options"
+              >
+                <MoreVertical className="size-3.5" />
+              </Button>
+            )}
           </PopoverTrigger>
         <PopoverContent align="end" list>
           <PopoverList>
@@ -127,8 +138,16 @@ export default function CommentActions({
           </PopoverList>
         </PopoverContent>
       </Popover>
-      </Toolbar>
-      
+  )
+
+  return (
+    <>
+      {bare ? menu : (
+        <Toolbar variant="soft" size="sm" className="w-fit">
+          {menu}
+        </Toolbar>
+      )}
+
       <CommentReportDialog 
         open={showReportDialog} 
         onOpenChange={setShowReportDialog} 

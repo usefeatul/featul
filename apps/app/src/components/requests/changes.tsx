@@ -1,11 +1,16 @@
 "use client";
 
-import type {
-  ActivityChange,
-  ActivityKind,
-} from "@featul/api/activity/details";
+import { useState, type ReactNode } from "react";
+import Link from "next/link";
+import type { ActivityChange } from "@featul/api/activity/details";
+import type { PostActivityItem } from "@featul/api/activity/post";
 import {
-  ArrowRight,
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@featul/ui/components/avatar";
+import { cn } from "@featul/ui/lib/utils";
+import {
   BoardIcon,
   Clock,
   EditIcon,
@@ -17,11 +22,12 @@ import {
   PlusIcon,
   StarIcon,
   TagIcon,
-  ChevronDownIcon,
 } from "@/components/global/icons";
-import StatusIcon from "./StatusIcon";
 import { statusLabel } from "@/lib/roadmap";
-import { cn } from "@featul/ui/lib/utils";
+import { relativeTime } from "@/lib/time";
+import type { MergedRequestSummary } from "@/types/request";
+import { getInitials } from "@/utils/user";
+import StatusIcon from "./StatusIcon";
 
 const icons = {
   created: PlusIcon,
@@ -40,217 +46,300 @@ const icons = {
   images: ImageIcon,
 };
 
-export function ActivitySymbol({
-  kind,
-  status,
-  className,
-}: {
-  kind: ActivityKind;
-  status?: string;
-  className?: string;
-}) {
-  if (kind === "status" && status)
-    return <StatusIcon status={status} className={className} />;
-  const Icon = icons[kind] ?? History;
-  return <Icon className={className} />;
-}
+const tints: Record<string, string> = {
+  pending: "bg-[#CECA8C]/40 dark:bg-[#8C8A36]/30",
+  review: "bg-[#A8C8F9]/40 dark:bg-[#4A86F0]/25",
+  planned: "bg-[#DCDCDE]/60 dark:bg-white/10",
+  progress: "bg-[#F4C778]/40 dark:bg-[#C39116]/30",
+  completed: "bg-[#B2D4A6]/40 dark:bg-[#4CAD3A]/25",
+  closed: "bg-[#F1BDBA]/40 dark:bg-[#CF5450]/25",
+};
 
-const chip = "inline-flex max-w-full items-center gap-1.5 text-xs font-medium";
-
-function Transition({
-  change,
+/** One step of the timeline: a badge on the line, then whatever happened. */
+export function TimelineRow({
+  badge,
+  quiet = false,
+  tight = false,
+  children,
 }: {
-  change: Extract<ActivityChange, { before: string }>;
+  badge: ReactNode;
+  /** Small unframed icon, for minor edits. */
+  quiet?: boolean;
+  /** Sits close to the row below. */
+  tight?: boolean;
+  children: ReactNode;
 }) {
   return (
-    <div
-      className="flex flex-wrap items-center gap-2"
-      aria-label={`${change.kind === "status" ? "Status" : "Board"} change`}
-    >
-      <span className={cn(chip, "text-muted-foreground")}>
-        {change.kind === "status" && (
-          <StatusIcon status={change.before} className="size-3.5 shrink-0" />
-        )}
-        <span className="wrap-break-word">
-          {change.kind === "status"
-            ? statusLabel(change.before)
-            : change.before}
+    <li className={cn("flex items-start gap-3", tight ? "pb-1.5" : "pb-5")}>
+      <span className="relative flex h-7 w-7 shrink-0 items-center justify-center">
+        <span
+          aria-hidden
+          className={cn(
+            "flex items-center justify-center rounded-[50%]",
+            quiet
+              ? "size-5.5 bg-background text-muted-foreground"
+              : "size-7 border border-border bg-card",
+          )}
+        >
+          {badge}
         </span>
       </span>
-      <ArrowRight
-        className="size-3.5 shrink-0 text-muted-foreground"
-        aria-label="changed to"
-      />
-      <span className={chip}>
-        {change.kind === "status" && (
-          <StatusIcon status={change.after} className="size-3.5 shrink-0" />
-        )}
-        <span className="wrap-break-word">
-          {change.kind === "status" ? statusLabel(change.after) : change.after}
-        </span>
-      </span>
-    </div>
+      <div className="min-w-0 flex-1">{children}</div>
+    </li>
   );
 }
 
-function TextChange({
-  change,
-}: {
-  change: Extract<ActivityChange, { before: string }>;
-}) {
-  const preview = (
-    <div className="space-y-3 border-l-2 border-border/60 pl-3 text-xs leading-6">
-      {(["before", "after"] as const).map((side) => (
-        <div key={side} className="min-w-0">
-          <div className="mb-0.5 text-xs text-muted-foreground">
-            {side === "before" ? "Before" : "After"}
-          </div>
+function Strong({ children }: { children: ReactNode }) {
+  return <span className="font-medium text-foreground">{children}</span>;
+}
+
+function StatusChip({ status }: { status: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex h-5 items-center gap-1.5 rounded-lg pl-1.5 pr-2 text-xs font-medium text-foreground",
+        tints[status] ?? "bg-muted",
+      )}
+    >
+      <StatusIcon status={status} className="size-3" />
+      {statusLabel(status)}
+    </span>
+  );
+}
+
+function names(tags: { name: string }[]) {
+  return tags.map((tag, i) => (
+    <span key={`${tag.name}-${i}`}>
+      {i > 0 ? (i === tags.length - 1 ? " and " : ", ") : null}
+      <Strong>{tag.name}</Strong>
+    </span>
+  ));
+}
+
+const toggled = {
+  pinned: ["pinned this request", "unpinned this request"],
+  locked: ["locked this request", "unlocked this request"],
+  featured: ["featured this request", "removed this from featured"],
+  private: ["made this request private", "made this request public"],
+} as const;
+
+function sentence(item: PostActivityItem, change?: ActivityChange): ReactNode {
+  if (!change) {
+    if (item.kind === "created") return "created this request";
+    if (item.kind === "merge") return "merged a request into this one";
+    return item.description.replace(/\bpost\b/g, "request");
+  }
+  switch (change.kind) {
+    case "status":
+      return (
+        <>
+          moved this from <StatusChip status={change.before} /> to{" "}
+          <StatusChip status={change.after} />
+        </>
+      );
+    case "board":
+      return (
+        <>
+          moved this from <Strong>{change.before}</Strong> to{" "}
+          <Strong>{change.after}</Strong>
+        </>
+      );
+    case "title":
+      return "renamed this request";
+    case "content":
+      return "edited the description";
+    case "tags":
+      return (
+        <>
+          {change.added.length > 0 && (
+            <>
+              added the {change.added.length === 1 ? "tag" : "tags"}{" "}
+              {names(change.added)}
+            </>
+          )}
+          {change.added.length > 0 && change.removed.length > 0 && " and "}
+          {change.removed.length > 0 && (
+            <>
+              removed the {change.removed.length === 1 ? "tag" : "tags"}{" "}
+              {names(change.removed)}
+            </>
+          )}
+        </>
+      );
+    case "pinned":
+    case "locked":
+    case "featured":
+    case "private":
+      return toggled[change.kind][change.enabled ? 0 : 1];
+    case "snooze":
+      return change.until ? (
+        <>
+          snoozed this until{" "}
+          <time dateTime={change.until}>
+            {new Date(change.until).toLocaleString()}
+          </time>
+        </>
+      ) : (
+        "removed the snooze"
+      );
+    case "merge":
+      return "merged a request into this one";
+    case "images":
+      return [
+        change.added
+          ? `added ${change.added} image${change.added === 1 ? "" : "s"}`
+          : "",
+        change.removed
+          ? `removed ${change.removed} image${change.removed === 1 ? "" : "s"}`
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" and ");
+  }
+}
+
+function TextDiff({ before, after }: { before: string; after: string }) {
+  return (
+    <div className="mt-2 space-y-3 rounded-[14px]! border border-border/60 bg-card px-3.5 py-2.5 text-xs leading-6">
+      {[
+        ["Before", before],
+        ["After", after],
+      ].map(([label, value]) => (
+        <div key={label} className="min-w-0">
+          <div className="text-muted-foreground">{label}</div>
           <p
             className={cn(
               "max-h-48 overflow-y-auto whitespace-pre-wrap wrap-break-word",
-              side === "before" && "text-muted-foreground",
+              label === "Before" && "text-muted-foreground",
             )}
           >
-            {change[side] || <span className="italic">Empty</span>}
+            {value || <span className="italic">Empty</span>}
           </p>
         </div>
       ))}
     </div>
   );
+}
+
+/** The merged request, drawn as the top card of a small stack. */
+function MergedCard({
+  title,
+  source,
+  workspaceSlug,
+}: {
+  title: string;
+  source?: MergedRequestSummary;
+  workspaceSlug?: string;
+}) {
   return (
-    <details className="group/change">
-      <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-lg text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-        <ChevronDownIcon className="size-3.5 -rotate-90 transition-transform group-open/change:rotate-0" />
-        View {change.kind === "title" ? "title" : "description"} changes
-      </summary>
-      <div className="mt-2">{preview}</div>
-    </details>
+    <div className="mt-2">
+      <div className="flex min-h-11 items-center gap-2.5 rounded-[14px]! border border-border/60 bg-card px-3.5 py-2 shadow-xs">
+        {source?.roadmapStatus ? (
+          <StatusIcon status={source.roadmapStatus} className="size-4 shrink-0" />
+        ) : (
+          <MergeIcon className="size-4 shrink-0 text-muted-foreground" />
+        )}
+        <span className="min-w-0 flex-1 truncate text-sm font-medium">
+          {title}
+        </span>
+        {source && workspaceSlug ? (
+          <Link
+            href={`/workspaces/${workspaceSlug}/requests/${source.slug}`}
+            className="shrink-0 text-xs font-medium text-primary hover:underline"
+          >
+            Open
+          </Link>
+        ) : null}
+      </div>
+      <div
+        aria-hidden
+        className="mx-3 h-1.5 rounded-b-lg! border border-t-0 border-border/60 bg-card"
+      />
+    </div>
   );
 }
 
-export default function Changes({
-  changes,
-  inline = false,
+export default function EventRow({
+  item,
+  change,
+  tight,
+  mergedSources,
+  workspaceSlug,
 }: {
-  changes: ActivityChange[];
-  inline?: boolean;
+  item: PostActivityItem;
+  change?: ActivityChange;
+  tight?: boolean;
+  mergedSources?: MergedRequestSummary[];
+  workspaceSlug?: string;
 }) {
-  if (!changes.length) return null;
+  const [showDiff, setShowDiff] = useState(false);
+  const kind = change?.kind ?? item.kind;
+  const major = kind === "status" || kind === "merge" || kind === "created";
+  const Icon = icons[kind] ?? History;
+  const diff =
+    change?.kind === "title" || change?.kind === "content" ? change : null;
+
   return (
-    <div
-      className={
-        inline ? "inline-flex flex-wrap items-center gap-2" : "mt-1.5 space-y-2"
+    <TimelineRow
+      quiet={!major}
+      tight={tight}
+      badge={
+        change?.kind === "status" ? (
+          <StatusIcon status={change.after} className="size-4" />
+        ) : (
+          <Icon
+            className={cn(
+              "size-3.5",
+              kind === "merge" && "text-violet-500",
+              major && kind !== "merge" && "text-muted-foreground",
+            )}
+          />
+        )
       }
     >
-      {changes.map((change, index) => {
-        const key = `${change.kind}-${index}`;
-        switch (change.kind) {
-          case "status":
-          case "board":
-            return <Transition key={key} change={change} />;
-          case "title":
-          case "content":
-            return <TextChange key={key} change={change} />;
-          case "tags":
-            return (
-              <div key={key} className="flex flex-wrap gap-1.5">
-                {(["removed", "added"] as const).flatMap((operation) =>
-                  change[operation].map((tag, i) => (
-                    <span
-                      key={`${operation}-${i}`}
-                      className={cn(
-                        chip,
-                        "rounded-lg bg-muted/50 px-1.5 leading-5",
-                      )}
-                    >
-                      <span
-                        className="text-muted-foreground"
-                        aria-label={operation}
-                      >
-                        {operation === "added" ? "+" : "−"}
-                      </span>
-                      <span
-                        aria-hidden
-                        className="size-1.5 shrink-0 rounded-lg bg-muted-foreground"
-                        style={
-                          tag.color ? { backgroundColor: tag.color } : undefined
-                        }
-                      />
-                      <span
-                        className={cn(
-                          "wrap-break-word",
-                          operation === "removed" &&
-                            "text-muted-foreground line-through",
-                        )}
-                      >
-                        {tag.name}
-                      </span>
-                    </span>
-                  )),
-                )}
-              </div>
-            );
-          case "pinned":
-          case "locked":
-          case "featured":
-          case "private":
-            return (
-              <span key={key} className={chip}>
-                <ActivitySymbol kind={change.kind} className="size-3.5" />
-                {change.enabled
-                  ? {
-                      pinned: "Pinned",
-                      locked: "Locked",
-                      featured: "Featured",
-                      private: "Made private",
-                    }[change.kind]
-                  : {
-                      pinned: "Unpinned",
-                      locked: "Unlocked",
-                      featured: "Unfeatured",
-                      private: "Made public",
-                    }[change.kind]}
-              </span>
-            );
-          case "snooze":
-            return (
-              <p key={key} className="text-xs text-muted-foreground">
-                {change.until ? (
-                  <>
-                    Snoozed until{" "}
-                    <time dateTime={change.until}>
-                      {new Date(change.until).toLocaleString()}
-                    </time>
-                  </>
-                ) : (
-                  "Snooze removed"
-                )}
-              </p>
-            );
-          case "merge":
-            return (
-              <div key={key} className={chip}>
-                <MergeIcon className="size-3.5 shrink-0" />
-                <span className="wrap-break-word">{change.title}</span>
-              </div>
-            );
-          case "images":
-            return (
-              <p key={key} className="text-xs text-muted-foreground">
-                {[
-                  change.added
-                    ? `${change.added} image${change.added === 1 ? "" : "s"} added`
-                    : "",
-                  change.removed
-                    ? `${change.removed} image${change.removed === 1 ? "" : "s"} removed`
-                    : "",
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-            );
-        }
-      })}
-    </div>
+      <div
+        className={cn(
+          "flex items-start gap-2",
+          major ? "min-h-7 py-1 text-[13.5px]" : "min-h-7 py-1 text-[13px]",
+        )}
+      >
+        <Avatar className="size-5 shrink-0">
+          <AvatarImage src={item.actor.image ?? undefined} alt="" />
+          <AvatarFallback className="text-[9px]">
+            {getInitials(item.actor.name)}
+          </AvatarFallback>
+        </Avatar>
+        <p className="min-w-0 leading-5 wrap-break-word text-muted-foreground">
+          <Strong>{item.actor.name}</Strong> {sentence(item, change)}{" "}
+          <time
+            dateTime={item.createdAt}
+            title={new Date(item.createdAt).toLocaleString()}
+            className="whitespace-nowrap text-xs"
+          >
+            · {relativeTime(item.createdAt)}
+          </time>
+          {diff ? (
+            <button
+              type="button"
+              aria-expanded={showDiff}
+              onClick={() => setShowDiff((open) => !open)}
+              className="ml-2 cursor-pointer whitespace-nowrap text-xs font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {showDiff ? "Hide changes" : "View changes"}
+            </button>
+          ) : null}
+        </p>
+      </div>
+      {diff && showDiff ? (
+        <TextDiff before={diff.before} after={diff.after} />
+      ) : null}
+      {change?.kind === "merge" ? (
+        <MergedCard
+          title={change.title}
+          source={mergedSources?.find((source) => source.id === change.sourceId)}
+          workspaceSlug={workspaceSlug}
+        />
+      ) : null}
+    </TimelineRow>
   );
 }

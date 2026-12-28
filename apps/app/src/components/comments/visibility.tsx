@@ -10,7 +10,7 @@ import {
   PopoverTrigger,
 } from "@featul/ui/components/popover";
 import { cn } from "@featul/ui/lib/utils";
-import { LockIcon, CollectIcon } from "@/components/global/icons";
+import { LockIcon, DomainIcon } from "@/components/global/icons";
 import { commentActionIconClass } from "./styles";
 
 export default function Visibility({
@@ -33,17 +33,23 @@ export default function Visibility({
         <Button
           type="button"
           variant="plain"
-          size={selectedInternal ? "xs" : "icon-sm"}
+          size="xs"
           disabled={disabled}
-          aria-label={`Comment visibility: ${selectedInternal ? "Internal" : "Comment"}`}
+          aria-label={`Comment visibility: ${selectedInternal ? "Internal" : "Public"}`}
           className={cn(
             commentActionIconClass,
+            "h-7 gap-1.5 px-2",
+            !selectedInternal && "bg-muted hover:bg-muted dark:bg-muted dark:hover:bg-muted",
             selectedInternal &&
-              "h-8 gap-1.5 bg-primary px-2 text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90 dark:hover:text-primary-foreground",
+              "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90 dark:hover:text-primary-foreground",
           )}
         >
-          <LockIcon className="size-4" />
-          {selectedInternal && <span>Internal</span>}
+          {selectedInternal ? (
+            <LockIcon className="size-3.5" />
+          ) : (
+            <DomainIcon className="size-3.5" />
+          )}
+          <span>{selectedInternal ? "Internal" : "Public"}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent list align="start" side="bottom" avoidCollisions={false}>
@@ -51,9 +57,9 @@ export default function Visibility({
           {[
             {
               value: false,
-              label: "Comment",
+              label: "Public",
               description: "Everyone with access to this post",
-              Icon: CollectIcon,
+              Icon: DomainIcon,
             },
             {
               value: true,

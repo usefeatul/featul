@@ -14,6 +14,8 @@ interface CommentThreadProps {
   surface?: CommentSurface
   initialCollapsedIds?: string[]
   hidePublicMemberIdentity?: boolean
+  /** Renders only the replies of this comment. */
+  parentId?: string
 }
 
 export default function CommentThread({
@@ -25,6 +27,7 @@ export default function CommentThread({
   surface = "workspace",
   initialCollapsedIds = [],
   hidePublicMemberIdentity,
+  parentId,
 }: CommentThreadProps) {
   const [collapsedIds, setCollapsedIds] = React.useState<Set<string>>(
     new Set(initialCollapsedIds)
@@ -48,8 +51,6 @@ export default function CommentThread({
     }
   }
 
-  const rootComments = comments.filter((c) => !c.parentId)
-
   const getReplies = (parentId: string) =>
     comments
       .filter((c) => c.parentId === parentId)
@@ -58,11 +59,17 @@ export default function CommentThread({
           new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
       )
 
+  const rootComments = parentId
+    ? getReplies(parentId)
+    : comments.filter((c) => !c.parentId)
+
   return (
     <div>
-      {rootComments.map((comment) => (
+      {rootComments.map((comment, index) => (
         <ThreadItem
           key={comment.id}
+          depth={parentId ? 1 : 0}
+          isLast={index === rootComments.length - 1}
           comment={comment}
           getReplies={getReplies}
           currentUserId={currentUserId}

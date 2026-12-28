@@ -207,6 +207,7 @@ export default function RequestDetail({
                 initialComments={initialComments}
           initialActivity={initialActivity}
                 initialCollapsedIds={initialCollapsedIds}
+                mergedSources={post.mergedSources}
               />
             </div>
           </div>

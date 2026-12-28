@@ -22,12 +22,21 @@ import {
 import { cn } from "@featul/ui/lib/utils";
 import { commentCardInnerClass, commentCardShellClass } from "./styles";
 
+export type DiscussionData = {
+  comments: CommentData[];
+  currentUserId: string | null;
+  refetch: () => void;
+};
+
 interface CommentListProps {
   postId: string;
   renderDiscussion?: (
     thread: React.ReactNode,
     count: number,
+    data: DiscussionData,
   ) => React.ReactNode;
+  /** A single flat card for the comment box, used by the workspace timeline. */
+  flatComposer?: boolean;
   hideHeading?: boolean;
   plain?: boolean;
   initialCount?: number;
@@ -51,6 +60,7 @@ export default function CommentList({
   initialComments,
   initialCollapsedIds,
   hidePublicMemberIdentity,
+  flatComposer = false,
 }: CommentListProps) {
   const { data: session } = useSession();
   const currentUserId = session?.user?.id || null;
@@ -97,7 +107,11 @@ export default function CommentList({
     return (
       <div className="space-y-4">
         <CommentsDisabledState />
-        {renderDiscussion?.(null, 0)}
+        {renderDiscussion?.(null, 0, {
+          comments: [],
+          currentUserId,
+          refetch: handleCommentSuccess,
+        })}
       </div>
     );
   }
@@ -127,27 +141,45 @@ export default function CommentList({
 
   return (
     <div className="space-y-4">
-      <div className={cn(commentCardShellClass, plain && "mt-5")}>
-        {!hideHeading && (
-          <header className={settingsSurfaceHeaderClass}>
-            <h2 className="min-w-0 text-sm font-medium leading-6 text-foreground">
-              Comments
-            </h2>
-            <span className="text-xs tabular-nums text-accent">
-              {commentCount} {commentCount === 1 ? "comment" : "comments"}
-            </span>
-          </header>
-        )}
-        <div className={commentCardInnerClass}>
+      {flatComposer ? (
+        <div className="mt-5 rounded-[14px]! border border-border/60 bg-card px-3.5 pb-3 pt-1.5 shadow-xs transition-shadow has-[[data-dictation=recording]]:ring-1 has-[[data-dictation=recording]]:ring-primary/50">
           <CommentForm
             postId={postId}
             onSuccess={handleCommentSuccess}
             workspaceSlug={workspaceSlug}
             surface={surface}
+            placeholder="Write a comment, @ to mention a teammate…"
           />
         </div>
-      </div>
-      {renderDiscussion ? renderDiscussion(thread, commentCount) : thread}
+      ) : (
+        <div className={cn(commentCardShellClass, plain && "mt-5")}>
+          {!hideHeading && (
+            <header className={settingsSurfaceHeaderClass}>
+              <h2 className="min-w-0 text-sm font-medium leading-6 text-foreground">
+                Comments
+              </h2>
+              <span className="text-xs tabular-nums text-accent">
+                {commentCount} {commentCount === 1 ? "comment" : "comments"}
+              </span>
+            </header>
+          )}
+          <div className={commentCardInnerClass}>
+            <CommentForm
+              postId={postId}
+              onSuccess={handleCommentSuccess}
+              workspaceSlug={workspaceSlug}
+              surface={surface}
+            />
+          </div>
+        </div>
+      )}
+      {renderDiscussion
+        ? renderDiscussion(thread, commentCount, {
+            comments,
+            currentUserId,
+            refetch: handleCommentSuccess,
+          })
+        : thread}
     </div>
   );
 }
