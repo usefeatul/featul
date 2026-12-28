@@ -3,7 +3,7 @@
 import React from "react"
 import { useRouter } from "next/navigation"
 import { IconFileTextFilled } from "@tabler/icons-react"
-import { Mascot } from "@featul/ui/components/mascot"
+import { Illustration } from "@featul/ui/components/illustration";
 import { SearchIcon } from "@featul/ui/icons/search"
 import { modalCardInnerClass } from "@featul/ui/lib/overlay"
 import { cn } from "@featul/ui/lib/utils"
@@ -152,7 +152,7 @@ export function DocsSearch({
         >
           {results.length === 0 ? (
             <div className="flex flex-col items-center px-3 py-6 text-center text-sm text-muted-foreground">
-              <Mascot size={64} mood="search" className="mb-3" />
+              <Illustration name="search" className="mb-3" />
               {`No pages match "${trimmed}"`}
             </div>
           ) : (

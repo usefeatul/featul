@@ -1,7 +1,8 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { Mascot, type MascotMood } from "@featul/ui/components/mascot"
+import { EmptyState } from "@featul/ui/components/empty-state"
+import type { IllustrationName } from "@featul/ui/components/illustration"
 import { cn } from "@featul/ui/lib/utils"
 
 type SubdomainListEmptyStateProps = {
@@ -9,7 +10,7 @@ type SubdomainListEmptyStateProps = {
   description?: ReactNode
   children?: ReactNode
   className?: string
-  mood?: MascotMood
+  illustration?: IllustrationName
 }
 
 export function SubdomainListEmptyState({
@@ -17,20 +18,16 @@ export function SubdomainListEmptyState({
   description,
   children,
   className,
-  mood = "idle",
+  illustration = "requests",
 }: SubdomainListEmptyStateProps) {
   return (
     <div
       data-page-empty
-      className={cn(
-        "flex flex-1 flex-col items-center justify-center py-12 text-center text-muted-foreground",
-        className
-      )}
+      className={cn("flex flex-1 flex-col items-center justify-center py-12", className)}
     >
-      <Mascot size={96} mood={mood} className="mb-4" />
-      <p className="text-sm font-semibold text-foreground">{title}</p>
-      {description ? <p className="mt-2 text-xs text-accent">{description}</p> : null}
-      {children ? <div className="mt-4">{children}</div> : null}
+      <EmptyState illustration={illustration} title={title} description={description}>
+        {children}
+      </EmptyState>
     </div>
   )
 }

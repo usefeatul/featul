@@ -1,6 +1,6 @@
 "use client"
 
-import { Mascot } from "@featul/ui/components/mascot"
+import { Illustration } from "@featul/ui/components/illustration";
 import * as React from "react"
 import Link from "next/link"
 import { ArrowRight, CommentsIcon } from "@/components/global/icons"
@@ -60,7 +60,7 @@ export function RoadmapColumn({
       <ol className="divide-y divide-border/60 dark:divide-white/[0.07]">
         {items.length === 0 ? (
           <li className="flex flex-col items-center py-10 text-center text-sm text-muted-foreground/80">
-            <Mascot size={64} mood="sleep" className="mb-3" />
+            <Illustration name="roadmap" className="mb-3" />
             Nothing here yet.
           </li>
         ) : (

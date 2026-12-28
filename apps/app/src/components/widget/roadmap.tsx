@@ -79,6 +79,7 @@ export function WidgetRoadmap({
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         <WidgetEmpty
+          illustration="roadmap"
           title="No roadmap yet"
           description="Public items will show up here when they’re ready to share."
         >

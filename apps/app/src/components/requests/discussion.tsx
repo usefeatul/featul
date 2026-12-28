@@ -1,6 +1,6 @@
 "use client";
 
-import { Mascot } from "@featul/ui/components/mascot";
+import { Illustration } from "@featul/ui/components/illustration";
 import { useState, type ComponentProps } from "react";
 import {
   Tabs,
@@ -45,7 +45,7 @@ function PublicDiscussion(
           {thread ??
             (props.allowComments !== false && (
               <div className="flex flex-col items-center py-6 text-center text-sm text-muted-foreground">
-                <Mascot size={64} className="mb-3" />
+                <Illustration name="comments" className="mb-3" />
                 No comments yet. Start the conversation above.
               </div>
             ))}
@@ -108,7 +108,7 @@ function WorkspaceDiscussion({
               {thread ??
                 (props.allowComments !== false && (
                   <div className="flex flex-col items-center py-6 text-center text-sm text-muted-foreground">
-                    <Mascot size={64} className="mb-3" />
+                    <Illustration name="comments" className="mb-3" />
                     No comments yet. Start the conversation above.
                   </div>
                 ))}

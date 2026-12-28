@@ -1,6 +1,6 @@
 "use client";
 
-import { Mascot } from "@featul/ui/components/mascot";
+import { Illustration } from "@featul/ui/components/illustration";
 import { DitherGradient } from "@featul/ui/components/gradient";
 import { raisedSurfaceClass } from "@featul/ui/lib/overlay";
 import { ShortcutKey } from "./keys";
@@ -185,7 +185,7 @@ function SearchStatusMessage({
   );
 }
 
-/** No matches: the mascot on a faint dither halo that dissolves into the list on every side. */
+/** No matches: the illustration on a faint dither halo that dissolves into the list on every side. */
 function SearchEmptyState({ query }: { query: string }) {
   return (
     <div className="relative isolate flex flex-col items-center overflow-hidden px-6 pb-7 pt-7 text-center">
@@ -199,7 +199,7 @@ function SearchEmptyState({ query }: { query: string }) {
       >
         <DitherGradient to="primary" direction="down" cell={3} opacity={0.22} />
       </div>
-      <Mascot size={52} mood="search" />
+      <Illustration name="search" size={56} />
       <p className="mt-3 max-w-xs truncate text-sm font-medium text-foreground">
         No posts match &ldquo;{query}&rdquo;
       </p>

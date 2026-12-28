@@ -1,16 +1,16 @@
 import type { ReactNode } from "react";
-import { Mascot, type MascotMood } from "@featul/ui/components/mascot";
+import { Illustration, type IllustrationName } from "@featul/ui/components/illustration";
 
 export function WidgetEmpty({
   title,
   description,
-  mood = "idle",
+  illustration = "posts",
   compact = false,
   children,
 }: {
   title: string;
   description?: string;
-  mood?: MascotMood;
+  illustration?: IllustrationName;
   compact?: boolean;
   children?: ReactNode;
 }) {
@@ -22,11 +22,9 @@ export function WidgetEmpty({
           : "flex min-h-0 flex-1 flex-col items-center px-6 pb-8 pt-16 text-center"
       }
     >
-      <Mascot
-        mood={mood}
-        size={64}
-        color="var(--widget-accent)"
-        className={`text-[rgb(var(--widget-fg)/0.35)] ${compact ? "mb-2" : "mb-3"}`}
+      <Illustration
+        name={illustration}
+        className={`[--illo-face:rgb(var(--widget-surface))] text-[rgb(var(--widget-fg)/0.35)] ${compact ? "mb-2" : "mb-3"}`}
       />
       <p className="text-sm font-medium text-[rgb(var(--widget-fg))]">{title}</p>
       {description ? (

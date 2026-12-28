@@ -1,6 +1,6 @@
 "use client";
 
-import { Mascot } from "@featul/ui/components/mascot";
+import { Illustration } from "@featul/ui/components/illustration";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, X, SidebarPanelIcon, LoaderIcon } from "@/components/global/icons";
@@ -343,7 +343,7 @@ export default function Navigator({
             !isFetching &&
             !isError ? (
               <div className="flex flex-col items-center px-3 py-6 text-center text-sm text-accent">
-                <Mascot size={64} mood="search" className="mb-3" />
+                <Illustration name="search" className="mb-3" />
                 No requests found.
               </div>
             ) : null}

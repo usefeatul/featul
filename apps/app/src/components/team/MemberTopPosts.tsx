@@ -1,6 +1,6 @@
 "use client"
 
-import { Mascot } from "@featul/ui/components/mascot"
+import { Illustration } from "@featul/ui/components/illustration";
 import React from "react"
 import Link from "next/link"
 import StatusIcon from "@/components/requests/StatusIcon"
@@ -38,7 +38,7 @@ export function MemberTopPosts({ slug, topPosts, isLoading, className }: MemberT
         </div>
       ) : !hasPosts ? (
         <div className="flex flex-col items-center px-4 py-8 text-center text-sm text-accent">
-          <Mascot size={64} className="mb-3" />
+          <Illustration name="posts" className="mb-3" />
           No posts yet
         </div>
       ) : (

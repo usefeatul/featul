@@ -105,7 +105,7 @@ export function WidgetUpdates({
         <WidgetEmpty
           title="No updates yet"
           description="New releases, fixes, and product changes will show up here."
-          mood="sleep"
+          illustration="announcements"
         >
           <WidgetEmptyPlaceholders />
         </WidgetEmpty>

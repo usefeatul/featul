@@ -1,6 +1,6 @@
 "use client";
 
-import { Mascot } from "@featul/ui/components/mascot";
+import { Illustration } from "@featul/ui/components/illustration";
 import React from "react";
 import { useRouter } from "next/navigation";
 import { client } from "@featul/api/client";
@@ -219,7 +219,7 @@ export function HelpSearch({
           ) : null}
           {results.length === 0 ? (
             <div className="flex flex-col items-center px-3 py-6 text-center text-sm text-muted-foreground">
-              {loading || debounced !== trimmed ? null : <Mascot size={64} mood="search" className="mb-3" />}
+              {loading || debounced !== trimmed ? null : <Illustration name="search" className="mb-3" />}
               {loading || debounced !== trimmed ? "Searching…" : `No articles match "${trimmed}"`}
             </div>
           ) : (

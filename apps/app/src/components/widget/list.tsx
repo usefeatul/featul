@@ -474,7 +474,7 @@ export function WidgetFeedbackList({
               ? "Try another search or clear your filters."
               : "Share an idea or report an issue to get the conversation started."
           }
-          mood={hasFilters ? "search" : "idle"}
+          illustration={hasFilters ? "search" : "requests"}
         >
           {!hasFilters ? <WidgetEmptyPlaceholders /> : null}
           <WidgetButton

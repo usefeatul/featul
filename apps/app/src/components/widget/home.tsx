@@ -157,6 +157,7 @@ export function Home({
         ) : (
           <WidgetEmpty
             compact
+            illustration="roadmap"
             title="No roadmap yet"
             description="Public items will show up here when they’re ready to share."
           />
@@ -219,7 +220,7 @@ export function Home({
           compact
           title="No updates yet"
           description="New releases, fixes, and product changes will show up here."
-          mood="sleep"
+          illustration="announcements"
         />
       )}
     </section>
@@ -268,6 +269,7 @@ export function Home({
       ) : (
         <WidgetEmpty
           compact
+          illustration="requests"
           title="No feedback yet"
           description="Be the first to share an idea or report a problem."
         />

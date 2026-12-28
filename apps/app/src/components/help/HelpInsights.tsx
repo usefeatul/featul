@@ -4,6 +4,9 @@ import React from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { client } from "@featul/api/client";
+import { Button } from "@featul/ui/components/button";
+import { EmptyState } from "@featul/ui/components/empty-state";
+import type { IllustrationName } from "@featul/ui/components/illustration";
 import type {
   HelpReaderFeedback,
   HelpSearchGap,
@@ -28,10 +31,10 @@ function useInsight<T>(slug: string, key: string, load: () => Promise<Response>)
   });
 }
 
-function Message({ children }: { children: React.ReactNode }) {
+function Empty(props: React.ComponentProps<typeof EmptyState>) {
   return (
     <div data-page-empty className="flex flex-1 items-center justify-center">
-      <p className="max-w-sm px-4 py-12 text-center text-sm text-muted-foreground">{children}</p>
+      <EmptyState {...props} className="py-12" />
     </div>
   );
 }
@@ -85,9 +88,16 @@ const newArticleHref = (slug: string, title: string) =>
   `/workspaces/${slug}/help/new?title=${encodeURIComponent(title)}`;
 const editHref = (slug: string, id: string) => `/workspaces/${slug}/help/${id}/edit`;
 
-function pending(query: { isPending: boolean; error: Error | null }, loading = "Loading…") {
-  if (query.error) return <Message>{query.error.message}</Message>;
-  if (query.isPending) return <Message>{loading}</Message>;
+/** Loading and error states, drawn with the page's own illustration. */
+function pending(
+  query: { isPending: boolean; error: Error | null },
+  illustration: IllustrationName,
+  loading = "Loading…",
+) {
+  if (query.error) {
+    return <Empty illustration={illustration} title="Couldn’t load this page" description={query.error.message} />;
+  }
+  if (query.isPending) return <Empty illustration={illustration} title={loading} />;
   return null;
 }
 
@@ -95,12 +105,14 @@ export function HelpSuggestions({ workspaceSlug }: { workspaceSlug: string }) {
   const query = useInsight<{ items: HelpSuggestion[] }>(workspaceSlug, "suggestions", () =>
     client.help.suggestions.$get({ slug: workspaceSlug }),
   );
-  if (!query.data) return pending(query);
+  if (!query.data) return pending(query, "book");
   if (query.data.items.length === 0) {
     return (
-      <Message>
-        Nothing to suggest. Changelog entries and completed requests without an article show up here.
-      </Message>
+      <Empty
+        illustration="book"
+        title="No suggestions yet"
+        description="When you ship something your help center doesn’t cover, it shows up here."
+      />
     );
   }
   return (
@@ -126,7 +138,7 @@ export function HelpReaderVotes({ workspaceSlug }: { workspaceSlug: string }) {
   const query = useInsight<{ items: HelpReaderFeedback[] }>(workspaceSlug, "feedback", () =>
     client.help.readerFeedback.$get({ slug: workspaceSlug }),
   );
-  if (!query.data) return pending(query);
+  if (!query.data) return pending(query, "feedback");
   const analytics = (
     <Link
       href={`/workspaces/${workspaceSlug}/help/analytics`}
@@ -136,7 +148,15 @@ export function HelpReaderVotes({ workspaceSlug }: { workspaceSlug: string }) {
     </Link>
   );
   if (query.data.items.length === 0) {
-    return <Message>No votes yet. Readers can rate every published article. {analytics}</Message>;
+    return (
+      <Empty
+        illustration="feedback"
+        title="No feedback yet"
+        description="When readers rate an article as helpful or not, it shows up here."
+      >
+        <span className="text-[13px]">{analytics}</span>
+      </Empty>
+    );
   }
   return (
     <>
@@ -160,22 +180,28 @@ export function HelpSearchGaps({ workspaceSlug }: { workspaceSlug: string }) {
   const query = useInsight<{ allowed: boolean; items: HelpSearchGap[] }>(workspaceSlug, "gaps", () =>
     client.help.searchGaps.$get({ slug: workspaceSlug }),
   );
-  if (!query.data) return pending(query);
+  if (!query.data) return pending(query, "searchGaps");
   if (!query.data.allowed) {
     return (
-      <Message>
-        See what visitors search for and can&apos;t find.{" "}
-        <Link
-          href={`/workspaces/${workspaceSlug}/settings/billing`}
-          className="font-medium text-foreground underline underline-offset-2"
-        >
-          Available on Professional
-        </Link>
-      </Message>
+      <Empty
+        illustration="searchGaps"
+        title="See what visitors can’t find"
+        description="Search gaps are included in the Professional plan."
+      >
+        <Button asChild className="px-4">
+          <Link href={`/workspaces/${workspaceSlug}/settings/billing`}>View plans</Link>
+        </Button>
+      </Empty>
     );
   }
   if (query.data.items.length === 0) {
-    return <Message>No search gaps in the last 90 days.</Message>;
+    return (
+      <Empty
+        illustration="searchGaps"
+        title="No empty searches"
+        description="Every search in the last 90 days found at least one article."
+      />
+    );
   }
   return (
     <List intro="Searches from the last 90 days that found nothing. Pick one to write the answer.">
@@ -195,12 +221,26 @@ export function HelpBrokenLinks({ workspaceSlug }: { workspaceSlug: string }) {
   const query = useInsight<BrokenLinkReport>(workspaceSlug, "links", () =>
     client.help.brokenLinks.$get({ slug: workspaceSlug }),
   );
-  if (!query.data) return pending(query, "Checking the links in your articles…");
+  if (!query.data) return pending(query, "brokenLink", "Checking your links…");
   const { links, checked, skipped } = query.data;
   const summary = `Checked ${checked} ${checked === 1 ? "link" : "links"}${
     skipped > 0 ? `, ${skipped} more not checked` : ""
   }.`;
-  if (links.length === 0) return <Message>No broken links. {summary}</Message>;
+  if (links.length === 0) {
+    return (
+      <Empty
+        illustration="brokenLink"
+        title="No broken links"
+        description={
+          checked === 0
+            ? "Links you add to your articles are checked here."
+            : skipped > 0
+              ? summary
+              : `All ${checked} ${checked === 1 ? "link" : "links"} in your articles work.`
+        }
+      />
+    );
+  }
   return (
     <List intro={`${summary} Open an article to fix its links.`}>
       {links.map((link) => (

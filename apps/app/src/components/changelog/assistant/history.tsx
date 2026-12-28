@@ -6,7 +6,7 @@ import {
   LoaderIcon,
 } from "@/components/global/icons";
 
-import { Mascot } from "@featul/ui/components/mascot";
+import { EmptyState } from "@featul/ui/components/empty-state";
 import { cn } from "@featul/ui/lib/utils";
 import { relativeTime } from "@/lib/time";
 import type { ChangelogAiConversationSummary } from "@/features/changelog/history";
@@ -58,11 +58,11 @@ export function ConversationHistory({
       <div className="scrollbar-hide min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4">
         {!loading && conversations.length === 0 ? (
           <div className="flex h-full min-h-52 flex-col items-center justify-center px-6 text-center">
-            <Mascot size={64} mood="sleep" className="mb-3" />
-            <h3 className="text-sm font-medium">No conversations yet</h3>
-            <p className="mt-1 max-w-52 text-xs leading-relaxed text-muted-foreground">
-              Your previous AI conversations will appear here.
-            </p>
+            <EmptyState
+              illustration="assistant"
+              title="No conversations yet"
+              description="Your previous AI conversations will appear here."
+            />
           </div>
         ) : null}
 
