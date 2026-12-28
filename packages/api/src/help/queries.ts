@@ -108,6 +108,41 @@ export async function countPublishedHelpArticles(db: Db, workspaceId: string) {
   return Number(row?.count || 0);
 }
 
+export type HelpNavSummary = {
+  isVisible: boolean;
+  publishedCount: number;
+  draftCount: number;
+  collectionCount: number;
+};
+
+/** Visibility plus the counts shown beside the dashboard's Help Center nav items. */
+export async function getHelpNavSummary(
+  db: Db,
+  workspaceId: string,
+): Promise<HelpNavSummary> {
+  const [isVisible, articles, collections] = await Promise.all([
+    isHelpCenterEnabled(db, workspaceId),
+    db
+      .select({ status: helpArticle.status, count: sql<number>`count(*)::int` })
+      .from(helpArticle)
+      .where(eq(helpArticle.workspaceId, workspaceId))
+      .groupBy(helpArticle.status),
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(helpCollection)
+      .where(eq(helpCollection.workspaceId, workspaceId)),
+  ]);
+  const byStatus = new Map<string, number>(
+    articles.map((row: { status: string; count: number }) => [row.status, Number(row.count || 0)]),
+  );
+  return {
+    isVisible,
+    publishedCount: byStatus.get("published") ?? 0,
+    draftCount: byStatus.get("draft") ?? 0,
+    collectionCount: Number(collections[0]?.count || 0),
+  };
+}
+
 /** The portal shows a Help tab only when the help center is enabled and has something to read. */
 export async function isHelpCenterPublic(db: Db, workspaceId: string) {
   if (!(await isHelpCenterEnabled(db, workspaceId))) return false;

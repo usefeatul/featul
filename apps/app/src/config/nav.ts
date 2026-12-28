@@ -1,5 +1,10 @@
 import {
   AccountIcon as WorkspaceAccountIcon,
+  AnalyticsIcon,
+  ArticleIcon,
+  BookIcon,
+  ChangelogDraftIcon,
+  ChangelogPublishedIcon,
   ArchiveIcon as WorkspaceArchiveIcon,
   BillingIcon as WorkspaceBillingIcon,
   BoardIcon as WorkspaceBoardIcon,
@@ -77,7 +82,48 @@ export function buildTopNav(slug: string): NavItem[] {
   ];
 }
 
-/** Roadmap, changelog, help center, members, public board, and settings links. */
+/** Help center section: article lists by status, collections, and analytics. */
+export function buildHelpNav(slug: string): NavItem[] {
+  return [
+    { label: "Articles", href: w(slug, "/help"), icon: ArticleIcon, exact: true },
+    {
+      label: "Published",
+      href: w(slug, "/help/published"),
+      icon: ChangelogPublishedIcon,
+    },
+    { label: "Drafts", href: w(slug, "/help/drafts"), icon: ChangelogDraftIcon },
+    { label: "Collections", href: w(slug, "/help/collections"), icon: BookIcon },
+    {
+      label: "Analytics",
+      href: w(slug, "/help/analytics"),
+      icon: AnalyticsIcon,
+    },
+  ];
+}
+
+/** Badge counts keyed by help nav label. */
+export function getHelpNavCounts(
+  summary?: {
+    publishedCount: number;
+    draftCount: number;
+    collectionCount: number;
+  },
+): Record<string, number | undefined> {
+  if (!summary) return {};
+  return {
+    Articles: summary.publishedCount + summary.draftCount,
+    Published: summary.publishedCount,
+    Drafts: summary.draftCount,
+    Collections: summary.collectionCount,
+  };
+}
+
+/** Single help center entry for the compact mobile bottom bar. */
+export function buildHelpTab(slug: string): NavItem {
+  return { label: "Help Center", href: w(slug, "/help"), icon: WorkspaceHelpIcon };
+}
+
+/** Roadmap, changelog, members, public board, and settings links. */
 export function buildMiddleNav(
   slug: string,
   customDomain?: string | null,
@@ -89,7 +135,6 @@ export function buildMiddleNav(
       href: w(slug, "/changelog"),
       icon: WorkspaceChangelogIcon,
     },
-    { label: "Help Center", href: w(slug, "/help"), icon: WorkspaceHelpIcon },
     { label: "Members", href: w(slug, "/members"), icon: WorkspaceMembersIcon },
     { label: "Share", href: w(slug, "/share"), icon: ShareIcon },
     {

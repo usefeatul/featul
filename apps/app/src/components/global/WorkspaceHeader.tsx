@@ -18,7 +18,6 @@ import {
   type EditorAction,
 } from "@/components/changelog/EditorHeaderContext";
 import ImportNotraDialog from "@/components/changelog/ImportNotraDialog";
-import { HelpHeaderActions } from "@/components/help/HelpHeaderActions";
 import { raisedSurfaceClass } from "@featul/ui/lib/overlay";
 import { cn } from "@featul/ui/lib/utils";
 import {
@@ -36,6 +35,12 @@ function resolveTitle(segment: string): string {
   const found = SECTIONS.find((x) => x.value === s);
   return found ? found.label : "";
 }
+
+const HELP_LIST_TITLES: Record<string, string> = {
+  published: "Published",
+  drafts: "Drafts",
+  collections: "Collections",
+};
 
 // Matches the requests/roadmap header buttons.
 const compactActionButtonClass = cn(
@@ -101,13 +106,22 @@ export default function WorkspaceHeader({
   const showRoadmapActions = rest[0] === "roadmap" && rest.length === 1;
   const showChangelogActions = rest[0] === "changelog" && rest.length === 1;
   const showChangelogEditActions = rest[0] === "changelog" && rest.length >= 2;
-  const showHelpActions = rest[0] === "help" && rest.length === 1;
+  // Article list views share the main help center header.
+  const helpListView =
+    rest[0] === "help" && rest.length === 2
+      ? HELP_LIST_TITLES[rest[1] ?? ""]
+      : undefined;
+  const isHelpList =
+    rest[0] === "help" && (rest.length === 1 || Boolean(helpListView));
   // Help Center sub-pages that get a back button instead of the article editor chrome.
   const helpSubpage =
     rest[0] === "help" ? ({ analytics: "Analytics" } as Record<string, string>)[rest[1] ?? ""] : undefined;
   const isHelpAnalytics = Boolean(helpSubpage);
   const showHelpEditActions =
-    rest[0] === "help" && rest.length >= 2 && !isHelpAnalytics;
+    rest[0] === "help" &&
+    rest.length >= 2 &&
+    !isHelpAnalytics &&
+    !helpListView;
   const showEditorActions = showChangelogEditActions || showHelpEditActions;
   const isMembersSection = rest[0] === "members";
   const isMemberDetail = isMembersSection && rest.length > 1;
@@ -134,6 +148,7 @@ export default function WorkspaceHeader({
     title = rest[1] === "new" ? "New article" : "Edit article";
   }
   if (helpSubpage) title = helpSubpage;
+  if (helpListView) title = helpListView;
 
   const pageActions = showRequestsActions ? (
     <HeaderActions />
@@ -162,11 +177,6 @@ export default function WorkspaceHeader({
         </Link>
       </Button>
     </div>
-  ) : showHelpActions ? (
-    <HelpHeaderActions
-      workspaceSlug={workspaceSlug}
-      buttonClassName={compactActionButtonClass}
-    />
   ) : showEditorActions && actions.length > 0 ? (
     <div className="ml-auto flex shrink-0 items-center gap-1">
       {actions.map((action) =>
@@ -210,7 +220,7 @@ export default function WorkspaceHeader({
     showRoadmapActions ||
     showChangelogActions ||
     showEditorActions ||
-    showHelpActions ||
+    isHelpList ||
     isHelpAnalytics ||
     (isMembersSection && !isMemberDetail);
   const showHeaderUtilityRow =

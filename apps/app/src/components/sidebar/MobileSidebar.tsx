@@ -5,8 +5,13 @@ import { usePathname } from "next/navigation";
 import { cn } from "@featul/ui/lib/utils";
 import { Drawer } from "@featul/ui/components/drawer";
 import { useWorkspaceNav } from "@/hooks/useWorkspaceNav";
+import { useHelpSettings } from "@/hooks/useHelpSettings";
+import type { HelpNavSummary } from "@featul/api/help/queries";
 import {
   buildBottomNav,
+  buildHelpNav,
+  buildHelpTab,
+  getHelpNavCounts,
   buildSettingsNav,
   getSlugFromPath,
   isWorkspaceSettingsPath,
@@ -18,6 +23,7 @@ import type { DeviceAccount, UserIdentity } from "@/components/account/types";
 export default function MobileSidebar({
   className = "",
   initialCounts,
+  initialHelp,
   initialTimezone,
   initialServerNow,
   initialWorkspace,
@@ -28,6 +34,7 @@ export default function MobileSidebar({
 }: {
   className?: string;
   initialCounts?: Record<string, number>;
+  initialHelp?: HelpNavSummary;
   initialTimezone?: string | null;
   initialServerNow?: number;
   initialWorkspace:
@@ -62,10 +69,10 @@ export default function MobileSidebar({
     initialCounts,
     initialDomainInfo || null,
   );
-  const secondaryNav = [
-    ...middleNav.filter((item) => item.label !== "My Board").slice(4),
-    ...buildBottomNav(),
-  ];
+  const help = useHelpSettings(slug, initialHelp);
+  const workspaceNav = middleNav.filter((item) => item.label !== "My Board");
+  if (help.isVisible) workspaceNav.splice(2, 0, buildHelpTab(slug));
+  const secondaryNav = [...workspaceNav.slice(4), ...buildBottomNav()];
   const settingsNav = React.useMemo(() => buildSettingsNav(slug), [slug]);
   const isSettings = isWorkspaceSettingsPath(pathname);
   const [open, setOpen] = React.useState(false);
@@ -74,11 +81,7 @@ export default function MobileSidebar({
     <div className={cn("lg:hidden", className)}>
       <Drawer direction="right" open={open} onOpenChange={setOpen}>
         <MobileBottomBar
-          items={
-            isSettings
-              ? settingsNav
-              : middleNav.filter((item) => item.label !== "My Board")
-          }
+          items={isSettings ? settingsNav : workspaceNav}
         />
         <MobileDrawerContent
           boardItem={middleNav.find((item) => item.label === "My Board")}
@@ -88,6 +91,8 @@ export default function MobileSidebar({
           initialTimezone={initialTimezone}
           initialServerNow={initialServerNow}
           secondaryNav={secondaryNav}
+          helpNav={help.isVisible ? buildHelpNav(slug) : []}
+          helpCounts={getHelpNavCounts(help.data)}
           initialWorkspace={initialWorkspace}
           initialWorkspaces={initialWorkspaces}
           initialUser={initialUser}

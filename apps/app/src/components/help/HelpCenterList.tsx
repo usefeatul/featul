@@ -67,6 +67,7 @@ import { relativeTime } from "@/lib/time";
 import { getInitials } from "@/utils/user";
 import { randomAvatarUrl } from "@/utils/avatar";
 import { CollectionDialog } from "./CollectionDialog";
+import { helpListKey, type HelpListView } from "./list-key";
 import { HelpCollectionTile } from "./icons";
 import { helpfulRatio, type HelpAdminArticle, type HelpAdminCollection, type HelpAdminTree } from "./types";
 import { EmptyHelpCenter } from "./EmptyHelpCenter";
@@ -127,19 +128,27 @@ type Edges = { first: boolean; last: boolean };
 
 export function HelpCenterList({
   workspaceSlug,
+  view = "all",
   initialTree,
   initialIsSelecting,
   initialSelectedIds,
 }: {
   workspaceSlug: string;
   initialTree: HelpAdminTree;
+  view?: HelpListView;
 } & SelectionHydrationState) {
   const { data: tree = initialTree } = useHelpTree(workspaceSlug, initialTree);
   const refresh = useRefreshHelpTree(workspaceSlug);
   const queryClient = useQueryClient();
   const [editing, setEditing] = React.useState<HelpAdminCollection | null>(null);
-  const groups = React.useMemo(() => groupArticles(tree), [tree]);
-  const listKey = `help-${workspaceSlug}`;
+  const status = view === "published" ? "published" : view === "drafts" ? "draft" : null;
+  const [creating, setCreating] = React.useState(false);
+  const groups = React.useMemo(() => {
+    if (!status) return groupArticles(tree);
+    const articles = tree.articles.filter((a) => a.status === status);
+    return groupArticles({ ...tree, articles }).filter((group) => group.articles.length > 0);
+  }, [tree, status]);
+  const listKey = helpListKey(workspaceSlug, view);
   // Selection runs across collections in the order they are shown, so shift-click ranges span groups.
   const itemIds = React.useMemo(() => groups.flatMap((group) => group.articles.map((a) => a.id)), [groups]);
   const itemIndex = React.useMemo(() => new Map(itemIds.map((id, index) => [id, index])), [itemIds]);
@@ -263,6 +272,66 @@ export function HelpCenterList({
 
   const collectionIds = tree.collections.map((c) => c.id);
 
+  const collectionDialog = (
+    <CollectionDialog
+      open={creating || Boolean(editing)}
+      onOpenChange={(open) => {
+        if (open) return;
+        setCreating(false);
+        setEditing(null);
+      }}
+      workspaceSlug={workspaceSlug}
+      collection={editing}
+    />
+  );
+
+  const moveCollection = (collection: HelpAdminCollection | null, move: Move) => {
+    const next = collection ? moved(collectionIds, collection.id, move) : null;
+    if (next) reorder("collections", next);
+  };
+
+  if (view === "collections") {
+    return (
+      <div className="space-y-2 pb-10">
+        {tree.collections.map((collection, index) => (
+          <CollectionGroup
+            key={collection.id}
+            group={{
+              collection,
+              articles: tree.articles.filter((a) => a.collectionId === collection.id),
+            }}
+            workspaceSlug={workspaceSlug}
+            headerOnly
+            isSelecting={false}
+            getSelectionProps={getSelectionProps}
+            selectionIndex={itemIndex}
+            edges={{ first: index === 0, last: index === collectionIds.length - 1 }}
+            onEdit={() => setEditing(collection)}
+            onMoveCollection={(move) => moveCollection(collection, move)}
+            onReorderArticles={(ids) => reorder("articles", ids)}
+          />
+        ))}
+        <button
+          type="button"
+          onClick={() => setCreating(true)}
+          className="flex min-h-10 w-full cursor-pointer items-center gap-2 px-4 text-sm text-muted-foreground transition-colors hover:text-foreground sm:px-6"
+        >
+          <Plus className="size-4" />
+          New collection
+        </button>
+        {collectionDialog}
+      </div>
+    );
+  }
+
+  if (status && groups.length === 0) {
+    return (
+      <EmptyView
+        message={status === "draft" ? "No draft articles." : "No published articles yet."}
+      />
+    );
+  }
+
   return (
     <SelectableListShell
       variant="plain"
@@ -313,23 +382,24 @@ export function HelpCenterList({
             isSelecting={selection.isSelectingForRender}
             getSelectionProps={getSelectionProps}
             selectionIndex={itemIndex}
+            reorderable={!status}
             edges={{ first: index === 0, last: index === collectionIds.length - 1 }}
             onEdit={() => setEditing(group.collection)}
-            onMoveCollection={(move) => {
-              const next = group.collection ? moved(collectionIds, group.collection.id, move) : null;
-              if (next) reorder("collections", next);
-            }}
+            onMoveCollection={(move) => moveCollection(group.collection, move)}
             onReorderArticles={(ids) => reorder("articles", ids)}
           />
         ))}
-        <CollectionDialog
-          open={Boolean(editing)}
-          onOpenChange={(open) => !open && setEditing(null)}
-          workspaceSlug={workspaceSlug}
-          collection={editing}
-        />
+        {collectionDialog}
       </div>
     </SelectableListShell>
+  );
+}
+
+function EmptyView({ message }: { message: string }) {
+  return (
+    <div data-page-empty className="flex flex-1 items-center justify-center">
+      <p className="px-4 py-12 text-center text-sm text-muted-foreground">{message}</p>
+    </div>
   );
 }
 
@@ -375,7 +445,13 @@ function CollectionGroup({
   onEdit,
   onMoveCollection,
   onReorderArticles,
+  headerOnly = false,
+  reorderable = true,
 }: {
+  /** Collections view: show the collection without its article rows. */
+  headerOnly?: boolean;
+  /** Off in filtered views, where saving a partial order would scramble positions. */
+  reorderable?: boolean;
   group: Group;
   workspaceSlug: string;
   isSelecting: boolean;
@@ -477,13 +553,14 @@ function CollectionGroup({
               edges={edges}
               onEdit={onEdit}
               onMove={onMoveCollection}
+              reorderable={reorderable}
               onDelete={() => setConfirmDelete(true)}
             />
           ) : null}
         </div>
       </header>
 
-      {articles.length === 0 ? (
+      {headerOnly ? null : articles.length === 0 ? (
         <Link
           href={newHref}
           className="flex min-h-10 items-center px-4 text-sm text-muted-foreground transition-colors hover:text-foreground sm:px-6"
@@ -514,6 +591,7 @@ function CollectionGroup({
                   article={article}
                   workspaceSlug={workspaceSlug}
                   edges={{ first: index === 0, last: index === articles.length - 1 }}
+                  reorderable={reorderable}
                   listDragging={activeId !== null}
                   onMove={(move) => moveArticle(article.id, move)}
                   selectionIndex={selectionIndex.get(article.id)}
@@ -545,7 +623,9 @@ function CollectionMenu({
   onEdit,
   onMove,
   onDelete,
+  reorderable,
 }: {
+  reorderable: boolean;
   edges: Edges;
   onEdit: () => void;
   onMove: (move: Move) => void;
@@ -558,7 +638,7 @@ function CollectionMenu({
   };
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <ActionTooltip label="Edit, reorder or delete">
+      <ActionTooltip label={reorderable ? "Edit, reorder or delete" : "Edit or delete"}>
         <PopoverTrigger asChild>
           <Button
             variant="plain"
@@ -574,8 +654,12 @@ function CollectionMenu({
         <PopoverList>
           <ContextMenuItem icon={<EditIcon className="size-4" />} label="Edit collection" onClick={run(onEdit)} />
           <PopoverSeparator />
-          <MoveItems edges={edges} onMove={(move) => run(() => onMove(move))()} />
-          <PopoverSeparator />
+          {reorderable ? (
+            <>
+              <MoveItems edges={edges} onMove={(move) => run(() => onMove(move))()} />
+              <PopoverSeparator />
+            </>
+          ) : null}
           <ContextMenuItem
             icon={<TrashIcon className="size-4" />}
             label="Delete collection"
@@ -691,7 +775,9 @@ function ArticleRow({
   isSelected = false,
   onToggle,
   selectionIndex,
+  reorderable,
 }: {
+  reorderable: boolean;
   article: HelpAdminArticle;
   workspaceSlug: string;
   edges: Edges;
@@ -771,8 +857,12 @@ function ArticleRow({
               disabled={pending}
             />
             <PopoverSeparator />
-            <MoveItems edges={edges} onMove={(move) => run(() => onMove(move))()} />
-            <PopoverSeparator />
+            {reorderable ? (
+              <>
+                <MoveItems edges={edges} onMove={(move) => run(() => onMove(move))()} />
+                <PopoverSeparator />
+              </>
+            ) : null}
             <ContextMenuItem
               icon={<TrashIcon className="size-4" />}
               label="Delete"
@@ -807,19 +897,21 @@ function ArticleRow({
           ) : (
             <>
               <Link href={href} className="absolute inset-0 z-0" aria-label={article.title} tabIndex={isDragging ? -1 : undefined} />
-              <button
-                ref={setActivatorNodeRef}
-                type="button"
-                {...attributes}
-                {...listeners}
-                aria-label={`Drag to reorder ${article.title}`}
-                className={cn(
-                  "absolute left-0 top-1/2 z-10 flex h-6 w-4 -translate-y-1/2 cursor-grab touch-none items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 active:cursor-grabbing sm:left-1 sm:w-5",
-                  !listDragging && "group-hover/article:opacity-100 [@media(hover:none)]:opacity-100",
-                )}
-              >
-                <MoveVerticalIcon className="size-3.5" />
-              </button>
+              {reorderable ? (
+                <button
+                  ref={setActivatorNodeRef}
+                  type="button"
+                  {...attributes}
+                  {...listeners}
+                  aria-label={`Drag to reorder ${article.title}`}
+                  className={cn(
+                    "absolute left-0 top-1/2 z-10 flex h-6 w-4 -translate-y-1/2 cursor-grab touch-none items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 active:cursor-grabbing sm:left-1 sm:w-5",
+                    !listDragging && "group-hover/article:opacity-100 [@media(hover:none)]:opacity-100",
+                  )}
+                >
+                  <MoveVerticalIcon className="size-3.5" />
+                </button>
+              ) : null}
             </>
           )}
           <ArticleRowBody article={article} className={cn(isDragging && "invisible")} />

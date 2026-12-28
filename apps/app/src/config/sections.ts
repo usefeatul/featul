@@ -40,7 +40,7 @@ export const SECTIONS: SettingsSection[] = [
     value: "help",
     group: "Product",
     label: "Help Center",
-    desc: "Draft articles and plan features",
+    desc: "Visibility, drafting and plan features",
   },
   {
     value: "board",

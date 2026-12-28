@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { cn } from "@featul/ui/lib/utils";
 import {
   buildBottomNav,
+  buildHelpNav,
+  getHelpNavCounts,
   getSlugFromPath,
   isWorkspaceSettingsPath,
   workspaceBase,
@@ -14,12 +16,14 @@ import {
   EditIcon as WorkspaceCreateIcon,
 } from "@/components/global/icons";
 
+import type { HelpNavSummary } from "@featul/api/help/queries";
 import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import SettingsNav from "@/components/settings/global/SettingsNav";
 import { CreatePostModal } from "../post/CreatePostModal";
 import type { DeviceAccount, UserIdentity } from "@/components/account/types";
 import { useWorkspaceNav } from "@/hooks/useWorkspaceNav";
 import { usePinnedNav } from "@/hooks/usePinnedNav";
+import { useHelpSettings } from "@/hooks/useHelpSettings";
 import { useCreatePostHotkey } from "@/hooks/useCreatePostHotkey";
 import { useSidebarShortcut } from "@/hooks/shortcut";
 import WorkspaceSwitcher from "./WorkspaceSwitcher";
@@ -38,6 +42,7 @@ export default function Sidebar({
   initialCollapsed = false,
   initialPins,
   initialCounts,
+  initialHelp,
   initialTimezone,
   initialServerNow,
   initialWorkspace,
@@ -50,6 +55,7 @@ export default function Sidebar({
   initialCollapsed?: boolean;
   initialPins?: string[];
   initialCounts?: Record<string, number>;
+  initialHelp?: HelpNavSummary;
   initialTimezone?: string | null;
   initialServerNow?: number;
   initialWorkspace:
@@ -100,9 +106,15 @@ export default function Sidebar({
     () => middleNav.filter((item) => item.label !== "My Board"),
     [middleNav],
   );
+  const help = useHelpSettings(slug, initialHelp);
+  const helpNav = React.useMemo(
+    () => (help.isVisible ? buildHelpNav(slug) : []),
+    [help.isVisible, slug],
+  );
+  const helpCounts = getHelpNavCounts(help.data);
   const pinnableNav = React.useMemo(
-    () => [...primaryNav, ...workspaceNav],
-    [primaryNav, workspaceNav],
+    () => [...primaryNav, ...workspaceNav, ...helpNav],
+    [primaryNav, workspaceNav, helpNav],
   );
   const { pinnedItems, isPinned, togglePin } = usePinnedNav(
     slug,
@@ -113,6 +125,8 @@ export default function Sidebar({
   const unpinnedWorkspaceNav = workspaceNav.filter(
     (item) => !isPinned(item.label),
   );
+
+  const unpinnedHelpNav = helpNav.filter((item) => !isPinned(item.label));
 
   const setSidebarCollapsed = React.useCallback((next: boolean) => {
     setCollapsed(next);
@@ -256,7 +270,7 @@ export default function Sidebar({
                                 ? statusCounts?.[
                                     item.label.trim().toLowerCase()
                                   ]
-                                : undefined
+                                : helpCounts[item.label]
                             }
                             pinned
                             onTogglePin={togglePin}
@@ -299,6 +313,26 @@ export default function Sidebar({
                     collapsed={collapsed}
                     mutedIcon
                     onClick={item.external ? undefined : revealNavigation}
+                    onTogglePin={togglePin}
+                  />
+                ))}
+              </SidebarSection>
+            ) : null}
+            {!isSettings && unpinnedHelpNav.length > 0 ? (
+              <SidebarSection
+                title="Help Center"
+                collapsed={collapsed}
+                className="shrink-0"
+              >
+                {unpinnedHelpNav.map((item) => (
+                  <SidebarItem
+                    key={item.label}
+                    item={item}
+                    pathname={pathname}
+                    collapsed={collapsed}
+                    mutedIcon
+                    count={helpCounts[item.label]}
+                    onClick={revealNavigation}
                     onTogglePin={togglePin}
                   />
                 ))}

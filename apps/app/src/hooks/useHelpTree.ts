@@ -5,6 +5,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { client } from "@featul/api/client";
 import type { HelpAdminTree } from "@/components/help/types";
 
+export function helpSettingsKey(slug: string) {
+  return ["help-settings", slug] as const;
+}
+
 export function helpTreeKey(slug: string) {
   return ["help-tree", slug] as const;
 }
@@ -25,10 +29,13 @@ export function useHelpTree(slug: string, initialData?: HelpAdminTree) {
 
 export function useRefreshHelpTree(slug: string) {
   const queryClient = useQueryClient();
-  return useCallback(
-    () => queryClient.invalidateQueries({ queryKey: helpTreeKey(slug) }),
-    [queryClient, slug],
-  );
+  return useCallback(async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: helpTreeKey(slug) }),
+      // Keeps the sidebar's article and collection counts in step with the list.
+      queryClient.invalidateQueries({ queryKey: helpSettingsKey(slug) }),
+    ]);
+  }, [queryClient, slug]);
 }
 
 /** Throws the API's message so callers can toast it. */

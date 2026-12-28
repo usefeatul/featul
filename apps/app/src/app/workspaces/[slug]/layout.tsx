@@ -8,6 +8,7 @@ import WorkspaceShortcutsDrawer from "@/components/global/WorkspaceShortcutsDraw
 import {
   getBrandingColorsBySlug,
   getWorkspaceStatusCounts,
+  getWorkspaceHelpSummary,
   getWorkspaceTimezoneBySlug,
   getWorkspaceBySlug,
   listUserWorkspaces,
@@ -68,6 +69,7 @@ export default async function WorkspaceLayout({
     workspaceList,
     domainInfo,
     deviceAccounts,
+    helpSummary,
   ] = await Promise.all([
     getBrandingColorsBySlug(slug),
     getWorkspaceStatusCounts(slug),
@@ -76,6 +78,7 @@ export default async function WorkspaceLayout({
     userId ? listUserWorkspaces(userId) : Promise.resolve([]),
     getWorkspaceDomainInfoBySlug(slug),
     listServerDeviceAccounts(),
+    getWorkspaceHelpSummary(slug),
   ]);
   const hasAccess = workspaceList.some((w) => w.slug === slug);
   const fallbackSlug = workspaceList[0]?.slug || null;
@@ -98,6 +101,7 @@ export default async function WorkspaceLayout({
           initialCollapsed={initialSidebarCollapsed}
           initialPins={initialSidebarPins}
           initialCounts={counts}
+          initialHelp={helpSummary}
           initialTimezone={timezone}
           initialServerNow={serverNow}
           initialWorkspace={ws || undefined}
@@ -119,6 +123,7 @@ export default async function WorkspaceLayout({
         </main>
         <MobileSidebar
           initialCounts={counts}
+          initialHelp={helpSummary}
           initialTimezone={timezone}
           initialServerNow={serverNow}
           initialWorkspace={ws || undefined}

@@ -25,6 +25,7 @@ import { expectOk } from "@/hooks/useHelpTree";
 import { relativeTime } from "@/lib/time";
 import { UsageMeter } from "../billing/usage";
 import SectionCard from "../global/SectionCard";
+import HelpVisibility from "./HelpVisibility";
 
 type ImportStatus = {
   plan: string;
@@ -71,6 +72,8 @@ export default function HelpCenterSection({
 
   return (
     <div className="space-y-8">
+      <HelpVisibility slug={slug} />
+
       <SectionCard
         title="Draft from your website"
         icon={<SparklesIcon className="size-4 text-primary" />}

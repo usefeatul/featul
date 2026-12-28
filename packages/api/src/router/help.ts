@@ -43,7 +43,7 @@ import {
   countPublishedHelpArticles,
   findPublicHelpWorkspace,
   getHelpAdminTree,
-  isHelpCenterEnabled,
+  getHelpNavSummary,
   nextHelpPosition,
   uniqueHelpSlug,
 } from "../help/queries";
@@ -411,11 +411,7 @@ export function createHelpRouter() {
       .input(bySlugSchema)
       .get(async ({ ctx, input, c }) => {
         const ws = await requireActiveWorkspaceMemberBySlug(ctx, input.slug);
-        const [isVisible, publishedCount] = await Promise.all([
-          isHelpCenterEnabled(ctx.db, ws.id),
-          countPublishedHelpArticles(ctx.db, ws.id),
-        ]);
-        return c.superjson({ isVisible, publishedCount });
+        return c.superjson(await getHelpNavSummary(ctx.db, ws.id));
       }),
 
     toggleVisibility: privateProcedure

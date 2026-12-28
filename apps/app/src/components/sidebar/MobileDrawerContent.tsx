@@ -39,6 +39,8 @@ export default function MobileDrawerContent({
   primaryNav,
   statusCounts,
   secondaryNav,
+  helpNav,
+  helpCounts,
   initialTimezone,
   initialServerNow,
   initialWorkspace,
@@ -52,6 +54,8 @@ export default function MobileDrawerContent({
   primaryNav: NavItem[];
   statusCounts?: Record<string, number>;
   secondaryNav: NavItem[];
+  helpNav: NavItem[];
+  helpCounts: Record<string, number | undefined>;
   initialTimezone?: string | null;
   initialServerNow?: number;
   initialWorkspace?:
@@ -175,6 +179,20 @@ export default function MobileDrawerContent({
                 />
               ))}
             </SidebarSection>
+            {helpNav.length > 0 ? (
+              <SidebarSection title="HELP CENTER">
+                {helpNav.map((item) => (
+                  <SidebarItem
+                    key={item.label}
+                    item={item}
+                    pathname={pathname}
+                    count={helpCounts[item.label]}
+                    mutedIcon
+                    onClick={onLinkClick}
+                  />
+                ))}
+              </SidebarSection>
+            ) : null}
           </LayoutGroup>
         )}
       </ScrollArea>
