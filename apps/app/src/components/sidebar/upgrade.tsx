@@ -6,9 +6,7 @@ import { useCanInvite } from "@/hooks/useWorkspaceAccess";
 import { fetchWorkspaceBySlug, workspaceQueryKeys } from "@/lib/workspace/client";
 import { useCardDismissal } from "./dismissal";
 import Pricing from "./pricing";
-import Stack, { type StackCard } from "./stack";
-
-const actionClass = "mt-1 inline-flex min-h-6 items-center rounded-lg text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+import Stack, { cardActionClass, type StackCard } from "./stack";
 
 export default function Upgrade({ slug, collapsed, initialPlan, userKey }: {
   slug: string;
@@ -32,7 +30,9 @@ export default function Upgrade({ slug, collapsed, initialPlan, userKey }: {
   if (!slug || !plan || !upgrade.ready || !invite.ready || !share.ready || accessLoading) return null;
 
   const canUpgrade = plan !== "professional";
-  const pricing = <Pricing key={slug} slug={slug} collapsed={collapsed} plan={plan} />;
+  const pricing = (
+    <Pricing key={slug} slug={slug} collapsed={collapsed} plan={plan} triggerClassName={cardActionClass.blue} />
+  );
   // Preserve the compact plan shortcut; the expanded sidebar owns the card stack.
   if (collapsed) {
     return canUpgrade && upgrade.visible ? (
@@ -43,6 +43,8 @@ export default function Upgrade({ slug, collapsed, initialPlan, userKey }: {
   const cards: StackCard[] = [];
   if (canUpgrade && upgrade.visible) cards.push({
     id: "upgrade",
+    label: "Plan",
+    tone: "blue",
     title: "Need more room?",
     description: "Higher limits as your team grows.",
     action: pricing,
@@ -50,18 +52,22 @@ export default function Upgrade({ slug, collapsed, initialPlan, userKey }: {
   });
   if (canInvite && invite.visible) cards.push({
     id: "invite",
-    title: "Better feedback, together",
-    description: "Invite your team to review and prioritize requests.",
-    action: <Link className={actionClass} href={`/workspaces/${slug}/settings/team`}>Invite teammates</Link>,
+    label: "Team",
+    tone: "lilac",
+    title: "Better together",
+    description: "Invite your team to review requests.",
+    action: <Link className={cardActionClass.lilac} href={`/workspaces/${slug}/settings/team`}>Invite teammates</Link>,
     dismiss: invite.dismiss,
   });
   if (share.visible) cards.push({
     id: "share",
-    title: "Let your users weigh in",
-    description: "Share your board and discover what matters most.",
-    action: <Link className={actionClass} href={`/workspaces/${slug}/share`}>Share board</Link>,
+    label: "Share",
+    tone: "yellow",
+    title: "Let users weigh in",
+    description: "Share your board and see what matters.",
+    action: <Link className={cardActionClass.yellow} href={`/workspaces/${slug}/share`}>Share board</Link>,
     dismiss: share.dismiss,
   });
 
-  return <Stack key={scope} cards={cards} total={Number(canUpgrade) + Number(canInvite) + 1} />;
+  return <Stack key={scope} cards={cards} />;
 }

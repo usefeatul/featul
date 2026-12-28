@@ -10,13 +10,16 @@ const OVERLAP = 4;
  * Fades in the ends of the feet. The browser can round the tab and the card under it to
  * different pixels, which shows as a step in the outline where the curve begins.
  */
-const FEATHER = "linear-gradient(to right, transparent, #000 8px, #000 calc(100% - 8px), transparent)";
+const feather = (size: number) =>
+  `linear-gradient(to right, transparent, #000 ${size}px, #000 calc(100% - ${size}px), transparent)`;
+
+/** How far the sides lean in, and how round the two top corners are. */
+type Corners = { slant: number; leftRadius: number; rightRadius: number };
+
+const CORNERS: Corners = { slant: 7, leftRadius: 12, rightRadius: 26 };
 
 /** Folder-tab outline, open at the bottom. `flare` curves the feet out into the card. */
-function outline(width: number, height: number, flare: number) {
-  const slant = 7;
-  const leftRadius = 12;
-  const rightRadius = 26;
+function outline(width: number, height: number, flare: number, { slant, leftRadius, rightRadius }: Corners) {
   const k = 0.55;
   const left = flare;
   const right = flare + width;
@@ -61,6 +64,7 @@ export function FolderTab({
   lineColor,
   height = 62,
   flare = 14,
+  corners = CORNERS,
   className,
   children,
 }: {
@@ -72,6 +76,8 @@ export function FolderTab({
   lineColor?: string;
   height?: number;
   flare?: number;
+  /** Small tabs need gentler corners than the full-size one. */
+  corners?: Corners;
   className?: string;
   children: ReactNode;
 }) {
@@ -95,7 +101,7 @@ export function FolderTab({
 
   // Room for the slanted sides and some air around the label.
   const width = fixedWidth ?? Math.max(180, (measured ?? 120) + 72);
-  const path = outline(width, height, flare);
+  const path = outline(width, height, flare, corners);
   const fullWidth = width + flare * 2;
   const fullHeight = height + (flare ? OVERLAP : 0);
   const shape = `${path} L${fullWidth - (flare ? 0 : flare)} ${fullHeight} L0 ${fullHeight} Z`;
@@ -108,7 +114,7 @@ export function FolderTab({
       <svg
         aria-hidden
         className="absolute left-0 top-0"
-        style={flare ? { maskImage: FEATHER } : undefined}
+        style={flare ? { maskImage: feather(Math.min(8, flare - 5)) } : undefined}
         width={fullWidth}
         height={fullHeight}
         viewBox={`0 0 ${fullWidth} ${fullHeight}`}

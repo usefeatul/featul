@@ -17,10 +17,13 @@ export default function Pricing({
   slug,
   collapsed,
   plan,
+  triggerClassName,
 }: {
   slug: string;
   collapsed: boolean;
   plan: PlanKey;
+  /** Styles the expanded sidebar's button to match the card it sits on. */
+  triggerClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const pending = useRef(false);
@@ -53,10 +56,7 @@ export default function Pricing({
       <PlanIcon className="size-5" />
     </Button>
   ) : (
-    <button
-      type="button"
-      className="mt-1 inline-flex min-h-6 cursor-pointer items-center rounded-lg text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
+    <button type="button" className={triggerClassName}>
       View plans
     </button>
   );
