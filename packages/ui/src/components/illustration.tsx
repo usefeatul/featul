@@ -215,6 +215,17 @@ const ART = {
       <Lines d="M7 22H21M7 27H16" />
     </Slab>
   ),
+  locked: (
+    <g transform="translate(-1 -8)">
+      {/* The shackle sits halfway into the body's depth */}
+      <g transform={`translate(3.5 -2) ${leftWall(16, 25)}`}>
+        <Rod d="M8 4V-7A8 8 0 0 1 24 -7V4" />
+      </g>
+      <Slab d={box(0, 0, 32, 24, 5)} at={leftWall(16, 25)} depth={[7, -4]}>
+        <Shaded d="M14.4 11.6A3.8 3.8 0 1 1 17.6 11.6L18.8 17.5H13.2Z" />
+      </Slab>
+    </g>
+  ),
   notFound: (
     <g transform="translate(0 -3)">
       <Slab d={box(0, 0, 18, 18, 4)} at={floor(32, 42)} depth={[0, 5]} />

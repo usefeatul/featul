@@ -1,8 +1,8 @@
 "use client"
 
 import Image from "next/image"
-import { FolderTab } from "@/components/auth/brand/folder-tab"
-import { Sand } from "@/components/auth/brand/sand"
+import { FolderTab } from "@/components/brand/folder-tab"
+import { Sand } from "@/components/brand/sand"
 import { WIZARD_PREVIEW_IMAGE } from "./steps"
 
 /** The dashboard beside the auth forms, in the website's blue folder. */

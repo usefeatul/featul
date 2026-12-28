@@ -1,6 +1,6 @@
 import React from "react";
 import { AuthFooter } from "@/components/auth/AuthFooter";
-import { Sand } from "@/components/auth/brand/sand";
+import { Sand } from "@/components/brand/sand";
 import WizardPreview from "@/components/wizard/WizardPreview";
 
 export default function AuthLayout({
