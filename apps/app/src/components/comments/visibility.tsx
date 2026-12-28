@@ -10,15 +10,18 @@ import {
   PopoverTrigger,
 } from "@featul/ui/components/popover";
 import { cn } from "@featul/ui/lib/utils";
-import { LockIcon, DomainIcon } from "@/components/global/icons";
+import { DomainIcon } from "@/components/global/icons";
+import WorkspaceMark from "@/components/global/WorkspaceMark";
 import { commentActionIconClass } from "./styles";
 
 export default function Visibility({
+  workspaceSlug,
   internal,
   onChange,
   disabled,
   forced = false,
 }: {
+  workspaceSlug: string;
   internal: boolean;
   onChange: (internal: boolean) => void;
   disabled?: boolean;
@@ -45,7 +48,7 @@ export default function Visibility({
           )}
         >
           {selectedInternal ? (
-            <LockIcon className="size-3.5" />
+            <WorkspaceMark slug={workspaceSlug} className="size-3.5 text-current!" />
           ) : (
             <DomainIcon className="size-3.5" />
           )}
@@ -59,15 +62,20 @@ export default function Visibility({
               value: false,
               label: "Public",
               description: "Everyone with access to this post",
-              Icon: DomainIcon,
+              icon: <DomainIcon className="size-3.5 shrink-0" />,
             },
             {
               value: true,
               label: "Internal",
               description: "Workspace members only",
-              Icon: LockIcon,
+              icon: (
+                <WorkspaceMark
+                  slug={workspaceSlug}
+                  className={cn("size-3.5", selectedInternal && "text-current!")}
+                />
+              ),
             },
-          ].map(({ value, label, description, Icon }) => {
+          ].map(({ value, label, description, icon }) => {
             const selected = value === selectedInternal;
             return (
               <PopoverListItem
@@ -92,7 +100,7 @@ export default function Visibility({
                   setOpen(false);
                 }}
               >
-                <Icon className="size-3.5 shrink-0" />
+                {icon}
                 <span>{label}</span>
               </PopoverListItem>
             );

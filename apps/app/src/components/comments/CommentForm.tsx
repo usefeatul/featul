@@ -234,6 +234,7 @@ export default function CommentForm({
             />
             {canMarkInternal && (
               <Visibility
+                workspaceSlug={workspaceSlug!}
                 internal={isInternal}
                 onChange={setIsInternal}
                 disabled={isBusy}

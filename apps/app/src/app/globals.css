@@ -97,6 +97,11 @@
   padding: 4px;
 }
 
+/* Chosen rows stay raised, so neighbours need the same 4px between them as around them. */
+[data-slot="popover-list-item"] + [data-slot="popover-list-item"] {
+  margin-top: 4px;
+}
+
 [data-slot="popover-content"][data-variant="list"],
 [data-slot="dropdown-menu-content"],
 [data-slot="select-content"] {
