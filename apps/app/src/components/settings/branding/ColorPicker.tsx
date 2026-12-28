@@ -28,7 +28,6 @@ export default function ColorPicker({ valueHex, onSelect, disabled }: { valueHex
           {BRANDING_COLORS.map((c) => (
             <PopoverListItem
               key={c.key}
-              accent={c.accent}
               role="menuitemradio"
               aria-checked={selected?.key === c.key}
               onClick={() => !disabled && onSelect(c)}

@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { DeletePostButton } from "./DeletePostButton";
 import { workspaceHost } from "@/config/domain";
 
-const itemClass = "text-sm hover:bg-black/10 focus-visible:bg-black/10 dark:hover:bg-white/10 dark:focus-visible:bg-white/10";
+const itemClass = "text-sm";
 
 type MenuProps = { postId: string; workspaceSlug: string; title: string; backHref: string; readonly?: boolean; className?: string };
 
@@ -37,9 +37,9 @@ export default function Menu({ postId, workspaceSlug, title, backHref, readonly,
       </PopoverTrigger>
       <PopoverContent align="end" list className="w-fit">
         <PopoverList>
-          <a href={publicUrl} target="_blank" rel="noopener noreferrer" className={`flex items-center gap-2 px-3 py-2 ${itemClass}`}>
+          <PopoverListItem as="a" href={publicUrl} target="_blank" rel="noopener noreferrer" className={itemClass}>
             <ExternalLink className="size-4" />Visit
-          </a>
+          </PopoverListItem>
           <RequestShareAction url={publicUrl} title={title} className={itemClass} />
           <PopoverListItem onClick={copyLink} className={itemClass}>
             <Copy className="size-4" /><span>Copy</span>

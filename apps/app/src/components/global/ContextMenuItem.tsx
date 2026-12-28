@@ -4,7 +4,7 @@ import { PopoverListItem } from "@featul/ui/components/popover";
 import { ChevronRightIcon } from "@/components/global/icons";
 
 export const CONTEXT_MENU_DESTRUCTIVE_CLASS =
-  "text-destructive hover:text-destructive focus:text-destructive hover:bg-destructive/10 focus:bg-destructive/10";
+  "text-destructive hover:text-destructive focus:text-destructive";
 
 function ContextMenuIcon({ children }: { children: React.ReactNode }) {
   return (

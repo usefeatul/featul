@@ -92,11 +92,14 @@
   corner-shape: round;
 }
 
-/* The sliding accent wraps the left end of the rounded row. */
-[data-slot="popover-list-accent"] {
-  width: var(--control-radius);
-  border-block-width: 2px;
-  border-radius: var(--control-radius) 0 0 var(--control-radius);
+/* The raised highlight is a row's only fill, so per-item hover colours cannot cover it. */
+:is([data-slot="popover-list-item"], [data-slot="popover-list-back"]):has(> [data-slot="popover-list-highlight"]) {
+  background-color: transparent;
+}
+
+[data-slot="popover-list-item"]:is(.text-destructive, .text-red-500) > [data-slot="popover-list-highlight"] {
+  background-color: color-mix(in oklab, var(--destructive) 14%, var(--popover));
+  background-image: none;
 }
 
 /* A straight divider under the back row; a border would bend with its corners. */

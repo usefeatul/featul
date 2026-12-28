@@ -54,10 +54,10 @@ const toolbarBtnClass = cn(toolbarItemClass, "size-8 p-2");
 const toolbarBtnActiveClass = "bg-primary/10 text-primary dark:bg-primary/15";
 
 const popoverClass =
-  "z-[80] min-w-0 w-fit border border-[rgb(var(--widget-fg)/0.12)] bg-[rgb(var(--widget-surface))] p-0 text-[rgb(var(--widget-fg))] shadow-lg";
+  "z-[80] min-w-0 w-fit border border-[rgb(var(--widget-fg)/0.12)] bg-[rgb(var(--widget-surface))] p-0 text-[rgb(var(--widget-fg))] shadow-lg [&_[data-slot=popover-list-highlight]]:border-[rgb(var(--widget-fg)/0.1)]! [&_[data-slot=popover-list-highlight]]:bg-[rgb(var(--widget-fg)/0.07)]! [&_[data-slot=popover-list-highlight]]:bg-none! [&_[data-slot=popover-list-highlight]]:shadow-[0_1px_2px_rgb(0_0_0/0.15)]!";
 
 const popoverItemClass =
-  "gap-2 px-3 py-2 text-sm text-[rgb(var(--widget-fg)/0.85)] hover:bg-[rgb(var(--widget-fg)/0.06)] dark:hover:bg-[rgb(var(--widget-fg)/0.06)]";
+  "gap-2 px-3 py-2 text-sm text-[rgb(var(--widget-fg)/0.85)]";
 
 const popoverStyle = {
   backgroundColor: "rgb(var(--widget-surface))",

@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -7,13 +7,22 @@ type Box = { x: number; y: number; width: number; height: number };
  * shipping an animation library. Render the indicator inside whichever item is active
  * and attach the returned ref; each time a new indicator mounts it plays a FLIP from
  * where the previous one was, using the Web Animations API.
+ * Pass `idle` while no item is active to forget the last position, so the next one does
+ * not slide in from a place the highlight has since left.
  */
 export function useSlidingIndicator({
   duration = 260,
   easing = "cubic-bezier(0.22, 1, 0.36, 1)",
-}: { duration?: number; easing?: string } = {}) {
+  idle = false,
+}: { duration?: number; easing?: string; idle?: boolean } = {}) {
   const last = useRef<Box | null>(null);
   const lastEl = useRef<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (!idle) return;
+    last.current = null;
+    lastEl.current = null;
+  }, [idle]);
 
   return useCallback(
     (el: HTMLElement | null) => {
@@ -21,14 +30,13 @@ export function useSlidingIndicator({
       // measuring it now would read the mid-slide box and play the slide in reverse.
       if (!el || el === lastEl.current) return;
       lastEl.current = el;
-      const rect = el.getBoundingClientRect();
-      // Page coordinates, so scrolling between moves does not skew the slide.
-      const box = {
-        x: rect.left + window.scrollX,
-        y: rect.top + window.scrollY,
-        width: rect.width,
-        height: rect.height,
-      };
+      // Layout position, not the drawn one: a menu measured while it is still zooming or
+      // parked off-screen would otherwise send the highlight flying.
+      const box = { x: 0, y: 0, width: el.offsetWidth, height: el.offsetHeight };
+      for (let node: Element | null = el; node instanceof HTMLElement; node = node.offsetParent) {
+        box.x += node.offsetLeft;
+        box.y += node.offsetTop;
+      }
       const from = last.current;
       last.current = box;
       if (!from || typeof el.animate !== "function") return;

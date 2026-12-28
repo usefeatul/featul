@@ -5,7 +5,7 @@ import * as PopoverPrimitive from "@radix-ui/react-popover";
 
 import { useSlidingIndicator } from "@featul/ui/hooks/use-sliding-indicator";
 import { cn } from "@featul/ui/lib/utils";
-import { subtleOverlayInnerClass, subtleOverlayShellClass } from "@featul/ui/lib/overlay";
+import { menuHighlightClass, subtleOverlayInnerClass, subtleOverlayShellClass } from "@featul/ui/lib/overlay";
 
 function Popover({
   ...props
@@ -94,16 +94,16 @@ function PopoverList({
   onBlurCapture,
   ...props
 }: React.ComponentProps<"div">) {
-  const accentRef = useSlidingIndicator({ duration: 160 });
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
   const [focusedId, setFocusedId] = React.useState<string | null>(null);
+  const accentRef = useSlidingIndicator({ duration: 160, idle: (hoveredId ?? focusedId) == null });
 
   return (
     <PopoverListContext.Provider value={{ activeId: hoveredId ?? focusedId, accentRef }}>
       <div
         data-slot="popover-list"
         className={cn(
-          "inline-flex w-max max-h-[50vh] flex-col overflow-y-auto sm:max-h-64",
+          "isolate inline-flex w-max max-h-[50vh] flex-col overflow-y-auto sm:max-h-64",
           className,
         )}
         {...props}
@@ -118,7 +118,8 @@ function PopoverList({
         onFocusCapture={(event) => {
           onFocusCapture?.(event);
           setHoveredId(null);
-          setFocusedId(getPopoverItem(event));
+          // Opening a menu focuses its first row; only keyboard focus should highlight it.
+          setFocusedId(event.target.matches(":focus-visible") ? getPopoverItem(event) : null);
         }}
         onBlurCapture={(event) => {
           onBlurCapture?.(event);
@@ -133,13 +134,11 @@ function PopoverList({
 
 function PopoverListItem({
   className,
-  accent,
   children,
   as: Component = "button",
   ...props
-}: (React.ComponentProps<"button"> | React.ComponentProps<"div">) & {
-  accent?: string;
-  as?: "button" | "div";
+}: (React.ComponentProps<"button"> | React.ComponentProps<"div"> | React.ComponentProps<"a">) & {
+  as?: "button" | "div" | "a";
   "data-selected"?: boolean | "true" | "false";
 }) {
   const id = React.useId();
@@ -149,28 +148,27 @@ function PopoverListItem({
     .some((value) => value === true || value === "true");
   const disabled = ("disabled" in props && props.disabled) || props["aria-disabled"] === true || props["aria-disabled"] === "true";
   const active = activeId === id;
-  const showAccent = !disabled && (active || (activeId == null && selected));
-  const accentStyle = { borderColor: accent ?? "var(--primary)" };
+  const highlighted = !disabled && (active || (activeId == null && selected));
   return (
     <Component
       data-slot="popover-list-item"
       data-popover-item-id={id}
       className={cn(
-        "relative group group/popover-item flex cursor-pointer items-center gap-2 rounded-none first:rounded-t-md last:rounded-b-md px-3 py-2 text-left whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none hover:bg-foreground/[0.05] dark:hover:bg-foreground/[0.07]",
+        "relative group group/popover-item flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-left whitespace-nowrap",
+        activeId === undefined && "isolate",
         className,
       )}
       {...(props as any)}
     >
-      {!disabled && (showAccent || activeId === undefined) && (
+      {!disabled && (highlighted || activeId === undefined) && (
         <span
           aria-hidden
-          data-slot="popover-list-accent"
+          data-slot="popover-list-highlight"
           ref={active ? list?.accentRef : undefined}
           className={cn(
-            "pointer-events-none absolute inset-y-0 left-0 w-[var(--radius)] border-l-2 group-first/popover-item:rounded-tl-md group-first/popover-item:border-t-2 group-last/popover-item:rounded-bl-md group-last/popover-item:border-b-2",
+            menuHighlightClass,
             activeId === undefined && !selected && "invisible group-hover/popover-item:visible group-focus-visible/popover-item:visible",
           )}
-          style={accentStyle}
         />
       )}
       {children}
@@ -188,11 +186,16 @@ function PopoverListBack({
       type="button"
       data-slot="popover-list-back"
       className={cn(
-        "flex w-full cursor-pointer items-center gap-2 border-b border-border/60 px-3 py-2 text-left text-sm hover:bg-foreground/[0.05] dark:hover:bg-foreground/[0.07]",
+        "group/popover-back relative isolate flex w-full cursor-pointer items-center gap-2 rounded-md border-b border-border/60 px-3 py-2 text-left text-sm",
         className,
       )}
       {...props}
     >
+      <span
+        aria-hidden
+        data-slot="popover-list-highlight"
+        className={cn(menuHighlightClass, "invisible group-hover/popover-back:visible group-focus-visible/popover-back:visible")}
+      />
       {children}
     </button>
   );

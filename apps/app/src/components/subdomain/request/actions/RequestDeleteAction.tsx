@@ -78,7 +78,7 @@ export function RequestDeleteAction({
     <>
       <PopoverListItem
         onClick={openConfirm}
-        className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20"
+        className="text-red-500 hover:text-red-600"
       >
         <span className="text-sm">Delete</span>
         <TrashIcon className="ml-auto size-4" />
