@@ -22,7 +22,7 @@ export default function SettingsNav({
       {groups.map((group) => (
         <div key={group.title} role="group" aria-label={group.title}>
           {!collapsed ? (
-            <div className={`${sidebarSectionLabelClassName} mb-2`}>
+            <div className={`${sidebarSectionLabelClassName} mb-1`}>
               {group.title}
             </div>
           ) : null}

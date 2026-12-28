@@ -146,7 +146,14 @@ function buildNotActivelySnoozedCondition(): SQL {
   return sql`(${post.snoozedUntil} IS NULL OR ${post.snoozedUntil} <= NOW())`;
 }
 
+/** A post's status as one of the dashboard groups; unset counts as pending. */
+const postGroupStatus = sql<string>`coalesce(${post.roadmapStatus}, 'pending')`;
+
+/** Sort key that keeps each status group together, in `REQUEST_GROUP_ORDER`. */
+const postGroupRank = sql`case ${postGroupStatus} when 'review' then 1 when 'planned' then 2 when 'progress' then 3 when 'completed' then 4 when 'closed' then 5 else 0 end`;
+
 type PostFilterOptions = {
+  authorIds?: string[];
   statuses?: string[];
   boardSlugs?: string[];
   tagSlugs?: string[];
@@ -160,6 +167,7 @@ type NormalizedPostFilters = {
   tagSlugs: string[];
   search: string;
   publicOnly: boolean;
+  authorIds: string[];
 };
 
 function normalizePostFilters(opts?: PostFilterOptions): NormalizedPostFilters {
@@ -175,7 +183,8 @@ function normalizePostFilters(opts?: PostFilterOptions): NormalizedPostFilters {
     .filter(Boolean);
   const search = (opts?.search || "").trim();
   const publicOnly = Boolean(opts?.publicOnly);
-  return { matchStatuses, boardSlugs, tagSlugs, search, publicOnly };
+  const authorIds = (opts?.authorIds || []).map((s) => s.trim()).filter(Boolean);
+  return { matchStatuses, boardSlugs, tagSlugs, search, publicOnly, authorIds };
 }
 
 function resolvePostOrder(order?: "newest" | "oldest" | "likes") {
@@ -218,7 +227,9 @@ function buildPostFilters({
   search,
   publicOnly,
   includePrivate = false,
+  authorIds = [],
 }: {
+  authorIds?: string[];
   workspaceId: string;
   matchStatuses: string[];
   boardSlugs: string[];
@@ -273,6 +284,12 @@ function buildPostFilters({
     filters.push(buildLowInteractionPostCondition());
   }
   if (boardSlugs.length > 0) filters.push(inArray(board.slug, boardSlugs));
+  // Anonymous posts stay unattributed, so filtering by person never reveals them.
+  if (authorIds.length > 0)
+    filters.push(
+      inArray(post.authorId, authorIds),
+      sql`coalesce(${post.isAnonymous}, false) = false`,
+    );
   if (tagPostIds && tagPostIds.length > 0)
     filters.push(inArray(post.id, tagPostIds));
   const ftsFilter = buildPostFtsFilter(search);
@@ -405,12 +422,15 @@ export async function getWorkspacePosts(
     // pending, spam, and archived posts are fully hidden.
     publicOnly?: boolean;
     includeReportCounts?: boolean;
+    authorIds?: string[];
+    /** Keep each status together, so a grouped list fills one group at a time. */
+    groupByStatus?: boolean;
   },
 ): Promise<RequestItemRow[]> {
   const ws = await getWorkspaceBySlug(slug);
   if (!ws) return [];
 
-  const { matchStatuses, boardSlugs, tagSlugs, search, publicOnly } =
+  const { matchStatuses, boardSlugs, tagSlugs, search, publicOnly, authorIds } =
     normalizePostFilters(opts);
   const order = resolvePostOrder(opts?.order);
   const lim = Math.min(Math.max(Number(opts?.limit ?? 50), 1), 5000);
@@ -432,6 +452,7 @@ export async function getWorkspacePosts(
     tagPostIds,
     search,
     publicOnly,
+    authorIds,
     includePrivate: !publicOnly && (await canViewPrivatePosts(ws.id, ws.ownerId)),
   });
 
@@ -483,7 +504,12 @@ export async function getWorkspacePosts(
       ),
     )
     .where(and(...filters))
-    .orderBy(desc(post.isPinned), order, desc(post.id))
+    .orderBy(
+      ...(opts?.groupByStatus ? [asc(postGroupRank)] : []),
+      desc(post.isPinned),
+      order,
+      desc(post.id),
+    )
     .limit(lim)
     .offset(off);
 
@@ -555,6 +581,7 @@ export async function getWorkspacePostsCount(
     boardSlugs?: string[];
     tagSlugs?: string[];
     search?: string;
+    authorIds?: string[];
     // When true, only count published posts from public boards.
     // Used for public-facing subdomain pages so that counts match the
     // posts that can actually be opened on the public site.
@@ -564,7 +591,7 @@ export async function getWorkspacePostsCount(
   const ws = await getWorkspaceBySlug(slug);
   if (!ws) return 0;
 
-  const { matchStatuses, boardSlugs, tagSlugs, search, publicOnly } =
+  const { matchStatuses, boardSlugs, tagSlugs, search, publicOnly, authorIds } =
     normalizePostFilters(opts);
 
   const tagPostIds =
@@ -582,6 +609,7 @@ export async function getWorkspacePostsCount(
     tagPostIds,
     search,
     publicOnly,
+    authorIds,
     includePrivate: !publicOnly && (await canViewPrivatePosts(ws.id, ws.ownerId)),
   });
 
@@ -594,6 +622,50 @@ export async function getWorkspacePostsCount(
 
   return Number(row?.count || 0);
 }
+/** `getWorkspacePostsCount` split by status group, for the list's group headers. */
+export async function getWorkspacePostStatusTotals(
+  slug: string,
+  opts?: {
+    statuses?: string[];
+    boardSlugs?: string[];
+    tagSlugs?: string[];
+    search?: string;
+    authorIds?: string[];
+  },
+): Promise<Record<string, number>> {
+  const ws = await getWorkspaceBySlug(slug);
+  if (!ws) return {};
+
+  const { matchStatuses, boardSlugs, tagSlugs, search, publicOnly, authorIds } =
+    normalizePostFilters(opts);
+
+  const tagPostIds =
+    tagSlugs.length > 0
+      ? await resolveTagPostIds(ws.id, tagSlugs, publicOnly)
+      : null;
+  if (tagPostIds && tagPostIds.length === 0) return {};
+
+  const filters = buildPostFilters({
+    workspaceId: ws.id,
+    matchStatuses,
+    boardSlugs,
+    tagPostIds,
+    search,
+    publicOnly,
+    authorIds,
+    includePrivate: await canViewPrivatePosts(ws.id, ws.ownerId),
+  });
+
+  const rows = await db
+    .select({ status: postGroupStatus, count: sql<number>`count(*)` })
+    .from(post)
+    .innerJoin(board, eq(post.boardId, board.id))
+    .where(and(...filters))
+    .groupBy(postGroupStatus);
+
+  return Object.fromEntries(rows.map((row) => [row.status, Number(row.count)]));
+}
+
 /** Help center visibility, so the sidebar section is right on first paint. */
 export async function getWorkspaceHelpSettings(slug: string) {
   const ws = await getWorkspaceBySlug(slug);
@@ -1122,12 +1194,13 @@ export async function getPostNavigation(
     tagSlugs?: string[];
     order?: "newest" | "oldest" | "likes";
     search?: string;
+    authorIds?: string[];
   },
 ) {
   const ws = await getWorkspaceBySlug(slug);
   if (!ws) return { prev: null, next: null };
 
-  const { matchStatuses, boardSlugs, tagSlugs, search } =
+  const { matchStatuses, boardSlugs, tagSlugs, search, authorIds } =
     normalizePostFilters(opts);
   const order = resolvePostOrder(opts?.order);
 
@@ -1146,6 +1219,7 @@ export async function getPostNavigation(
     tagPostIds,
     search,
     publicOnly: false,
+    authorIds,
     includePrivate: await canViewPrivatePosts(ws.id, ws.ownerId),
   });
 
@@ -1158,7 +1232,7 @@ export async function getPostNavigation(
     .from(post)
     .innerJoin(board, eq(post.boardId, board.id))
     .where(and(...filters))
-    .orderBy(order);
+    .orderBy(asc(postGroupRank), desc(post.isPinned), order, desc(post.id));
 
   const idx = rows.findIndex((p) => p.id === currentPostId);
   if (idx === -1) return { prev: null, next: null };

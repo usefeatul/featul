@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DitherEngineScript } from "@featul/ui/components/dither-engine";
 import { headers } from "next/headers";
 import Script from "next/script";
-import { Geist_Mono, Inter_Tight } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "../components/providers/providers";
 import ConditionalThemeProvider from "@/components/global/ConditionalThemeProvider";
 import WidgetTestEmbed from "@/components/widget/embed";
@@ -17,11 +17,10 @@ import {
 } from "@/config/seo";
 import { buildSoftwareApplicationSchema } from "@/lib/structured/data";
 
-const interTight = Inter_Tight({
+const geist = Geist({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-inter-tight",
+  variable: "--font-geist-sans",
 });
 
 const geistMono = Geist_Mono({
@@ -96,7 +95,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${interTight.variable} ${geistMono.variable}`}
+      className={`${geist.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <head>

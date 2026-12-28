@@ -49,6 +49,7 @@ export function buildRequestsUrl(
     status: string[];
     board: string[];
     tag: string[];
+    author: string[];
     order: string;
     search: string;
     page: number;
@@ -71,6 +72,11 @@ export function buildRequestsUrl(
   params.set("status", status);
   params.set("board", board);
   params.set("tag", tag);
+  // Only present while filtering by person, to keep everyday URLs short.
+  const author = overrides.author
+    ? encodeArray(overrides.author)
+    : prev.get("author") || "";
+  if (author && author !== "[]") params.set("author", author);
   params.set("order", order);
   params.set("search", search);
   params.set("page", page);

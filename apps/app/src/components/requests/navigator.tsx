@@ -86,6 +86,9 @@ export default function Navigator({
     filters.tag.length > 0
       ? { key: "tag", label: `${filters.tag.length} tag` }
       : null,
+    filters.author.length > 0
+      ? { key: "author", label: `${filters.author.length} author` }
+      : null,
     filters.order !== "newest" ? { key: "order", label: filters.order } : null,
   ].filter((chip): chip is { key: string; label: string } => Boolean(chip));
 

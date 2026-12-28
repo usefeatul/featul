@@ -9,7 +9,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@featul/ui/components/t
 import type { NavItem } from "../../types/nav";
 import { PinIcon } from "@/components/global/icons";
 import { SidebarBadge } from "./badge";
-import { sidebarLeadSlotClassName, sidebarRowClassName } from "./styles";
+import {
+  sidebarChipActiveClassName,
+  sidebarChipClassName,
+  sidebarLeadSlotClassName,
+  sidebarRowClassName,
+} from "./styles";
+import { SidebarChipContext } from "./appearance";
 
 const pillTransition = (reduce: boolean | null) =>
   reduce
@@ -27,7 +33,10 @@ function SidebarItem({
   collapsed = false,
   pinned = false,
   onTogglePin,
+  active: activeOverride,
 }: {
+  /** For rows whose page is picked out by the query, which the path alone can't tell. */
+  active?: boolean;
   item: NavItem;
   pathname: string;
   className?: string;
@@ -49,13 +58,17 @@ function SidebarItem({
   }, []);
   const activePrefix = item.match || item.href
   const active =
-    mounted &&
-    !item.external &&
-    (pathname === activePrefix ||
-      (!item.exact && activePrefix !== "/" && pathname.startsWith(activePrefix)));
+    activeOverride ??
+    (mounted &&
+      !item.external &&
+      (pathname === activePrefix ||
+        (!item.exact && activePrefix !== "/" && pathname.startsWith(activePrefix))));
+  const chip = React.useContext(SidebarChipContext) && !collapsed;
   const classes = cn(
     sidebarRowClassName,
     "text-foreground",
+    chip && sidebarChipClassName,
+    chip && active && sidebarChipActiveClassName,
     collapsed &&
       "mx-auto size-9 w-9 flex-none justify-center gap-0 px-0 py-0",
     className
@@ -63,24 +76,25 @@ function SidebarItem({
   const pinnable = !!onTogglePin && !collapsed;
   const content = (
     <>
-      {hovered && !(collapsed && active) ? (
+      {!chip && hovered && !(collapsed && active) ? (
         <motion.span
           layoutId="sidebar-hover-pill"
           className="absolute inset-0 z-0 rounded-[inherit] bg-sidebar-accent/70 [corner-shape:inherit]"
           transition={pillTransition(reduceMotion)}
         />
       ) : null}
-      {indicator && active && !collapsed ? (
+      {!chip && indicator && active && !collapsed ? (
         <motion.span
           layoutId="sidebar-active-pill"
           className="absolute inset-0 z-0 rounded-[inherit] bg-sidebar-accent [corner-shape:inherit] dark:bg-white/[0.07]"
           transition={pillTransition(reduceMotion)}
         />
       ) : null}
-      <span className={sidebarLeadSlotClassName}>
+      <span className={cn(sidebarLeadSlotClassName, chip && "size-4")}>
         <Icon
           className={cn(
-            "size-5 transition-colors duration-200",
+            chip ? "size-4" : "size-5",
+            "transition-colors duration-200",
             active
               ? "text-primary opacity-100"
               : mutedIcon
@@ -90,11 +104,14 @@ function SidebarItem({
         />
       </span>
       {!collapsed ? (
-        <span className="relative z-[1] min-w-0 flex-1 truncate transition-colors duration-200">
+        <span className={cn("relative z-[1] min-w-0 truncate transition-colors duration-200", !chip && "flex-1")}>
           {item.label}
         </span>
       ) : null}
-      {!collapsed && typeof count === "number" && count > 0 ? (
+      {chip && typeof count === "number" && count > 0 ? (
+        <span className="shrink-0 tabular-nums text-muted-foreground/70">{count}</span>
+      ) : null}
+      {!chip && !collapsed && typeof count === "number" && count > 0 ? (
         <SidebarBadge className={cn("relative z-[1] ml-auto shrink-0", pinnable && "transition-opacity group-hover/pin:opacity-0 group-focus-within/pin:opacity-0")} innerClassName="font-medium text-muted-foreground/70" fixedWidth={count < 10}>
           {count}
         </SidebarBadge>
@@ -142,7 +159,7 @@ function SidebarItem({
   if (pinnable) {
     const pinLabel = `${pinned ? "Unpin" : "Pin"} ${item.label}`;
     return (
-      <div className="group/pin relative">
+      <div className={cn("group/pin relative", chip && "w-fit max-w-[calc(100%-2rem)]")}>
         {link}
         <button
           type="button"
@@ -152,7 +169,11 @@ function SidebarItem({
           onClick={() => onTogglePin(item.label)}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
-          className="absolute right-1 top-1/2 z-[2] flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md opacity-0 transition-opacity focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/pin:opacity-100"
+          className={cn(
+            "absolute top-1/2 z-[2] flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md opacity-0 transition-opacity focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/pin:opacity-100",
+            // Beside the chip, with no gap for the pointer to fall through.
+            chip ? "left-full w-7" : "right-1",
+          )}
         >
           <PinIcon aria-hidden className={cn("size-3.5", pinned ? "text-primary" : "text-muted-foreground hover:text-primary")} />
         </button>

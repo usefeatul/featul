@@ -1,4 +1,4 @@
-import { getWorkspaceBySlug, getWorkspacePosts, getWorkspacePostsCount } from "@/lib/workspace";
+import { getWorkspaceBySlug, getWorkspacePosts, getWorkspacePostStatusTotals } from "@/lib/workspace";
 import { toRequestItemData } from "@/lib/request/item";
 import type { RequestItemData } from "@/types/request";
 import { createPageMetadata } from "@/lib/seo";
@@ -35,15 +35,17 @@ export default async function WorkspacePage({ params, searchParams }: Props) {
   const offset = (page - 1) * pageSize;
 
   const statuses = [...DEFAULT_REQUEST_STATUSES];
-  const [rows, totalCount] = await Promise.all([
+  const [rows, statusTotals] = await Promise.all([
     getWorkspacePosts(slug, {
       statuses,
       order: "newest",
       limit: pageSize,
       offset,
+      groupByStatus: true,
     }),
-    getWorkspacePostsCount(slug, { statuses }),
+    getWorkspacePostStatusTotals(slug, { statuses }),
   ]);
+  const totalCount = Object.values(statusTotals).reduce((sum, count) => sum + count, 0);
 
   const items: RequestItemData[] = rows.map((row) =>
     toRequestItemData({
@@ -58,6 +60,7 @@ export default async function WorkspacePage({ params, searchParams }: Props) {
         items={items}
         workspaceSlug={slug}
         initialTotalCount={totalCount}
+        statusTotals={statusTotals}
         initialOffset={offset + items.length}
         variant="workspace"
         initialIsSelecting={initialIsSelecting}

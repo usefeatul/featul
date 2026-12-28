@@ -4,12 +4,12 @@ import { cn } from "@featul/ui/lib/utils"
 
 /** Label colours match the fills baked into each status icon. */
 const TEXT: Record<string, string> = {
-  planned: "text-[#f59e0b]",
-  progress: "text-[#4d96e8]",
-  review: "text-[#a855f7]",
-  completed: "text-[#15CF59]",
-  closed: "text-[#FA3434]",
-  pending: "text-[#8A8A8A]",
+  planned: "text-[#6E6E73]",
+  progress: "text-[#C39116]",
+  review: "text-[#4A86F0]",
+  completed: "text-[#4CAD3A]",
+  closed: "text-[#CF5450]",
+  pending: "text-[#8C8A36]",
 }
 
 /** Roadmap status as the status icon plus a coloured label, no pill. */

@@ -37,6 +37,7 @@ import { relativeTime } from "@/lib/time";
 import { normalizeRoadmapStatus } from "@/lib/roadmap";
 import { requestBadgeClass } from "./styles";
 import BoardDot from "@/components/global/BoardDot";
+import RequestPreviewCard from "./RequestPreviewCard";
 
 interface RequestItemProps {
   item: RequestItemData;
@@ -49,9 +50,13 @@ interface RequestItemProps {
   disableLink?: boolean;
 }
 
+// Small capitals on a phone; roomier and as written once there's width for it.
+const rowChipClass = "lg:h-[22px] lg:rounded-[7px] lg:bg-muted/70 lg:px-2 lg:text-xs lg:normal-case lg:tracking-normal dark:lg:bg-white/[0.055]";
+
 const metaChipInnerClass = cn(
   requestBadgeClass,
   "max-w-[9.5rem] uppercase tracking-[0.06em]",
+  rowChipClass,
 );
 
 function RequestMetaChip({
@@ -77,7 +82,7 @@ function RequestBoardChip({ name, slug }: { name: string; slug: string }) {
   return (
     <RequestMetaChip title={name}>
       <BoardDot boardSlug={slug} />
-      <span className="min-w-0 truncate uppercase tracking-wide">{name}</span>
+      <span className="min-w-0 truncate uppercase tracking-wide lg:normal-case lg:tracking-normal">{name}</span>
     </RequestMetaChip>
   );
 }
@@ -130,11 +135,13 @@ export function RequestEngagementChip({
   showComments?: boolean;
 }) {
   return (
-    <span className="inline-flex shrink-0 flex-row-reverse items-center gap-1.5 tabular-nums">
+    <span className="inline-flex shrink-0 flex-row-reverse items-center gap-1.5 tabular-nums lg:gap-3">
       <span
         className={cn(
           requestBadgeClass,
           "gap-1 text-muted-foreground/70",
+          rowChipClass,
+          "lg:min-w-12 lg:gap-[5px]",
           !showComments && "hidden sm:inline-flex",
         )}
         title={`${commentCount} comments`}
@@ -147,7 +154,7 @@ export function RequestEngagementChip({
         upvotes={upvotes}
         hasVoted={hasVoted}
         className={cn(
-          "relative z-10 h-5 gap-1 px-2 text-[10px] font-medium leading-none",
+          "relative z-10 h-5 gap-1 px-2 text-[10px] font-medium leading-none lg:h-6 lg:min-w-[52px] lg:justify-center lg:gap-1 lg:rounded-[8px]! lg:px-2 lg:text-xs",
         )}
       />
     </span>
@@ -205,7 +212,7 @@ function RequestItemBase({
   const rowClassName = getSelectableRowClassName(
     isSelectingMode,
     isSelectedMode,
-    "row-highlight group/request relative flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-1.5",
+    "row-highlight group/request relative flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-1.5 lg:min-h-[42px] lg:px-10 lg:py-[5px] lg:before:inset-x-7 lg:before:inset-y-px lg:before:rounded-[10px] after:pointer-events-none after:absolute after:bottom-0 after:left-11 after:right-4 after:h-px after:bg-black/[0.07] sm:after:left-[52px] sm:after:right-6 lg:after:left-[68px] lg:after:right-7 dark:after:bg-white/[0.07]",
     "hover:before:bg-muted/50 dark:hover:before:bg-white/[0.04]",
   );
   const actionsClassName = cn(
@@ -250,16 +257,26 @@ function RequestItemBase({
           className="size-4 shrink-0 text-foreground/80"
         />
         <span className="flex min-w-0 flex-1 items-center gap-2">
-          <span
-            className={cn(
-              "min-w-0 truncate text-sm font-medium leading-5",
-              isLinkDisabled || isSnoozed
-                ? "text-muted-foreground"
-                : "text-foreground",
-            )}
-          >
-            {displayTitle}
-          </span>
+          {isLinkDisabled ? (
+            <span className="min-w-0 truncate text-sm font-medium leading-5 text-muted-foreground">
+              {displayTitle}
+            </span>
+          ) : (
+            <RequestPreviewCard item={item} authorLabel={authorLabel}>
+              {/* The row's link covers it for keyboards and readers; this one is the hover target. */}
+              <Link
+                href={href}
+                tabIndex={-1}
+                aria-hidden
+                className={cn(
+                  "relative z-10 min-w-0 truncate text-sm font-medium leading-5",
+                  isSnoozed ? "text-muted-foreground" : "text-foreground",
+                )}
+              >
+                {displayTitle}
+              </Link>
+            </RequestPreviewCard>
+          )}
           {item.isPrivate ? (
             <span title="Team only" aria-label="Team only" className="inline-flex shrink-0">
               <WorkspaceMark slug={workspaceSlug} className="size-3.5" />
@@ -269,7 +286,7 @@ function RequestItemBase({
             <LowInteractionMark
               days={lowInteractionDays}
               className={cn(
-                "relative z-10 appearance-none border-0",
+                "relative z-10 appearance-none rounded-[7px] border-0 lg:h-[22px] lg:px-2 lg:text-xs lg:normal-case lg:tracking-normal",
                 isSelectingMode && "pointer-events-none",
               )}
             />
@@ -279,7 +296,7 @@ function RequestItemBase({
           {staleDays != null ? (
             <StaleMark
               days={staleDays}
-              className="hidden h-5 rounded-lg bg-muted/70 px-1.5 text-[10px] font-medium tracking-normal text-amber-700 sm:inline-flex dark:bg-white/[0.055] dark:text-amber-400"
+              className="hidden h-5 rounded-[0.375rem] bg-muted/70 px-1.5 text-[10px] font-medium tracking-normal text-amber-700 sm:inline-flex dark:bg-white/[0.055] dark:text-amber-400"
             />
           ) : null}
           <ReportIndicator count={item.reportCount || 0} />
@@ -304,11 +321,11 @@ function RequestItemBase({
             commentCount={item.commentCount}
           />
           {item.boardName?.trim() ? (
-            <span className="hidden xl:inline-flex">
+            <span className="hidden xl:inline-flex xl:min-w-[88px] xl:justify-end">
               <RequestBoardChip name={item.boardName} slug={item.boardSlug} />
             </span>
           ) : null}
-          <span className="hidden w-12 text-right text-[10px] tabular-nums sm:inline">
+          <span className="hidden w-12 text-right text-[10px] tabular-nums sm:inline lg:w-[52px] lg:text-xs">
             {publishedLabel}
           </span>
           <div className="relative">

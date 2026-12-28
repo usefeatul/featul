@@ -47,7 +47,10 @@ export default function UserDropdown({
   initialUser,
   initialDeviceAccounts,
   collapsed = false,
+  variant = "row",
 }: {
+  /** `avatar` is only the picture, opening downwards, for the top bar. */
+  variant?: "row" | "avatar";
   className?: string;
   initialUser?: UserIdentity;
   initialDeviceAccounts?: DeviceAccount[];
@@ -298,6 +301,25 @@ export default function UserDropdown({
               asChild
               className={cn(collapsed ? "w-9" : "w-full", "cursor-pointer")}
             >
+              {variant === "avatar" ? (
+                <button
+                  suppressHydrationWarning
+                  type="button"
+                  className="flex size-8 items-center justify-center rounded-[50%] focus-visible:outline-2 focus-visible:outline-ring"
+                  aria-label={displayUser.name || "Account"}
+                >
+                  <Avatar className="size-7 rounded-[50%]">
+                    {displayUser.image ? (
+                      <AvatarImage
+                        key={displayUser.image}
+                        src={displayUser.image}
+                        alt={displayUser.name}
+                      />
+                    ) : null}
+                    <AvatarFallback>{initials}</AvatarFallback>
+                  </Avatar>
+                </button>
+              ) : (
               <button
                 suppressHydrationWarning
                 type="button"
@@ -333,10 +355,12 @@ export default function UserDropdown({
                   </>
                 ) : null}
               </button>
+              )}
             </DropdownMenuTrigger>
 
             <UserDropdownMenu
               collapsed={collapsed}
+              placement={variant === "avatar" ? "below" : undefined}
               showAccounts={showAccounts}
               accounts={accounts}
               switchingAccountUserId={switchingAccountUserId}

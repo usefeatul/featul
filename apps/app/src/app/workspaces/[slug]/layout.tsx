@@ -15,6 +15,8 @@ import {
   getWorkspaceDomainInfoBySlug,
 } from "@/lib/workspace";
 import WorkspaceHeader from "@/components/global/WorkspaceHeader";
+import WorkspaceTopBar from "@/components/global/WorkspaceTopBar";
+import { publicBoardUrlForWorkspace } from "@/config/nav";
 import {
   getServerSession,
   listServerDeviceAccounts,
@@ -30,13 +32,12 @@ import { parseSidebarPins, sidebarPinsCookieName } from "@/lib/sidebar/pins";
 export const revalidate = 30;
 
 /**
- * Desktop content panel: inset at the top and right, open at the bottom. Only
- * the top lip is ever visible, so depth comes from a lit top edge, not a drop
- * shadow.
+ * Desktop content panel: set in under the top bar and beside the sidebar, open
+ * to the right and bottom. Depth comes from a lit top edge, not a drop shadow.
  */
 const workspacePanelClass = [
   "flex h-full min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-background",
-  "lg:relative lg:mt-1.5 lg:mr-1.5 lg:h-(--workspace-frame-height) lg:rounded-t-2xl lg:border lg:border-b-0",
+  "lg:relative lg:h-(--workspace-frame-height) lg:flex-none lg:rounded-tl-[20px] lg:border-l lg:border-t",
   "lg:border-black/[0.07] lg:shadow-[0_0_0_0.5px_rgba(0,0,0,0.03),0_0_3px_rgba(0,0,0,0.05)]",
   "lg:before:pointer-events-none lg:before:absolute lg:before:inset-x-0 lg:before:top-0 lg:before:z-50 lg:before:h-6 lg:before:rounded-t-[inherit] lg:before:shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]",
   "dark:lg:border-white/[0.07] dark:lg:shadow-[0_0_0_0.5px_rgba(0,0,0,0.5),0_0_3px_rgba(0,0,0,0.35)] dark:lg:before:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]",
@@ -85,6 +86,15 @@ export default async function WorkspaceLayout({
   if (!hasAccess) {
     return <UnauthorizedWorkspace slug={slug} fallbackSlug={fallbackSlug} />;
   }
+  const initialClosedSections = (
+    cookieStore.get("featul_sidebar_closed")?.value ?? ""
+  )
+    .split(",")
+    .filter(Boolean);
+  const verifiedDomain =
+    domainInfo?.domain?.status === "verified"
+      ? ws?.customDomain || domainInfo.domain.host
+      : null;
   const { primary: p } = branding;
   const serverNow = Date.now();
   return (
@@ -94,12 +104,13 @@ export default async function WorkspaceLayout({
         maxWidth="full"
         noPadding
       >
-        <style>{`:root{--primary:${p};--ring:${p};--sidebar-primary:${p};--workspace-mobile-nav-height:calc(3.5rem + env(safe-area-inset-bottom));--workspace-frame-height:100dvh;} @media (min-width:64rem){:root{--workspace-frame-height:calc(100dvh - 0.375rem);}} html:has(.workspace-shell),body:has(.workspace-shell){overflow:hidden;overscroll-behavior:none;}`}</style>
+        <style>{`:root{--primary:${p};--ring:${p};--sidebar-primary:${p};--workspace-mobile-nav-height:calc(3.5rem + env(safe-area-inset-bottom));--workspace-frame-height:100dvh;} @media (min-width:64rem){:root{--workspace-frame-height:calc(100dvh - 2.75rem);}} html:has(.workspace-shell),body:has(.workspace-shell){overflow:hidden;overscroll-behavior:none;}`}</style>
         <BrandVarsEffect primary={p} />
         <WorkspaceEvents slug={slug} />
         <Sidebar
           initialCollapsed={initialSidebarCollapsed}
           initialPins={initialSidebarPins}
+          initialClosedSections={initialClosedSections}
           initialCounts={counts}
           initialHelp={helpSettings}
           initialTimezone={timezone}
@@ -110,7 +121,13 @@ export default async function WorkspaceLayout({
           initialUser={session?.user}
           initialDeviceAccounts={deviceAccounts}
         />
-        <main className={workspacePanelClass}>
+        <div className="flex h-full min-h-0 w-full min-w-0 flex-1 flex-col">
+          <WorkspaceTopBar
+            boardUrl={publicBoardUrlForWorkspace(slug, verifiedDomain)}
+            initialUser={session?.user}
+            initialDeviceAccounts={deviceAccounts}
+          />
+          <main className={workspacePanelClass}>
           <EditorHeaderProvider>
             <WorkspaceHeader />
             <div
@@ -120,7 +137,8 @@ export default async function WorkspaceLayout({
               {children}
             </div>
           </EditorHeaderProvider>
-        </main>
+          </main>
+        </div>
         <MobileSidebar
           initialCounts={counts}
           initialHelp={helpSettings}

@@ -25,9 +25,9 @@ function toPlain(s?: string | null): string {
 
 /** Accent rule under each column heading, matching the status icon fills. */
 const ACCENT: Record<RoadmapColumnStatus, string> = {
-  planned: "bg-[#f59e0b]",
-  progress: "bg-[#4d96e8]",
-  completed: "bg-[#15CF59]",
+  planned: "bg-[#6E6E73]",
+  progress: "bg-[#C39116]",
+  completed: "bg-[#4CAD3A]",
 }
 
 /** Plain roadmap column: heading over a coloured rule, then hairline-divided rows. */

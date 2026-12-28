@@ -49,6 +49,7 @@ export default async function RequestsPage({ params, searchParams }: Props) {
         items={data.rows}
         workspaceSlug={slug}
         initialTotalCount={data.totalCount}
+        statusTotals={data.statusTotals}
         initialOffset={(data.page - 1) * data.pageSize + data.rows.length}
         initialIsSelecting={initialIsSelecting}
         initialSelectedIds={initialSelectedIds}

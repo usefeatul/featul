@@ -132,7 +132,7 @@ export default function Stack({ cards }: { cards: StackCard[] }) {
               </button>
 
               <div
-                className="relative h-full rounded-2xl border-[1.5px]"
+                className="relative h-full rounded-[16px] border-[1.5px]"
                 style={{
                   backgroundColor: tone.panel,
                   borderColor: tone.line,

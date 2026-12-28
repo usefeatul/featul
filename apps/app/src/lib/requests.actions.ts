@@ -33,6 +33,7 @@ export async function loadMoreRequests(input: z.infer<typeof batchInput>) {
         status: params.get("status") ?? undefined,
         board: params.get("board") ?? undefined,
         tag: params.get("tag") ?? undefined,
+        author: params.get("author") ?? undefined,
         order: params.get("order") ?? undefined,
         search: params.get("search") ?? undefined,
       },
@@ -48,6 +49,7 @@ export async function loadMoreRequests(input: z.infer<typeof batchInput>) {
       order: "newest",
       limit: REQUEST_BATCH_SIZE,
       offset,
+      groupByStatus: true,
     }),
     getWorkspacePostsCount(slug, {
       statuses: [...DEFAULT_REQUEST_STATUSES],

@@ -11,6 +11,7 @@ import { BackButton } from "@/components/global/BackButton";
 import { SECTIONS, WORKSPACE_TITLES, getSectionMeta } from "@/config/sections";
 import HeaderActions from "@/components/requests/HeaderActions";
 import FilterDynamicIsland from "@/components/requests/FilterDynamicIsland";
+import FilterBar from "@/components/requests/FilterBar";
 import RoadmapHeaderActions from "@/components/roadmap/RoadmapHeaderActions";
 
 import {
@@ -231,8 +232,32 @@ export default function WorkspaceHeader({
     const editorSection = showHelpEditActions
       ? { label: "Help Center", href: `/workspaces/${workspaceSlug}/help` }
       : { label: "Changelog", href: `/workspaces/${workspaceSlug}/changelog` };
+    if (isRequestList) {
+      // Desktop names the page in the top bar, so this row is the filters alone.
+      return (
+        <header className="relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-7 lg:pt-5 lg:pb-3.5">
+          <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3 lg:min-h-[34px] lg:justify-start">
+            <h1 className="min-w-0 shrink-0 truncate text-sm font-medium lg:hidden">{title}</h1>
+            <span className="contents lg:hidden">
+              <FilterDynamicIsland />
+            </span>
+            <HeaderActions />
+          </div>
+          <FilterBar className="mt-3.5 hidden lg:flex" />
+        </header>
+      );
+    }
+    // With the title in the top bar, desktop only needs this row if it holds a control.
+    const hasDesktopControls =
+      Boolean(pageActions) || isHelpAnalytics || (embeddedInEditor && showEditorActions);
+
     return (
-      <header className="relative z-40 shrink-0 bg-background px-4 sm:px-6">
+      <header
+        className={cn(
+          "relative z-40 shrink-0 bg-background px-4 sm:px-6",
+          !hasDesktopControls && "lg:hidden",
+        )}
+      >
         <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3">
           {isHelpAnalytics ? (
             <BackButton
@@ -247,7 +272,13 @@ export default function WorkspaceHeader({
               className="-ml-2"
             />
           ) : (
-            <h1 className="min-w-0 shrink-0 truncate text-sm font-medium">
+            <h1
+              className={cn(
+                "min-w-0 shrink-0 truncate text-sm font-medium",
+                !showRoadmapActions && "lg:invisible",
+                showRoadmapActions && "lg:hidden",
+              )}
+            >
               {title}
             </h1>
           )}
@@ -262,8 +293,13 @@ export default function WorkspaceHeader({
 
   return (
     <header className="relative z-40 shrink-0 bg-background">
-      <div className="flex min-h-12 items-center gap-2 px-4 text-sm sm:px-6">
-        <span className="truncate font-medium">{title}</span>
+      <div
+        className={cn(
+          "flex min-h-12 items-center gap-2 px-4 text-sm sm:px-6",
+          (showPageHeading || !pageActions) && "lg:hidden",
+        )}
+      >
+        <span className="truncate font-medium lg:invisible">{title}</span>
         {!showPageHeading ? <div className="ml-auto">{pageActions}</div> : null}
       </div>
       <div

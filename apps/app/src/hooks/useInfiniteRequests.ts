@@ -23,6 +23,8 @@ export function useInfiniteRequests({
   const searchParams = useSearchParams();
   const query = queryOverride ?? searchParams.toString();
   const [listItems, setListItems] = useState(items);
+  // The server page `listItems` grew from; it trails `items` by a render after a refresh.
+  const [source, setSource] = useState(items);
   const [hasMore, setHasMore] = useState(initialOffset < initialTotalCount);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -37,6 +39,7 @@ export function useInfiniteRequests({
     offsetRef.current = initialOffset;
     loadingRef.current = false;
     setListItems(items);
+    setSource(items);
     setHasMore(initialOffset < initialTotalCount);
     setIsLoading(false);
     setError(false);
@@ -95,5 +98,5 @@ export function useInfiniteRequests({
     return () => observer.disconnect();
   }, [hasMore, isLoading, error, loadMore]);
 
-  return { listItems, setListItems, sentinelRef, hasMore, isLoading, error, loadMore };
+  return { listItems, setListItems, source, sentinelRef, hasMore, isLoading, error, loadMore };
 }

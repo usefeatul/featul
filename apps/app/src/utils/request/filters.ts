@@ -2,13 +2,14 @@ import { parseSortOrder, type SortOrder } from "@/types/sort";
 import { parseArrayParam } from "@/utils/request";
 import { getSingleSearchParam, type SearchParamValue } from "@/utils/search/params";
 
-type RequestFilterKey = "status" | "board" | "tag" | "order" | "search";
+type RequestFilterKey = "status" | "board" | "tag" | "author" | "order" | "search";
 type SearchParamsLike = { get: (key: RequestFilterKey) => string | null };
 
 export type RequestFilterQueryShape = {
   status?: SearchParamValue;
   board?: SearchParamValue;
   tag?: SearchParamValue;
+  author?: SearchParamValue;
   order?: SearchParamValue;
   search?: SearchParamValue;
 };
@@ -17,6 +18,8 @@ export type ParsedRequestFilters = {
   status: string[];
   board: string[];
   tag: string[];
+  /** Team member user ids. */
+  author: string[];
   order: SortOrder;
   search: string;
 };
@@ -29,6 +32,7 @@ function parseRequestFilters(params: SearchParamsLike): ParsedRequestFilters {
     ),
     board: parseArrayParam(params.get("board")),
     tag: parseArrayParam(params.get("tag")),
+    author: parseArrayParam(params.get("author")),
     order: parseSortOrder(params.get("order")),
     search: params.get("search") || "",
   };

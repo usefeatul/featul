@@ -6,6 +6,7 @@ import { getSlugFromPath, requestsBase } from "@/config/nav";
 import { buildRequestsUrl } from "@/utils/request";
 import { useFilterBarVisibility } from "@/hooks/useFilterBarVisibility";
 import { useRequestFilterLabels } from "@/hooks/useRequestFilterLabels";
+import { useTeamMembers } from "@/hooks/useTeamMembers";
 import { parseRequestFiltersFromSearchParams } from "@/utils/request/filters";
 import {
   buildRoadmapUrl,
@@ -20,31 +21,33 @@ export type ActiveFilterItem = {
   onRemove: () => void;
 };
 
-function countOtherFilters({
-  statusCount,
-  boardCount,
-  tagCount,
-  hasSort,
-  hasSearch,
-  exclude,
-}: {
-  statusCount: number;
-  boardCount: number;
-  tagCount: number;
-  hasSort: boolean;
-  hasSearch: boolean;
-  exclude: "status" | "board" | "tag" | "sort" | "search";
-}) {
-  return (
-    (exclude === "status" ? 0 : statusCount) +
-    (exclude === "board" ? 0 : boardCount) +
-    (exclude === "tag" ? 0 : tagCount) +
-    (exclude === "sort" ? 0 : hasSort ? 1 : 0) +
-    (exclude === "search" ? 0 : hasSearch ? 1 : 0)
-  );
-}
+export type ActiveFilterKind =
+  | "search"
+  | "status"
+  | "board"
+  | "tag"
+  | "author"
+  | "sort";
 
-/** Chip list for active request/roadmap filters. Remove updates the URL without scrolling. */
+/** One kind of filter with everything picked for it, e.g. "Boards is any of Features, Bugs". */
+export type ActiveFilterGroup = {
+  key: ActiveFilterKind;
+  field: string;
+  operator: string;
+  values: string[];
+  onRemove: () => void;
+};
+
+type ListKey = "status" | "board" | "tag" | "author";
+
+const LIST_FIELDS: Record<ListKey, string> = {
+  status: "Status",
+  board: "Boards",
+  tag: "Tags",
+  author: "Author",
+};
+
+/** Active request/roadmap filters, per value and per kind. Remove updates the URL without scrolling. */
 export function useActivePageFilters() {
   const pathname = usePathname() || "/";
   const sp = useSearchParams();
@@ -65,17 +68,24 @@ export function useActivePageFilters() {
     [sp],
   );
 
-  const status = React.useMemo(() => isRoadmapPage ? [] : requestFilters.status, [isRoadmapPage, requestFilters.status]);
-  const boards = isRoadmapPage ? roadmapFilters.board : requestFilters.board;
-  const tags = isRoadmapPage ? roadmapFilters.tag : requestFilters.tag;
+  const lists = React.useMemo(
+    (): Record<ListKey, string[]> => ({
+      status: isRoadmapPage ? [] : requestFilters.status,
+      board: isRoadmapPage ? roadmapFilters.board : requestFilters.board,
+      tag: isRoadmapPage ? roadmapFilters.tag : requestFilters.tag,
+      author: isRoadmapPage ? [] : requestFilters.author,
+    }),
+    [isRoadmapPage, requestFilters, roadmapFilters],
+  );
   const order = isRoadmapPage ? roadmapFilters.order : requestFilters.order;
   const search = isRoadmapPage ? roadmapFilters.search : requestFilters.search;
   const hasSort = order !== "newest";
 
   const count =
-    status.length +
-    boards.length +
-    tags.length +
+    lists.status.length +
+    lists.board.length +
+    lists.tag.length +
+    lists.author.length +
     (hasSort ? 1 : 0) +
     (search ? 1 : 0);
   const hasAnyFilters = count > 0;
@@ -88,6 +98,7 @@ export function useActivePageFilters() {
   });
 
   const { boardsBySlug, tagsBySlug } = useRequestFilterLabels(slug);
+  const { members } = useTeamMembers(slug, lists.author.length > 0);
 
   const pushFilterUrl = React.useCallback(
     (
@@ -95,6 +106,7 @@ export function useActivePageFilters() {
         status: string[];
         board: string[];
         tag: string[];
+        author: string[];
         order: string;
         search: string;
       }>,
@@ -107,127 +119,93 @@ export function useActivePageFilters() {
     [isRoadmapPage, router, slug, sp],
   );
 
-  const removeListValue = React.useCallback(
-    (
-      key: "status" | "board" | "tag",
-      current: string[],
-      value: string,
-    ) => {
-      const next = current.filter((item) => item !== value);
-      const others = countOtherFilters({
-        statusCount: status.length,
-        boardCount: boards.length,
-        tagCount: tags.length,
-        hasSort,
-        hasSearch: Boolean(search),
-        exclude: key,
-      });
-
-      if (next.length === 0 && others === 0) {
+  /** Applies `overrides`, or leaves the filtered view once `removed` was all there was. */
+  const remove = React.useCallback(
+    (removed: number, overrides: Parameters<typeof pushFilterUrl>[0]) => {
+      if (removed >= count) {
         handleClearAll();
         return;
       }
-
-      pushFilterUrl({ [key]: next });
+      pushFilterUrl(overrides);
     },
-    [
-      boards.length,
-      handleClearAll,
-      hasSort,
-      pushFilterUrl,
-      search,
-      status.length,
-      tags.length,
-    ],
+    [count, handleClearAll, pushFilterUrl],
   );
+
+  const labelFor = React.useCallback(
+    (key: ListKey, value: string) => {
+      if (key === "status") return getRequestStatusLabel(value);
+      if (key === "board") return boardsBySlug[value] || value;
+      if (key === "tag") return tagsBySlug[value] || value;
+      return members.find((member) => member.userId === value)?.name || "Member";
+    },
+    [boardsBySlug, members, tagsBySlug],
+  );
+
+  const sortLabel =
+    SORT_OPTIONS.find((option) => option.value === order)?.label || order;
 
   const items = React.useMemo((): ActiveFilterItem[] => {
     const list: ActiveFilterItem[] = [];
-
     if (search) {
       list.push({
         key: "search",
         label: search,
-        onRemove: () => {
-          const others = countOtherFilters({
-            statusCount: status.length,
-            boardCount: boards.length,
-            tagCount: tags.length,
-            hasSort,
-            hasSearch: false,
-            exclude: "search",
-          });
-          if (others === 0) {
-            handleClearAll();
-            return;
-          }
-          pushFilterUrl({ search: "" });
-        },
+        onRemove: () => remove(1, { search: "" }),
       });
     }
-
-    for (const value of status) {
-      list.push({
-        key: `status-${value}`,
-        label: getRequestStatusLabel(value),
-        onRemove: () => removeListValue("status", status, value),
-      });
+    for (const key of ["status", "board", "tag", "author"] as const) {
+      for (const value of lists[key]) {
+        list.push({
+          key: `${key}-${value}`,
+          label: labelFor(key, value),
+          onRemove: () =>
+            remove(1, { [key]: lists[key].filter((item) => item !== value) }),
+        });
+      }
     }
-
-    for (const value of boards) {
-      list.push({
-        key: `board-${value}`,
-        label: boardsBySlug[value] || value,
-        onRemove: () => removeListValue("board", boards, value),
-      });
-    }
-
-    for (const value of tags) {
-      list.push({
-        key: `tag-${value}`,
-        label: tagsBySlug[value] || value,
-        onRemove: () => removeListValue("tag", tags, value),
-      });
-    }
-
     if (hasSort) {
       list.push({
         key: `order-${order}`,
-        label:
-          SORT_OPTIONS.find((option) => option.value === order)?.label ||
-          order,
-        onRemove: () => {
-          const others = countOtherFilters({
-            statusCount: status.length,
-            boardCount: boards.length,
-            tagCount: tags.length,
-            hasSort: false,
-            hasSearch: Boolean(search),
-            exclude: "sort",
-          });
-          if (others === 0) {
-            handleClearAll();
-            return;
-          }
-          pushFilterUrl({ order: "newest" });
-        },
+        label: sortLabel,
+        onRemove: () => remove(1, { order: "newest" }),
       });
     }
-
     return list;
-  }, [
-    boards,
-    boardsBySlug,
-    handleClearAll,
-    hasSort,
-    order,
-    pushFilterUrl,
-    removeListValue,
-    search,
-    status,
-    tags,
-    tagsBySlug,
-  ]);
+  }, [hasSort, labelFor, lists, order, remove, search, sortLabel]);
+
+  const groups = React.useMemo((): ActiveFilterGroup[] => {
+    const list: ActiveFilterGroup[] = [];
+    if (search) {
+      list.push({
+        key: "search",
+        field: "Search",
+        operator: "contains",
+        values: [search],
+        onRemove: () => remove(1, { search: "" }),
+      });
+    }
+    for (const key of ["status", "board", "tag", "author"] as const) {
+      const values = lists[key];
+      if (values.length === 0) continue;
+      list.push({
+        key,
+        field: LIST_FIELDS[key],
+        operator: values.length > 1 ? "is any of" : "is",
+        values: values.map((value) => labelFor(key, value)),
+        onRemove: () => remove(values.length, { [key]: [] }),
+      });
+    }
+    if (hasSort) {
+      list.push({
+        key: "sort",
+        field: "Sort",
+        operator: "by",
+        values: [sortLabel],
+        onRemove: () => remove(1, { order: "newest" }),
+      });
+    }
+    return list;
+  }, [hasSort, labelFor, lists, remove, search, sortLabel]);
 
   const preview = items
     .slice(0, 2)
@@ -238,6 +216,7 @@ export function useActivePageFilters() {
     isVisible,
     count,
     items,
+    groups,
     preview,
     handleClearAll,
   };

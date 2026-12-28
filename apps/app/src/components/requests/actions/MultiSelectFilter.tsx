@@ -21,7 +21,7 @@ import {
 import { filterToolbarButtonClass } from "@/utils/filter/toolbar";
 import { parseRequestFiltersFromSearchParams } from "@/utils/request/filters";
 
-type MultiSelectFilterKey = "status" | "board" | "tag";
+type MultiSelectFilterKey = "status" | "board" | "tag" | "author";
 
 type RequestFilterItem = {
   id: string;
@@ -86,6 +86,7 @@ export function useRequestMultiSelectFilter({
         status: string[];
         board: string[];
         tag: string[];
+        author: string[];
       }>);
 
       if (onQueryChange) {
@@ -126,6 +127,8 @@ type RequestMultiSelectFilterListProps = {
   onSelectAll: () => void;
   isLoading?: boolean;
   emptyLabel?: string;
+  /** For a narrowed list, where "all" would not mean the rows on screen. */
+  hideSelectAll?: boolean;
 };
 
 export function RequestMultiSelectFilterList({
@@ -136,6 +139,7 @@ export function RequestMultiSelectFilterList({
   onSelectAll,
   isLoading = false,
   emptyLabel,
+  hideSelectAll = false,
 }: RequestMultiSelectFilterListProps) {
   if (isLoading) {
     return <div className="p-3 text-sm text-accent">Loading...</div>;
@@ -164,14 +168,16 @@ export function RequestMultiSelectFilterList({
           ) : null}
         </PopoverListItem>
       ))}
-      <PopoverListItem
-        onClick={onSelectAll}
-        role="menuitemcheckbox"
-        aria-checked={isAllSelected}
-      >
-        <span className="text-sm">Select all</span>
-        {isAllSelected ? <span className="ml-auto text-xs">✓</span> : null}
-      </PopoverListItem>
+      {hideSelectAll ? null : (
+        <PopoverListItem
+          onClick={onSelectAll}
+          role="menuitemcheckbox"
+          aria-checked={isAllSelected}
+        >
+          <span className="text-sm">Select all</span>
+          {isAllSelected ? <span className="ml-auto text-xs">✓</span> : null}
+        </PopoverListItem>
+      )}
     </PopoverList>
   );
 }

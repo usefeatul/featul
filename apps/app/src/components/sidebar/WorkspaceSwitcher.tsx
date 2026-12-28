@@ -14,15 +14,11 @@ import Image from "next/image";
 import { getSlugFromPath } from "../../config/nav";
 import {
   PlusIcon as MenuAddIcon,
-  WorkspaceSwitcherIcon,
+  ChevronDownIcon,
   FeatulLogoIcon,
 } from "@/components/global/icons";
 import type { Ws } from "../../hooks/useWorkspaceSwitcher";
-import { SidebarBadge } from "./badge";
-
-import { sidebarLeadSlotClassName, sidebarRowClassName } from "./styles";
 import { getPlanColorClassName, getPlanLabel } from "@/lib/plan";
-import { raisedSurfaceClass } from "@featul/ui/lib/overlay";
 
 const SIDEBAR_HOVER_ITEM_CLASS =
   "hover:bg-muted dark:hover:bg-white/5 focus:bg-muted dark:focus:bg-black/40 data-[highlighted]:bg-muted dark:data-[highlighted]:bg-black/40";
@@ -73,10 +69,8 @@ export default function WorkspaceSwitcher({
           <button
             type="button"
             className={cn(
-              sidebarRowClassName,
-              "cursor-pointer text-left transition-colors hover:bg-muted dark:hover:bg-white/5",
-              collapsed &&
-                "mx-auto size-9 w-9 flex-none justify-center gap-0 px-0 py-0",
+              "control-radius flex w-fit min-w-0 max-w-full cursor-pointer items-center gap-2 rounded-[9px]! px-2.5 py-1 text-left transition-colors hover:bg-black/[0.05] focus-visible:outline-2 focus-visible:outline-ring dark:hover:bg-white/[0.06]",
+              collapsed && "mx-auto size-9 justify-center gap-0 p-0",
             )}
             aria-label={
               collapsed ? `Switch workspace: ${currentName}` : undefined
@@ -85,8 +79,7 @@ export default function WorkspaceSwitcher({
           >
             <span
               className={cn(
-                sidebarLeadSlotClassName,
-                "overflow-hidden rounded-lg",
+                "flex size-[22px] shrink-0 items-center justify-center overflow-hidden rounded-[0.375rem]",
                 collapsed && "size-6",
               )}
             >
@@ -98,43 +91,31 @@ export default function WorkspaceSwitcher({
                   width={24}
                   height={24}
                   sizes="24px"
-                  className="size-6 object-contain"
+                  className="size-full object-contain"
                   priority
                   unoptimized={currentLogo.startsWith("data:")}
                 />
               ) : (
-                <FeatulLogoIcon className="size-6 text-primary" />
+                <FeatulLogoIcon className="size-full text-primary" />
               )}
             </span>
             {!collapsed ? (
-              <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
-                <span className="truncate text-sm font-medium leading-none text-foreground">
+              <>
+                <span className="truncate text-sm font-medium text-foreground">
                   {currentName}
                 </span>
-              </div>
-            ) : null}
-            {!collapsed ? (
-              <span className="ml-auto flex shrink-0 items-center gap-1">
-                <span
-                  className={cn(
-                    raisedSurfaceClass,
-                    "rounded-md px-1.5 py-[3px] text-[11px] font-medium leading-none",
-                    getPlanColorClassName(currentPlan),
-                  )}
-                >
-                  {getPlanLabel(currentPlan, true)}
-                </span>
-                <SidebarBadge>
-                  <WorkspaceSwitcherIcon className="size-3 text-neutral-600 dark:text-neutral-300" />
-                </SidebarBadge>
-              </span>
+                <ChevronDownIcon
+                  aria-hidden
+                  className="size-3.5 shrink-0 text-foreground"
+                />
+              </>
             ) : null}
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           className="w-46 max-w-[95vw]"
           side={collapsed ? "right" : "bottom"}
-          align={collapsed ? "start" : "center"}
+          align="start"
           sideOffset={collapsed ? 12 : 8}
           withBackdrop
         >
@@ -150,6 +131,7 @@ export default function WorkspaceSwitcher({
                       ? currentLogo
                       : (w.logo ?? null);
                     const name = isCurrent ? currentName : w.name;
+                    const plan = (isCurrent ? currentPlan : w.plan) || "free";
                     return (
                       <DropdownMenuItem
                         key={w.slug}
@@ -184,10 +166,10 @@ export default function WorkspaceSwitcher({
                           <span
                             className={cn(
                               "text-xs",
-                              getPlanColorClassName(w.plan || "free"),
+                              getPlanColorClassName(plan),
                             )}
                           >
-                            {getPlanLabel(w.plan || "free")}
+                            {getPlanLabel(plan)}
                           </span>
                         </div>
                       </DropdownMenuItem>

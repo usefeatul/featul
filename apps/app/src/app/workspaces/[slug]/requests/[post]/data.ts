@@ -261,6 +261,7 @@ async function loadNavigation({
     status: statusRaw,
     board: boardRaw,
     tag: tagRaw,
+    author: authorIds,
     order,
     search,
   } = parseRequestFiltersFromRecord(sp);
@@ -269,6 +270,7 @@ async function loadNavigation({
     statuses: statusRaw.map(normalizeStatus),
     boardSlugs: normalizeSlugList(boardRaw),
     tagSlugs: normalizeSlugList(tagRaw),
+    authorIds,
     order,
     search,
   });

@@ -1,5 +1,5 @@
 import { getServerSession } from "@featul/auth/session"
-import { getWorkspaceBySlug, getWorkspacePosts, getWorkspacePostsCount, normalizeStatus } from "@/lib/workspace"
+import { getWorkspaceBySlug, getWorkspacePosts, getWorkspacePostStatusTotals, normalizeStatus } from "@/lib/workspace"
 import { toRequestItemData } from "@/lib/request/item"
 import {
   normalizeSlugList,
@@ -15,6 +15,7 @@ export type RequestsSearchParams = {
   status?: string | string[]
   board?: string | string[]
   tag?: string | string[]
+  author?: string | string[]
   order?: string
   search?: string
   page?: string | string[]
@@ -24,6 +25,7 @@ export type RequestsPageData = {
   slug: string
   rows: RequestItemData[]
   totalCount: number
+  statusTotals: Record<string, number>
   page: number
   pageSize: number
   statusFilter: string[]
@@ -61,7 +63,7 @@ export async function loadRequestsPageData({
   const isOwner = userId === ws.ownerId
 
   // Parse filter parameters
-  const { status: statusRaw, board: boardRaw, tag: tagRaw, order, search } =
+  const { status: statusRaw, board: boardRaw, tag: tagRaw, author: authorIds, order, search } =
     parseRequestFiltersFromRecord(sp)
 
   // Pagination
@@ -80,7 +82,7 @@ export async function loadRequestsPageData({
   const tagSlugs = normalizeSlugList(tagRaw)
 
   // Fetch data
-  const [rows, totalCount] = await Promise.all([
+  const [rows, statusTotals] = await Promise.all([
     getWorkspacePosts(slug, {
       statuses: statusFilter,
       boardSlugs,
@@ -90,19 +92,24 @@ export async function loadRequestsPageData({
       limit: pageSize,
       offset,
       includeReportCounts: isOwner,
+      authorIds,
+      groupByStatus: true,
     }),
-    getWorkspacePostsCount(slug, {
+    getWorkspacePostStatusTotals(slug, {
       statuses: statusFilter,
       boardSlugs,
       tagSlugs,
       search,
+      authorIds,
     }),
   ])
+  const totalCount = Object.values(statusTotals).reduce((sum, count) => sum + count, 0)
 
   return {
     slug,
     rows: rows.map(toRequestItemData),
     totalCount,
+    statusTotals,
     page,
     pageSize,
     statusFilter,

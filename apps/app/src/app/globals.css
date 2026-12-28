@@ -14,6 +14,18 @@
   --control-radius: 0.875rem;
 }
 
+/* The app is set in Geist. The shared stylesheet's Inter Tight stays with the website.
+   Declared twice: `:root` for plain `var()` readers, the theme for the `font-*` utilities. */
+:root {
+  --font-sans: var(--font-geist-sans, "Geist"), var(--font-geist-mono, "Geist Mono"), "Helvetica Neue", Arial, Helvetica, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+  --font-heading: var(--font-geist-sans, "Geist"), "Helvetica Neue", Arial, Helvetica, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans, "Geist"), var(--font-geist-mono, "Geist Mono"), "Helvetica Neue", Arial, Helvetica, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+  --font-heading: var(--font-geist-sans, "Geist"), "Helvetica Neue", Arial, Helvetica, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+
 @theme inline {
   --radius-xs: var(--control-radius);
   --radius-sm: var(--control-radius);
@@ -181,4 +193,10 @@ body .drag-handle::after {
 /* Shared scroll areas render their own scrollbar in addition to the viewport. */
 [data-slot="scroll-area-scrollbar"] {
   display: none;
+}
+
+/* The dashboard shell is a shade darker than the app's sidebar, so the content panel stands out. */
+:root:not(.dark) .workspace-shell {
+  --sidebar: #e9e9e9;
+  --sidebar-accent: #dedede;
 }

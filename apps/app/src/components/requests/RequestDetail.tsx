@@ -10,6 +10,7 @@ import Navigator, { type RequestNavigatorPage } from "./navigator";
 import { useRequestPanel } from "@/hooks/useRequestPanel";
 import { useRequestNavigation } from "@/hooks/useRequestNavigation";
 import { buildRequestsUrl } from "@/utils/request";
+import { useBreadcrumbPage } from "@/lib/breadcrumb/store";
 import { VoteRow } from "./voters";
 import Discussion from "./discussion";
 import { RequestControls, RequestMeta } from "./properties";
@@ -59,6 +60,7 @@ export default function RequestDetail({
     navigation,
   );
   const backHref = buildRequestsUrl(workspaceSlug, searchParams, {});
+  useBreadcrumbPage(post.title, post.roadmapStatus);
   const [listOpen, toggleList] = useRequestPanel(initialPanelOpen);
   usePanelShortcut(() => toggleList(!listOpen));
   useEffect(() => {

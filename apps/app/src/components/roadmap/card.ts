@@ -6,22 +6,22 @@ export type RoadmapStatusTone = {
 
 const ROADMAP_STATUS_TONES: Record<RoadmapStatus, RoadmapStatusTone> = {
   pending: {
-    color: "#8A8A8A",
+    color: "#8C8A36",
   },
   review: {
-    color: "#a855f7",
+    color: "#4A86F0",
   },
   planned: {
-    color: "#f59e0b",
+    color: "#6E6E73",
   },
   progress: {
-    color: "#4d96e8",
+    color: "#C39116",
   },
   completed: {
-    color: "#15CF59",
+    color: "#4CAD3A",
   },
   closed: {
-    color: "#FA3434",
+    color: "#CF5450",
   },
 };
 

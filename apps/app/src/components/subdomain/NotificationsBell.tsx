@@ -27,6 +27,7 @@ import {
 type NotificationsBellProps = {
   linkMode?: NotificationLinkMode;
   side?: "top" | "bottom" | "left" | "right";
+  sideOffset?: number;
   align?: "start" | "center" | "end";
   className?: string;
   variant?: "nav" | "card" | "ghost" | "plain";
@@ -36,6 +37,7 @@ type NotificationsBellProps = {
 export default function NotificationsBell({
   linkMode = "public",
   side = "top",
+  sideOffset,
   align = "end",
   className,
   variant = "nav",
@@ -176,7 +178,7 @@ export default function NotificationsBell({
         unstyled
         side={side}
         align={align}
-        sideOffset={linkMode === "workspace" ? 24 : 8}
+        sideOffset={sideOffset ?? (linkMode === "workspace" ? 24 : 8)}
         className="w-auto border-0 bg-transparent p-0 shadow-none"
       >
         <NotificationsPanel

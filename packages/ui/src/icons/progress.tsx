@@ -6,14 +6,12 @@ interface InProgressIconProps {
   color?: string
 }
 
-export const ProgressIcon: React.FC<InProgressIconProps> = ({ className = '', size = 18, color = '#4d96e8' }) => {
+export const ProgressIcon: React.FC<InProgressIconProps> = ({ className = '', size = 18, color = '#C39116' }) => {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="-0.5 -0.5 16 16" className={className} opacity={0.8} style={{ color }}>
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" className={className} style={{ color }}>
       <title>progress</title>
-      <path d="M0.9375 7.5a6.5625 6.5625 0 1 0 13.125 0 6.5625 6.5625 0 1 0 -13.125 0" fill="currentColor" fillOpacity={1} />
-      <path d="m8.69375 7.5 -5.36875 0" stroke="currentColor" strokeWidth="1" strokeMiterlimit="10" />
-      <path d="M8.69375 4.518750000000001 11.675 7.5l-2.9812499999999997 2.9812499999999997" stroke="currentColor" strokeWidth="1" strokeMiterlimit="10" />
-      <path d="M5.7125 4.518750000000001 8.69375 7.5l-2.9812499999999997 2.9812499999999997" stroke="currentColor" strokeWidth="1" strokeMiterlimit="10" />
+      <rect x="2.5" y="2.5" width="19" height="19" rx="8" fill="none" stroke="currentColor" strokeWidth="2.2" />
+      <path d="M6.5 12.5h11c0 3.2-2.3 5-5.5 5s-5.5-1.8-5.5-5Z" fill="currentColor" />
     </svg>
   )
 }

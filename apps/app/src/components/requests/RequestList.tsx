@@ -1,10 +1,15 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { LoaderIcon } from "@/components/global/icons";
 import { Button } from "@featul/ui/components/button";
 import { useInfiniteRequests } from "@/hooks/useInfiniteRequests";
+import { useSession } from "@featul/auth/client";
 import RequestItem from "./RequestItem";
+import RequestGroupHeader from "./RequestGroupHeader";
+import { CreatePostModal } from "@/components/post/CreatePostModal";
+import { REQUEST_GROUP_ORDER, type RequestGroupStatus } from "@/lib/request/statuses";
+import { normalizeRoadmapStatus } from "@/lib/roadmap";
 import type { RequestItemData } from "@/types/request";
 import EmptyRequests from "./EmptyRequests";
 import { BulkStatusPicker } from "@/components/selection/BulkStatusPicker";
@@ -23,6 +28,36 @@ interface RequestListProps {
   variant?: "workspace" | "requests";
   initialIsSelecting?: boolean;
   initialSelectedIds?: string[];
+  /** Matching posts per status, including those not loaded yet. */
+  statusTotals?: Record<string, number>;
+}
+
+const groupOf = (item: RequestItemData) =>
+  normalizeRoadmapStatus(item.roadmapStatus) as RequestGroupStatus;
+
+/** Server totals, moved along by what has since changed status or been deleted here. */
+function useGroupCounts(
+  totals: Record<string, number>,
+  source: RequestItemData[],
+  listItems: RequestItemData[],
+) {
+  const seen = useRef({ source, statuses: new Map<string, RequestGroupStatus>() });
+  return useMemo(() => {
+    if (seen.current.source !== source) {
+      seen.current = { source, statuses: new Map() };
+    }
+    const { statuses } = seen.current;
+    const counts: Record<string, number> = { ...totals };
+    for (const item of listItems) {
+      if (!statuses.has(item.id)) statuses.set(item.id, groupOf(item));
+      const status = groupOf(item);
+      counts[status] = (counts[status] ?? 0) + 1;
+    }
+    for (const status of statuses.values()) {
+      counts[status] = (counts[status] ?? 0) - 1;
+    }
+    return counts;
+  }, [totals, source, listItems]);
 }
 
 function RequestListBase(props: RequestListProps) {
@@ -35,8 +70,9 @@ function RequestListBase(props: RequestListProps) {
     variant = "requests",
     initialIsSelecting,
     initialSelectedIds,
+    statusTotals = {},
   } = props;
-  const { listItems, setListItems, sentinelRef, hasMore, isLoading, error, loadMore } = useInfiniteRequests({
+  const { listItems, setListItems, source, sentinelRef, hasMore, isLoading, error, loadMore } = useInfiniteRequests({
     items,
     workspaceSlug,
     initialOffset,
@@ -45,8 +81,18 @@ function RequestListBase(props: RequestListProps) {
   });
   const [confirmOpen, setConfirmOpen] = useState(false);
   const listKey = workspaceSlug;
-  const itemIds = useMemo(() => listItems.map((item) => item.id), [listItems]);
-
+  const counts = useGroupCounts(statusTotals, source, listItems);
+  // Sorting is stable, so each group keeps the order the server sent.
+  const orderedItems = useMemo(
+    () =>
+      [...listItems].sort(
+        (a, b) => REQUEST_GROUP_ORDER.indexOf(groupOf(a)) - REQUEST_GROUP_ORDER.indexOf(groupOf(b)),
+      ),
+    [listItems],
+  );
+  const itemIds = useMemo(() => orderedItems.map((item) => item.id), [orderedItems]);
+  const { data: session } = useSession();
+  const [newPostStatus, setNewPostStatus] = useState<RequestGroupStatus | null>(null);
 
   const { isPending, isRefetching, handleBulkDelete } = useBulkDeleteRequests({
     workspaceSlug,
@@ -116,17 +162,33 @@ function RequestListBase(props: RequestListProps) {
         className="m-0 min-w-0 list-none p-0"
         {...dragSelection}
       >
-        {listItems.map((item, index) => (
-          <RequestItem
-            key={item.id}
-            item={item}
-            selectionIndex={index}
-            workspaceSlug={workspaceSlug}
-            linkBase={linkBase}
-            disableLink={selection.isSelectingForRender}
-            {...selection.getItemSelectionProps(item.id, index)}
-          />
-        ))}
+        {orderedItems.map((item, index) => {
+          const status = groupOf(item);
+          const previous = orderedItems[index - 1];
+          return (
+            <React.Fragment key={item.id}>
+              {!previous || groupOf(previous) !== status ? (
+                <RequestGroupHeader
+                  status={status}
+                  count={counts[status] ?? 0}
+                  onAdd={
+                    session?.user && !selection.isSelectingForRender
+                      ? () => setNewPostStatus(status)
+                      : undefined
+                  }
+                />
+              ) : null}
+              <RequestItem
+                item={item}
+                selectionIndex={index}
+                workspaceSlug={workspaceSlug}
+                linkBase={linkBase}
+                disableLink={selection.isSelectingForRender}
+                {...selection.getItemSelectionProps(item.id, index)}
+              />
+            </React.Fragment>
+          );
+        })}
       </ul>
       <div
         ref={sentinelRef}
@@ -145,6 +207,17 @@ function RequestListBase(props: RequestListProps) {
           </span>
         ) : null}
       </div>
+      {newPostStatus ? (
+        <CreatePostModal
+          open
+          onOpenChange={(open) => {
+            if (!open) setNewPostStatus(null);
+          }}
+          workspaceSlug={workspaceSlug}
+          user={session?.user}
+          initialStatus={newPostStatus}
+        />
+      ) : null}
     </SelectableListShell>
   );
 }
