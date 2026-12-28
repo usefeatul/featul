@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
 import StatusBadge from "@/components/tools/global/badge"
+import ToolGuide from "@/components/tools/global/guide"
 
 export default function FeatureUsageFrequency() {
   const [activeUsers, setActiveUsers] = useState<number>(800)
@@ -111,19 +112,21 @@ export default function FeatureUsageFrequency() {
         <BackLink />
       </div>
 
-      <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-        <h3>Interpreting frequency</h3>
-        <p>
-          Frequency complements adoption by showing depth of use. Averages near or above three uses per user in a month
-          indicate repeated value. Investigate distribution (how many users are heavy vs. light) for fuller insight.
-        </p>
-        <h4>Ways to improve</h4>
-        <ul>
-          <li>Reduce effort and clicks for repeat workflows.</li>
-          <li>Make high‑value actions easy to rediscover and complete.</li>
-          <li>Bundle adjacent steps into one cohesive flow.</li>
-        </ul>
-      </section>
+      <ToolGuide>
+        <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+          <h3>Interpreting frequency</h3>
+          <p>
+            Frequency complements adoption by showing depth of use. Averages near or above three uses per user in a month
+            indicate repeated value. Investigate distribution (how many users are heavy vs. light) for fuller insight.
+          </p>
+          <h4>Ways to improve</h4>
+          <ul>
+            <li>Reduce effort and clicks for repeat workflows.</li>
+            <li>Make high‑value actions easy to rediscover and complete.</li>
+            <li>Bundle adjacent steps into one cohesive flow.</li>
+          </ul>
+        </section>
+      </ToolGuide>
     </div>
   )
 }

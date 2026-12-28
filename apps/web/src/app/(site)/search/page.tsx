@@ -1,14 +1,17 @@
+import { CardGrid, cellClass, cellLinkClass } from "@/components/landing/card-grid";
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Button } from "@featul/ui/components/button"
+import { ArrowUpRight } from "lucide-react"
+import { cn } from "@featul/ui/lib/utils"
 import { DEFINITIONS } from "@/content/definitions"
 import { TOOL_CATEGORIES } from "@/types/tools"
-import { SkyPageShell } from "@/components/layout/shell"
-import { createPageMetadata } from "@/lib/seo"
+import { FolderSection } from "@/components/landing/folder-section"
+import { PageHero } from "@/components/landing/page-hero"
 import {
-  OverlayCard,
-  OverlayCardPanel,
-} from "@/components/shared/overlay-card"
+  focusRingClass,
+  yellowButtonClass,
+} from "@/components/landing/shared"
+import { createPageMetadata } from "@/lib/seo"
 
 export const metadata: Metadata = {
   ...createPageMetadata({
@@ -26,6 +29,23 @@ type Props = {
 
 function normalizeQuery(input?: string) {
   return input?.trim().toLowerCase() ?? ""
+}
+
+function ResultCard({ href, title, description }: { href: string; title: string; description: string }) {
+  return (
+    <Link
+      href={href}
+      className={cn(cellLinkClass, "flex w-full items-start justify-between gap-4 px-5 py-5 sm:px-6 sm:py-6")}
+    >
+      <span>
+        <span className="block text-base font-semibold leading-snug text-foreground group-hover:text-primary">
+          {title}
+        </span>
+        <span className="mt-1.5 block text-sm leading-6 text-muted-foreground">{description}</span>
+      </span>
+      <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+    </Link>
+  )
 }
 
 export default async function SearchPage({ searchParams }: Props) {
@@ -62,88 +82,74 @@ export default async function SearchPage({ searchParams }: Props) {
   const hasResults = definitionResults.length > 0 || toolResults.length > 0
 
   return (
-    <SkyPageShell
-      dataComponent="Search"
-      title="Search"
-      description="Find definitions, calculators, and resources across Featul."
-    >
-      <form action="/search" method="get" className="mb-8 max-w-xl">
-        <label htmlFor="site-search" className="sr-only">
-          Search
-        </label>
-        <div className="flex gap-2">
-          <input
-            id="site-search"
-            name="q"
-            type="search"
-            defaultValue={q ?? ""}
-            placeholder="Search definitions and tools…"
-            className="h-10 flex-1 rounded-md border border-border bg-background px-3 text-sm"
-          />
-          <Button
-            type="submit"
-            variant="default"
-            className="h-10 px-4"
-          >
+    <main className="flex min-h-full flex-1 flex-col overflow-x-clip" data-component="Search">
+      <PageHero
+        title="Search"
+        description={<p>Find definitions, calculators, and resources across Featul.</p>}
+        className="pb-24 sm:pb-28"
+      >
+        <form action="/search" method="get" className="mt-3 w-full max-w-xl">
+          <label htmlFor="site-search" className="sr-only">
             Search
-          </Button>
-        </div>
-      </form>
+          </label>
+          <div className="flex flex-col gap-2.5 sm:flex-row">
+            <input
+              id="site-search"
+              name="q"
+              type="search"
+              defaultValue={q ?? ""}
+              placeholder="Search definitions and tools…"
+              className="h-13 w-full min-w-0 rounded-[14px] border-[1.5px] border-[#1F5699] bg-white px-4 text-base text-[#0B1E40] placeholder:text-[#4A5670] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex-1"
+            />
+            <button
+              type="submit"
+              className={cn(yellowButtonClass, "h-13 shrink-0 cursor-pointer rounded-[14px] px-7 text-base", focusRingClass)}
+            >
+              Search
+            </button>
+          </div>
+        </form>
+      </PageHero>
 
-      {!hasQuery ? (
-        <p className="text-sm text-accent">Enter a term to search definitions and calculators.</p>
-      ) : null}
-
-      {hasQuery && !hasResults ? (
-        <p className="text-sm text-accent">No results for “{q}”. Try a metric name like MRR or churn.</p>
+      {!hasQuery || !hasResults ? (
+        <FolderSection label="Results" className="mt-0 flex-1">
+          <p className="text-base text-muted-foreground">
+            {hasQuery
+              ? `No results for “${q}”. Try a metric name like MRR or churn.`
+              : "Enter a term to search definitions and calculators."}
+          </p>
+        </FolderSection>
       ) : null}
 
       {definitionResults.length > 0 ? (
-        <section className="mb-10">
-          <h2 className="mb-4 text-lg font-semibold">Definitions</h2>
-          <ul className="space-y-3">
+        <FolderSection label="Glossary" className="mt-0">
+          <h2 className="mb-6 text-3xl font-bold leading-tight">Definitions</h2>
+          <CardGrid>
             {definitionResults.map((def) => (
-              <li key={def.slug}>
-                <Link href={`/definitions/${def.slug}`} className="group block">
-                  <OverlayCard>
-                    <OverlayCardPanel className="px-4 py-3">
-                      <p className="font-medium text-foreground group-hover:text-primary">
-                        {def.name}
-                      </p>
-                      <p className="mt-1 text-sm text-accent">{def.short}</p>
-                    </OverlayCardPanel>
-                  </OverlayCard>
-                </Link>
+              <li key={def.slug} className={cellClass}>
+                <ResultCard href={`/definitions/${def.slug}`} title={def.name} description={def.short} />
               </li>
             ))}
-          </ul>
-        </section>
+          </CardGrid>
+        </FolderSection>
       ) : null}
 
       {toolResults.length > 0 ? (
-        <section>
-          <h2 className="mb-4 text-lg font-semibold">Tools &amp; Calculators</h2>
-          <ul className="space-y-3">
+        <FolderSection label="Free tools" surface="mint" className={definitionResults.length > 0 ? undefined : "mt-0"}>
+          <h2 className="mb-6 text-3xl font-bold leading-tight">Tools &amp; Calculators</h2>
+          <CardGrid>
             {toolResults.map(({ categorySlug, tool }) => (
-              <li key={`${categorySlug}-${tool.slug}`}>
-                <Link
+              <li key={`${categorySlug}-${tool.slug}`} className={cellClass}>
+                <ResultCard
                   href={`/tools/categories/${categorySlug}/${tool.slug}`}
-                  className="group block"
-                >
-                  <OverlayCard>
-                    <OverlayCardPanel className="px-4 py-3">
-                      <p className="font-medium text-foreground group-hover:text-primary">
-                        {tool.name}
-                      </p>
-                      <p className="mt-1 text-sm text-accent">{tool.description}</p>
-                    </OverlayCardPanel>
-                  </OverlayCard>
-                </Link>
+                  title={tool.name}
+                  description={tool.description}
+                />
               </li>
             ))}
-          </ul>
-        </section>
+          </CardGrid>
+        </FolderSection>
       ) : null}
-    </SkyPageShell>
+    </main>
   )
 }

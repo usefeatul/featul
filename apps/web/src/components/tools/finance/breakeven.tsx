@@ -12,9 +12,10 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
-} from "@featul/ui/components/card";
+} from "@/components/tools/global/card";
 import { Label } from "@featul/ui/components/label";
 import { Input } from "@featul/ui/components/input";
+import ToolGuide from "@/components/tools/global/guide";
 
 export default function BreakEvenTool() {
   const [price, setPrice] = React.useState("25");
@@ -133,60 +134,62 @@ export default function BreakEvenTool() {
 
         <BackLink />
 
-        <div className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert mt-6">
-          <h3>What is break-even?</h3>
-          <p>
-            Break-even is the point where total revenue equals total costs, and
-            profit is zero. It tells you how many units (or how much revenue)
-            you need to cover fixed and variable costs.
-          </p>
-          <h3>Why it matters</h3>
-          <ul>
-            <li>Sets a baseline sales target for viability.</li>
-            <li>Helps with pricing and cost structure decisions.</li>
-            <li>Supports scenario planning for new products and channels.</li>
-          </ul>
-          <h3>How to calculate</h3>
-          <p>
-            Margin per unit = Price − Variable cost. Break-even units = Fixed
-            costs ÷ Margin per unit. Break-even revenue = Break-even units ×
-            Price.
-          </p>
-          <h3>Example</h3>
-          <p>
-            Price {formatUsd(parseNumericInput(price))}, Variable cost{" "}
-            {formatUsd(parseNumericInput(variableCost))}, Fixed costs{" "}
-            {formatUsd(parseNumericInput(fixedCosts))} ⇒ Margin per unit{" "}
-            {formatUsd(marginPerUnit)}, Break-even units{" "}
-            {breakEvenUnits.toFixed(0)}, Break-even revenue{" "}
-            {formatUsd(breakEvenRevenue)}.
-          </p>
-          <h3>Improvement ideas</h3>
-          <ul>
-            <li>Increase price or reduce discounts to raise unit margin.</li>
-            <li>
-              Lower variable costs through vendor negotiation or process
-              improvements.
-            </li>
-            <li>
-              Spread fixed costs across more volume by bundling or upsell.
-            </li>
-          </ul>
-          <h3>FAQ</h3>
-          <p>
-            <strong>Is break-even the same as payback?</strong> No—break-even
-            looks at units and revenue; payback focuses on recovering CAC via
-            gross profit.
-          </p>
-          <p>
-            <strong>Which costs count as fixed?</strong> Costs that don’t vary
-            with units in the short term (e.g., salaries, rent).
-          </p>
-          <p>
-            <strong>Can break-even change over time?</strong> Yes—pricing, cost
-            structure, and volume mix shift margins and fixed costs.
-          </p>
-        </div>
+        <ToolGuide>
+          <div className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert mt-6">
+            <h3>What is break-even?</h3>
+            <p>
+              Break-even is the point where total revenue equals total costs, and
+              profit is zero. It tells you how many units (or how much revenue)
+              you need to cover fixed and variable costs.
+            </p>
+            <h3>Why it matters</h3>
+            <ul>
+              <li>Sets a baseline sales target for viability.</li>
+              <li>Helps with pricing and cost structure decisions.</li>
+              <li>Supports scenario planning for new products and channels.</li>
+            </ul>
+            <h3>How to calculate</h3>
+            <p>
+              Margin per unit = Price − Variable cost. Break-even units = Fixed
+              costs ÷ Margin per unit. Break-even revenue = Break-even units ×
+              Price.
+            </p>
+            <h3>Example</h3>
+            <p>
+              Price {formatUsd(parseNumericInput(price))}, Variable cost{" "}
+              {formatUsd(parseNumericInput(variableCost))}, Fixed costs{" "}
+              {formatUsd(parseNumericInput(fixedCosts))} ⇒ Margin per unit{" "}
+              {formatUsd(marginPerUnit)}, Break-even units{" "}
+              {breakEvenUnits.toFixed(0)}, Break-even revenue{" "}
+              {formatUsd(breakEvenRevenue)}.
+            </p>
+            <h3>Improvement ideas</h3>
+            <ul>
+              <li>Increase price or reduce discounts to raise unit margin.</li>
+              <li>
+                Lower variable costs through vendor negotiation or process
+                improvements.
+              </li>
+              <li>
+                Spread fixed costs across more volume by bundling or upsell.
+              </li>
+            </ul>
+            <h3>FAQ</h3>
+            <p>
+              <strong>Is break-even the same as payback?</strong> No—break-even
+              looks at units and revenue; payback focuses on recovering CAC via
+              gross profit.
+            </p>
+            <p>
+              <strong>Which costs count as fixed?</strong> Costs that don’t vary
+              with units in the short term (e.g., salaries, rent).
+            </p>
+            <p>
+              <strong>Can break-even change over time?</strong> Yes—pricing, cost
+              structure, and volume mix shift margins and fixed costs.
+            </p>
+          </div>
+        </ToolGuide>
       </div>
     </div>
   );

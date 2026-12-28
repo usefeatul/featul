@@ -43,7 +43,7 @@ type FeatulIcon = ComponentType<{
   opacity?: number;
 }>;
 
-const footerIcons: Record<FooterIconName, FeatulIcon> = {
+export const footerIcons: Record<FooterIconName, FeatulIcon> = {
   feedback: FeedbackIcon,
   requests: BoardIcon,
   voting: VoteIcon,

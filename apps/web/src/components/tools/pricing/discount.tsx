@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@featul/ui/components/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/tools/global/card";
 import { Input } from "@featul/ui/components/input";
 import  BackLink  from "../global/backlink";
+import ToolGuide from "@/components/tools/global/guide";
 
 
 function parseNumber(value: string): number {
@@ -134,60 +135,62 @@ export default function DiscountImpactTool() {
 
       <BackLink />
 
-      <div className="prose prose-neutral dark:prose-invert">
-        <h3>Notes</h3>
-        <p>
-          Conversion lift varies by audience and offer. Use experiments to calibrate uplift inputs.
-        </p>
-        <h3>What is discount impact?</h3>
-        <p>
-          Discount impact models how price promotions affect conversion and revenue. It balances lower price against higher conversion to determine net effect.
-        </p>
-        <h3>How to use this calculator</h3>
-        <p>
-          Provide base price, baseline conversion, the discount percentage, and expected conversion uplift. The tool returns new price, new conversion, and revenue per 1,000 visitors to compare scenarios.
-        </p>
-        <h3>Why promotions matter</h3>
-        <p>
-          Well‑timed offers unlock hesitant buyers without permanently eroding perceived value. Use sparingly and test for seasonality and audience fit.
-        </p>
-        <h3>Example</h3>
-        <p>
-          A 20% discount on $30 reduces price to $24. If conversion rises from 4% to 5% (25% uplift), revenue per 1,000 visitors moves from $1,200 to $1,200 — unchanged — showing the importance of measuring lift.
-        </p>
-        <h3>Assumptions & limitations</h3>
-        <p>
-          Uplift estimates are context‑dependent. Watch for fatigue, anchoring to sale prices, and cannibalization of full‑price purchases.
-        </p>
-        <h3>Formula</h3>
-        <p>
-          Baseline revenue per visitor is <strong>P × C</strong>, where P is price and C is conversion rate. After a discount <strong>d</strong> and conversion uplift <strong>u</strong>, revenue becomes <strong>P × (1 − d) × C × (1 + u)</strong>.
-        </p>
-        <h3>Break‑even uplift</h3>
-        <p>
-          To break even, set new revenue ≥ baseline: (1 − d)(1 + u) ≥ 1 ⇒ 1 + u ≥ 1 ÷ (1 − d) ⇒ <strong>u ≥ d ÷ (1 − d)</strong>. For a 20% discount, the required uplift is 25%.
-        </p>
-        <h3>Margin considerations</h3>
-        <p>
-          Discounts reduce unit margin. If variable cost is meaningful, pair this analysis with contribution margin to ensure promotions don’t drive high‑volume, low‑profit outcomes.
-        </p>
-        <h3>Benchmarks & scenarios</h3>
-        <p>
-          Small time‑boxed discounts (5–15%) often yield modest uplift in low‑ticket B2C. In B2B SaaS, discounts are typically used for annual prepay or multi‑seat deals rather than public promos; measure incrementality and guard against price anchoring.
-        </p>
-        <h3>Common pitfalls</h3>
-        <p>
-          Overusing discounts, stacking coupons, confusing terms (net vs. gross), and ignoring cannibalization from pulling forward demand can misstate true impact.
-        </p>
-        <h3>Step‑by‑step example</h3>
-        <p>
-          Baseline: P = $30, C = 4% ⇒ $1.20 per visitor. Promo: d = 20% ⇒ price $24; uplift u = 25% ⇒ conversion 5%. New revenue = $24 × 5% = $1.20. Break‑even condition holds (u = 25% = d ÷ (1 − d)).
-        </p>
-        <h3>Best practices</h3>
-        <p>
-          Use discount ladders for targeted segments, time‑box promotions, set floor prices, and monitor net lift via A/B testing. Consider value‑based incentives (add‑ons, extended trials) to avoid brand erosion.
-        </p>
-      </div>
+      <ToolGuide>
+        <div className="prose prose-neutral dark:prose-invert">
+          <h3>Notes</h3>
+          <p>
+            Conversion lift varies by audience and offer. Use experiments to calibrate uplift inputs.
+          </p>
+          <h3>What is discount impact?</h3>
+          <p>
+            Discount impact models how price promotions affect conversion and revenue. It balances lower price against higher conversion to determine net effect.
+          </p>
+          <h3>How to use this calculator</h3>
+          <p>
+            Provide base price, baseline conversion, the discount percentage, and expected conversion uplift. The tool returns new price, new conversion, and revenue per 1,000 visitors to compare scenarios.
+          </p>
+          <h3>Why promotions matter</h3>
+          <p>
+            Well‑timed offers unlock hesitant buyers without permanently eroding perceived value. Use sparingly and test for seasonality and audience fit.
+          </p>
+          <h3>Example</h3>
+          <p>
+            A 20% discount on $30 reduces price to $24. If conversion rises from 4% to 5% (25% uplift), revenue per 1,000 visitors moves from $1,200 to $1,200 — unchanged — showing the importance of measuring lift.
+          </p>
+          <h3>Assumptions & limitations</h3>
+          <p>
+            Uplift estimates are context‑dependent. Watch for fatigue, anchoring to sale prices, and cannibalization of full‑price purchases.
+          </p>
+          <h3>Formula</h3>
+          <p>
+            Baseline revenue per visitor is <strong>P × C</strong>, where P is price and C is conversion rate. After a discount <strong>d</strong> and conversion uplift <strong>u</strong>, revenue becomes <strong>P × (1 − d) × C × (1 + u)</strong>.
+          </p>
+          <h3>Break‑even uplift</h3>
+          <p>
+            To break even, set new revenue ≥ baseline: (1 − d)(1 + u) ≥ 1 ⇒ 1 + u ≥ 1 ÷ (1 − d) ⇒ <strong>u ≥ d ÷ (1 − d)</strong>. For a 20% discount, the required uplift is 25%.
+          </p>
+          <h3>Margin considerations</h3>
+          <p>
+            Discounts reduce unit margin. If variable cost is meaningful, pair this analysis with contribution margin to ensure promotions don’t drive high‑volume, low‑profit outcomes.
+          </p>
+          <h3>Benchmarks & scenarios</h3>
+          <p>
+            Small time‑boxed discounts (5–15%) often yield modest uplift in low‑ticket B2C. In B2B SaaS, discounts are typically used for annual prepay or multi‑seat deals rather than public promos; measure incrementality and guard against price anchoring.
+          </p>
+          <h3>Common pitfalls</h3>
+          <p>
+            Overusing discounts, stacking coupons, confusing terms (net vs. gross), and ignoring cannibalization from pulling forward demand can misstate true impact.
+          </p>
+          <h3>Step‑by‑step example</h3>
+          <p>
+            Baseline: P = $30, C = 4% ⇒ $1.20 per visitor. Promo: d = 20% ⇒ price $24; uplift u = 25% ⇒ conversion 5%. New revenue = $24 × 5% = $1.20. Break‑even condition holds (u = 25% = d ÷ (1 − d)).
+          </p>
+          <h3>Best practices</h3>
+          <p>
+            Use discount ladders for targeted segments, time‑box promotions, set floor prices, and monitor net lift via A/B testing. Consider value‑based incentives (add‑ons, extended trials) to avoid brand erosion.
+          </p>
+        </div>
+      </ToolGuide>
 
     </div>
   );

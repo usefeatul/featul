@@ -4,7 +4,7 @@ import { useMemo, useState } from "react"
 import { Check } from "lucide-react"
 import BackLink from "@/components/tools/global/backlink"
 import ToolProductCta from "@/components/tools/global/product-cta"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { cn } from "@featul/ui/lib/utils"
 
 const ITEMS = [

@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation"
 import { IconFileTextFilled } from "@tabler/icons-react"
 import { Illustration } from "@featul/ui/components/illustration";
 import { SearchIcon } from "@featul/ui/icons/search"
-import { modalCardInnerClass } from "@featul/ui/lib/overlay"
 import { cn } from "@featul/ui/lib/utils"
 import type { DocsArticleLink } from "@/lib/docs"
-import { docsSectionClass, docsSurfaceHeaderClass } from "./surface"
+import { cardClass } from "@/components/landing/shared"
+import { docsSectionClass } from "./surface"
 
 const MAX_RESULTS = 8
 
@@ -83,26 +83,21 @@ export function DocsSearch({
 
   return (
     <div className={cn("relative w-full", className)}>
-      {/* Settings-card frame: title row in the shell, the field is the inner surface. */}
+      {/* A small label over the field, both on one white sheet. */}
       <div
         className={cn(
           docsSectionClass,
-          "text-left transition-[border-color] focus-within:border-primary/25 dark:focus-within:border-primary/25",
+          "p-2 text-left transition-[border-color] focus-within:border-primary",
         )}
       >
-        <header className={docsSurfaceHeaderClass}>
-          <div className="flex min-w-0 items-center gap-2.5">
-            <SearchIcon size={16} className="shrink-0 text-primary" />
-            <h2 className="text-sm font-medium leading-6 text-foreground">Search docs</h2>
-          </div>
-        </header>
+        <h2 className="px-2 pb-1.5 pt-1 text-sm font-semibold leading-5 text-foreground [font-family:var(--font-sans)]!">Search docs</h2>
         <div
           className={cn(
-            modalCardInnerClass,
-            "flex items-center gap-2.5 transition-[box-shadow] focus-within:ring-primary/20 dark:focus-within:ring-primary/25",
-            large ? "h-12 px-4" : "h-10 px-3.5",
+            "flex items-center gap-2.5 rounded-xl bg-secondary",
+            large ? "h-12 px-4" : "h-10 px-3",
           )}
         >
+          <SearchIcon size={16} className="shrink-0 text-primary" />
           <input
             ref={inputRef}
             type="search"
@@ -148,7 +143,7 @@ export function DocsSearch({
         <div
           id={listId}
           role="listbox"
-          className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-border/80 bg-popover p-1 shadow-lg dark:border-white/10"
+          className={cn(cardClass, "absolute inset-x-0 top-full z-30 mt-2 overflow-hidden p-1")}
         >
           {results.length === 0 ? (
             <div className="flex flex-col items-center px-3 py-6 text-center text-sm text-muted-foreground">
@@ -166,19 +161,19 @@ export function DocsSearch({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => choose(result)}
                 className={cn(
-                  "flex w-full cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 text-left",
-                  index === active && "bg-muted dark:bg-white/[0.06]",
+                  "flex w-full cursor-pointer items-start gap-2 rounded-xl px-2.5 py-2.5 text-left",
+                  index === active && "bg-muted",
                 )}
               >
                 <IconFileTextFilled aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-foreground">{result.title}</span>
+                  <span className="block text-sm font-medium text-foreground">{result.title}</span>
                   {result.summary ? (
-                    <span className="block truncate text-xs text-muted-foreground">{result.summary}</span>
+                    <span className="line-clamp-2 text-xs leading-5 text-muted-foreground">{result.summary}</span>
                   ) : null}
-                </span>
-                <span className="hidden shrink-0 pt-0.5 text-[11px] text-muted-foreground sm:inline">
-                  {result.sectionLabel}
+                  <span className="mt-0.5 block text-[11px] font-semibold text-muted-foreground">
+                    {result.sectionLabel}
+                  </span>
                 </span>
               </button>
             ))

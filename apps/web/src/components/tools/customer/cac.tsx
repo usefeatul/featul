@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
+import ToolGuide from "@/components/tools/global/guide"
 
 export default function CacTool() {
   const [totalSpend, setTotalSpend] = useState<string>("15000")
@@ -78,24 +79,26 @@ export default function CacTool() {
         <BackLink />
       </div>
 
-      <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-        <h3>CAC basics</h3>
-        <p>Track CAC over time and by acquisition channel to optimize efficiency.</p>
+      <ToolGuide>
+        <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+          <h3>CAC basics</h3>
+          <p>Track CAC over time and by acquisition channel to optimize efficiency.</p>
 
-        <h4>How to use the calculator</h4>
-        <ol>
-          <li>Enter period sales & marketing spend and new customers acquired.</li>
-          <li>Monitor CAC by cohort (campaign, channel, geography).</li>
-          <li>Compare CAC to CLTV for sustainability.</li>
-        </ol>
+          <h4>How to use the calculator</h4>
+          <ol>
+            <li>Enter period sales & marketing spend and new customers acquired.</li>
+            <li>Monitor CAC by cohort (campaign, channel, geography).</li>
+            <li>Compare CAC to CLTV for sustainability.</li>
+          </ol>
 
-        <h4>Related metrics</h4>
-        <ul>
-          <li>CLTV/CAC ratio</li>
-          <li>CAC payback period</li>
-          <li>Activation and retention rates</li>
-        </ul>
-      </section>
+          <h4>Related metrics</h4>
+          <ul>
+            <li>CLTV/CAC ratio</li>
+            <li>CAC payback period</li>
+            <li>Activation and retention rates</li>
+          </ul>
+        </section>
+      </ToolGuide>
     </div>
   )
 }

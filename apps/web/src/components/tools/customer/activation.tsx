@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
+import ToolGuide from "@/components/tools/global/guide"
 
 export default function ActivationRateTool() {
   const [signups, setSignups] = useState<string>("500")
@@ -78,14 +79,16 @@ export default function ActivationRateTool() {
         <BackLink />
       </div>
 
-      <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-        <h3>Best practices</h3>
-        <ul>
-          <li>Define a clear activation milestone tied to product value.</li>
-          <li>Measure time‑to‑activation and drop‑off to improve onboarding.</li>
-          <li>Segment by acquisition source and plan to target improvements.</li>
-        </ul>
-      </section>
+      <ToolGuide>
+        <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+          <h3>Best practices</h3>
+          <ul>
+            <li>Define a clear activation milestone tied to product value.</li>
+            <li>Measure time‑to‑activation and drop‑off to improve onboarding.</li>
+            <li>Segment by acquisition source and plan to target improvements.</li>
+          </ul>
+        </section>
+      </ToolGuide>
     </div>
   )
 }

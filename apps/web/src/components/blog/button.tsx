@@ -44,10 +44,10 @@ export function ReadingProgressButton({
         onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior })}
         title="Scroll to top"
         className={cn(
-          "inline-flex items-center gap-4 rounded-md  min-h-8",
-          "bg-black/95 text-white dark:bg-zinc-900",
-          "px-3.5 py-2.5 text-xs font-medium shadow/50",
-          "border border-white/10 dark:border-zinc-800"
+          "inline-flex min-h-10 cursor-pointer items-center gap-3 rounded-full",
+          "bg-[#0B1E40] text-white",
+          "px-4 py-2 text-xs font-semibold [box-shadow:#0B1E4059_0_12px_30px_-10px]",
+          "border-[1.5px] border-[#2F7BD8]"
         )}
       >
         <UpIcon className="size-3.5" aria-hidden />

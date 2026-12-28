@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
+import ToolGuide from "@/components/tools/global/guide"
 
 export default function GrowthRateTool() {
   const [start, setStart] = useState<string>("5000")
@@ -88,32 +89,34 @@ export default function GrowthRateTool() {
         <BackLink />
       </div>
 
-      <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-        <h3>Growth rate basics</h3>
-        <p>
-          Period growth shows the percentage change between two values. CAGR smooths growth across multiple months to
-          capture the average monthly rate.
-        </p>
+      <ToolGuide>
+        <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+          <h3>Growth rate basics</h3>
+          <p>
+            Period growth shows the percentage change between two values. CAGR smooths growth across multiple months to
+            capture the average monthly rate.
+          </p>
 
-        <h4>How to use the calculator</h4>
-        <ol>
-          <li>Enter starting and ending values (e.g., MRR).</li>
-          <li>Specify the number of months between them.</li>
-          <li>Use period growth for reporting and CAGR for trend comparisons.</li>
-        </ol>
+          <h4>How to use the calculator</h4>
+          <ol>
+            <li>Enter starting and ending values (e.g., MRR).</li>
+            <li>Specify the number of months between them.</li>
+            <li>Use period growth for reporting and CAGR for trend comparisons.</li>
+          </ol>
 
-        <h4>Interpreting results</h4>
-        <ul>
-          <li>Period growth: <strong>{formatPct(metrics.periodGrowth)}</strong>.</li>
-          <li>Monthly CAGR: <strong>{formatPct(metrics.cagr)}</strong>. Annualize by multiplying by 12 for a rough comparison.</li>
-        </ul>
+          <h4>Interpreting results</h4>
+          <ul>
+            <li>Period growth: <strong>{formatPct(metrics.periodGrowth)}</strong>.</li>
+            <li>Monthly CAGR: <strong>{formatPct(metrics.cagr)}</strong>. Annualize by multiplying by 12 for a rough comparison.</li>
+          </ul>
 
-        <h4>Pitfalls</h4>
-        <ul>
-          <li>Short periods can exaggerate CAGR—compare similar durations.</li>
-          <li>Outliers and seasonality can skew period growth—use smoothed values.</li>
-        </ul>
-      </section>
+          <h4>Pitfalls</h4>
+          <ul>
+            <li>Short periods can exaggerate CAGR—compare similar durations.</li>
+            <li>Outliers and seasonality can skew period growth—use smoothed values.</li>
+          </ul>
+        </section>
+      </ToolGuide>
     </div>
   )
 }

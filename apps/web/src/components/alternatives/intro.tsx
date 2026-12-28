@@ -1,8 +1,8 @@
-import { HeroContent } from "@/components/home/content";
+import { HeroCopy } from "./content";
 
 export function AlternativesIndexHeroContent() {
   return (
-    <HeroContent
+    <HeroCopy
       dataComponent="AlternativesIndexHeroContent"
       title={
         <>

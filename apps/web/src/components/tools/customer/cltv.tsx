@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
+import ToolGuide from "@/components/tools/global/guide"
 
 export default function CltvCacRatioTool() {
   const [cltv, setCltv] = useState<string>("400")
@@ -79,20 +80,22 @@ export default function CltvCacRatioTool() {
         <BackLink />
       </div>
 
-      <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-        <h3>Interpretation</h3>
-        <ul>
-          <li><strong>≥ 3x</strong> is commonly cited as efficient growth.</li>
-          <li><strong>1–3x</strong> suggests tighter unit economics; revisit pricing or efficiency.</li>
-          <li><strong>&lt; 1x</strong> indicates value is less than cost—unsustainable without change.</li>
-        </ul>
+      <ToolGuide>
+        <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+          <h3>Interpretation</h3>
+          <ul>
+            <li><strong>≥ 3x</strong> is commonly cited as efficient growth.</li>
+            <li><strong>1–3x</strong> suggests tighter unit economics; revisit pricing or efficiency.</li>
+            <li><strong>&lt; 1x</strong> indicates value is less than cost—unsustainable without change.</li>
+          </ul>
 
-        <h4>Tips</h4>
-        <ul>
-          <li>Use gross‑margin adjusted LTV for accurate comparisons.</li>
-          <li>Segment by channel and cohort to spot differences in efficiency.</li>
-        </ul>
-      </section>
+          <h4>Tips</h4>
+          <ul>
+            <li>Use gross‑margin adjusted LTV for accurate comparisons.</li>
+            <li>Segment by channel and cohort to spot differences in efficiency.</li>
+          </ul>
+        </section>
+      </ToolGuide>
     </div>
   )
 }

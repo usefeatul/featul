@@ -3,10 +3,11 @@
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
 import ToolProductCta from "@/components/tools/global/product-cta"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@featul/ui/components/select"
+import ToolGuide from "@/components/tools/global/guide"
 
 function scoreLabel(score: number): { label: string; color: string } {
     if (score >= 80) return { label: "Ship next", color: "text-green-600 dark:text-green-400" }
@@ -105,15 +106,17 @@ export default function RicePrioritizationTool() {
                 <BackLink />
             </div>
 
-            <section className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert mt-8">
-                <h3>How to use RICE with a feedback board</h3>
-                <ul>
-                    <li>Set Reach to unique voters or affected customers, not raw upvotes.</li>
-                    <li>Keep Impact on the 0.25–3 scale so scores stay comparable.</li>
-                    <li>Lower Confidence when the request is a single anecdote.</li>
-                    <li>Split large efforts so one epic does not bury several smaller wins.</li>
-                </ul>
-            </section>
+            <ToolGuide>
+              <section className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert mt-8">
+                  <h3>How to use RICE with a feedback board</h3>
+                  <ul>
+                      <li>Set Reach to unique voters or affected customers, not raw upvotes.</li>
+                      <li>Keep Impact on the 0.25–3 scale so scores stay comparable.</li>
+                      <li>Lower Confidence when the request is a single anecdote.</li>
+                      <li>Split large efforts so one epic does not bury several smaller wins.</li>
+                  </ul>
+              </section>
+            </ToolGuide>
         </div>
     )
 }

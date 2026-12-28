@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Textarea } from "@featul/ui/components/textarea"
+import ToolGuide from "@/components/tools/global/guide"
 
 export default function WordCounterTool() {
     const [text, setText] = useState<string>("Paste or type your text here to get a complete analysis including word count, character count, sentence count, and estimated reading time.")
@@ -107,26 +108,28 @@ export default function WordCounterTool() {
                 <BackLink />
             </div>
 
-            <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-                <h3>About Word Counter</h3>
-                <p>
-                    Use this free word counter to quickly analyze your content. Perfect for meeting word count requirements, optimizing content length, or planning presentation times.
-                </p>
+            <ToolGuide>
+              <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+                  <h3>About Word Counter</h3>
+                  <p>
+                      Use this free word counter to quickly analyze your content. Perfect for meeting word count requirements, optimizing content length, or planning presentation times.
+                  </p>
 
-                <h4>How to use</h4>
-                <ol>
-                    <li>Paste or type your text in the input area.</li>
-                    <li>View real-time statistics as you type.</li>
-                    <li>Use reading/speaking time for content planning.</li>
-                </ol>
+                  <h4>How to use</h4>
+                  <ol>
+                      <li>Paste or type your text in the input area.</li>
+                      <li>View real-time statistics as you type.</li>
+                      <li>Use reading/speaking time for content planning.</li>
+                  </ol>
 
-                <h4>Tips</h4>
-                <ul>
-                    <li>Ideal blog posts are typically 1,500-2,500 words for SEO.</li>
-                    <li>Keep sentences under 20 words for better readability.</li>
-                    <li>Plan 1 minute of speaking time per 130 words.</li>
-                </ul>
-            </section>
+                  <h4>Tips</h4>
+                  <ul>
+                      <li>Ideal blog posts are typically 1,500-2,500 words for SEO.</li>
+                      <li>Keep sentences under 20 words for better readability.</li>
+                      <li>Plan 1 minute of speaking time per 130 words.</li>
+                  </ul>
+              </section>
+            </ToolGuide>
         </div>
     )
 }

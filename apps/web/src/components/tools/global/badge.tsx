@@ -6,23 +6,23 @@ import { Badge } from "@featul/ui/components/badge";
 type Status = "Low" | "Moderate" | "Strong";
 
 export function getStatusBadgeProps(status: Status) {
-  const base = "px-2 h-6 text-xs rounded-md";
+  const base = "px-2.5 h-6 text-xs font-semibold rounded-full border-[1.5px]";
   if (status === "Low") {
     return {
       variant: "outline" as const,
-      className: `${base} bg-muted text-accent border-border/60`,
+      className: `${base} bg-[#F0EBDD] text-[#4A5670] border-[#D8CFB8]`,
     };
   }
   if (status === "Moderate") {
     return {
       variant: "outline" as const,
-      className: `${base} bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20`,
+      className: `${base} bg-[#FFD86B] text-[#2A1D00] border-[#D4A526]`,
     };
   }
   // Strong
   return {
     variant: "outline" as const,
-    className: `${base} bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20`,
+    className: `${base} bg-[#ABE8CB] text-[#06301F] border-[#68BF97]`,
   };
 }
 

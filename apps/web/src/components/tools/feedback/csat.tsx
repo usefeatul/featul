@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
+import ToolGuide from "@/components/tools/global/guide"
 
 function getScoreLabel(score: number): { label: string; color: string; description: string } {
     if (score >= 80) return { label: "Excellent", color: "text-green-600 dark:text-green-400", description: "Outstanding satisfaction" }
@@ -152,28 +153,30 @@ export default function CsatCalculatorTool() {
                 <BackLink />
             </div>
 
-            <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-                <h3>Understanding CSAT</h3>
-                <p>
-                    CSAT measures immediate satisfaction with a specific interaction, product, or service. It&apos;s typically measured on a 1-5 scale.
-                </p>
+            <ToolGuide>
+              <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+                  <h3>Understanding CSAT</h3>
+                  <p>
+                      CSAT measures immediate satisfaction with a specific interaction, product, or service. It&apos;s typically measured on a 1-5 scale.
+                  </p>
 
-                <h4>Industry Benchmarks</h4>
-                <ul>
-                    <li><strong>80%+</strong> — Excellent, world-class satisfaction</li>
-                    <li><strong>60-80%</strong> — Good, above average</li>
-                    <li><strong>40-60%</strong> — Fair, room for improvement</li>
-                    <li><strong>Below 40%</strong> — Poor, needs immediate attention</li>
-                </ul>
+                  <h4>Industry Benchmarks</h4>
+                  <ul>
+                      <li><strong>80%+</strong> — Excellent, world-class satisfaction</li>
+                      <li><strong>60-80%</strong> — Good, above average</li>
+                      <li><strong>40-60%</strong> — Fair, room for improvement</li>
+                      <li><strong>Below 40%</strong> — Poor, needs immediate attention</li>
+                  </ul>
 
-                <h4>How to Improve CSAT</h4>
-                <ul>
-                    <li>Respond quickly to customer inquiries.</li>
-                    <li>Train support teams on empathy and problem-solving.</li>
-                    <li>Follow up with dissatisfied customers.</li>
-                    <li>Act on feedback to fix recurring issues.</li>
-                </ul>
-            </section>
+                  <h4>How to Improve CSAT</h4>
+                  <ul>
+                      <li>Respond quickly to customer inquiries.</li>
+                      <li>Train support teams on empathy and problem-solving.</li>
+                      <li>Follow up with dissatisfied customers.</li>
+                      <li>Act on feedback to fix recurring issues.</li>
+                  </ul>
+              </section>
+            </ToolGuide>
         </div>
     )
 }

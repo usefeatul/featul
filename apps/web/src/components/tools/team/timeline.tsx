@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@featul/ui/components/select"
+import ToolGuide from "@/components/tools/global/guide"
 
 const RISK_BUFFERS = {
     low: { multiplier: 1.1, label: "Low Risk (10%)" },
@@ -240,28 +241,30 @@ export default function ProjectTimelineEstimatorTool() {
                 <BackLink />
             </div>
 
-            <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-                <h3>Project Estimation Tips</h3>
-                <p>
-                    Accurate estimates require realistic velocity data and appropriate risk buffers.
-                </p>
+            <ToolGuide>
+              <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+                  <h3>Project Estimation Tips</h3>
+                  <p>
+                      Accurate estimates require realistic velocity data and appropriate risk buffers.
+                  </p>
 
-                <h4>Best Practices</h4>
-                <ul>
-                    <li><strong>Use historical velocity</strong> — Average of last 3-5 sprints</li>
-                    <li><strong>Add buffer for unknowns</strong> — 25-50% is reasonable</li>
-                    <li><strong>Account for meetings</strong> — Real coding time is less than you think</li>
-                    <li><strong>Plan for holidays</strong> — Check your calendar for time off</li>
-                </ul>
+                  <h4>Best Practices</h4>
+                  <ul>
+                      <li><strong>Use historical velocity</strong> — Average of last 3-5 sprints</li>
+                      <li><strong>Add buffer for unknowns</strong> — 25-50% is reasonable</li>
+                      <li><strong>Account for meetings</strong> — Real coding time is less than you think</li>
+                      <li><strong>Plan for holidays</strong> — Check your calendar for time off</li>
+                  </ul>
 
-                <h4>Common Estimation Mistakes</h4>
-                <ul>
-                    <li>Using ideal velocity instead of actual</li>
-                    <li>Not accounting for code review and testing</li>
-                    <li>Ignoring external dependencies</li>
-                    <li>Underestimating integration complexity</li>
-                </ul>
-            </section>
+                  <h4>Common Estimation Mistakes</h4>
+                  <ul>
+                      <li>Using ideal velocity instead of actual</li>
+                      <li>Not accounting for code review and testing</li>
+                      <li>Ignoring external dependencies</li>
+                      <li>Underestimating integration complexity</li>
+                  </ul>
+              </section>
+            </ToolGuide>
         </div>
     )
 }

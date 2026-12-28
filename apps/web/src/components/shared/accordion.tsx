@@ -6,7 +6,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@featul/ui/components/accordion";
-import { ChevronDownIcon } from "@/components/global/icons";
 
 export type FaqItem = {
   id: string;
@@ -32,7 +31,7 @@ export function FaqAccordion({
   return (
     <>
       <div className="text-left">
-        <h2 className="font-heading text-balance text-3xl font-semibold">
+        <h2 className="font-heading text-balance text-4xl font-bold leading-none sm:text-5xl">
           {title}
         </h2>
       </div>
@@ -44,14 +43,15 @@ export function FaqAccordion({
         <Accordion type="single" collapsible className="w-full">
           {visibleItems.map((item) => (
             <div className="group" key={item.id}>
-              <AccordionItem value={item.id} className="border-none px-0 py-3">
-                <AccordionTrigger className="font-heading group cursor-pointer text-left text-md font-medium !no-underline hover:!no-underline justify-start [&>svg]:hidden">
-                  <span className="inline-flex items-center gap-2">
-                    <ChevronDownIcon className="size-4 transition-transform duration-200 group-data-[state=open]:rotate-180" />
-                    <span>{item.question}</span>
+              <AccordionItem value={item.id} className="border-b border-border px-0 py-2 last:border-b">
+                <AccordionTrigger className="font-heading group cursor-pointer justify-between gap-6 text-left text-lg font-semibold !no-underline hover:!no-underline sm:text-xl [&>svg]:hidden">
+                  <span>{item.question}</span>
+                  <span aria-hidden className="shrink-0 text-2xl leading-none font-normal">
+                    <span className="group-data-[panel-open]:hidden">+</span>
+                    <span className="hidden group-data-[panel-open]:inline">−</span>
                   </span>
                 </AccordionTrigger>
-                <AccordionContent className="pl-6">
+                <AccordionContent className="max-w-2xl">
                   <p className="text-left text-accent text-md leading-relaxed">
                     {item.answer}
                   </p>

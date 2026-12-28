@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
+import ToolGuide from "@/components/tools/global/guide"
 
 const POWER_WORDS = new Set([
     "free", "new", "proven", "secret", "instant", "guaranteed", "discover", "amazing",
@@ -221,24 +222,26 @@ export default function HeadlineAnalyzerTool() {
                 <BackLink />
             </div>
 
-            <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-                <h3>Writing Better Headlines</h3>
-                <p>
-                    Great headlines balance clarity with curiosity. They promise value while creating urgency.
-                </p>
+            <ToolGuide>
+              <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+                  <h3>Writing Better Headlines</h3>
+                  <p>
+                      Great headlines balance clarity with curiosity. They promise value while creating urgency.
+                  </p>
 
-                <h4>Tips for High-Scoring Headlines</h4>
-                <ul>
-                    <li>Include numbers (listicles perform 36% better).</li>
-                    <li>Use power words like "proven", "secret", "essential".</li>
-                    <li>Keep length between 6-12 words.</li>
-                    <li>Add emotional triggers for engagement.</li>
-                    <li>Be specific—vague headlines get ignored.</li>
-                </ul>
+                  <h4>Tips for High-Scoring Headlines</h4>
+                  <ul>
+                      <li>Include numbers (listicles perform 36% better).</li>
+                      <li>Use power words like "proven", "secret", "essential".</li>
+                      <li>Keep length between 6-12 words.</li>
+                      <li>Add emotional triggers for engagement.</li>
+                      <li>Be specific—vague headlines get ignored.</li>
+                  </ul>
 
-                <h4>Power Words to Try</h4>
-                <p>Free, Proven, Secret, Instant, Guaranteed, Discover, Amazing, Exclusive, Ultimate, Essential</p>
-            </section>
+                  <h4>Power Words to Try</h4>
+                  <p>Free, Proven, Secret, Instant, Guaranteed, Discover, Amazing, Exclusive, Ultimate, Essential</p>
+              </section>
+            </ToolGuide>
         </div>
     )
 }

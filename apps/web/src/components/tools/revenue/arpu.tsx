@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
+import ToolGuide from "@/components/tools/global/guide"
 
 export default function ArpuTool() {
   const [mrr, setMrr] = useState<string>("5800")
@@ -78,32 +79,34 @@ export default function ArpuTool() {
         <BackLink />
       </div>
 
-      <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-        <h3>ARPU basics</h3>
-        <p>
-          ARPU helps compare value across segments and track monetization over time. Pair ARPU with churn to calculate LTV.
-        </p>
+      <ToolGuide>
+        <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+          <h3>ARPU basics</h3>
+          <p>
+            ARPU helps compare value across segments and track monetization over time. Pair ARPU with churn to calculate LTV.
+          </p>
 
-        <h4>How to use the calculator</h4>
-        <ol>
-          <li>Enter current MRR and active customer count.</li>
-          <li>Use ARPU to evaluate pricing and tier performance.</li>
-          <li>Monitor ARPU trends after launches and pricing changes.</li>
-        </ol>
+          <h4>How to use the calculator</h4>
+          <ol>
+            <li>Enter current MRR and active customer count.</li>
+            <li>Use ARPU to evaluate pricing and tier performance.</li>
+            <li>Monitor ARPU trends after launches and pricing changes.</li>
+          </ol>
 
-        <h4>Interpreting results</h4>
-        <ul>
-          <li>ARPU today: <strong>{formatCurrencyExact(arpu)}</strong>.</li>
-          <li>Rising ARPU can indicate successful upsell or improved tier mix.</li>
-        </ul>
+          <h4>Interpreting results</h4>
+          <ul>
+            <li>ARPU today: <strong>{formatCurrencyExact(arpu)}</strong>.</li>
+            <li>Rising ARPU can indicate successful upsell or improved tier mix.</li>
+          </ul>
 
-        <h4>Related metrics</h4>
-        <ul>
-          <li>LTV = ARPU ÷ churn rate (monthly)</li>
-          <li>MRR and ARR</li>
-          <li>Net revenue retention</li>
-        </ul>
-      </section>
+          <h4>Related metrics</h4>
+          <ul>
+            <li>LTV = ARPU ÷ churn rate (monthly)</li>
+            <li>MRR and ARR</li>
+            <li>Net revenue retention</li>
+          </ul>
+        </section>
+      </ToolGuide>
     </div>
   )
 }

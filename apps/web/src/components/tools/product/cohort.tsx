@@ -9,11 +9,12 @@ import {
   CardDescription,
   CardContent,
   CardAction,
-} from "@featul/ui/components/card";
+} from "@/components/tools/global/card";
 import { Label } from "@featul/ui/components/label";
 import { Input } from "@featul/ui/components/input";
 import { Button } from "@featul/ui/components/button";
 import { Plus, Trash } from "lucide-react";
+import ToolGuide from "@/components/tools/global/guide";
 
 type Cohort = {
   size: number;
@@ -200,101 +201,103 @@ export default function CohortAnalysisTool() {
         <BackLink />
       </div>
 
-      <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-        <h3>Cohort retention basics</h3>
-        <p>
-          Retention measures how many users from a given cohort are still active
-          after a period. It is essential for validating long‑term value,
-          product‑market fit, and sustainable growth.
-        </p>
-        <p>
-          Formula:{" "}
-          <code>
-            retention (%) = active users at period ÷ original cohort size × 100
-          </code>
-          . Month 1 (M1) gives a read on activation quality; M2–M3 show whether
-          users develop ongoing habits.
-        </p>
+      <ToolGuide>
+        <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+          <h3>Cohort retention basics</h3>
+          <p>
+            Retention measures how many users from a given cohort are still active
+            after a period. It is essential for validating long‑term value,
+            product‑market fit, and sustainable growth.
+          </p>
+          <p>
+            Formula:{" "}
+            <code>
+              retention (%) = active users at period ÷ original cohort size × 100
+            </code>
+            . Month 1 (M1) gives a read on activation quality; M2–M3 show whether
+            users develop ongoing habits.
+          </p>
 
-        <h4>What each input means</h4>
-        <ul>
-          <li>
-            <strong>Cohort size</strong>: Users who entered the product in that
-            month.
-          </li>
-          <li>
-            <strong>M1/M2/M3 %</strong>: Share of that cohort active in each
-            subsequent month.
-          </li>
-        </ul>
+          <h4>What each input means</h4>
+          <ul>
+            <li>
+              <strong>Cohort size</strong>: Users who entered the product in that
+              month.
+            </li>
+            <li>
+              <strong>M1/M2/M3 %</strong>: Share of that cohort active in each
+              subsequent month.
+            </li>
+          </ul>
 
-        <h4>How to use the calculator</h4>
-        <ol>
-          <li>Add cohorts by month or segment you want to compare.</li>
-          <li>Enter the cohort size and retention percentages for M1–M3.</li>
-          <li>
-            Review the summary for average retention and number of cohorts.
-          </li>
-          <li>
-            Compare cohorts to identify where activation or long‑term value is
-            weaker.
-          </li>
-        </ol>
+          <h4>How to use the calculator</h4>
+          <ol>
+            <li>Add cohorts by month or segment you want to compare.</li>
+            <li>Enter the cohort size and retention percentages for M1–M3.</li>
+            <li>
+              Review the summary for average retention and number of cohorts.
+            </li>
+            <li>
+              Compare cohorts to identify where activation or long‑term value is
+              weaker.
+            </li>
+          </ol>
 
-        <h4>Interpreting results</h4>
-        <ul>
-          <li>
-            Average retention today:{" "}
-            <strong>{Math.round(avgRetention.m1)}%</strong> at M1,{" "}
-            <strong>{Math.round(avgRetention.m2)}%</strong> at M2,{" "}
-            <strong>{Math.round(avgRetention.m3)}%</strong> at M3.
-          </li>
-          <li>
-            Large drop from M1→M2 often means users don’t build a repeat habit.
-          </li>
-          <li>Stable M2→M3 suggests sustained value or sticky workflows.</li>
-          <li>
-            Benchmark internally over time; absolute benchmarks vary widely by
-            product.
-          </li>
-        </ul>
+          <h4>Interpreting results</h4>
+          <ul>
+            <li>
+              Average retention today:{" "}
+              <strong>{Math.round(avgRetention.m1)}%</strong> at M1,{" "}
+              <strong>{Math.round(avgRetention.m2)}%</strong> at M2,{" "}
+              <strong>{Math.round(avgRetention.m3)}%</strong> at M3.
+            </li>
+            <li>
+              Large drop from M1→M2 often means users don’t build a repeat habit.
+            </li>
+            <li>Stable M2→M3 suggests sustained value or sticky workflows.</li>
+            <li>
+              Benchmark internally over time; absolute benchmarks vary widely by
+              product.
+            </li>
+          </ul>
 
-        <h4>Example</h4>
-        <p>
-          If M1 averages around {Math.round(avgRetention.m1)}% and then drops to{" "}
-          {Math.round(avgRetention.m2)}% at M2, focus on reinforcing value
-          moments and prompts that bring users back to the core workflow in
-          weeks 2–4.
-        </p>
+          <h4>Example</h4>
+          <p>
+            If M1 averages around {Math.round(avgRetention.m1)}% and then drops to{" "}
+            {Math.round(avgRetention.m2)}% at M2, focus on reinforcing value
+            moments and prompts that bring users back to the core workflow in
+            weeks 2–4.
+          </p>
 
-        <h4>Common pitfalls</h4>
-        <ul>
-          <li>
-            Mixing seasonality and growth spikes—compare like cohorts to avoid
-            bias.
-          </li>
-          <li>
-            Using logins instead of meaningful activity—define “active” as
-            completing a core action.
-          </li>
-          <li>Small cohort sizes—aggregate or smooth to reduce noise.</li>
-        </ul>
+          <h4>Common pitfalls</h4>
+          <ul>
+            <li>
+              Mixing seasonality and growth spikes—compare like cohorts to avoid
+              bias.
+            </li>
+            <li>
+              Using logins instead of meaningful activity—define “active” as
+              completing a core action.
+            </li>
+            <li>Small cohort sizes—aggregate or smooth to reduce noise.</li>
+          </ul>
 
-        <h4>Actions to improve retention</h4>
-        <ul>
-          <li>
-            Map activation steps; remove friction and reduce time‑to‑value.
-          </li>
-          <li>
-            Segment by source, plan, or persona; prioritize cohorts with the
-            biggest gaps.
-          </li>
-          <li>
-            Encourage repeat usage with timely, contextual nudges and saved
-            workflows.
-          </li>
-        </ul>
-      </section>
+          <h4>Actions to improve retention</h4>
+          <ul>
+            <li>
+              Map activation steps; remove friction and reduce time‑to‑value.
+            </li>
+            <li>
+              Segment by source, plan, or persona; prioritize cohorts with the
+              biggest gaps.
+            </li>
+            <li>
+              Encourage repeat usage with timely, contextual nudges and saved
+              workflows.
+            </li>
+          </ul>
+        </section>
+      </ToolGuide>
     </div>
   );
 }

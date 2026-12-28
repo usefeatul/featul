@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
+import ToolGuide from "@/components/tools/global/guide"
 
 type CohortInput = {
   name: string
@@ -109,14 +110,16 @@ export default function CustomerCohortsTool() {
         <BackLink />
       </div>
 
-      <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-        <h3>Tips</h3>
-        <ul>
-          <li>Define consistent cohorts (by signup month, plan, or channel).</li>
-          <li>Track early retention milestones (week 1, month 1) and long‑term (month 3+).</li>
-          <li>Pair with revenue retention to understand expansion effects.</li>
-        </ul>
-      </section>
+      <ToolGuide>
+        <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+          <h3>Tips</h3>
+          <ul>
+            <li>Define consistent cohorts (by signup month, plan, or channel).</li>
+            <li>Track early retention milestones (week 1, month 1) and long‑term (month 3+).</li>
+            <li>Pair with revenue retention to understand expansion effects.</li>
+          </ul>
+        </section>
+      </ToolGuide>
     </div>
   )
 }

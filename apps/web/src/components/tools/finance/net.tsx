@@ -13,9 +13,10 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
-} from "@featul/ui/components/card";
+} from "@/components/tools/global/card";
 import { Label } from "@featul/ui/components/label";
 import { Input } from "@featul/ui/components/input";
+import ToolGuide from "@/components/tools/global/guide";
 
 export default function NetMarginTool() {
   const [revenue, setRevenue] = React.useState("500000");
@@ -109,52 +110,54 @@ export default function NetMarginTool() {
 
         <BackLink />
 
-        <div className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert mt-6">
-          <h3>What is net margin?</h3>
-          <p>
-            Net margin measures the percent of revenue left after <em>all</em>{" "}
-            expenses, including operating and non‑operating items. It reflects
-            true bottom‑line profitability.
-          </p>
-          <h3>Why it matters</h3>
-          <ul>
-            <li>Shows how efficiently revenue converts to profit.</li>
-            <li>
-              Complements gross margin by accounting for the full cost
-              structure.
-            </li>
-            <li>Important for valuation and long‑term sustainability.</li>
-          </ul>
-          <h3>How to calculate</h3>
-          <p>Net margin (%) = Net income ÷ Revenue × 100.</p>
-          <h3>Example</h3>
-          <p>
-            Revenue {formatUsd(parseNumericInput(revenue))}, Net income{" "}
-            {formatUsd(parseNumericInput(netIncome))} ⇒ Net margin{" "}
-            {formatPercent(netMarginPct)}.
-          </p>
-          <h3>Improving net margin</h3>
-          <ul>
-            <li>Increase pricing power and reduce discounts.</li>
-            <li>
-              Improve gross margin (lower delivery costs) and optimize OpEx.
-            </li>
-            <li>Streamline go‑to‑market and automate manual processes.</li>
-          </ul>
-          <h3>FAQ</h3>
-          <p>
-            <strong>How does net margin differ from gross margin?</strong> Gross
-            margin excludes operating expenses; net margin includes them.
-          </p>
-          <p>
-            <strong>What’s a good net margin in SaaS?</strong> It varies widely
-            by stage; low single digits in growth, higher in mature firms.
-          </p>
-          <p>
-            <strong>Should I exclude one‑time costs?</strong> Track adjusted
-            margin for comparability, but keep GAAP margin for completeness.
-          </p>
-        </div>
+        <ToolGuide>
+          <div className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert mt-6">
+            <h3>What is net margin?</h3>
+            <p>
+              Net margin measures the percent of revenue left after <em>all</em>{" "}
+              expenses, including operating and non‑operating items. It reflects
+              true bottom‑line profitability.
+            </p>
+            <h3>Why it matters</h3>
+            <ul>
+              <li>Shows how efficiently revenue converts to profit.</li>
+              <li>
+                Complements gross margin by accounting for the full cost
+                structure.
+              </li>
+              <li>Important for valuation and long‑term sustainability.</li>
+            </ul>
+            <h3>How to calculate</h3>
+            <p>Net margin (%) = Net income ÷ Revenue × 100.</p>
+            <h3>Example</h3>
+            <p>
+              Revenue {formatUsd(parseNumericInput(revenue))}, Net income{" "}
+              {formatUsd(parseNumericInput(netIncome))} ⇒ Net margin{" "}
+              {formatPercent(netMarginPct)}.
+            </p>
+            <h3>Improving net margin</h3>
+            <ul>
+              <li>Increase pricing power and reduce discounts.</li>
+              <li>
+                Improve gross margin (lower delivery costs) and optimize OpEx.
+              </li>
+              <li>Streamline go‑to‑market and automate manual processes.</li>
+            </ul>
+            <h3>FAQ</h3>
+            <p>
+              <strong>How does net margin differ from gross margin?</strong> Gross
+              margin excludes operating expenses; net margin includes them.
+            </p>
+            <p>
+              <strong>What’s a good net margin in SaaS?</strong> It varies widely
+              by stage; low single digits in growth, higher in mature firms.
+            </p>
+            <p>
+              <strong>Should I exclude one‑time costs?</strong> Track adjusted
+              margin for comparability, but keep GAAP margin for completeness.
+            </p>
+          </div>
+        </ToolGuide>
       </div>
     </div>
   );

@@ -1,34 +1,27 @@
 /**
  * IntegrationsTemplate - Smart template for Integration pages
  *
- * Matches marketing sky-hero pattern used on home / alternatives pages.
+ * Folder hero on top, then folder sections that line up with it.
  */
 
-import { MarketingContainer, marketingStackClass } from "@/components/layout/container";
-import Link from "next/link";
+import { CardGrid, cellBodyClass, cellClass, cellTextClass, cellTitleClass } from "@/components/landing/card-grid";
+import { FolderSection } from "@/components/landing/folder-section";
+import { columnClass } from "@/components/landing/shared";
 import { serializeJsonLd } from "@/lib/security";
 import {
   buildFaqPageSchema,
   buildIntegrationsBreadcrumbSchema,
 } from "@/lib/schema";
 import type { IntegrationPageData } from "@/lib/data/programmatic/generators";
-import { FaqAccordion } from "@/components/shared/accordion";
 import type { RelatedLink } from "@/lib/seo/interlink";
 import { SITE_URL } from "@/config/seo";
 import { IntegrationHero } from "@/components/integrations/hero";
-import { HotkeyLink } from "@/components/global/hotkey";
-import { LiveDemo } from "@/components/global/demo";
-import {
-  heroPrimaryCtaClass,
-  skyCardKbdClassName,
-  skyCardPrimaryCtaClass,
-} from "@/components/shared/cta";
-import { SkyCtaFrame } from "@/components/layout/sky-banner";
-import { cn } from "@featul/ui/lib/utils";
+import { Promotion } from "@/components/shared/promotion";
 import { RelatedLinks } from "@/components/seo/links";
-import { SectionStack } from "@/components/layout/stack";
-import { SquareIcon } from "@featul/ui/icons/square";
-import { SetupIcon } from "@featul/ui/icons/setup";
+import { BackToIndexLink } from "@/components/seo/back";
+import { SeoFaq } from "@/components/seo/faq";
+import { SectionHeading, } from "@/components/seo/section";
+import { cn } from "@featul/ui/lib/utils";
 
 interface Props {
   data: IntegrationPageData;
@@ -86,151 +79,108 @@ export function IntegrationsTemplate({ data, relatedLinks }: Props) {
         website={integration.website}
       />
 
-      <div className={marketingStackClass}>
-        <SectionStack>
-          <MarketingContainer>
-            <section className="pt-10 pb-6 sm:pt-12 sm:pb-8" data-component="IntegrationBenefits">
-              <div className="mx-auto w-full max-w-5xl px-0 sm:px-6">
-                <SquareIcon aria-hidden className="size-5 text-primary" />
-                <h2 className="mt-4 text-balance text-2xl font-semibold text-foreground sm:text-3xl">
-                  Why connect {integration.name}
-                </h2>
-                <p className="mt-2 text-accent">
-                  What your team gets when Featul and {integration.name} work
-                  together.
-                </p>
-                <div className="mt-5 max-w-2xl space-y-2">
-                  {sections.benefits.map((benefit, i) => {
-                    const showTitle = benefit.title !== `Benefit ${i + 1}`;
+      <FolderSection label="Benefits" data-component="IntegrationBenefits">
+        <SectionHeading
+          title={`Why connect ${integration.name}`}
+          description={`What your team gets when Featul and ${integration.name} work together.`}
+        />
+        <CardGrid cols={sections.benefits.length % 3 === 0 ? 3 : 2} className="mt-10">
+          {sections.benefits.map((benefit, i) => {
+            const showTitle = benefit.title !== `Benefit ${i + 1}`;
 
-                    return (
-                      <div key={i} className="space-y-1">
-                        {showTitle ? (
-                          <h3 className="text-base font-medium text-foreground sm:text-lg">
-                            {benefit.title}
-                          </h3>
-                        ) : null}
-                        <p className="text-sm leading-6 text-accent sm:text-base">
-                          {benefit.description}
-                        </p>
-                      </div>
-                    );
-                  })}
+            return (
+              <li key={i} className={cellClass}>
+                <div className={cellBodyClass}>
+                  {showTitle ? <h3 className={cellTitleClass}>{benefit.title}</h3> : null}
+                  <p className={showTitle ? cellTextClass : cellTitleClass}>{benefit.description}</p>
                 </div>
-              </div>
-            </section>
-          </MarketingContainer>
+              </li>
+            );
+          })}
+        </CardGrid>
+      </FolderSection>
 
-          <MarketingContainer>
-            <section className="py-6 sm:py-8" data-component="IntegrationHowTo">
-              <div className="mx-auto w-full max-w-5xl px-0 sm:px-6">
-                <SetupIcon aria-hidden className="size-5 text-primary" opacity={1} />
-                <h2 className="mt-4 text-balance text-2xl font-semibold text-foreground sm:text-3xl">
-                  How to connect
-                </h2>
-                <p className="mt-2 text-accent">
-                  A short setup path from Featul into {integration.name}.
-                </p>
-                <ol className="mt-5 max-w-2xl list-decimal space-y-2 pl-5 text-sm leading-6 text-accent sm:text-base">
-                  {sections.howItWorks.map((step, i) => (
-                    <li key={i}>{step}</li>
-                  ))}
-                </ol>
-              </div>
-            </section>
-          </MarketingContainer>
-
-          {sections.extra?.length ? (
-            <MarketingContainer>
-              <section className="py-6 sm:py-8" data-component="IntegrationGuide">
-                <div className="mx-auto w-full max-w-5xl px-0 sm:px-6">
-                  <h2 className="text-balance text-2xl font-semibold text-foreground sm:text-3xl">
-                    {integration.name} integrations in more detail
-                  </h2>
-                  <div className="mt-6 space-y-6">
-                    {sections.extra.map((section) => (
-                      <article key={section.title} className="space-y-3">
-                        <h3 className="text-base font-medium text-foreground sm:text-lg">
-                          {section.title}
-                        </h3>
-                        <p className="text-sm leading-7 text-accent sm:text-base">
-                          {section.body}
-                        </p>
-                      </article>
-                    ))}
-                  </div>
-                </div>
-              </section>
-            </MarketingContainer>
-          ) : null}
-
-          <MarketingContainer>
-            <section className="py-8 sm:py-10" data-component="IntegrationVerdict">
-              <div className="mx-auto w-full max-w-5xl px-0 sm:px-6">
-                <SkyCtaFrame>
-                  <p className="text-sm text-foreground/70">
-                    {meta.h1}
-                  </p>
-                  <h2 className="mt-3 max-w-2xl text-balance font-heading text-xl font-medium text-foreground sm:text-2xl lg:text-3xl">
-                    Connect {integration.name} and keep feedback moving.
-                  </h2>
-                  <p className="mt-3 max-w-xl text-sm text-foreground/80 sm:text-base">
-                    Set up in minutes. Triage where your team already works.
-                  </p>
-                  <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-4">
-                    <HotkeyLink
-                      variant="nav"
-                      label={`Connect ${integration.name}`}
-                      className={cn(
-                        "h-10 min-h-[40px] w-full min-w-[40px] sm:w-auto",
-                        skyCardPrimaryCtaClass,
-                      )}
-                      kbdClassName={skyCardKbdClassName}
-                    />
-                    <LiveDemo
-                      variant="default"
-                      className={cn(
-                        "h-10 min-h-[40px] w-full min-w-[40px] shadow-sm sm:w-auto",
-                        heroPrimaryCtaClass,
-                      )}
-                    />
-                  </div>
-                </SkyCtaFrame>
-              </div>
-            </section>
-          </MarketingContainer>
-
-          <MarketingContainer>
-            <section className="py-8 sm:py-10" data-component="IntegrationFaqs">
-              <div className="mx-auto w-full max-w-5xl px-0 sm:px-6">
-                <FaqAccordion
-                  title={`FAQs about ${integration.name}`}
-                  description="Common setup and usage questions."
-                  items={faqs.map((faq, i) => ({
-                    id: `faq-${integration.slug}-${i + 1}`,
-                    question: faq.question,
-                    answer: faq.answer,
-                  }))}
-                />
-              </div>
-            </section>
-          </MarketingContainer>
-
-          <MarketingContainer>
-            <div className="mx-auto w-full max-w-5xl px-0 sm:px-6">
-              <RelatedLinks links={relatedLinks} title="Related resources" />
-              <div className="pb-10">
-                <Link
-                  href="/integrations"
-                  className="text-sm text-accent hover:text-primary"
+      <FolderSection
+        label="Setup"
+        surface="sky"
+        data-component="IntegrationHowTo"
+        contentClassName="grid gap-10 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:gap-12"
+      >
+        <SectionHeading
+          title="How to connect"
+          description={`A short setup path from Featul into ${integration.name}.`}
+        />
+        <CardGrid as="ol" cols={1}>
+          {sections.howItWorks.map((step, i) => (
+            <li key={i} className={cellClass}>
+              <div className={cn(cellBodyClass, "flex-row items-center gap-4")}>
+                <span
+                  aria-hidden
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground text-sm font-bold text-background"
                 >
-                  View all integrations
-                </Link>
+                  {i + 1}
+                </span>
+                <span className="text-pretty text-sm leading-6 text-accent">{step}</span>
               </div>
-            </div>
-          </MarketingContainer>
-        </SectionStack>
+            </li>
+          ))}
+        </CardGrid>
+      </FolderSection>
+
+      {sections.extra?.length ? (
+        <FolderSection label="In detail" data-component="IntegrationGuide">
+          <SectionHeading
+            title={`${integration.name} integrations in more detail`}
+          />
+          <div className="mt-8 divide-y-[1.5px] divide-border">
+            {sections.extra.map((section) => (
+              <article
+                key={section.title}
+                className="grid gap-3 py-8 last:pb-0 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:gap-12"
+              >
+                <h3 className="text-balance text-lg font-semibold leading-snug text-foreground sm:text-xl">
+                  {section.title}
+                </h3>
+                <p className="max-w-2xl text-base leading-7 text-muted-foreground">
+                  {section.body}
+                </p>
+              </article>
+            ))}
+          </div>
+        </FolderSection>
+      ) : null}
+
+      <div
+        data-component="IntegrationVerdict"
+        className={cn(columnClass, "pb-24 pt-16 sm:pb-28 sm:pt-20")}
+      >
+        <Promotion
+          action={meta.h1}
+          title={`Connect ${integration.name} and keep feedback moving.`}
+          description="Set up in minutes. Triage where your team already works."
+          label={`Connect ${integration.name}`}
+        />
       </div>
+
+      <FolderSection label="FAQ" surface="sky" data-component="IntegrationFaqs">
+        <SeoFaq
+          idPrefix={`faq-${integration.slug}`}
+          title={`FAQs about ${integration.name}`}
+          description="Common setup and usage questions."
+          items={faqs}
+        />
+      </FolderSection>
+
+      <FolderSection label="Read next">
+        <RelatedLinks
+          links={relatedLinks}
+          title="Related resources"
+          className="mb-8 border-t-0 !py-0"
+        />
+        <BackToIndexLink href="/integrations">
+          View all integrations
+        </BackToIndexLink>
+      </FolderSection>
     </main>
   );
 }

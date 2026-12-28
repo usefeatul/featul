@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@featul/ui/components/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/tools/global/card";
 import { Input } from "@featul/ui/components/input";
 import  BackLink  from "../global/backlink";
+import ToolGuide from "@/components/tools/global/guide";
 
 function parseNumber(value: string): number {
   const cleaned = value.replace(/[^0-9.-]/g, "");
@@ -125,56 +126,58 @@ export default function PriceElasticityTool() {
 
       <BackLink />
 
-      <div className="prose prose-neutral dark:prose-invert">
-        <h3>What is price elasticity?</h3>
-        <p>
-          Price elasticity of demand indicates how sensitive buyers are to price changes. If elasticity magnitude is greater than 1, demand is considered elastic (quantity moves more than price). If it&apos;s less than 1, demand is inelastic.
-        </p>
-        <h3>How to calculate</h3>
-        <p>
-          Compute percentage changes for price and quantity from a baseline to a new scenario, then divide quantity change by price change. For example, a {formatPct(priceChangePct)} price change and a {formatPct(qtyChangePct)} quantity change yields elasticity {elasticity.toFixed(2)}.
-        </p>
-        <h3>Why it matters</h3>
-        <p>
-          Understanding elasticity helps set prices that optimize revenue and profit by balancing margin and volume.
-        </p>
-        <h3>How to use this calculator</h3>
-        <p>
-          Enter a baseline price and quantity alongside a new price and quantity based on research or tests. The tool computes elasticity, classifies sensitivity (elastic, unit elastic, inelastic), and shows revenue impact so you can evaluate price moves.
-        </p>
-        <h3>Example</h3>
-        <p>
-          Suppose price increases from $20 to $25 (+25%) and quantity falls from 1,000 to 800 (−20%). Elasticity = −20% ÷ 25% = −0.80, indicating inelastic demand. Revenue changes from $20,000 to $20,000 — flat despite a higher price, due to lower volume.
-        </p>
-        <h3>Assumptions & limitations</h3>
-        <p>
-          Elasticity often varies by segment, channel, and time. This simple point estimate uses two scenarios; real demand curves may be non‑linear and influenced by competition, substitutes, and seasonality.
-        </p>
-        <h3>Best practices</h3>
-        <p>
-          Run A/B price tests, segment customers by value, and analyze cross‑elasticity for bundles or tiers. Pair elasticity analysis with contribution margin to avoid chasing volume at the expense of profit.
-        </p>
-        <h3>Arc vs. point elasticity</h3>
-        <p>
-          Point elasticity uses two specific points; arc (midpoint) elasticity averages changes between points to reduce bias from base selection. For small changes, both are similar; for larger changes, arc is often preferred.
-        </p>
-        <h3>Benchmarks</h3>
-        <p>
-          Many B2B SaaS products exhibit inelastic demand near list price (|E| &lt; 1), especially for essential workflows. Consumer goods often show more elastic behavior, and promos can temporarily increase elasticity.
-        </p>
-        <h3>Revenue vs. profit</h3>
-        <p>
-          A price increase may raise revenue with inelastic demand, but margins and churn risk also matter. Combine elasticity with contribution margin and retention data before making large changes.
-        </p>
-        <h3>Pricing psychology</h3>
-        <p>
-          Charm pricing (e.g., $29 vs. $30), anchoring via tier ladders, and bundling can shift perceived value and effective elasticity without changing cost structure.
-        </p>
-        <h3>Step‑by‑step check</h3>
-        <p>
-          Compute %ΔP and %ΔQ, then divide to get elasticity. Classify sensitivity, compare baseline vs. new revenue, and assess profit impact before rollout.
-        </p>
-      </div>
+      <ToolGuide>
+        <div className="prose prose-neutral dark:prose-invert">
+          <h3>What is price elasticity?</h3>
+          <p>
+            Price elasticity of demand indicates how sensitive buyers are to price changes. If elasticity magnitude is greater than 1, demand is considered elastic (quantity moves more than price). If it&apos;s less than 1, demand is inelastic.
+          </p>
+          <h3>How to calculate</h3>
+          <p>
+            Compute percentage changes for price and quantity from a baseline to a new scenario, then divide quantity change by price change. For example, a {formatPct(priceChangePct)} price change and a {formatPct(qtyChangePct)} quantity change yields elasticity {elasticity.toFixed(2)}.
+          </p>
+          <h3>Why it matters</h3>
+          <p>
+            Understanding elasticity helps set prices that optimize revenue and profit by balancing margin and volume.
+          </p>
+          <h3>How to use this calculator</h3>
+          <p>
+            Enter a baseline price and quantity alongside a new price and quantity based on research or tests. The tool computes elasticity, classifies sensitivity (elastic, unit elastic, inelastic), and shows revenue impact so you can evaluate price moves.
+          </p>
+          <h3>Example</h3>
+          <p>
+            Suppose price increases from $20 to $25 (+25%) and quantity falls from 1,000 to 800 (−20%). Elasticity = −20% ÷ 25% = −0.80, indicating inelastic demand. Revenue changes from $20,000 to $20,000 — flat despite a higher price, due to lower volume.
+          </p>
+          <h3>Assumptions & limitations</h3>
+          <p>
+            Elasticity often varies by segment, channel, and time. This simple point estimate uses two scenarios; real demand curves may be non‑linear and influenced by competition, substitutes, and seasonality.
+          </p>
+          <h3>Best practices</h3>
+          <p>
+            Run A/B price tests, segment customers by value, and analyze cross‑elasticity for bundles or tiers. Pair elasticity analysis with contribution margin to avoid chasing volume at the expense of profit.
+          </p>
+          <h3>Arc vs. point elasticity</h3>
+          <p>
+            Point elasticity uses two specific points; arc (midpoint) elasticity averages changes between points to reduce bias from base selection. For small changes, both are similar; for larger changes, arc is often preferred.
+          </p>
+          <h3>Benchmarks</h3>
+          <p>
+            Many B2B SaaS products exhibit inelastic demand near list price (|E| &lt; 1), especially for essential workflows. Consumer goods often show more elastic behavior, and promos can temporarily increase elasticity.
+          </p>
+          <h3>Revenue vs. profit</h3>
+          <p>
+            A price increase may raise revenue with inelastic demand, but margins and churn risk also matter. Combine elasticity with contribution margin and retention data before making large changes.
+          </p>
+          <h3>Pricing psychology</h3>
+          <p>
+            Charm pricing (e.g., $29 vs. $30), anchoring via tier ladders, and bundling can shift perceived value and effective elasticity without changing cost structure.
+          </p>
+          <h3>Step‑by‑step check</h3>
+          <p>
+            Compute %ΔP and %ΔQ, then divide to get elasticity. Classify sensitivity, compare baseline vs. new revenue, and assess profit impact before rollout.
+          </p>
+        </div>
+      </ToolGuide>
 
     </div>
   );

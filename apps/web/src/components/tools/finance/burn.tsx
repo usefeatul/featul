@@ -12,9 +12,10 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
-} from "@featul/ui/components/card";
+} from "@/components/tools/global/card";
 import { Label } from "@featul/ui/components/label";
 import { Input } from "@featul/ui/components/input";
+import ToolGuide from "@/components/tools/global/guide";
 
 export default function BurnRateTool() {
   const [cashInflow, setCashInflow] = React.useState("100000");
@@ -114,58 +115,60 @@ export default function BurnRateTool() {
 
         <BackLink />
 
-        <div className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert mt-6">
-          <h3>What is burn rate?</h3>
-          <p>
-            Burn rate is the net cash outflow each month.{" "}
-            <strong>Net burn</strong> = cash outflow − cash inflow. Some teams
-            also track <em>gross</em> burn (outflow only), but net burn is more
-            informative.
-          </p>
-          <h3>Why it matters</h3>
-          <ul>
-            <li>Determines runway and how quickly you must grow or raise.</li>
-            <li>Helps spot unsustainable spend before it becomes a crisis.</li>
-            <li>
-              Aligns the team on cost discipline and efficiency initiatives.
-            </li>
-          </ul>
-          <h3>How to calculate</h3>
-          <p>
-            Net burn = Monthly cash outflow − Monthly cash inflow. Report in
-            absolute dollars per month.
-          </p>
-          <h3>Example</h3>
-          <p>
-            Outflow {formatUsd(parseNumericInput(cashOutflow))}/mo, inflow{" "}
-            {formatUsd(parseNumericInput(cashInflow))}/mo ⇒ Net burn{" "}
-            {`${formatUsd(Math.max(netBurn, 0))} / month`}.
-          </p>
-          <h3>Tips to reduce burn</h3>
-          <ul>
-            <li>Focus spend on high‑ROI channels; trim low‑impact projects.</li>
-            <li>
-              Improve margins by renegotiating vendors and optimizing infra.
-            </li>
-            <li>
-              Increase cash collections (billing cadence, dunning, discounts for
-              prepay).
-            </li>
-          </ul>
-          <h3>FAQ</h3>
-          <p>
-            <strong>Which burn should I report—gross or net?</strong> Report
-            net; it captures inflows and reflects actual cash usage.
-          </p>
-          <p>
-            <strong>Is high burn always bad?</strong> Not if ROI is compelling
-            and cash runway is sufficient; monitor carefully.
-          </p>
-          <p>
-            <strong>How often should burn be tracked?</strong> Weekly for ops,
-            monthly for reporting; alert on large spikes.
-          </p>
-        </div>
+        <ToolGuide>
+          <div className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert mt-6">
+            <h3>What is burn rate?</h3>
+            <p>
+              Burn rate is the net cash outflow each month.{" "}
+              <strong>Net burn</strong> = cash outflow − cash inflow. Some teams
+              also track <em>gross</em> burn (outflow only), but net burn is more
+              informative.
+            </p>
+            <h3>Why it matters</h3>
+            <ul>
+              <li>Determines runway and how quickly you must grow or raise.</li>
+              <li>Helps spot unsustainable spend before it becomes a crisis.</li>
+              <li>
+                Aligns the team on cost discipline and efficiency initiatives.
+              </li>
+            </ul>
+            <h3>How to calculate</h3>
+            <p>
+              Net burn = Monthly cash outflow − Monthly cash inflow. Report in
+              absolute dollars per month.
+            </p>
+            <h3>Example</h3>
+            <p>
+              Outflow {formatUsd(parseNumericInput(cashOutflow))}/mo, inflow{" "}
+              {formatUsd(parseNumericInput(cashInflow))}/mo ⇒ Net burn{" "}
+              {`${formatUsd(Math.max(netBurn, 0))} / month`}.
+            </p>
+            <h3>Tips to reduce burn</h3>
+            <ul>
+              <li>Focus spend on high‑ROI channels; trim low‑impact projects.</li>
+              <li>
+                Improve margins by renegotiating vendors and optimizing infra.
+              </li>
+              <li>
+                Increase cash collections (billing cadence, dunning, discounts for
+                prepay).
+              </li>
+            </ul>
+            <h3>FAQ</h3>
+            <p>
+              <strong>Which burn should I report—gross or net?</strong> Report
+              net; it captures inflows and reflects actual cash usage.
+            </p>
+            <p>
+              <strong>Is high burn always bad?</strong> Not if ROI is compelling
+              and cash runway is sufficient; monitor carefully.
+            </p>
+            <p>
+              <strong>How often should burn be tracked?</strong> Weekly for ops,
+              monthly for reporting; alert on large spikes.
+            </p>
+          </div>
+        </ToolGuide>
       </div>
     </div>
   );

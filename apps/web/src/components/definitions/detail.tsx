@@ -1,14 +1,38 @@
 "use client";
+import { CardGrid, cellClass, cellLinkClass } from "@/components/landing/card-grid";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft, ArrowUpRight } from "lucide-react";
+import { cn } from "@featul/ui/lib/utils";
 import { FaqAccordion } from "@/components/shared/accordion";
-import { SkyPageShell } from "@/components/layout/shell";
+import { FolderSection } from "@/components/landing/folder-section";
+import { PageHero } from "@/components/landing/page-hero";
+import { cardClass, } from "@/components/landing/shared";
 import {
   getDefinitionBySlug,
   getDefinitionContent,
 } from "@/content/definitions";
 import type { Definition } from "@/types/definitions";
 import { findToolForDefinition } from "@/types/tools";
+
+/** Heading on the left, text on the right, like the landing page's questions. */
+const splitClass = "grid grid-cols-1 gap-x-16 gap-y-4 lg:grid-cols-[400px_minmax(0,1fr)]";
+
+const headingClass = "text-3xl font-bold leading-tight text-foreground sm:text-4xl";
+
+const proseClass = "space-y-4 text-base leading-8 text-muted-foreground";
+
+const listClass =
+  "mt-4 list-disc space-y-2 pl-5 text-base leading-7 text-muted-foreground marker:text-primary";
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className={cn(splitClass, "border-t border-border pt-10 first:border-t-0 first:pt-0")}>
+      <h2 className={headingClass}>{title}</h2>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
 
 export default function DefinitionDetail({ def }: { def: Definition }) {
   const overview = def.overview ?? `${def.practical} ${def.expert}`;
@@ -45,235 +69,205 @@ export default function DefinitionDetail({ def }: { def: Definition }) {
     ? `/tools/categories/${relatedTool.categorySlug}/${relatedTool.tool.slug}`
     : null;
   return (
-    <SkyPageShell
-      dataComponent="DefinitionDetail"
-      title={def.name}
-      headerClassName="max-w-none mb-8 sm:mb-10"
-      description={
-        <div>
-          <p>{def.short}</p>
-          <dl className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm">
-            <div className="flex items-baseline gap-1.5">
-              <dt className="text-accent">By</dt>
-              <dd className="font-medium text-foreground">{author}</dd>
-            </div>
-            <div className="flex flex-wrap items-baseline gap-1.5">
-              <dt className="text-accent">Published</dt>
-              <dd className="text-accent">{publishedLabel}</dd>
-            </div>
-          </dl>
-        </div>
-      }
-      meta={
-        <Link
-          href="/definitions"
-          className="inline-flex items-center gap-1.5 rounded-sm text-sm text-accent transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-        >
-          <ChevronLeft className="size-4" />
-          All definitions
-        </Link>
-      }
-    >
-      <div className="w-full min-w-0 space-y-12 sm:space-y-16">
-        <article
-          aria-label={`${def.name} guide`}
-          className="w-full min-w-0 space-y-9 sm:space-y-10"
-        >
-          <section>
-            <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
-              Overview
-            </h2>
-            <div className="mt-3 space-y-4 text-sm leading-7 text-accent sm:text-base">
+    <main className="flex min-h-full flex-1 flex-col overflow-x-clip" data-component="DefinitionDetail">
+      <PageHero
+        title={def.name}
+        description={
+          <div>
+            <p>{def.short}</p>
+            <dl className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm">
+              <div className="flex items-baseline gap-1.5">
+                <dt>By</dt>
+                <dd className="font-semibold">{author}</dd>
+              </div>
+              <div className="flex flex-wrap items-baseline gap-1.5">
+                <dt>Published</dt>
+                <dd>{publishedLabel}</dd>
+              </div>
+            </dl>
+          </div>
+        }
+        meta={
+          <Link
+            href="/definitions"
+            className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
+          >
+            <ChevronLeft className="size-4" />
+            All definitions
+          </Link>
+        }
+        className="pb-24 sm:pb-28"
+      />
+
+      <FolderSection label="The guide" className="mt-0">
+        <article aria-label={`${def.name} guide`} className="w-full min-w-0 space-y-10">
+          <Section title="Overview">
+            <div className={proseClass}>
               {def.essay?.intro ? <p>{def.essay.intro}</p> : null}
               <p>{overview}</p>
             </div>
-          </section>
+          </Section>
 
-          <section>
-            <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
-              Definition
-            </h2>
-            <div className="mt-3 space-y-4 text-sm leading-7 text-accent sm:text-base">
+          <Section title="Definition">
+            <div className={proseClass}>
               {def.essay?.analysis ? <p>{def.essay.analysis}</p> : null}
               <p>{full}</p>
             </div>
-          </section>
+          </Section>
 
           {def.formula ? (
-            <section>
-              <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
-                {def.formula.title}
-              </h2>
-              <div className="mt-3 space-y-4 text-sm leading-7 text-accent sm:text-base">
+            <Section title={def.formula.title}>
+              <div className={proseClass}>
                 <p>{def.formula.body}</p>
                 {def.essay?.formulaContext ? (
                   <p>{def.essay.formulaContext}</p>
                 ) : null}
               </div>
               {def.formula.code ? (
-                <pre className="mt-5 whitespace-pre-wrap break-words rounded-md bg-muted/60 px-5 py-4 text-sm leading-6 text-foreground">
+                <pre className="mt-5 whitespace-pre-wrap break-words rounded-2xl bg-[#0B1E40] px-5 py-5 text-sm leading-7 text-[#EAF3FF] sm:px-6">
                   <code>{def.formula.code}</code>
                 </pre>
               ) : null}
               {relatedToolHref ? (
-                <p className="mt-4 text-sm leading-7 text-accent sm:text-base">
+                <p className={cn(cardClass, "mt-4 p-5 text-sm leading-6 text-muted-foreground")}>
                   Use the{" "}
                   <Link
                     href={relatedToolHref}
-                    className="font-medium text-primary hover:underline"
+                    className="font-semibold underline decoration-2 underline-offset-4 hover:text-primary"
                   >
                     {relatedTool?.tool.name}
                   </Link>{" "}
                   to run this formula with your own numbers.
                 </p>
               ) : null}
-            </section>
+            </Section>
           ) : null}
 
           {def.example ? (
-            <section>
-              <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
-                {def.example.title}
-              </h2>
-              <div className="mt-3 space-y-4 text-sm leading-7 text-accent sm:text-base">
+            <Section title={def.example.title}>
+              <div className={proseClass}>
                 <p>{def.example.body}</p>
                 {def.essay?.exampleContext ? (
                   <p>{def.essay.exampleContext}</p>
                 ) : null}
               </div>
-            </section>
+            </Section>
           ) : null}
 
           {def.pitfalls && def.pitfalls.length ? (
-            <section>
-              <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
-                Common pitfalls
-              </h2>
-              <div className="mt-3 space-y-4 text-sm leading-7 text-accent sm:text-base">
-                {def.essay?.pitfallsContext ? (
+            <Section title="Common pitfalls">
+              {def.essay?.pitfallsContext ? (
+                <div className={proseClass}>
                   <p>{def.essay.pitfallsContext}</p>
-                ) : null}
-              </div>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-accent sm:text-base">
+                </div>
+              ) : null}
+              <ul className={cn(listClass, !def.essay?.pitfallsContext && "mt-0")}>
                 {def.pitfalls.map((p, i) => (
                   <li key={i}>{p}</li>
                 ))}
               </ul>
-            </section>
+            </Section>
           ) : null}
 
           {def.benchmarks ? (
-            <section>
-              <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
-                Benchmarks
-              </h2>
-              <div className="mt-3 space-y-4 text-sm leading-7 text-accent sm:text-base">
+            <Section title="Benchmarks">
+              <div className={proseClass}>
                 <p>{def.benchmarks}</p>
                 {def.essay?.benchmarksContext ? (
                   <p>{def.essay.benchmarksContext}</p>
                 ) : null}
               </div>
-            </section>
+            </Section>
           ) : null}
 
           {def.notes && def.notes.length ? (
-            <section>
-              <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
-                Notes
-              </h2>
-              <div className="mt-3 space-y-4 text-sm leading-7 text-accent sm:text-base">
-                {def.essay?.notesContext ? (
+            <Section title="Notes">
+              {def.essay?.notesContext ? (
+                <div className={proseClass}>
                   <p>{def.essay.notesContext}</p>
-                ) : null}
-              </div>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-accent sm:text-base">
+                </div>
+              ) : null}
+              <ul className={cn(listClass, !def.essay?.notesContext && "mt-0")}>
                 {def.notes.map((n, i) => (
                   <li key={i}>{n}</li>
                 ))}
               </ul>
-            </section>
+            </Section>
           ) : null}
 
           {def.useCases && def.useCases.length ? (
-            <section>
-              <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
-                Use cases
-              </h2>
-              <div className="mt-4 space-y-5">
+            <Section title="Use cases">
+              <div className="space-y-5">
                 {def.useCases.map((item) => (
                   <div key={item.title} className="space-y-2">
-                    <h3 className="font-medium text-foreground">
+                    <h3 className="text-lg font-semibold text-foreground">
                       {item.title}
                     </h3>
-                    <p className="text-sm leading-7 text-accent sm:text-base">
+                    <p className="text-base leading-8 text-muted-foreground">
                       {item.body}
                     </p>
                   </div>
                 ))}
               </div>
-            </section>
+            </Section>
           ) : null}
 
-          {def.sections && def.sections.length ? (
-            <>
-              {def.sections.map((section) => (
-                <section key={section.title}>
-                  <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
-                    {section.title}
-                  </h2>
-                  <p className="mt-2 text-sm leading-7 text-accent sm:text-base">
-                    {section.body}
-                  </p>
-                </section>
-              ))}
-            </>
-          ) : null}
+          {def.sections?.map((section) => (
+            <Section key={section.title} title={section.title}>
+              <p className={proseClass}>{section.body}</p>
+            </Section>
+          ))}
         </article>
+      </FolderSection>
 
-        {def.related && def.related.length ? (
-          <section>
-            <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
-              Related terms
-            </h2>
-            <div className="mt-3 space-y-4 text-sm leading-7 text-accent sm:text-base">
+      {def.related && def.related.length ? (
+        <FolderSection label="Keep reading" surface="sky">
+          <div className={splitClass}>
+            <div>
+              <h2 className={headingClass}>Related terms</h2>
               {def.essay?.relatedContext ? (
-                <p>{def.essay.relatedContext}</p>
+                <p className="mt-3 text-base leading-7 text-muted-foreground">
+                  {def.essay.relatedContext}
+                </p>
               ) : null}
             </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <CardGrid as="div" cols={2} className="min-w-0">
               {def.related.map((r) => {
                 const related = getDefinitionBySlug(r);
                 return (
                   <Link
                     key={r}
                     href={`/definitions/${r}`}
-                    className="group flex items-start justify-between gap-4 border-b border-border py-4 transition-colors hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                    className={cn(cellClass, cellLinkClass, "items-start justify-between gap-4 px-5 py-5 sm:px-6 sm:py-6")}
                   >
                     <div>
-                      <span className="font-heading text-base font-medium text-foreground group-hover:text-primary">
+                      <span className="text-base font-semibold leading-snug text-foreground group-hover:text-primary">
                         {related?.name ?? r}
                       </span>
                       {related?.short ? (
-                        <p className="mt-1.5 text-sm leading-6 text-accent">
+                        <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
                           {related.short}
                         </p>
                       ) : null}
                     </div>
                     <ArrowUpRight
-                      className="mt-1 size-4 shrink-0 text-accent transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none"
+                      className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none"
                       aria-hidden
                     />
                   </Link>
                 );
               })}
-            </div>
-          </section>
-        ) : null}
+            </CardGrid>
+          </div>
+        </FolderSection>
+      ) : null}
 
-        {def.faqs && def.faqs.length ? (
+      {def.faqs && def.faqs.length ? (
+        <FolderSection label="Questions" data-component="DefinitionFAQ">
+          {/* The accordion renders its title and its list as siblings, so they sit in two columns. */}
           <section
             aria-label="Frequently asked questions"
-            data-component="DefinitionFAQ"
+            className={cn(splitClass, "lg:[&>div:last-child]:mt-0")}
           >
             <FaqAccordion
               title="Questions & Answers"
@@ -285,8 +279,8 @@ export default function DefinitionDetail({ def }: { def: Definition }) {
               }))}
             />
           </section>
-        ) : null}
-      </div>
-    </SkyPageShell>
+        </FolderSection>
+      ) : null}
+    </main>
   );
 }

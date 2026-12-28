@@ -1,11 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { tableClass, tableWrapClass } from "@/components/landing/shared";
 import { AlternativeIcon } from "@featul/ui/icons/alternative";
 import { FeatulLogoIcon } from "@featul/ui/icons/featul-logo";
-import {
-  modalCardInnerClass,
-  modalCardShellClass,
-} from "@featul/ui/lib/overlay";
 import { cn } from "@featul/ui/lib/utils";
 import type { FeatureSupport } from "@/config/alternatives";
 import { StatusIcon, featureSupportLabel } from "./icon";
@@ -15,44 +12,36 @@ export function ComparisonTable({
   title,
   action,
   children,
-  minWidthClassName = "min-w-[36rem]",
+  className,
 }: {
   caption: string;
-  /** Visible label in the shell header row, like a settings card title. */
+  /** Visible label above the table. */
   title?: string;
   action?: ReactNode;
   children: ReactNode;
-  minWidthClassName?: string;
+  /** Widths only; the look comes from the shared table style. */
+  className?: string;
 }) {
   return (
-    <div className={cn(modalCardShellClass, "flex w-full min-w-0 flex-col")}>
+    <div className="flex w-full min-w-0 flex-col gap-3">
       {title || action ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-2.5 py-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           {title ? (
-            <p className="text-sm font-medium leading-6 text-foreground">
-              {title}
-            </p>
+            <p className="text-base font-semibold text-foreground">{title}</p>
           ) : null}
-          {action ? (
-            <div className="flex items-center justify-end">{action}</div>
-          ) : null}
+          {action}
         </div>
       ) : null}
       <div
         className={cn(
-          modalCardInnerClass,
-          "min-w-0 overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary",
+          tableWrapClass,
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         )}
         role="region"
         aria-label={caption}
         tabIndex={0}
       >
-        <table
-          className={cn(
-            "w-full border-collapse text-sm [&_tbody_tr]:transition-colors [&_tbody_tr]:duration-150 [&_tbody_tr:hover]:bg-muted/20 motion-reduce:[&_tbody_tr]:transition-none",
-            minWidthClassName,
-          )}
-        >
+        <table className={cn(tableClass, className)}>
           <caption className="sr-only">{caption}</caption>
           {children}
         </table>
@@ -61,74 +50,7 @@ export function ComparisonTable({
   );
 }
 
-export function ComparisonThead({ children }: { children: ReactNode }) {
-  return <thead className="border-b border-border/60">{children}</thead>;
-}
-
-export function ComparisonTh({
-  children,
-  className,
-  scope = "col",
-  align = "left",
-  featured = false,
-}: {
-  children: ReactNode;
-  className?: string;
-  scope?: "col" | "row";
-  featured?: boolean;
-  align?: "left" | "center";
-}) {
-  return (
-    <th
-      scope={scope}
-      data-featured={featured || undefined}
-      className={cn(
-        "border-l border-border/60 px-4 first:border-l-0 sm:px-6",
-        scope === "col"
-          ? "py-7 align-bottom text-xs font-medium text-accent sm:py-8 sm:text-sm"
-          : "py-5 text-xs font-medium text-foreground sm:text-sm",
-        align === "center" ? "text-center" : "text-left",
-        className,
-      )}
-    >
-      {children}
-    </th>
-  );
-}
-
-export function ComparisonTd({
-  children,
-  className,
-  align = "left",
-  featured = false,
-}: {
-  children: ReactNode;
-  className?: string;
-  align?: "left" | "center";
-  featured?: boolean;
-}) {
-  return (
-    <td
-      data-featured={featured || undefined}
-      className={cn(
-        "border-l border-border/60 px-4 py-5 text-xs leading-6 text-accent first:border-l-0 sm:px-6 sm:text-sm",
-        featured && "text-foreground",
-        align === "center" ? "text-center" : "text-left",
-        className,
-      )}
-    >
-      {children}
-    </td>
-  );
-}
-
-export function ComparisonTr({ children }: { children: ReactNode }) {
-  return (
-    <tr className="border-b border-border/70 last:border-b-0">{children}</tr>
-  );
-}
-
-const STATUS_COLUMN_CLASS = "w-28 min-w-28 sm:w-36 sm:min-w-36";
+const STATUS_COLUMN_CLASS = "w-20 text-center sm:w-40";
 
 export function ComparisonStatusHeader({
   name,
@@ -144,31 +66,25 @@ export function ComparisonStatusHeader({
   layout?: "stack" | "inline";
 }) {
   const mark = featured ? (
-    <span className="flex size-8 shrink-0 items-center justify-center ">
-      <FeatulLogoIcon className="size-7 text-primary" size={28} />
-    </span>
+    <FeatulLogoIcon className="size-6 shrink-0 text-primary" size={24} />
   ) : slug ? (
-    <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md">
-      <AlternativeIcon
-        slug={slug}
-        alt=""
-        size={32}
-        className="size-full object-cover"
-      />
-    </span>
+    <AlternativeIcon
+      slug={slug}
+      alt=""
+      size={24}
+      className="size-6 shrink-0 object-cover"
+    />
   ) : null;
 
   const label = (
     <span
       className={cn(
-        "inline-flex gap-2.5",
-        layout === "stack" ? "flex-col items-center" : "flex-row items-center",
+        "inline-flex items-center gap-2",
+        layout === "stack" && "flex-col gap-1.5 text-xs sm:text-sm",
       )}
     >
       {mark}
-      <span className="font-heading text-lg font-semibold leading-none tracking-tight text-foreground sm:text-xl">
-        {name}
-      </span>
+      {name}
     </span>
   );
 
@@ -179,7 +95,7 @@ export function ComparisonStatusHeader({
       href={href}
       target={href.startsWith("http") ? "_blank" : undefined}
       rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-      className="inline-flex hover:underline underline-offset-4"
+      className="inline-flex underline-offset-4 hover:underline"
     >
       {label}
     </Link>

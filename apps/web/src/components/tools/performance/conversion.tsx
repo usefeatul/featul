@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@featul/ui/components/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/tools/global/card";
 import { Input } from "@featul/ui/components/input";
 import BackLink from "../global/backlink";
+import ToolGuide from "@/components/tools/global/guide";
 
 function parseNumber(value: string): number {
   const cleaned = value.replace(/[^0-9.-]/g, "");
@@ -85,52 +86,54 @@ export default function ConversionRateCalculatorTool() {
 
       <BackLink />
 
-      <div className="prose prose-neutral dark:prose-invert">
-        <h3>What is conversion rate?</h3>
-        <p>
-          Conversion rate is the share of visitors that complete a desired action (purchase, signup, download, etc.).
-        </p>
-        <h3>How to use this calculator</h3>
-        <p>
-          Provide total visitors and conversions over a period. The tool computes the conversion rate and handy normalization metrics.
-        </p>
-        <h3>Why it matters</h3>
-        <p>
-          Conversion rate highlights friction and value alignment. Improving it increases ROI without more traffic.
-        </p>
-        <h3>Example</h3>
-        <p>
-          100k visitors and 2.5k conversions → 2.5% conversion rate, 25 conversions per 1,000 visitors.
-        </p>
-        <h3>Assumptions & limitations</h3>
-        <p>
-          Rates vary by segment and intent. Use cohort breakdowns and avoid mixing branded and generic traffic.
-        </p>
-        <h3>Formula</h3>
-        <p>
-          Conversion rate = Conversions ÷ Visitors × 100%. Normalize with conversions per 1,000 visitors to compare periods and traffic scales.
-        </p>
-        <h3>Benchmarks</h3>
-        <p>
-          Benchmarks vary widely: e‑commerce often sees 1–3%, lead‑gen 2–7%, and high‑intent branded traffic can exceed 10%. Always compare against your own historical and segment‑level baselines.
-        </p>
-        <h3>Segmentation and intent</h3>
-        <p>
-          Segment by source, campaign, device, and geo. Separate branded vs non‑branded queries, and new vs returning visitors to avoid averaging away important patterns.
-        </p>
-        <h3>CRO checklist</h3>
-        <ul>
-          <li>Match page messaging to query and ad intent.</li>
-          <li>Reduce friction: simpler forms, faster loads, clearer CTAs.</li>
-          <li>Use social proof and risk reducers (free trial, guarantees).</li>
-          <li>Test pricing and value communication; clarify differentiation.</li>
-          <li>Measure with proper attribution and avoid seasonality bias.</li>
-        </ul>
-        <h3>Step‑by‑step example</h3>
-        <p>
-          If 2,500 users convert out of 100,000 visitors, CR = 2,500 ÷ 100,000 × 100% = 2.5%. Conversions per 1k visitors = 2,500 ÷ 100,000 × 1,000 = 25.
-        </p>
-      </div>
+      <ToolGuide>
+        <div className="prose prose-neutral dark:prose-invert">
+          <h3>What is conversion rate?</h3>
+          <p>
+            Conversion rate is the share of visitors that complete a desired action (purchase, signup, download, etc.).
+          </p>
+          <h3>How to use this calculator</h3>
+          <p>
+            Provide total visitors and conversions over a period. The tool computes the conversion rate and handy normalization metrics.
+          </p>
+          <h3>Why it matters</h3>
+          <p>
+            Conversion rate highlights friction and value alignment. Improving it increases ROI without more traffic.
+          </p>
+          <h3>Example</h3>
+          <p>
+            100k visitors and 2.5k conversions → 2.5% conversion rate, 25 conversions per 1,000 visitors.
+          </p>
+          <h3>Assumptions & limitations</h3>
+          <p>
+            Rates vary by segment and intent. Use cohort breakdowns and avoid mixing branded and generic traffic.
+          </p>
+          <h3>Formula</h3>
+          <p>
+            Conversion rate = Conversions ÷ Visitors × 100%. Normalize with conversions per 1,000 visitors to compare periods and traffic scales.
+          </p>
+          <h3>Benchmarks</h3>
+          <p>
+            Benchmarks vary widely: e‑commerce often sees 1–3%, lead‑gen 2–7%, and high‑intent branded traffic can exceed 10%. Always compare against your own historical and segment‑level baselines.
+          </p>
+          <h3>Segmentation and intent</h3>
+          <p>
+            Segment by source, campaign, device, and geo. Separate branded vs non‑branded queries, and new vs returning visitors to avoid averaging away important patterns.
+          </p>
+          <h3>CRO checklist</h3>
+          <ul>
+            <li>Match page messaging to query and ad intent.</li>
+            <li>Reduce friction: simpler forms, faster loads, clearer CTAs.</li>
+            <li>Use social proof and risk reducers (free trial, guarantees).</li>
+            <li>Test pricing and value communication; clarify differentiation.</li>
+            <li>Measure with proper attribution and avoid seasonality bias.</li>
+          </ul>
+          <h3>Step‑by‑step example</h3>
+          <p>
+            If 2,500 users convert out of 100,000 visitors, CR = 2,500 ÷ 100,000 × 100% = 2.5%. Conversions per 1k visitors = 2,500 ÷ 100,000 × 1,000 = 25.
+          </p>
+        </div>
+      </ToolGuide>
     </div>
   );
 }

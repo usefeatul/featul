@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import React from "react";
 import { notFound } from "next/navigation";
+import { FolderSection } from "@/components/landing/folder-section";
 import ToolsPageShell from "@/components/tools/global/shell";
 import {
   getCategoryBySlug,
@@ -9,6 +10,7 @@ import {
 } from "@/types/tools";
 import { TOOL_COMPONENTS } from "@/types/registry";
 import ToolTemplate from "@/components/tools/global/template";
+import ToolSurface from "@/components/tools/global/surface";
 import { createArticleMetadata } from "@/lib/seo";
 import { serializeJsonLd } from "@/lib/security";
 import { SITE_URL } from "@/config/seo";
@@ -74,8 +76,25 @@ export default async function ToolPage({ params }: Props) {
           __html: serializeJsonLd(breadcrumbSchema),
         }}
       />
-      {ToolComponent ? <ToolComponent /> : <ToolTemplate tool={tool} />}
-      <RelatedLinks links={relatedLinks} title="Related resources" />
+      <ToolSurface>
+        {/* A tool's guide section ends this one flush, so it drops its own bottom padding. */}
+        <FolderSection
+          label="Try it"
+          className="mt-0"
+          contentClassName="has-[[data-component=ToolGuide]]:pb-0 sm:has-[[data-component=ToolGuide]]:pb-0"
+        >
+          {ToolComponent ? <ToolComponent /> : <ToolTemplate tool={tool} />}
+        </FolderSection>
+        {relatedLinks.length > 0 ? (
+          <FolderSection
+            label="Explore"
+            surface="sky"
+            contentClassName="[&>section]:border-0 [&>section]:py-0"
+          >
+            <RelatedLinks links={relatedLinks} title="Related resources" />
+          </FolderSection>
+        ) : null}
+      </ToolSurface>
     </ToolsPageShell>
   );
 }

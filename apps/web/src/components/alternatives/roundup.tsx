@@ -1,5 +1,6 @@
-import { MarketingContainer } from "@/components/layout/container";
+import { CardGrid, cellBodyClass, cellClass, cellTextClass, cellTitleClass } from "@/components/landing/card-grid";
 import Link from "next/link"
+import { FolderSection } from "@/components/landing/folder-section"
 import { AUTH_SIGN_IN_URL } from "@/config/auth"
 import {
   ROUNDUP_CRITERIA,
@@ -8,161 +9,137 @@ import {
   ROUNDUP_UPDATED_LABEL,
   ROUNDUP_YEAR,
 } from "@/config/alternatives-roundup"
-import { BookmarkIcon } from "@featul/ui/icons/bookmark"
-import { SquareIcon } from "@featul/ui/icons/square"
-import { OverlayCard, OverlayCardPanel } from "@/components/shared/overlay-card"
+import { cn } from "@featul/ui/lib/utils"
+import { ComparisonTable } from "./table"
 import {
-  ComparisonTable,
-  ComparisonTd,
-  ComparisonTh,
-  ComparisonThead,
-  ComparisonTr,
-} from "./table"
+  leadClass,
+  SectionHeading,
+  textLinkClass,
+  } from "./section"
+
+/** A centred column on wide screens, a "label ... value" line on small ones. */
+const stackedCellClass =
+  "text-center max-lg:flex max-lg:justify-between max-lg:gap-4 max-lg:text-right max-lg:before:text-left max-lg:before:font-medium max-lg:before:text-foreground max-lg:before:content-[attr(data-label)]"
 
 export function AlternativesRoundup() {
   return (
-    <MarketingContainer>
-      <section className="py-10 sm:py-14" data-component="AlternativesRoundup">
-        <div className="mx-auto w-full max-w-6xl px-0 sm:px-6">
-          <SquareIcon aria-hidden className="size-5 text-primary" />
-          <h2 className="mt-6 max-w-3xl text-balance text-2xl font-semibold text-foreground sm:text-3xl">
-            What are the best Featurebase alternatives in {ROUNDUP_YEAR}?
-          </h2>
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-accent sm:text-base">
-            Featul, Canny, Frill, and UserJot. Featul if you want open source and EU
-            hosting. Canny if you need the biggest integration catalog. Featurebase
-            if the help center is already your system of record.
-          </p>
+    <>
+      <FolderSection
+        label="Compared"
+        data-component="AlternativesRoundup"
+        contentClassName="flex flex-col gap-8 sm:gap-10"
+      >
+        <SectionHeading
+          title={<>What are the best Featurebase alternatives in {ROUNDUP_YEAR}?</>}
+          lead="Featul, Canny, Frill, and UserJot. Featul if you want open source and EU hosting. Canny if you need the biggest integration catalog. Featurebase if the help center is already your system of record."
+        />
 
-          <div className="mt-10">
-            <ComparisonTable
-              caption={`Best Featurebase and Canny alternatives compared, ${ROUNDUP_UPDATED_LABEL}`}
-              title="Alternatives compared"
-              action={
-                <span className="text-xs text-accent">
-                  Updated {ROUNDUP_UPDATED_LABEL}
-                </span>
-              }
-              minWidthClassName="min-w-[64rem]"
-            >
-              <ComparisonThead>
-                <ComparisonTr>
-                  <ComparisonTh>Tool</ComparisonTh>
-                  <ComparisonTh>Best for</ComparisonTh>
-                  <ComparisonTh>Pricing</ComparisonTh>
-                  <ComparisonTh align="center">Open source</ComparisonTh>
-                  <ComparisonTh align="center">Self-host</ComparisonTh>
-                  <ComparisonTh align="center">EU hosting</ComparisonTh>
-                  <ComparisonTh align="center">Roadmap + changelog</ComparisonTh>
-                </ComparisonTr>
-              </ComparisonThead>
-              <tbody>
-                {ROUNDUP_TOOLS.map((tool) => (
-                  <ComparisonTr key={tool.name}>
-                    <ComparisonTh scope="row" className="align-middle whitespace-nowrap">
-                      <Link
-                        href={tool.href}
-                        className={
-                          tool.highlight
-                            ? "font-semibold text-primary hover:underline underline-offset-4"
-                            : "font-semibold text-foreground hover:underline underline-offset-4"
-                        }
-                      >
-                        {tool.name}
-                      </Link>
-                    </ComparisonTh>
-                    <ComparisonTd className="align-middle min-w-[16rem]">
-                      {tool.bestFor}
-                    </ComparisonTd>
-                    <ComparisonTd className="align-middle">{tool.pricing}</ComparisonTd>
-                    <ComparisonTd align="center" className="align-middle whitespace-nowrap">
-                      {tool.openSource}
-                    </ComparisonTd>
-                    <ComparisonTd align="center" className="align-middle whitespace-nowrap">
-                      {tool.selfHost}
-                    </ComparisonTd>
-                    <ComparisonTd align="center" className="align-middle whitespace-nowrap">
-                      {tool.euHosting}
-                    </ComparisonTd>
-                    <ComparisonTd align="center" className="align-middle whitespace-nowrap">
-                      {tool.roadmapChangelog}
-                    </ComparisonTd>
-                  </ComparisonTr>
-                ))}
-              </tbody>
-            </ComparisonTable>
-          </div>
+        <div className="flex flex-col gap-4">
+          <ComparisonTable
+            caption={`Best Featurebase and Canny alternatives compared, ${ROUNDUP_UPDATED_LABEL}`}
+            title="Alternatives compared"
+            action={
+              <span className="text-xs font-medium text-muted-foreground">
+                Updated {ROUNDUP_UPDATED_LABEL}
+              </span>
+            }
+            // Seven columns don't fit a small screen, so each tool becomes its own block there.
+            className="lg:min-w-[56rem] max-lg:block max-lg:[&_thead]:hidden max-lg:[&_tbody]:block max-lg:[&_tbody_tr]:block max-lg:[&_tbody_tr]:py-3 max-lg:[&_tbody_tr:first-child]:border-t-0 max-lg:[&_tbody_th]:block max-lg:[&_tbody_th]:py-1 max-lg:[&_td]:py-1"
+          >
+            <thead>
+              <tr>
+                <th scope="col">Tool</th>
+                <th scope="col">Best for</th>
+                <th scope="col">Pricing</th>
+                <th scope="col" className="text-center">Open source</th>
+                <th scope="col" className="text-center">Self-host</th>
+                <th scope="col" className="text-center">EU hosting</th>
+                <th scope="col" className="text-center">Roadmap + changelog</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ROUNDUP_TOOLS.map((tool) => (
+                <tr key={tool.name}>
+                  <th scope="row" className="whitespace-nowrap !align-top">
+                    <Link
+                      href={tool.href}
+                      className={cn(
+                        "underline-offset-4 hover:underline",
+                        tool.highlight && "text-primary",
+                      )}
+                    >
+                      {tool.name}
+                    </Link>
+                  </th>
+                  <td className="max-lg:block lg:min-w-[14rem]">{tool.bestFor}</td>
+                  <td data-label="Pricing" className={stackedCellClass}>{tool.pricing}</td>
+                  <td data-label="Open source" className={stackedCellClass}>{tool.openSource}</td>
+                  <td data-label="Self-host" className={stackedCellClass}>{tool.selfHost}</td>
+                  <td data-label="EU hosting" className={stackedCellClass}>{tool.euHosting}</td>
+                  <td data-label="Roadmap + changelog" className={stackedCellClass}>{tool.roadmapChangelog}</td>
+                </tr>
+              ))}
+            </tbody>
+          </ComparisonTable>
 
-          <p className="mt-4 text-xs leading-6 text-accent/80">
+          <p className="px-1 text-xs leading-6 text-muted-foreground">
             As of {ROUNDUP_UPDATED_LABEL}. Featul Starter is £18 per workspace per
             month. Check live vendor pages before you buy.
           </p>
-
-          <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {ROUNDUP_CRITERIA.map((item) => (
-              <OverlayCard key={item.title} className="h-auto">
-                <OverlayCardPanel className="flex h-full flex-col p-4 sm:p-5">
-                  <h3 className="text-base font-medium text-foreground">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-accent">{item.body}</p>
-                </OverlayCardPanel>
-              </OverlayCard>
-            ))}
-          </div>
-
-          <div className="mt-16">
-            <BookmarkIcon aria-hidden className="size-5 text-primary" opacity={1} />
-            <h2 className="mt-6 text-balance text-2xl font-semibold text-foreground sm:text-3xl">
-              Which tool is the best X for Y?
-            </h2>
-            <p className="mt-3 max-w-3xl text-sm leading-7 text-accent sm:text-base">
-              Pick by job, not by brand. Featul is in this list when it actually fits.
-            </p>
-            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {ROUNDUP_PICKS.map((pick, index) => (
-                <article key={pick.title}>
-                  <OverlayCard className="h-auto">
-                    <OverlayCardPanel className="flex h-full flex-col p-5 sm:p-6">
-                      <span className="flex size-8 items-center justify-center rounded-md bg-primary/20 text-sm font-semibold text-primary">
-                        {index + 1}
-                      </span>
-                      <h3 className="mt-4 text-base font-semibold text-foreground sm:text-lg">
-                        {pick.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-6 text-accent">{pick.body}</p>
-                    </OverlayCardPanel>
-                  </OverlayCard>
-                </article>
-              ))}
-            </div>
-          </div>
-
-          <p className="mt-10 text-sm leading-7 text-accent">
-            Ready to try the open source option?{" "}
-            <Link
-              href={AUTH_SIGN_IN_URL}
-              className="font-medium text-primary hover:underline underline-offset-4"
-              data-sln-event="cta: alternatives roundup try featul clicked"
-            >
-              Start a Featul workspace free
-            </Link>
-            , or open the{" "}
-            <Link
-              href="/alternatives/featurebase"
-              className="font-medium text-primary hover:underline underline-offset-4"
-            >
-              Featurebase
-            </Link>{" "}
-            and{" "}
-            <Link
-              href="/alternatives/canny"
-              className="font-medium text-primary hover:underline underline-offset-4"
-            >
-              Canny
-            </Link>{" "}
-            pages.
-          </p>
         </div>
-      </section>
-    </MarketingContainer>
+
+        <CardGrid>
+          {ROUNDUP_CRITERIA.map((item) => (
+            <li key={item.title} className={cellClass}>
+              <div className={cellBodyClass}>
+                <h3 className={cellTitleClass}>{item.title}</h3>
+                <p className={cellTextClass}>{item.body}</p>
+              </div>
+            </li>
+          ))}
+        </CardGrid>
+      </FolderSection>
+
+      <FolderSection
+        label="Best picks"
+        surface="lilac"
+        contentClassName="flex flex-col gap-8 sm:gap-10"
+      >
+        <SectionHeading
+          title="Which tool is the best X for Y?"
+          lead="Pick by job, not by brand. Featul is in this list when it actually fits."
+        />
+        <CardGrid cols={2}>
+          {ROUNDUP_PICKS.map((pick) => (
+            <li key={pick.title} className={cellClass}>
+              <article className={cellBodyClass}>
+                <h3 className={cellTitleClass}>{pick.title}</h3>
+                <p className={cellTextClass}>{pick.body}</p>
+              </article>
+            </li>
+          ))}
+        </CardGrid>
+
+        <p className={leadClass}>
+          Ready to try the open source option?{" "}
+          <Link
+            href={AUTH_SIGN_IN_URL}
+            className={textLinkClass}
+            data-sln-event="cta: alternatives roundup try featul clicked"
+          >
+            Start a Featul workspace free
+          </Link>
+          , or open the{" "}
+          <Link href="/alternatives/featurebase" className={textLinkClass}>
+            Featurebase
+          </Link>{" "}
+          and{" "}
+          <Link href="/alternatives/canny" className={textLinkClass}>
+            Canny
+          </Link>{" "}
+          pages.
+        </p>
+      </FolderSection>
+    </>
   )
 }

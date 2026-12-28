@@ -1,14 +1,7 @@
 import { DEFAULT_DESCRIPTION, SITE_NAME } from "@/config/seo"
 import { faqItems } from "@/data/faqs"
-import {
-  homeAccess,
-  homeConversion,
-  homeFaq,
-  homeFeatures,
-  homeHero,
-  homeIntegrations,
-  pricingCopy,
-} from "@/data/home"
+import { homeFaq, pricingCopy } from "@/data/home"
+import { landingBands, landingFaqs, landingFaqTitle, landingHero, landingWorks } from "@/data/landing"
 import { PRICING_PLAN_ORDER, PRICING_PLANS, formatPricingPrice, summarizePricingPlans } from "@/types/plan"
 import { blocks, faq, heading, link, list, table } from "../format"
 import type { MarkdownRegistry } from "../types"
@@ -61,38 +54,28 @@ export const coreRoutes = {
       },
     ],
     render: () => ({
-      title: `${SITE_NAME}: ${homeHero.title} ${homeHero.highlight}`,
+      title: `${SITE_NAME}: ${landingHero.title}`,
       summary: DEFAULT_DESCRIPTION,
       path: "/",
       body: blocks(
-        homeHero.description,
-        heading(2, homeConversion.title),
-        homeConversion.description,
-        homeConversion.steps
-          .map((step) => blocks(heading(3, `${step.number}. ${step.label}: ${step.title}`), step.body))
-          .join("\n\n"),
-        heading(2, `${homeFeatures.title} ${homeFeatures.highlight}`),
-        homeFeatures.description,
+        landingHero.description,
+        ...Object.values(landingBands).flatMap((band) => [
+          heading(2, band.title.join(" ")),
+          band.description,
+          list(band.cards.map((card) => `**${card.title}.** ${card.body}`)),
+          link(band.cta, band.href),
+        ]),
+        heading(2, landingWorks.title),
         list(
-          Object.values(homeFeatures.cards).map((card) =>
-            `**${card.title}** ${card.body}${"href" in card && card.href ? ` (${link("docs", card.href)})` : ""}`,
+          landingWorks.items.map(
+            (item) => `${link(item.name, item.href)}: ${item.description}`,
           ),
         ),
-        heading(2, homeAccess.title),
-        homeAccess.description,
-        list(homeAccess.items.map((item) => `**${item.name}.** ${item.description}`)),
-        heading(2, homeIntegrations.title),
-        homeIntegrations.description,
-        list(
-          homeIntegrations.items.map(
-            (item) => `${link(item.name, `/integrations/${item.slug}`)}: ${item.description}`,
-          ),
-        ),
+        `${landingWorks.mcp.title}: ${link("MCP server", landingWorks.mcp.href)} at ${landingWorks.mcp.url}`,
         heading(2, "Pricing"),
         renderPlans().split("\n## Limits")[0]!,
-        heading(2, homeFaq.title),
-        homeFaq.description,
-        faq(faqItems),
+        heading(2, landingFaqTitle.join(" ")),
+        faq(landingFaqs),
       ),
       related: [
         { label: "Pricing", href: "/pricing" },

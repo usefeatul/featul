@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@featul/ui/components/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/tools/global/card";
 import { Input } from "@featul/ui/components/input";
 import  BackLink  from "../global/backlink";
+import ToolGuide from "@/components/tools/global/guide";
 
 
 function parseList(csv: string): number[] {
@@ -97,44 +98,46 @@ export default function WtpSurveyTool() {
 
       <BackLink />
 
-      <div className="prose prose-neutral dark:prose-invert">
-        <h3>Using the band</h3>
-        <p>
-          The interquartile range is a robust central band for pricing; test points within it against differentiated value.
-        </p>
-        <h3>What is WTP?</h3>
-        <p>
-          Willingness‑to‑pay (WTP) is the maximum price a customer is willing to pay for perceived value. Survey responses help approximate price sensitivity and inform tiering.
-        </p>
-        <h3>How to use this tool</h3>
-        <p>
-          Paste a list of WTP values (comma or space‑separated). The tool calculates mean, median, and the 25th–75th percentile band to guide target pricing.
-        </p>
-        <h3>Why it matters</h3>
-        <p>
-          WTP distribution highlights segments and pricing corridors. Pricing within the interquartile band reduces churn risk from overpricing and avoids leaving money on the table from underpricing.
-        </p>
-        <h3>Example</h3>
-        <p>
-          For responses [20, 25, 30, 40, 45, 50, 55, 60], mean is ~$40.6, median $42.5, and the recommended band ~$30–$55.
-        </p>
-        <h3>Assumptions & limitations</h3>
-        <p>
-          Surveys can suffer bias. Combine WTP with observed behavior (trials, upgrades) and revisit as value evolves.
-        </p>
-        <h3>Methodologies</h3>
-        <p>
-          Van Westendorp (too cheap/cheap/expensive/too expensive), Gabor‑Granger discrete choice, and conjoint analysis help estimate WTP and sensitivity across features and price levels.
-        </p>
-        <h3>Sampling & bias</h3>
-        <p>
-          Use representative samples, avoid leading questions, and watch for outliers. Consider trimming extremes and bootstrapping to stabilize estimates.
-        </p>
-        <h3>From survey to pricing</h3>
-        <p>
-          Use the interquartile band as a corridor, then test prices against actual behavior. Segment by persona to tailor tiers and price fences.
-        </p>
-      </div>
+      <ToolGuide>
+        <div className="prose prose-neutral dark:prose-invert">
+          <h3>Using the band</h3>
+          <p>
+            The interquartile range is a robust central band for pricing; test points within it against differentiated value.
+          </p>
+          <h3>What is WTP?</h3>
+          <p>
+            Willingness‑to‑pay (WTP) is the maximum price a customer is willing to pay for perceived value. Survey responses help approximate price sensitivity and inform tiering.
+          </p>
+          <h3>How to use this tool</h3>
+          <p>
+            Paste a list of WTP values (comma or space‑separated). The tool calculates mean, median, and the 25th–75th percentile band to guide target pricing.
+          </p>
+          <h3>Why it matters</h3>
+          <p>
+            WTP distribution highlights segments and pricing corridors. Pricing within the interquartile band reduces churn risk from overpricing and avoids leaving money on the table from underpricing.
+          </p>
+          <h3>Example</h3>
+          <p>
+            For responses [20, 25, 30, 40, 45, 50, 55, 60], mean is ~$40.6, median $42.5, and the recommended band ~$30–$55.
+          </p>
+          <h3>Assumptions & limitations</h3>
+          <p>
+            Surveys can suffer bias. Combine WTP with observed behavior (trials, upgrades) and revisit as value evolves.
+          </p>
+          <h3>Methodologies</h3>
+          <p>
+            Van Westendorp (too cheap/cheap/expensive/too expensive), Gabor‑Granger discrete choice, and conjoint analysis help estimate WTP and sensitivity across features and price levels.
+          </p>
+          <h3>Sampling & bias</h3>
+          <p>
+            Use representative samples, avoid leading questions, and watch for outliers. Consider trimming extremes and bootstrapping to stabilize estimates.
+          </p>
+          <h3>From survey to pricing</h3>
+          <p>
+            Use the interquartile band as a corridor, then test prices against actual behavior. Segment by persona to tailor tiers and price fences.
+          </p>
+        </div>
+      </ToolGuide>
 
     </div>
   );

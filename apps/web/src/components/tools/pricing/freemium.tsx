@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@featul/ui/components/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/tools/global/card";
 import { Input } from "@featul/ui/components/input";
 import  BackLink  from "../global/backlink";
+import ToolGuide from "@/components/tools/global/guide";
 
 
 function parseNumber(value: string): number {
@@ -117,52 +118,54 @@ export default function FreemiumConversionTool() {
 
       <BackLink />
 
-      <div className="prose prose-neutral dark:prose-invert">
-        <h3>Optimization ideas</h3>
-        <p>
-          Improve activation with onboarding aids, increase paywall exposure with compelling gating, and tune purchase rate with targeted upgrade prompts.
-        </p>
-        <h3>What is freemium conversion?</h3>
-        <p>
-          Freemium conversion measures the share of free users who become paying customers. It is a product‑led growth (PLG) funnel metric across activation, value discovery (paywall hits), and purchase.
-        </p>
-        <h3>How to use this calculator</h3>
-        <p>
-          Input monthly signups and the percentage that activate, encounter the paywall, and purchase. The tool multiplies stage rates to yield overall conversion and expected paid conversions.
-        </p>
-        <h3>Why it matters</h3>
-        <p>
-          Understanding where users drop helps prioritize UX, packaging, and upgrade prompts. Small improvements at the top of the funnel compound downstream.
-        </p>
-        <h3>Example</h3>
-        <p>
-          With 10,000 signups, 60% activation, 50% paywall exposure, and 5% purchase, overall conversion is 1.5% and ~150 paid conversions per month.
-        </p>
-        <h3>Assumptions & limitations</h3>
-        <p>
-          Rates vary by cohort and can be correlated. Use cohort analysis and experimentation to validate assumptions.
-        </p>
-        <h3>Formula</h3>
-        <p>
-          Overall freemium conversion rate = <strong>activation × paywall exposure × purchase</strong>. Improving earlier stages amplifies downstream paid conversions.
-        </p>
-        <h3>Benchmarks</h3>
-        <p>
-          Activation can range 30–70% depending on onboarding quality; paywall exposure 30–60% based on gating strategy; purchase 1–8% by segment and price. Treat these as directional and test for your audience.
-        </p>
-        <h3>Stage optimization ideas</h3>
-        <p>
-          Activation: guided setup, shortcuts, templates. Paywall: value‑based gating, progressive limits, timely prompts. Purchase: contextual upsells, annual discounts, usage‑based price metrics aligned to value.
-        </p>
-        <h3>Common pitfalls</h3>
-        <p>
-          Gating too early (blocking value discovery), gating too late (low urgency), overly generic upgrade prompts, and ignoring cohort differences. Measure retention alongside conversion to avoid churn‑prone upgrades.
-        </p>
-        <h3>Step‑by‑step example</h3>
-        <p>
-          Signups S = 10,000. Activation A = 60% ⇒ 6,000 activated. Paywall exposure E = 50% ⇒ 3,000 hits. Purchase P = 5% ⇒ 150 paid conversions. Overall = A × E × P = 1.5%.
-        </p>
-      </div>
+      <ToolGuide>
+        <div className="prose prose-neutral dark:prose-invert">
+          <h3>Optimization ideas</h3>
+          <p>
+            Improve activation with onboarding aids, increase paywall exposure with compelling gating, and tune purchase rate with targeted upgrade prompts.
+          </p>
+          <h3>What is freemium conversion?</h3>
+          <p>
+            Freemium conversion measures the share of free users who become paying customers. It is a product‑led growth (PLG) funnel metric across activation, value discovery (paywall hits), and purchase.
+          </p>
+          <h3>How to use this calculator</h3>
+          <p>
+            Input monthly signups and the percentage that activate, encounter the paywall, and purchase. The tool multiplies stage rates to yield overall conversion and expected paid conversions.
+          </p>
+          <h3>Why it matters</h3>
+          <p>
+            Understanding where users drop helps prioritize UX, packaging, and upgrade prompts. Small improvements at the top of the funnel compound downstream.
+          </p>
+          <h3>Example</h3>
+          <p>
+            With 10,000 signups, 60% activation, 50% paywall exposure, and 5% purchase, overall conversion is 1.5% and ~150 paid conversions per month.
+          </p>
+          <h3>Assumptions & limitations</h3>
+          <p>
+            Rates vary by cohort and can be correlated. Use cohort analysis and experimentation to validate assumptions.
+          </p>
+          <h3>Formula</h3>
+          <p>
+            Overall freemium conversion rate = <strong>activation × paywall exposure × purchase</strong>. Improving earlier stages amplifies downstream paid conversions.
+          </p>
+          <h3>Benchmarks</h3>
+          <p>
+            Activation can range 30–70% depending on onboarding quality; paywall exposure 30–60% based on gating strategy; purchase 1–8% by segment and price. Treat these as directional and test for your audience.
+          </p>
+          <h3>Stage optimization ideas</h3>
+          <p>
+            Activation: guided setup, shortcuts, templates. Paywall: value‑based gating, progressive limits, timely prompts. Purchase: contextual upsells, annual discounts, usage‑based price metrics aligned to value.
+          </p>
+          <h3>Common pitfalls</h3>
+          <p>
+            Gating too early (blocking value discovery), gating too late (low urgency), overly generic upgrade prompts, and ignoring cohort differences. Measure retention alongside conversion to avoid churn‑prone upgrades.
+          </p>
+          <h3>Step‑by‑step example</h3>
+          <p>
+            Signups S = 10,000. Activation A = 60% ⇒ 6,000 activated. Paywall exposure E = 50% ⇒ 3,000 hits. Purchase P = 5% ⇒ 150 paid conversions. Overall = A × E × P = 1.5%.
+          </p>
+        </div>
+      </ToolGuide>
 
     </div>
   );

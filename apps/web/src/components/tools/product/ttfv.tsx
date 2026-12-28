@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
 import StatusBadge from "@/components/tools/global/badge"
+import ToolGuide from "@/components/tools/global/guide"
 
 export default function TtfvCalculator() {
   const [signups, setSignups] = useState<number>(500)
@@ -113,25 +114,27 @@ export default function TtfvCalculator() {
         <BackLink />
       </div>
 
-      <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-        <h3>Defining first value</h3>
-        <p>
-          First value should reflect a clear, outcome‑oriented success (e.g., sent first campaign, closed first ticket),
-          not just clicking around. Track prerequisites separately under activation to avoid mixing signals.
-        </p>
-        <h4>Benchmarks</h4>
-        <ul>
-          <li><strong>&gt;= 60%</strong> Strong: most users succeed quickly.</li>
-          <li><strong>30–60%</strong> Moderate: progress, but more guidance may help.</li>
-          <li><strong>&lt; 30%</strong> Low: investigate friction and value clarity.</li>
-        </ul>
-        <h4>Ways to improve</h4>
-        <ul>
-          <li>Streamline setup and reduce mandatory steps before value.</li>
-          <li>Offer guided templates and tailored examples for common jobs‑to‑be‑done.</li>
-          <li>Trigger contextual nudges until the first value event occurs.</li>
-        </ul>
-      </section>
+      <ToolGuide>
+        <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+          <h3>Defining first value</h3>
+          <p>
+            First value should reflect a clear, outcome‑oriented success (e.g., sent first campaign, closed first ticket),
+            not just clicking around. Track prerequisites separately under activation to avoid mixing signals.
+          </p>
+          <h4>Benchmarks</h4>
+          <ul>
+            <li><strong>&gt;= 60%</strong> Strong: most users succeed quickly.</li>
+            <li><strong>30–60%</strong> Moderate: progress, but more guidance may help.</li>
+            <li><strong>&lt; 30%</strong> Low: investigate friction and value clarity.</li>
+          </ul>
+          <h4>Ways to improve</h4>
+          <ul>
+            <li>Streamline setup and reduce mandatory steps before value.</li>
+            <li>Offer guided templates and tailored examples for common jobs‑to‑be‑done.</li>
+            <li>Trigger contextual nudges until the first value event occurs.</li>
+          </ul>
+        </section>
+      </ToolGuide>
     </div>
   )
 }

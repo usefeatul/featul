@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react"
 import { cn } from "@featul/ui/lib/utils"
 import type { DocsNavItem } from "@/config/docsNav"
 import type { TocItem } from "@/lib/toc"
+import { cardClass } from "@/components/landing/shared"
 
 export function DocsBreadcrumbs({ items }: { items: Array<{ label: string; href?: string }> }) {
   return (
@@ -28,7 +29,7 @@ export function DocsBreadcrumbs({ items }: { items: Array<{ label: string; href?
 }
 
 const disclosureClass =
-  "group rounded-xl border border-border/70 dark:border-white/[0.08] [&[open]>summary_svg]:rotate-180"
+  `group ${cardClass} [&[open]>summary_svg]:rotate-180`
 const summaryClass =
   "flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden"
 
@@ -55,13 +56,13 @@ export function DocsMobileArticleNav({
             On this page
             <ChevronDown aria-hidden className="size-4 text-muted-foreground transition-transform" strokeWidth={1.5} />
           </summary>
-          <ul className="border-t border-border/70 px-2 py-2 dark:border-white/[0.08]">
+          <ul className="border-t border-border px-2 py-2">
             {headings.map((h) => (
               <li key={h.id}>
                 <a
                   href={`#${h.id}`}
                   style={{ paddingLeft: `${0.5 + (h.level - top) * 0.75}rem` }}
-                  className="flex min-h-10 items-center rounded-lg pr-2 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground dark:hover:bg-white/[0.04]"
+                  className="flex min-h-10 items-center rounded-lg pr-2 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
                 >
                   {h.text}
                 </a>
@@ -76,7 +77,7 @@ export function DocsMobileArticleNav({
             <span className="min-w-0 truncate">More in {sectionLabel}</span>
             <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform" strokeWidth={1.5} />
           </summary>
-          <ul className="border-t border-border/70 px-2 py-2 dark:border-white/[0.08]">
+          <ul className="border-t border-border px-2 py-2">
             {siblings.map((item) => {
               const active = item.href === activeHref
               return (
@@ -87,8 +88,8 @@ export function DocsMobileArticleNav({
                     className={cn(
                       "flex min-h-10 items-center rounded-lg px-2 text-sm transition-colors",
                       active
-                        ? "bg-muted font-medium text-foreground dark:bg-white/[0.06]"
-                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-white/[0.04]",
+                        ? "bg-muted font-medium text-foreground"
+                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                     )}
                   >
                     {item.label}

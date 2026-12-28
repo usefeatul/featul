@@ -1,4 +1,5 @@
-import { MarketingContainer, marketingRailClass, marketingStackClass } from "@/components/layout/container";
+import { FolderSection } from "@/components/landing/folder-section";
+import { CountPill, SectionHeading } from "@/components/seo/section";
 import type { Metadata } from "next";
 import { createPageMetadata } from "@/lib/seo";
 import { INTEGRATIONS } from "@/lib/data/programmatic/matrix";
@@ -18,33 +19,16 @@ export default function IntegrationsIndexPage() {
   return (
     <main className="min-h-screen overflow-x-clip">
       <IntegrationsIndexHero />
-      <div className={marketingStackClass}>
-        <MarketingContainer className="relative z-10 pb-14 sm:pb-20">
-          <section className="mt-4">
-            <div className={marketingRailClass}>
-              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-accent">
-                Integrations
-              </p>
-              <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-                <h2 className="text-balance font-heading text-xl font-bold sm:text-2xl lg:text-3xl">
-                  All available connections
-                </h2>
-                <span className="inline-flex items-center text-xs font-medium text-accent">
-                  {items.length} integrations
-                </span>
-              </div>
-              <p className="mt-3 max-w-2xl text-sm text-accent sm:text-base">
-                Open any integration for setup steps, benefits, and how it fits
-                into your Featul workflow.
-              </p>
-
-              <div className="mt-8">
-                <IntegrationsList items={items} />
-              </div>
-            </div>
-          </section>
-        </MarketingContainer>
-      </div>
+      <FolderSection label="Integrations" surface="sky">
+        <SectionHeading
+          title="All available connections"
+          description="Open any integration for setup steps, benefits, and how it fits into your Featul workflow."
+          aside={<CountPill>{items.length} integrations</CountPill>}
+        />
+        <div className="mt-10">
+          <IntegrationsList items={items} />
+        </div>
+      </FolderSection>
     </main>
   );
 }

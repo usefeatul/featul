@@ -2,12 +2,13 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, CardAction } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, CardAction } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
 import { Badge } from "@featul/ui/components/badge"
 import { Button } from "@featul/ui/components/button"
 import { Plus, Trash } from "lucide-react"
+import ToolGuide from "@/components/tools/global/guide"
 
 type Plan = { customers: string; price: string }
 
@@ -137,62 +138,64 @@ export default function MrrTool() {
         <BackLink />
       </div>
 
-      <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-        <h3>MRR explained</h3>
-        <p>
-          Monthly recurring revenue is the backbone metric for subscription businesses. It sums the predictable revenue
-          you expect from active subscriptions in a given month.
-        </p>
-        <p>
-          Formula: <code>MRR = Σ(customers × price)</code>. Use ARPU (<code>MRR ÷ customers</code>) to compare plans or segments.
-        </p>
+      <ToolGuide>
+        <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+          <h3>MRR explained</h3>
+          <p>
+            Monthly recurring revenue is the backbone metric for subscription businesses. It sums the predictable revenue
+            you expect from active subscriptions in a given month.
+          </p>
+          <p>
+            Formula: <code>MRR = Σ(customers × price)</code>. Use ARPU (<code>MRR ÷ customers</code>) to compare plans or segments.
+          </p>
 
-        <h4>What each input means</h4>
-        <ul>
-          <li><strong>Customers</strong>: Count of paying customers on the plan.</li>
-          <li><strong>Price / month</strong>: Monthly subscription price for the plan.</li>
-        </ul>
+          <h4>What each input means</h4>
+          <ul>
+            <li><strong>Customers</strong>: Count of paying customers on the plan.</li>
+            <li><strong>Price / month</strong>: Monthly subscription price for the plan.</li>
+          </ul>
 
-        <h4>How to use the calculator</h4>
-        <ol>
-          <li>Add one or more plans, entering customers and price for each.</li>
-          <li>Review the summary for total MRR, ARPU, and customers.</li>
-          <li>Compare plans to understand mix and revenue concentration.</li>
-        </ol>
+          <h4>How to use the calculator</h4>
+          <ol>
+            <li>Add one or more plans, entering customers and price for each.</li>
+            <li>Review the summary for total MRR, ARPU, and customers.</li>
+            <li>Compare plans to understand mix and revenue concentration.</li>
+          </ol>
 
-        <h4>Interpreting results</h4>
-        <ul>
-          <li>
-            Current MRR: <strong>{formatCurrencyExact(totals.mrr)}</strong> across {plans.length} plans and
-            {" "}<strong>{totals.customers.toLocaleString()}</strong> customers.
-          </li>
-          <li>
-            ARPU is <strong>{formatCurrencyExact(totals.arpu)}</strong>. Track this over time alongside churn and expansion.
-          </li>
-          <li>Use ARR (<code>MRR × 12</code>) for annualized planning.</li>
-        </ul>
+          <h4>Interpreting results</h4>
+          <ul>
+            <li>
+              Current MRR: <strong>{formatCurrencyExact(totals.mrr)}</strong> across {plans.length} plans and
+              {" "}<strong>{totals.customers.toLocaleString()}</strong> customers.
+            </li>
+            <li>
+              ARPU is <strong>{formatCurrencyExact(totals.arpu)}</strong>. Track this over time alongside churn and expansion.
+            </li>
+            <li>Use ARR (<code>MRR × 12</code>) for annualized planning.</li>
+          </ul>
 
-        <h4>Example</h4>
-        <p>
-          With {plans[0]?.customers ?? 0} customers at {formatCurrencyExact(Number(plans[0]?.price ?? 0))} and
-          {" "}{plans[1]?.customers ?? 0} customers at {formatCurrencyExact(Number(plans[1]?.price ?? 0))}, total MRR is
-          {" "}<code>{formatCurrencyExact(totals.mrr)}</code>. If ARPU is lower than expected, revisit tiering and value messaging.
-        </p>
+          <h4>Example</h4>
+          <p>
+            With {plans[0]?.customers ?? 0} customers at {formatCurrencyExact(Number(plans[0]?.price ?? 0))} and
+            {" "}{plans[1]?.customers ?? 0} customers at {formatCurrencyExact(Number(plans[1]?.price ?? 0))}, total MRR is
+            {" "}<code>{formatCurrencyExact(totals.mrr)}</code>. If ARPU is lower than expected, revisit tiering and value messaging.
+          </p>
 
-        <h4>Benchmarks and pitfalls</h4>
-        <ul>
-          <li>Exclude one‑time fees from MRR; only recurring revenue counts.</li>
-          <li>Account for proration and discounts separately; keep inputs clean.</li>
-          <li>Track expansion and contraction to understand net revenue movement.</li>
-        </ul>
+          <h4>Benchmarks and pitfalls</h4>
+          <ul>
+            <li>Exclude one‑time fees from MRR; only recurring revenue counts.</li>
+            <li>Account for proration and discounts separately; keep inputs clean.</li>
+            <li>Track expansion and contraction to understand net revenue movement.</li>
+          </ul>
 
-        <h4>Related metrics to track</h4>
-        <ul>
-          <li>ARR = MRR × 12</li>
-          <li>ARPU = MRR ÷ customers</li>
-          <li>Net revenue retention and churn</li>
-        </ul>
-      </section>
+          <h4>Related metrics to track</h4>
+          <ul>
+            <li>ARR = MRR × 12</li>
+            <li>ARPU = MRR ÷ customers</li>
+            <li>Net revenue retention and churn</li>
+          </ul>
+        </section>
+      </ToolGuide>
     </div>
   )
 }

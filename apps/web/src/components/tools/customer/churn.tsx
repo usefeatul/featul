@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
+import ToolGuide from "@/components/tools/global/guide"
 
 export default function ChurnTool() {
   const [startCustomers, setStartCustomers] = useState<string>("300")
@@ -102,26 +103,28 @@ export default function ChurnTool() {
         <BackLink />
       </div>
 
-      <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-        <h3>Churn basics</h3>
-        <p>
-          Customer churn counts users who cancel or lapse during the period. Revenue churn captures the lost MRR from those
-          churned customers.
-        </p>
+      <ToolGuide>
+        <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+          <h3>Churn basics</h3>
+          <p>
+            Customer churn counts users who cancel or lapse during the period. Revenue churn captures the lost MRR from those
+            churned customers.
+          </p>
 
-        <h4>How to use the calculator</h4>
-        <ol>
-          <li>Enter customers and MRR at the start of the period.</li>
-          <li>Enter customers lost and MRR lost from churn.</li>
-          <li>Review churn percentages and retention.</li>
-        </ol>
+          <h4>How to use the calculator</h4>
+          <ol>
+            <li>Enter customers and MRR at the start of the period.</li>
+            <li>Enter customers lost and MRR lost from churn.</li>
+            <li>Review churn percentages and retention.</li>
+          </ol>
 
-        <h4>Pitfalls</h4>
-        <ul>
-          <li>Mixing customer churn with revenue churn—report both separately.</li>
-          <li>Not normalizing for upgrades/downgrades—exclude expansion/contraction from churn inputs.</li>
-        </ul>
-      </section>
+          <h4>Pitfalls</h4>
+          <ul>
+            <li>Mixing customer churn with revenue churn—report both separately.</li>
+            <li>Not normalizing for upgrades/downgrades—exclude expansion/contraction from churn inputs.</li>
+          </ul>
+        </section>
+      </ToolGuide>
     </div>
   )
 }

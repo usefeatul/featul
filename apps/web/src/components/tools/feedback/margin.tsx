@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@featul/ui/components/select"
+import ToolGuide from "@/components/tools/global/guide"
 
 function getZScore(confidenceLevel: number): number {
     const zScores: Record<number, number> = {
@@ -213,27 +214,29 @@ export default function MarginOfErrorCalculatorTool() {
                 <BackLink />
             </div>
 
-            <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-                <h3>Understanding Margin of Error</h3>
-                <p>
-                    Margin of error indicates how much survey results may differ from the true population value.
-                </p>
+            <ToolGuide>
+              <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+                  <h3>Understanding Margin of Error</h3>
+                  <p>
+                      Margin of error indicates how much survey results may differ from the true population value.
+                  </p>
 
-                <h4>Key Factors</h4>
-                <ul>
-                    <li><strong>Sample size</strong> — Larger samples = smaller MOE</li>
-                    <li><strong>Confidence level</strong> — Higher confidence = larger MOE</li>
-                    <li><strong>Population size</strong> — Matters more for small populations</li>
-                    <li><strong>Response proportion</strong> — 50% gives the widest (most conservative) MOE</li>
-                </ul>
+                  <h4>Key Factors</h4>
+                  <ul>
+                      <li><strong>Sample size</strong> — Larger samples = smaller MOE</li>
+                      <li><strong>Confidence level</strong> — Higher confidence = larger MOE</li>
+                      <li><strong>Population size</strong> — Matters more for small populations</li>
+                      <li><strong>Response proportion</strong> — 50% gives the widest (most conservative) MOE</li>
+                  </ul>
 
-                <h4>MOE Guidelines</h4>
-                <ul>
-                    <li><strong>±3% or less</strong> — High precision, reliable for decisions</li>
-                    <li><strong>±5%</strong> — Standard precision, commonly accepted</li>
-                    <li><strong>±10%</strong> — Directional only, use with caution</li>
-                </ul>
-            </section>
+                  <h4>MOE Guidelines</h4>
+                  <ul>
+                      <li><strong>±3% or less</strong> — High precision, reliable for decisions</li>
+                      <li><strong>±5%</strong> — Standard precision, commonly accepted</li>
+                      <li><strong>±10%</strong> — Directional only, use with caution</li>
+                  </ul>
+              </section>
+            </ToolGuide>
         </div>
     )
 }

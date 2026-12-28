@@ -1,0 +1,445 @@
+/*
+ * The look of every calculator. The 60-odd tools share one markup vocabulary (Card, Input, stat
+ * tiles, prose), so they are styled from here by scope instead of one file at a time.
+ * Unlayered on purpose: these rules beat the utility classes of the shared UI components.
+ */
+
+.tool-surface {
+  --tool-ink: #0b1e40;
+  --tool-sub: #4a5670;
+  --tool-line: #e2dac5;
+  --tool-field: #d8cfb8;
+  --tool-mint: #abe8cb;
+  --tool-mint-line: #68bf97;
+  --tool-mint-tint: #eaf8f1;
+  --tool-mint-ink: #06301f;
+  --tool-display: var(--font-bricolage), var(--font-inter), system-ui, sans-serif;
+
+  & [class*="space-y-6"] > * {
+    margin-block: 0;
+  }
+  & [class*="space-y-6"] > * + * {
+    margin-top: 1.5rem;
+  }
+
+  & [class*="space-y-6"] > [data-component="ToolGuide"] {
+    margin-top: 0;
+  }
+
+  /* ------------------------------------------------------------ Cards */
+  /* The card itself is `cardClass` (see ./card.tsx); this only spaces and types its parts. */
+
+  & [data-slot="card-header"],
+  & [data-slot="card-content"],
+  & [data-slot="card-footer"] {
+    padding-inline: 1.25rem;
+    letter-spacing: normal;
+  }
+
+  @media (min-width: 640px) {
+    & [data-slot="card-header"],
+    & [data-slot="card-content"],
+    & [data-slot="card-footer"] {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  & [data-slot="card-title"] {
+    color: var(--tool-ink);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+  }
+
+  & [data-slot="card-description"] {
+    color: var(--tool-sub);
+    line-height: 1.5rem;
+  }
+
+  /* One-figure cards in the calculators that lay every value out on its own. */
+  & .grid[class*="lg:grid-cols"] > [data-slot="card"] {
+    gap: 0.75rem;
+  }
+
+  /* On phones the description takes the full width under the title and its action. */
+  @media (max-width: 639px) {
+    & [data-slot="card-action"] {
+      grid-row: span 1;
+    }
+
+    & [data-slot="card-header"]:has([data-slot="card-action"]) [data-slot="card-description"] {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ------------------------------------------------------------ Fields */
+
+  & [data-slot="label"] {
+    color: var(--tool-ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  & [data-slot="input"],
+  & [data-slot="textarea"],
+  & [data-slot="select-trigger"] {
+    border: 1.5px solid var(--tool-field);
+    border-radius: 0.75rem;
+    corner-shape: round;
+    background: #fdfbf6;
+    color: var(--tool-ink);
+    font-variant-numeric: tabular-nums;
+    box-shadow: #0b1e400f 0 1.5px 2px inset;
+  }
+
+  & [data-slot="input"],
+  & [data-slot="select-trigger"] {
+    width: 100%;
+    height: 2.875rem;
+    padding-inline: 0.875rem;
+    font-size: 1rem;
+  }
+
+  & [data-slot="textarea"] {
+    padding: 0.75rem 0.875rem;
+    line-height: 1.6;
+  }
+
+  & [data-slot="input"]:focus-visible,
+  & [data-slot="textarea"]:focus-visible,
+  & [data-slot="select-trigger"]:focus-visible {
+    border-color: #2e9e6b;
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--tool-mint);
+  }
+
+  & [data-slot="input"][readonly] {
+    border-color: var(--tool-mint-line);
+    background: var(--tool-mint-tint);
+    font-weight: 700;
+  }
+
+  & [data-slot="input"].border-green-200 {
+    border-color: var(--tool-mint-line);
+  }
+
+  & [data-slot="input"].border-red-200 {
+    border-color: #e9968c;
+  }
+
+  & [data-slot="card-content"] [data-slot="button"] {
+    min-height: 2.5rem;
+    padding-inline: 1rem;
+    border-radius: 0.75rem;
+  }
+
+  & [data-slot="button"][class*="border-destructive"] {
+    border: 1.5px solid #f1b4ac;
+    background: #fdeeec;
+    color: #a3271a;
+    box-shadow: none;
+  }
+
+  /* Rows of clickable options, such as checklist items and generated copy. */
+  & [data-slot="card-content"] button.border.text-left,
+  & [data-slot="card-content"] button.w-full.text-left {
+    border-radius: 0.75rem;
+    border-color: var(--tool-line);
+    padding: 0.875rem 1rem;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--tool-mint-line);
+      background: var(--tool-mint-tint);
+    }
+
+    &.bg-primary\/5 {
+      border-color: var(--tool-mint-line);
+      background: var(--tool-mint-tint);
+
+      & > span:first-child {
+        border-color: var(--tool-mint-line);
+        background: var(--tool-mint);
+        color: var(--tool-mint-ink);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------ Stat tiles */
+
+  & [data-slot="card-content"] div.rounded-md[class*="border"] {
+    min-width: 0;
+    border: 1.5px solid #c4e9d6;
+    border-radius: 0.75rem;
+    background: var(--tool-mint-tint);
+    color: var(--tool-ink);
+    overflow-wrap: anywhere;
+
+    &.border-2,
+    &[class*="border-primary"] {
+      border-color: var(--tool-mint-line);
+      background: var(--tool-mint);
+    }
+
+    &.border-red-200,
+    &.border-red-500 {
+      border-color: #f1b4ac;
+      background: #fdeeec;
+    }
+
+    &.border-yellow-200 {
+      border-color: #ecce73;
+      background: #fff6da;
+    }
+
+    &.border-blue-200 {
+      border-color: #a9cbf4;
+      background: #eaf3ff;
+    }
+
+    & > .text-xs {
+      font-weight: 600;
+    }
+
+    & > .text-xs.text-accent {
+      color: var(--tool-sub);
+    }
+
+    & > .text-xs + div {
+      margin-top: 0.375rem;
+      font-family: var(--tool-display);
+      font-variation-settings:
+        "wdth" 85,
+        "opsz" 48;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem);
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    & > .text-xs + div:is(.text-2xl, .text-3xl) {
+      font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem);
+    }
+  }
+
+  & [data-slot="card-content"] > :is(.text-center, .flex):has(.text-5xl) {
+    border-radius: 0.75rem;
+    background: var(--tool-mint-tint);
+    padding: 1.25rem;
+  }
+
+  & .text-5xl,
+  & [data-slot="card-content"] > .text-2xl {
+    font-family: var(--tool-display);
+    font-variation-settings:
+      "wdth" 85,
+      "opsz" 96;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  & [data-slot="card-content"] > .text-2xl {
+    color: var(--tool-mint-ink);
+    font-size: 2rem;
+    line-height: 1.15;
+  }
+
+  /* Green text is too faint on the tinted tiles at its default shade. */
+  & .text-green-600 {
+    color: #157347;
+  }
+
+  /* Meters */
+  & .h-4.rounded-full.overflow-hidden {
+    border: 1.5px solid var(--tool-field);
+    background: #f4efe2;
+  }
+
+  /* Tips and notes under a result */
+  & [data-slot="card-content"] div[class*="bg-zinc-50"] {
+    border: 1.5px solid var(--tool-line);
+    border-radius: 0.75rem;
+    background: #f9f6ee;
+  }
+
+  /* Formula and template output blocks */
+  & pre {
+    border: 1.5px solid #2a4474;
+    border-radius: 0.75rem;
+    background: var(--tool-ink);
+    color: #eaf3ff;
+    padding: 1.25rem 1.375rem;
+    font-size: 0.875rem;
+    line-height: 1.7;
+  }
+
+  & pre code {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-weight: 400;
+  }
+
+  /* ------------------------------------------------------------ Column layout */
+
+  @media (max-width: 767px) {
+    & [data-slot="card-content"] > .grid.grid-cols-2:has(> :last-child:nth-child(odd)) > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 639px) {
+    & [data-slot="card-content"] .grid.grid-cols-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      &:has(> :last-child:nth-child(odd)) > :last-child {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  @media (min-width: 768px) {
+    & .grid:is([class*="md:grid-cols-4"], [class*="md:grid-cols-5"], [class*="md:grid-cols-6"]) {
+      &:has(> :last-child:nth-child(2)) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      &:has(> :last-child:nth-child(3)) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  }
+
+  /* Rows of cards and figures stretch to fill, so a short last row leaves no hole. */
+  @media (min-width: 640px) {
+    & .grid[class*="lg:grid-cols"] {
+      display: flex;
+      flex-wrap: wrap;
+
+      & > * {
+        min-width: 0;
+        flex: 1 1 40%;
+      }
+    }
+  }
+
+  @media (min-width: 1024px) {
+    & .grid[class*="lg:grid-cols-3"] > * {
+      flex-basis: 30%;
+    }
+    & .grid[class*="lg:grid-cols-4"] > * {
+      flex-basis: 22%;
+    }
+    & .grid[class*="lg:grid-cols-5"] > * {
+      flex-basis: 18%;
+    }
+  }
+
+  @media (max-width: 767px) {
+    & .grid.grid-cols-2:has(> div.rounded-md[class*="border"]) {
+      display: flex;
+      flex-wrap: wrap;
+
+      & > * {
+        flex: 1 1 40%;
+      }
+    }
+  }
+
+  @media (min-width: 768px) {
+    & .grid[class*="md:grid-cols"]:has(> div.rounded-md[class*="border"]) {
+      display: flex;
+      flex-wrap: wrap;
+
+      & > * {
+        flex: 1 1 30%;
+      }
+    }
+    & .grid[class*="md:grid-cols-2"]:has(> div.rounded-md[class*="border"]) > * {
+      flex-basis: 45%;
+    }
+    & .grid[class*="md:grid-cols-4"]:has(> div.rounded-md[class*="border"]) > * {
+      flex-basis: 22%;
+    }
+    & .grid[class*="md:grid-cols-5"]:has(> div.rounded-md[class*="border"]) > * {
+      flex-basis: 18%;
+    }
+    & .grid[class*="md:grid-cols-6"]:has(> div.rounded-md[class*="border"]) > * {
+      flex-basis: 15%;
+    }
+    & .grid[class*="md:grid-cols-7"]:has(> div.rounded-md[class*="border"]) > * {
+      flex-basis: 12%;
+    }
+  }
+
+  /* "Remove" buttons take their own row on phones. */
+  @media (max-width: 639px) {
+    & [data-slot="card-content"] .grid > .flex.justify-end {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ------------------------------------------------------------ Copy */
+
+  & .prose {
+    max-width: 47.5rem;
+    letter-spacing: normal;
+    color: #33415c;
+    --tw-prose-headings: var(--tool-ink);
+    --tw-prose-bold: var(--tool-ink);
+    --tw-prose-bullets: var(--tool-mint-line);
+    --tw-prose-counters: var(--tool-sub);
+    --tw-prose-links: #2f7bd8;
+
+    & > :first-child {
+      margin-top: 0;
+    }
+
+    & > :last-child {
+      margin-bottom: 0;
+    }
+
+    & :is(h2, h3) {
+      font-family: var(--tool-display);
+      font-variation-settings:
+        "wdth" 85,
+        "opsz" 48;
+      font-weight: 700;
+    }
+
+    & h2 {
+      font-size: 2rem;
+      line-height: 1.15;
+    }
+
+    & h3 {
+      font-size: 1.5rem;
+      line-height: 1.25;
+    }
+
+    & :not(pre) > code {
+      border: 1.5px solid var(--tool-mint-line);
+      border-radius: 0.5rem;
+      background: #daf4e7;
+      padding: 0.125rem 0.5rem;
+      color: var(--tool-mint-ink);
+      font-size: 0.875em;
+      font-weight: 600;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+
+      &::before,
+      &::after {
+        content: none;
+      }
+    }
+  }
+
+  /* The explainer reads straight on its section, with no card around it. */
+  & [data-component="ToolGuide"] .prose {
+    margin: 0;
+  }
+}

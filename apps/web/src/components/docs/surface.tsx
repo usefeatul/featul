@@ -7,20 +7,11 @@ import {
   IconKeyboardFilled,
   IconPaletteFilled,
 } from "@tabler/icons-react"
-import { modalCardShellClass } from "@featul/ui/lib/overlay"
 import type { DocsTopicIconKey } from "@/config/docsNav"
+import { cardClass } from "@/components/landing/shared"
 
-/*
- * Docs mirror the public help center (apps/app components/subdomain/help) one to one:
- * these are the same frames it builds from the app's settings cards.
- */
-
-/** Section frame: the create-post dialog's `p-1` shell with the header inside it. */
-export const docsSectionClass = `${modalCardShellClass} flex min-w-0 flex-col`
-
-/** Header row inside `docsSectionClass`, aligned like the dialog title. */
-export const docsSurfaceHeaderClass =
-  "flex flex-wrap items-center justify-between gap-3 px-2.5 py-1.5"
+/** The site's card, as a column: the frame for every docs surface. */
+export const docsSectionClass = `${cardClass} flex min-w-0 flex-col`
 
 const ICONS: Record<DocsTopicIconKey, ComponentType<{ className?: string; size?: number }>> = {
   book: IconBookFilled,

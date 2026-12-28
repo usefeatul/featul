@@ -3,7 +3,7 @@ import type { ToolItem, ToolContentSection } from '@/types/tools'
 export default function ToolTemplate({ tool }: { tool: ToolItem }) {
   const sections: ToolContentSection[] = tool.contentSections ?? []
   return (
-    <div className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert mt-6">
+    <div className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
       {sections.length === 0 ? (
         <p>Coming soon.</p>
       ) : (

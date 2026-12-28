@@ -2,18 +2,17 @@
 
 import { HeroCta } from "@/components/shared/cta";
 import { HeroHighlights } from "@/components/shared/highlights";
+import { displayClass } from "@/components/landing/shared";
+import { cn } from "@featul/ui/lib/utils";
 
 export function IntegrationsIndexHeroContent() {
   return (
     <div className="text-left" data-component="IntegrationsIndexHeroContent">
-      <h1 className="max-w-2xl font-heading text-[1.75rem] font-semibold leading-[1.2] tracking-tight text-foreground text-balance sm:text-4xl sm:leading-tight md:text-5xl">
-        Connect Featul with{" "}
-        <span className="inline-flex items-center rounded-md bg-primary/10 px-1.5 py-[2px] align-baseline text-primary sm:px-2">
-          the tools you already use
-        </span>
+      <h1 className={cn(displayClass, "max-w-4xl text-balance text-4xl leading-[1.05] tracking-[-0.02em] sm:text-5xl lg:text-6xl")}>
+        Connect Featul with the tools you already use
       </h1>
 
-      <p className="mt-4 max-w-xl text-sm font-light leading-relaxed text-accent text-balance sm:mt-6 sm:max-w-2xl sm:text-base md:text-lg">
+      <p className="mt-5 max-w-2xl text-pretty text-base leading-7 text-accent sm:text-lg">
         Slack, Discord, Notra, and more. Keep feedback flowing where your team
         already works, without switching tabs.
       </p>

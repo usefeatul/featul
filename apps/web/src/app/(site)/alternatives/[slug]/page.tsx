@@ -1,4 +1,4 @@
-import { MarketingContainer, marketingStackClass } from "@/components/layout/container";
+import { FolderSection } from "@/components/landing/folder-section";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AlternativeHero } from "@/components/alternatives/hero";
@@ -67,7 +67,7 @@ export default async function AlternativePage({
   const related = getAlternativeRelatedLinks(slug);
 
   return (
-    <main className="min-h-screen overflow-x-clip">
+    <main className="overflow-x-clip">
       <script
         id="alternatives-breadcrumb-jsonld"
         type="application/ld+json"
@@ -86,22 +86,25 @@ export default async function AlternativePage({
         Updated {ALTERNATIVES_UPDATED_ISO}
       </time>
       <AlternativeHero alt={alt} />
-      <div className={marketingStackClass}>
-        <SectionStack>
-          <TLDR alt={alt} />
-          <Snapshot alt={alt} />
-          <Compare alt={alt} />
-          <WhyBetter alt={alt} />
-          <AlternativeGuide alt={alt} />
-          <Verdict alt={alt} />
-          <AlternativeFAQs alt={alt} />
-          <MarketingContainer>
-            <div className="mx-auto w-full max-w-5xl px-0 sm:px-6">
-              <RelatedLinks links={related} title="Related comparisons" />
-            </div>
-          </MarketingContainer>
-        </SectionStack>
-      </div>
+      <SectionStack>
+        <TLDR alt={alt} />
+        <Snapshot alt={alt} />
+        <Compare alt={alt} />
+        <WhyBetter alt={alt} />
+        <AlternativeGuide alt={alt} />
+        <Verdict alt={alt} />
+        <AlternativeFAQs alt={alt} />
+      </SectionStack>
+      {related.length > 0 ? (
+        <FolderSection
+          label="Related"
+          surface="lilac"
+          // The folder edge already separates the links, so drop their own rule and padding.
+          contentClassName="[&>section]:border-t-0 [&>section]:py-0"
+        >
+          <RelatedLinks links={related} title="Related comparisons" />
+        </FolderSection>
+      ) : null}
     </main>
   );
 }

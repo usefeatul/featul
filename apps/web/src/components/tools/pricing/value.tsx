@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@featul/ui/components/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/tools/global/card";
 import { Input } from "@featul/ui/components/input";
 import  BackLink  from "../global/backlink";
+import ToolGuide from "@/components/tools/global/guide";
 
 
 function parseNumber(value: string): number {
@@ -101,52 +102,54 @@ export default function ValueBasedPricingTool() {
 
       <BackLink />
 
-      <div className="prose prose-neutral dark:prose-invert">
-        <h3>How it works</h3>
-        <p>
-          The margin floor is calculated as cost ÷ (1 − target margin). The suggested target ensures price is not below the floor and not above average WTP.
-        </p>
-        <h3>Tips</h3>
-        <p>
-          Segment WTP by customer cohort and pair with differentiated value to create tiers that capture more surplus.
-        </p>
-        <h3>What is value‑based pricing?</h3>
-        <p>
-          Value‑based pricing sets prices according to perceived customer value rather than cost‑plus. It seeks to capture a fair share of surplus created by product benefits.
-        </p>
-        <h3>How to use this calculator</h3>
-        <p>
-          Provide average willingness‑to‑pay (survey or research), unit cost, and target margin. The tool shows a margin floor and a suggested price anchored to WTP so you meet margin goals without overshooting perceived value.
-        </p>
-        <h3>Why it matters</h3>
-        <p>
-          Prices aligned to customer value improve revenue quality and reduce churn from mispriced offerings. They also inform tiering strategies by cohort.
-        </p>
-        <h3>Example</h3>
-        <p>
-          If cost is $15 and target margin is 70%, the margin floor is $50 (15 ÷ 0.3). With average WTP of $55, a suggested target near $50–$55 balances margin and value perception.
-        </p>
-        <h3>Assumptions & limitations</h3>
-        <p>
-          WTP varies by segment and context. Use robust sampling, avoid anchoring bias, and revisit inputs as product value changes.
-        </p>
-        <h3>WTP methods</h3>
-        <p>
-          Use Van Westendorp Price Sensitivity Meter (too cheap/cheap/expensive/too expensive), Gabor‑Granger discrete choices, or conjoint analysis to estimate WTP and drivers of value.
-        </p>
-        <h3>Choosing a price metric</h3>
-        <p>
-          Align pricing units to customer value (per seat, per usage, per feature). The right metric increases fairness and improves upgrade paths.
-        </p>
-        <h3>Communicating value</h3>
-        <p>
-          Clearly tie price to outcomes (time saved, revenue gained, risk reduced). Anchoring benefits improves acceptance at value‑based price points.
-        </p>
-        <h3>Best practices</h3>
-        <p>
-          Segment by cohort, test tier ladders, set floor prices, and revisit WTP periodically as product value evolves.
-        </p>
-      </div>
+      <ToolGuide>
+        <div className="prose prose-neutral dark:prose-invert">
+          <h3>How it works</h3>
+          <p>
+            The margin floor is calculated as cost ÷ (1 − target margin). The suggested target ensures price is not below the floor and not above average WTP.
+          </p>
+          <h3>Tips</h3>
+          <p>
+            Segment WTP by customer cohort and pair with differentiated value to create tiers that capture more surplus.
+          </p>
+          <h3>What is value‑based pricing?</h3>
+          <p>
+            Value‑based pricing sets prices according to perceived customer value rather than cost‑plus. It seeks to capture a fair share of surplus created by product benefits.
+          </p>
+          <h3>How to use this calculator</h3>
+          <p>
+            Provide average willingness‑to‑pay (survey or research), unit cost, and target margin. The tool shows a margin floor and a suggested price anchored to WTP so you meet margin goals without overshooting perceived value.
+          </p>
+          <h3>Why it matters</h3>
+          <p>
+            Prices aligned to customer value improve revenue quality and reduce churn from mispriced offerings. They also inform tiering strategies by cohort.
+          </p>
+          <h3>Example</h3>
+          <p>
+            If cost is $15 and target margin is 70%, the margin floor is $50 (15 ÷ 0.3). With average WTP of $55, a suggested target near $50–$55 balances margin and value perception.
+          </p>
+          <h3>Assumptions & limitations</h3>
+          <p>
+            WTP varies by segment and context. Use robust sampling, avoid anchoring bias, and revisit inputs as product value changes.
+          </p>
+          <h3>WTP methods</h3>
+          <p>
+            Use Van Westendorp Price Sensitivity Meter (too cheap/cheap/expensive/too expensive), Gabor‑Granger discrete choices, or conjoint analysis to estimate WTP and drivers of value.
+          </p>
+          <h3>Choosing a price metric</h3>
+          <p>
+            Align pricing units to customer value (per seat, per usage, per feature). The right metric increases fairness and improves upgrade paths.
+          </p>
+          <h3>Communicating value</h3>
+          <p>
+            Clearly tie price to outcomes (time saved, revenue gained, risk reduced). Anchoring benefits improves acceptance at value‑based price points.
+          </p>
+          <h3>Best practices</h3>
+          <p>
+            Segment by cohort, test tier ladders, set floor prices, and revisit WTP periodically as product value evolves.
+          </p>
+        </div>
+      </ToolGuide>
 
     </div>
   );

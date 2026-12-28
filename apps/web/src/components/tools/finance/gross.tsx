@@ -13,9 +13,10 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
-} from "@featul/ui/components/card";
+} from "@/components/tools/global/card";
 import { Label } from "@featul/ui/components/label";
 import { Input } from "@featul/ui/components/input";
+import ToolGuide from "@/components/tools/global/guide";
 
 export default function GrossMarginTool() {
   const [revenue, setRevenue] = React.useState("500000");
@@ -111,59 +112,61 @@ export default function GrossMarginTool() {
 
         <BackLink />
 
-        <div className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert mt-6">
-          <h3>What is gross margin?</h3>
-          <p>
-            Gross margin shows how much of each revenue dollar remains after
-            paying direct costs of delivery (COGS). It reflects pricing power
-            and unit economics before operating expenses.
-          </p>
-          <h3>Why it matters</h3>
-          <ul>
-            <li>Indicates product profitability and scalability potential.</li>
-            <li>
-              Higher margins provide more room for sales, marketing, and R&D.
-            </li>
-            <li>Investors often benchmark SaaS gross margins at 70–85%.</li>
-          </ul>
-          <h3>How to calculate</h3>
-          <p>
-            Gross margin (%) = (Revenue − COGS) ÷ Revenue × 100. COGS should
-            include hosting, third‑party delivery, support tied to usage, and
-            payment fees.
-          </p>
-          <h3>Example</h3>
-          <p>
-            Revenue {formatUsd(parseNumericInput(revenue))}, COGS{" "}
-            {formatUsd(parseNumericInput(cogs))} ⇒ Gross profit{" "}
-            {formatUsd(grossProfit)}, margin {formatPercent(grossMargin)}.
-          </p>
-          <h3>Common pitfalls</h3>
-          <ul>
-            <li>
-              Excluding variable support or cloud costs from COGS inflates
-              margin.
-            </li>
-            <li>
-              Mixing services revenue with software revenue can skew margins.
-            </li>
-            <li>Not segmenting by plan or product hides margin differences.</li>
-          </ul>
-          <h3>FAQ</h3>
-          <p>
-            <strong>What’s a good SaaS gross margin?</strong> 70–85% is typical
-            for mature SaaS; infra‑heavy platforms may be lower.
-          </p>
-          <p>
-            <strong>Does customer support belong in COGS?</strong> If it scales
-            directly with product delivery, include an appropriate share.
-          </p>
-          <p>
-            <strong>How does discounting affect margin?</strong> Discounts
-            reduce revenue and therefore margin; track discount impact
-            separately.
-          </p>
-        </div>
+        <ToolGuide>
+          <div className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert mt-6">
+            <h3>What is gross margin?</h3>
+            <p>
+              Gross margin shows how much of each revenue dollar remains after
+              paying direct costs of delivery (COGS). It reflects pricing power
+              and unit economics before operating expenses.
+            </p>
+            <h3>Why it matters</h3>
+            <ul>
+              <li>Indicates product profitability and scalability potential.</li>
+              <li>
+                Higher margins provide more room for sales, marketing, and R&D.
+              </li>
+              <li>Investors often benchmark SaaS gross margins at 70–85%.</li>
+            </ul>
+            <h3>How to calculate</h3>
+            <p>
+              Gross margin (%) = (Revenue − COGS) ÷ Revenue × 100. COGS should
+              include hosting, third‑party delivery, support tied to usage, and
+              payment fees.
+            </p>
+            <h3>Example</h3>
+            <p>
+              Revenue {formatUsd(parseNumericInput(revenue))}, COGS{" "}
+              {formatUsd(parseNumericInput(cogs))} ⇒ Gross profit{" "}
+              {formatUsd(grossProfit)}, margin {formatPercent(grossMargin)}.
+            </p>
+            <h3>Common pitfalls</h3>
+            <ul>
+              <li>
+                Excluding variable support or cloud costs from COGS inflates
+                margin.
+              </li>
+              <li>
+                Mixing services revenue with software revenue can skew margins.
+              </li>
+              <li>Not segmenting by plan or product hides margin differences.</li>
+            </ul>
+            <h3>FAQ</h3>
+            <p>
+              <strong>What’s a good SaaS gross margin?</strong> 70–85% is typical
+              for mature SaaS; infra‑heavy platforms may be lower.
+            </p>
+            <p>
+              <strong>Does customer support belong in COGS?</strong> If it scales
+              directly with product delivery, include an appropriate share.
+            </p>
+            <p>
+              <strong>How does discounting affect margin?</strong> Discounts
+              reduce revenue and therefore margin; track discount impact
+              separately.
+            </p>
+          </div>
+        </ToolGuide>
       </div>
     </div>
   );

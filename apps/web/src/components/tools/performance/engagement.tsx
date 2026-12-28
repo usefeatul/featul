@@ -6,9 +6,10 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@featul/ui/components/card";
+} from "@/components/tools/global/card";
 import { Input } from "@featul/ui/components/input";
 import BackLink from "../global/backlink";
+import ToolGuide from "@/components/tools/global/guide";
 
 function parseNumber(value: string): number {
   const cleaned = value.replace(/[^0-9.-]/g, "");
@@ -96,60 +97,62 @@ export default function EngagementRateTool() {
 
       <BackLink />
 
-      <div className="prose prose-neutral dark:prose-invert">
-        <h3>What is engagement rate?</h3>
-        <p>
-          Engagement rate is the percentage of impressions that result in an
-          interaction (like, comment, click, share, etc.).
-        </p>
-        <h3>How to use this calculator</h3>
-        <p>
-          Provide total interactions and impressions for a period. The
-          calculator returns engagement rate and per‑1,000 normalization.
-        </p>
-        <h3>Why it matters</h3>
-        <p>
-          High engagement signals relevance and quality, boosting organic reach
-          and conversion likelihood.
-        </p>
-        <h3>Assumptions & limitations</h3>
-        <p>
-          Interaction definitions vary by platform. Normalize by content type
-          and audience segment for fair comparisons.
-        </p>
-        <h3>Formula</h3>
-        <p>
-          Engagement rate = Engagements ÷ Impressions × 100%. Engagements per
-          1,000 impressions = Engagements ÷ Impressions × 1,000.
-        </p>
-        <h3>What counts as an engagement?</h3>
-        <p>
-          Depending on platform, engagements may include likes, comments,
-          shares, clicks, saves, video plays, or dwell time. Define a consistent
-          set for comparison.
-        </p>
-        <h3>Benchmarks</h3>
-        <p>
-          Typical ranges vary: organic social posts might see 0.5–2% engagement,
-          paid campaigns differ by objective. Focus on relative trends within
-          your audience and content type.
-        </p>
-        <h3>How to increase engagement</h3>
-        <ul>
-          <li>Write clear, audience‑specific headlines and CTAs.</li>
-          <li>Use visuals and storytelling tailored to each platform.</li>
-          <li>Post consistently and at optimal times for your audience.</li>
-          <li>
-            Encourage interaction (questions, polls) and respond to comments.
-          </li>
-          <li>Test formats (video, carousel) and iterate on winners.</li>
-        </ul>
-        <h3>Example</h3>
-        <p>
-          If a post receives 3,500 engagements from 100,000 impressions, rate =
-          3,500 ÷ 100,000 × 100% = 3.5%. Engagements per 1k = 35.
-        </p>
-      </div>
+      <ToolGuide>
+        <div className="prose prose-neutral dark:prose-invert">
+          <h3>What is engagement rate?</h3>
+          <p>
+            Engagement rate is the percentage of impressions that result in an
+            interaction (like, comment, click, share, etc.).
+          </p>
+          <h3>How to use this calculator</h3>
+          <p>
+            Provide total interactions and impressions for a period. The
+            calculator returns engagement rate and per‑1,000 normalization.
+          </p>
+          <h3>Why it matters</h3>
+          <p>
+            High engagement signals relevance and quality, boosting organic reach
+            and conversion likelihood.
+          </p>
+          <h3>Assumptions & limitations</h3>
+          <p>
+            Interaction definitions vary by platform. Normalize by content type
+            and audience segment for fair comparisons.
+          </p>
+          <h3>Formula</h3>
+          <p>
+            Engagement rate = Engagements ÷ Impressions × 100%. Engagements per
+            1,000 impressions = Engagements ÷ Impressions × 1,000.
+          </p>
+          <h3>What counts as an engagement?</h3>
+          <p>
+            Depending on platform, engagements may include likes, comments,
+            shares, clicks, saves, video plays, or dwell time. Define a consistent
+            set for comparison.
+          </p>
+          <h3>Benchmarks</h3>
+          <p>
+            Typical ranges vary: organic social posts might see 0.5–2% engagement,
+            paid campaigns differ by objective. Focus on relative trends within
+            your audience and content type.
+          </p>
+          <h3>How to increase engagement</h3>
+          <ul>
+            <li>Write clear, audience‑specific headlines and CTAs.</li>
+            <li>Use visuals and storytelling tailored to each platform.</li>
+            <li>Post consistently and at optimal times for your audience.</li>
+            <li>
+              Encourage interaction (questions, polls) and respond to comments.
+            </li>
+            <li>Test formats (video, carousel) and iterate on winners.</li>
+          </ul>
+          <h3>Example</h3>
+          <p>
+            If a post receives 3,500 engagements from 100,000 impressions, rate =
+            3,500 ÷ 100,000 × 100% = 3.5%. Engagements per 1k = 35.
+          </p>
+        </div>
+      </ToolGuide>
 
     </div>
   );

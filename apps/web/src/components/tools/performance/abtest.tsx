@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@featul/ui/components/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/tools/global/card";
 import { Input } from "@featul/ui/components/input";
 import BackLink from "../global/backlink";
+import ToolGuide from "@/components/tools/global/guide";
 
 function parseNumber(value: string): number {
   const cleaned = value.replace(/[^0-9.-]/g, "");
@@ -164,52 +165,54 @@ export default function AbTestSignificanceTool() {
 
       <BackLink />
 
-      <div className="prose prose-neutral dark:prose-invert">
-        <h3>What is A/B significance?</h3>
-        <p>
-          Significance tests estimate the likelihood observed differences are due to chance. A two‑proportion z‑test compares conversion rates between variants.
-        </p>
-        <h3>How to use this calculator</h3>
-        <p>
-          Provide visitors and conversions for A and B, and choose an alpha (commonly 5%). The tool returns conversion rates, lifts, p‑value, and significance.
-        </p>
-        <h3>Why it matters</h3>
-        <p>
-          Significance guards against false positives from random noise, helping you ship changes that truly improve outcomes.
-        </p>
-        <h3>Assumptions & limitations</h3>
-        <p>
-          Assumes independent samples and sufficient size. For rare events or small samples, consider exact tests or Bayesian approaches.
-        </p>
-        <h3>Formula and interpretation</h3>
-        <p>
-          Let CR<sub>A</sub> = conversions<sub>A</sub> ÷ visitors<sub>A</sub>, CR<sub>B</sub> = conversions<sub>B</sub> ÷ visitors<sub>B</sub>. The pooled rate is p = (conversions<sub>A</sub> + conversions<sub>B</sub>) ÷ (visitors<sub>A</sub> + visitors<sub>B</sub>). The standard error is SE = √( p(1 − p) (1/visitors<sub>A</sub> + 1/visitors<sub>B</sub>) ). The test statistic is z = (CR<sub>B</sub> − CR<sub>A</sub>) ÷ SE. The two‑tailed p‑value evaluates the probability of observing a difference as extreme under the null (no true difference).
-        </p>
-        <h3>Sample size, power, and MDE</h3>
-        <p>
-          Statistical power is the probability of detecting a true effect. Larger samples increase power and reduce the minimum detectable effect (MDE). Define a practical lift you care about, pick α (e.g., 5%) and desired power (e.g., 80%), then estimate the required sample size. Avoid underpowered tests that frequently yield inconclusive results.
-        </p>
-        <h3>One‑tailed vs two‑tailed tests</h3>
-        <p>
-          Two‑tailed tests detect differences in either direction and are appropriate when you simply check for change. One‑tailed tests can be used when you only care about improvements, but they must be pre‑registered and not changed mid‑test to avoid bias.
-        </p>
-        <h3>Peeking and multiple comparisons</h3>
-        <p>
-          Repeatedly checking significance early (“peeking”) inflates false positives. Use fixed horizons or sequential methods. When testing many variants or metrics, apply corrections (e.g., Bonferroni, Benjamini‑Hochberg) or control the false discovery rate.
-        </p>
-        <h3>Step‑by‑step example</h3>
-        <p>
-          With A = 500 conversions / 20,000 visitors (2.50%) and B = 600 / 20,000 (3.00%), absolute lift is +0.50 percentage points, relative lift is +20%. The z‑test computes a p‑value; if p &lt; 0.05, we call the result statistically significant.
-        </p>
-        <h3>Best practices</h3>
-        <ul>
-          <li>Define success metrics and stopping rules before launching tests.</li>
-          <li>Segment by traffic source and device to check consistency.</li>
-          <li>Run long enough to cover typical weekly seasonality.</li>
-          <li>Focus on practical significance (impact, cost) alongside p‑values.</li>
-          <li>Validate winners with follow‑up experiments or rollout monitoring.</li>
-        </ul>
-      </div>
+      <ToolGuide>
+        <div className="prose prose-neutral dark:prose-invert">
+          <h3>What is A/B significance?</h3>
+          <p>
+            Significance tests estimate the likelihood observed differences are due to chance. A two‑proportion z‑test compares conversion rates between variants.
+          </p>
+          <h3>How to use this calculator</h3>
+          <p>
+            Provide visitors and conversions for A and B, and choose an alpha (commonly 5%). The tool returns conversion rates, lifts, p‑value, and significance.
+          </p>
+          <h3>Why it matters</h3>
+          <p>
+            Significance guards against false positives from random noise, helping you ship changes that truly improve outcomes.
+          </p>
+          <h3>Assumptions & limitations</h3>
+          <p>
+            Assumes independent samples and sufficient size. For rare events or small samples, consider exact tests or Bayesian approaches.
+          </p>
+          <h3>Formula and interpretation</h3>
+          <p>
+            Let CR<sub>A</sub> = conversions<sub>A</sub> ÷ visitors<sub>A</sub>, CR<sub>B</sub> = conversions<sub>B</sub> ÷ visitors<sub>B</sub>. The pooled rate is p = (conversions<sub>A</sub> + conversions<sub>B</sub>) ÷ (visitors<sub>A</sub> + visitors<sub>B</sub>). The standard error is SE = √( p(1 − p) (1/visitors<sub>A</sub> + 1/visitors<sub>B</sub>) ). The test statistic is z = (CR<sub>B</sub> − CR<sub>A</sub>) ÷ SE. The two‑tailed p‑value evaluates the probability of observing a difference as extreme under the null (no true difference).
+          </p>
+          <h3>Sample size, power, and MDE</h3>
+          <p>
+            Statistical power is the probability of detecting a true effect. Larger samples increase power and reduce the minimum detectable effect (MDE). Define a practical lift you care about, pick α (e.g., 5%) and desired power (e.g., 80%), then estimate the required sample size. Avoid underpowered tests that frequently yield inconclusive results.
+          </p>
+          <h3>One‑tailed vs two‑tailed tests</h3>
+          <p>
+            Two‑tailed tests detect differences in either direction and are appropriate when you simply check for change. One‑tailed tests can be used when you only care about improvements, but they must be pre‑registered and not changed mid‑test to avoid bias.
+          </p>
+          <h3>Peeking and multiple comparisons</h3>
+          <p>
+            Repeatedly checking significance early (“peeking”) inflates false positives. Use fixed horizons or sequential methods. When testing many variants or metrics, apply corrections (e.g., Bonferroni, Benjamini‑Hochberg) or control the false discovery rate.
+          </p>
+          <h3>Step‑by‑step example</h3>
+          <p>
+            With A = 500 conversions / 20,000 visitors (2.50%) and B = 600 / 20,000 (3.00%), absolute lift is +0.50 percentage points, relative lift is +20%. The z‑test computes a p‑value; if p &lt; 0.05, we call the result statistically significant.
+          </p>
+          <h3>Best practices</h3>
+          <ul>
+            <li>Define success metrics and stopping rules before launching tests.</li>
+            <li>Segment by traffic source and device to check consistency.</li>
+            <li>Run long enough to cover typical weekly seasonality.</li>
+            <li>Focus on practical significance (impact, cost) alongside p‑values.</li>
+            <li>Validate winners with follow‑up experiments or rollout monitoring.</li>
+          </ul>
+        </div>
+      </ToolGuide>
 
     </div>
   );

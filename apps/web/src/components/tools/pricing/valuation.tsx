@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@featul/ui/components/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/tools/global/card";
 import { Input } from "@featul/ui/components/input";
 import  BackLink  from "../global/backlink";
+import ToolGuide from "@/components/tools/global/guide";
 
 
 function parseNumber(value: string): number {
@@ -105,48 +106,50 @@ export default function SaasValuationTool() {
 
       <BackLink />
 
-      <div className="prose prose-neutral dark:prose-invert">
-        <h3>Context</h3>
-        <p>
-          Multiples vary with growth, margin, net dollar retention, and market conditions. Use sensitivity to frame a range and pair with comps.
-        </p>
-        <h3>What is SaaS valuation?</h3>
-        <p>
-          SaaS valuation often uses revenue multiples on ARR, adjusted for growth, gross margin, retention, and profitability. It provides a directional estimate for private market pricing.
-        </p>
-        <h3>How to use this calculator</h3>
-        <p>
-          Enter ARR and a market multiple from comparable companies or reports. Adjust ±1x to see sensitivity. Use growth and margin fields to document context and justify the chosen multiple.
-        </p>
-        <h3>Why it matters</h3>
-        <p>
-          A clear valuation range supports fundraising, M&A conversations, option pricing, and scenario planning with stakeholders.
-        </p>
-        <h3>Example</h3>
-        <p>
-          For ARR of $1.2M and an 8× multiple, enterprise value is ~$9.6M. Sensitivity shows $8.4M at 7× and $10.8M at 9×, framing negotiation bounds.
-        </p>
-        <h3>Assumptions & limitations</h3>
-        <p>
-          Multiples are market‑driven and can change rapidly. This model ignores debt, cash, and detailed DCF analysis; treat it as a quick triangulation.
-        </p>
-        <h3>Growth and quality factors</h3>
-        <p>
-          Higher growth, strong gross margin, and high NRR (e.g., 120%+) typically support higher EV/ARR multiples. Efficiency (e.g., burn multiple, Rule of 40) also influences ranges.
-        </p>
-        <h3>Multiples vs. DCF</h3>
-        <p>
-          Multiples quickly triangulate value using market comps; discounted cash flow (DCF) incorporates time value and profitability paths. Use both for a more robust view.
-        </p>
-        <h3>Sensitivity and ranges</h3>
-        <p>
-          Present ranges (e.g., 7–9×) rather than point estimates. Document assumptions on growth, margin, retention, and market conditions to contextualize where you land in the band.
-        </p>
-        <h3>Best practices</h3>
-        <p>
-          Build a comps set, adjust for your profile, check EV/ARR and EV/Revenue, and reconcile with DCF. Highlight cash and debt adjustments separately.
-        </p>
-      </div>
+      <ToolGuide>
+        <div className="prose prose-neutral dark:prose-invert">
+          <h3>Context</h3>
+          <p>
+            Multiples vary with growth, margin, net dollar retention, and market conditions. Use sensitivity to frame a range and pair with comps.
+          </p>
+          <h3>What is SaaS valuation?</h3>
+          <p>
+            SaaS valuation often uses revenue multiples on ARR, adjusted for growth, gross margin, retention, and profitability. It provides a directional estimate for private market pricing.
+          </p>
+          <h3>How to use this calculator</h3>
+          <p>
+            Enter ARR and a market multiple from comparable companies or reports. Adjust ±1x to see sensitivity. Use growth and margin fields to document context and justify the chosen multiple.
+          </p>
+          <h3>Why it matters</h3>
+          <p>
+            A clear valuation range supports fundraising, M&A conversations, option pricing, and scenario planning with stakeholders.
+          </p>
+          <h3>Example</h3>
+          <p>
+            For ARR of $1.2M and an 8× multiple, enterprise value is ~$9.6M. Sensitivity shows $8.4M at 7× and $10.8M at 9×, framing negotiation bounds.
+          </p>
+          <h3>Assumptions & limitations</h3>
+          <p>
+            Multiples are market‑driven and can change rapidly. This model ignores debt, cash, and detailed DCF analysis; treat it as a quick triangulation.
+          </p>
+          <h3>Growth and quality factors</h3>
+          <p>
+            Higher growth, strong gross margin, and high NRR (e.g., 120%+) typically support higher EV/ARR multiples. Efficiency (e.g., burn multiple, Rule of 40) also influences ranges.
+          </p>
+          <h3>Multiples vs. DCF</h3>
+          <p>
+            Multiples quickly triangulate value using market comps; discounted cash flow (DCF) incorporates time value and profitability paths. Use both for a more robust view.
+          </p>
+          <h3>Sensitivity and ranges</h3>
+          <p>
+            Present ranges (e.g., 7–9×) rather than point estimates. Document assumptions on growth, margin, retention, and market conditions to contextualize where you land in the band.
+          </p>
+          <h3>Best practices</h3>
+          <p>
+            Build a comps set, adjust for your profile, check EV/ARR and EV/Revenue, and reconcile with DCF. Highlight cash and debt adjustments separately.
+          </p>
+        </div>
+      </ToolGuide>
 
     </div>
   );

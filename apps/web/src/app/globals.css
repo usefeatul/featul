@@ -57,3 +57,40 @@ html[data-scrolled] [data-component="Navbar"] [data-nav-menu] {
   background-color: var(--muted);
   color: var(--accent);
 }
+
+/*
+ * The landing page's palette and type for every other page. Scoped with :has so portals such as
+ * dialogs pick it up too, while "/" keeps its own explicit colours.
+ */
+html:has(.site-theme) {
+  --background: #f9f6ee;
+  --foreground: #0b1e40;
+  --card: #ffffff;
+  --card-foreground: #0b1e40;
+  --popover: #ffffff;
+  --popover-foreground: #0b1e40;
+  --primary: #2f7bd8;
+  --primary-foreground: #ffffff;
+  --secondary: #f0ebdd;
+  --secondary-foreground: #0b1e40;
+  --muted: #f1ecdf;
+  --muted-foreground: #4a5670;
+  --accent: #4a5670;
+  --accent-foreground: #0b1e40;
+  --border: #e2dac5;
+  --input: #ffffff;
+  --ring: #2f7bd8;
+  --radius: 0.75rem;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-inter), system-ui, sans-serif;
+}
+
+.site-theme {
+  font-family: var(--font-sans);
+}
+
+/* Display headings use the same condensed cut as the landing page. */
+.site-theme :is(h1, h2) {
+  font-family: var(--font-bricolage), var(--font-inter), system-ui, sans-serif;
+  font-variation-settings: "wdth" 85, "opsz" 96;
+}

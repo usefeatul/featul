@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { FolderSection } from "@/components/landing/folder-section"
 import { getCategoryBySlug, getAllCategorySlugs } from "@/types/tools"
 import ToolList from "@/components/tools/global/list"
 import ToolsPageShell from "@/components/tools/global/shell"
@@ -47,7 +48,7 @@ export default async function CategoryPage({ params }: Props) {
             suppressHydrationWarning
             dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
           />
-          <Breadcrumb className="mb-2">
+          <Breadcrumb className="-ml-2 mb-2">
           <BreadcrumbList className="text-accent">
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
@@ -69,7 +70,9 @@ export default async function CategoryPage({ params }: Props) {
         </>
       }
     >
-      <ToolList categorySlug={cat.slug} tools={cat.tools} />
+      <FolderSection label="Calculators" className="mt-0">
+        <ToolList categorySlug={cat.slug} tools={cat.tools} />
+      </FolderSection>
     </ToolsPageShell>
   )
 }

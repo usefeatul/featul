@@ -1,11 +1,11 @@
 "use client"
 import { cn } from "@featul/ui/lib/utils"
 import type { TocItem } from "@/lib/toc"
-import { useRef, useState } from "react"
+import { cardClass } from "@/components/landing/shared"
+import { useEffect, useRef, useState } from "react"
 import { usePrefersReducedMotion } from "../../hooks/motion"
 import { ScrollArea } from "@featul/ui/components/scroll-area"
 import { useActiveHeading } from "@/hooks/heading"
-import { useAutoScrollActiveLink } from "@/hooks/scroll"
 import { scrollToHeading, scrollToHeadingInContainer, updateUrlHash } from "@/lib/tocutils"
 
 type TableOfContentsProps = {
@@ -20,7 +20,19 @@ export function TableOfContents({ items, className, title = "Table of content", 
   const prefersReducedMotion = usePrefersReducedMotion()
   const [expanded, setExpanded] = useState(false)
   const navRef = useRef<HTMLDivElement | null>(null)
-  useAutoScrollActiveLink(activeId, expanded, navRef as React.RefObject<HTMLElement>)
+
+  // Keep the active link in view by scrolling only the list. `scrollIntoView` would also
+  // scroll the page, which jumps the reader down when the outline starts below the fold.
+  useEffect(() => {
+    if (!activeId || expanded) return
+    const viewport = navRef.current?.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]')
+    const link = viewport?.querySelector<HTMLElement>('a[aria-current="page"]')
+    if (!viewport || !link) return
+    const view = viewport.getBoundingClientRect()
+    const row = link.getBoundingClientRect()
+    if (row.top < view.top) viewport.scrollTop -= view.top - row.top
+    else if (row.bottom > view.bottom) viewport.scrollTop += row.bottom - view.bottom
+  }, [activeId, expanded])
   if (!items?.length) return null
 
   function onAnchorClick(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
@@ -37,12 +49,13 @@ export function TableOfContents({ items, className, title = "Table of content", 
       ref={navRef}
       aria-label="Table of contents"
       className={cn(
-        "text-sm text-accent",
+        cardClass,
+        "p-5 text-sm text-muted-foreground",
         className
       )}
        data-component="TableOfContents"
     >
-      <div className="text-md font-bold text-foreground mb-2">{title}</div>
+      <div className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-foreground">{title}</div>
       {expanded ? (
         <ul className="space-y-1 list-none pl-0 m-0">
           {items.map((item) => (
@@ -51,9 +64,9 @@ export function TableOfContents({ items, className, title = "Table of content", 
                 href={`#${item.id}`}
                 onClick={(e) => onAnchorClick(e, item.id)}
                 className={cn(
-                  "block py-1 text-left text-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 rounded-md",
-                  item.level === 2 ? "font-light" : "font-normal",
-                  activeId === item.id && "text-foreground font-medium"
+                  "block border-l-2 border-transparent py-1 pl-3 text-left text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
+                  item.level === 2 ? "" : "pl-6",
+                  activeId === item.id && "border-primary text-foreground font-medium"
                 )}
                 aria-current={activeId === item.id ? "page" : undefined}
               >
@@ -63,7 +76,7 @@ export function TableOfContents({ items, className, title = "Table of content", 
           ))}
         </ul>
       ) : (
-        <ScrollArea className="pr-1 h-[9rem]">
+        <ScrollArea className={cn("pr-1", items.length > 5 && "h-[9rem]")}>
           <ul className="space-y-1 list-none pl-0 m-0">
             {items.map((item) => (
               <li key={item.id} className={cn("leading-snug text-left")}> 
@@ -71,9 +84,9 @@ export function TableOfContents({ items, className, title = "Table of content", 
                   href={`#${item.id}`}
                   onClick={(e) => onAnchorClick(e, item.id)}
                   className={cn(
-                    "block py-1 text-left text-md text-muted-foreground truncate transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 rounded-md",
-                    item.level === 2 ? "font-light" : "font-normal",
-                    activeId === item.id && "text-foreground font-medium"
+                    "block border-l-2 border-transparent py-1 pl-3 text-left text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
+                    item.level === 2 ? "" : "pl-6",
+                    activeId === item.id && "border-primary text-foreground font-medium"
                   )}
                   aria-current={activeId === item.id ? "page" : undefined}
                 >
@@ -89,7 +102,7 @@ export function TableOfContents({ items, className, title = "Table of content", 
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="text-xs text-accent hover:text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 rounded-md"
+            className="text-xs font-semibold text-muted-foreground hover:text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 rounded-md"
             aria-expanded={expanded}
           >
             {expanded ? "Show less" : "Show more"}

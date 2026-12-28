@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
+import ToolGuide from "@/components/tools/global/guide"
 
 export default function LtvTool() {
   const [arpu, setArpu] = useState<string>("20.7")
@@ -99,38 +100,40 @@ export default function LtvTool() {
         <BackLink />
       </div>
 
-      <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-        <h3>LTV basics</h3>
-        <p>
-          LTV estimates the revenue you earn per customer over their lifetime, adjusted for gross margin. It depends heavily on churn.
-        </p>
+      <ToolGuide>
+        <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+          <h3>LTV basics</h3>
+          <p>
+            LTV estimates the revenue you earn per customer over their lifetime, adjusted for gross margin. It depends heavily on churn.
+          </p>
 
-        <h4>How to use the calculator</h4>
-        <ol>
-          <li>Enter ARPU (from your ARPU calculator or billing data).</li>
-          <li>Enter monthly churn rate as a percentage.</li>
-          <li>Set gross margin to reflect your product’s cost of goods sold.</li>
-        </ol>
+          <h4>How to use the calculator</h4>
+          <ol>
+            <li>Enter ARPU (from your ARPU calculator or billing data).</li>
+            <li>Enter monthly churn rate as a percentage.</li>
+            <li>Set gross margin to reflect your product’s cost of goods sold.</li>
+          </ol>
 
-        <h4>Interpreting results</h4>
-        <ul>
-          <li>Implied lifetime: <strong>{isFinite(metrics.lifetimeMonths) ? metrics.lifetimeMonths.toFixed(1) : "0.0"}</strong> months.</li>
-          <li>LTV today: <strong>{formatCurrencyExact(metrics.ltv)}</strong>. Compare to CAC to evaluate payback.</li>
-        </ul>
+          <h4>Interpreting results</h4>
+          <ul>
+            <li>Implied lifetime: <strong>{isFinite(metrics.lifetimeMonths) ? metrics.lifetimeMonths.toFixed(1) : "0.0"}</strong> months.</li>
+            <li>LTV today: <strong>{formatCurrencyExact(metrics.ltv)}</strong>. Compare to CAC to evaluate payback.</li>
+          </ul>
 
-        <h4>Pitfalls</h4>
-        <ul>
-          <li>Using revenue instead of gross margin—adjust for COGS.</li>
-          <li>Mixing customer churn with revenue churn—be consistent with definitions.</li>
-        </ul>
+          <h4>Pitfalls</h4>
+          <ul>
+            <li>Using revenue instead of gross margin—adjust for COGS.</li>
+            <li>Mixing customer churn with revenue churn—be consistent with definitions.</li>
+          </ul>
 
-        <h4>Related metrics</h4>
-        <ul>
-          <li>CAC and CAC payback period</li>
-          <li>ARPU and churn</li>
-          <li>Net revenue retention</li>
-        </ul>
-      </section>
+          <h4>Related metrics</h4>
+          <ul>
+            <li>CAC and CAC payback period</li>
+            <li>ARPU and churn</li>
+            <li>Net revenue retention</li>
+          </ul>
+        </section>
+      </ToolGuide>
     </div>
   )
 }

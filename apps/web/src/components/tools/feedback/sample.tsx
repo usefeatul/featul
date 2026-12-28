@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@featul/ui/components/select"
+import ToolGuide from "@/components/tools/global/guide"
 
 function getZScore(confidenceLevel: number): number {
     const zScores: Record<number, number> = {
@@ -180,27 +181,29 @@ export default function SampleSizeCalculatorTool() {
                 <BackLink />
             </div>
 
-            <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-                <h3>Understanding Sample Size</h3>
-                <p>
-                    Sample size determines how reliably your survey results represent the entire population. Larger samples increase accuracy but also cost more.
-                </p>
+            <ToolGuide>
+              <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+                  <h3>Understanding Sample Size</h3>
+                  <p>
+                      Sample size determines how reliably your survey results represent the entire population. Larger samples increase accuracy but also cost more.
+                  </p>
 
-                <h4>Key Concepts</h4>
-                <ul>
-                    <li><strong>Confidence Level</strong> — Probability that results fall within the margin of error (95% is standard).</li>
-                    <li><strong>Margin of Error</strong> — Range within which the true value lies (±5% is common).</li>
-                    <li><strong>Population Size</strong> — Total people you could survey. Above ~10,000, it barely affects sample size.</li>
-                </ul>
+                  <h4>Key Concepts</h4>
+                  <ul>
+                      <li><strong>Confidence Level</strong> — Probability that results fall within the margin of error (95% is standard).</li>
+                      <li><strong>Margin of Error</strong> — Range within which the true value lies (±5% is common).</li>
+                      <li><strong>Population Size</strong> — Total people you could survey. Above ~10,000, it barely affects sample size.</li>
+                  </ul>
 
-                <h4>Tips for Survey Success</h4>
-                <ul>
-                    <li>Plan for low response rates—send 3-5x your needed sample.</li>
-                    <li>Keep surveys short to improve completion rates.</li>
-                    <li>Send reminders to boost response rates.</li>
-                    <li>Offer incentives for participation.</li>
-                </ul>
-            </section>
+                  <h4>Tips for Survey Success</h4>
+                  <ul>
+                      <li>Plan for low response rates—send 3-5x your needed sample.</li>
+                      <li>Keep surveys short to improve completion rates.</li>
+                      <li>Send reminders to boost response rates.</li>
+                      <li>Offer incentives for participation.</li>
+                  </ul>
+              </section>
+            </ToolGuide>
         </div>
     )
 }

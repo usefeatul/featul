@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@featul/ui/components/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/tools/global/card";
 import { Input } from "@featul/ui/components/input";
 import  BackLink  from "../global/backlink";
+import ToolGuide from "@/components/tools/global/guide";
 
 
 function parseNumber(value: string): number {
@@ -136,48 +137,50 @@ export default function TierPricingOptimizerTool() {
 
       <BackLink />
 
-      <div className="prose prose-neutral dark:prose-invert">
-        <h3>Guidance</h3>
-        <p>
-          Use differentiation (features, limits, support) to shift shares toward higher tiers while preserving self-selection.
-        </p>
-        <h3>What is tier pricing optimization?</h3>
-        <p>
-          Tier pricing optimization balances plan prices and customer mix to maximize revenue and capture value from higher‑willingness segments.
-        </p>
-        <h3>How to use this calculator</h3>
-        <p>
-          Enter monthly signups, three tier price points, and the expected share per tier. The tool normalizes shares, computes weighted ARPU, and estimates monthly revenue.
-        </p>
-        <h3>Why it matters</h3>
-        <p>
-          Well‑designed tiers align value to price and let customers self‑select, improving monetization without hard sell tactics.
-        </p>
-        <h3>Example</h3>
-        <p>
-          With 1,000 signups and shares 50/35/15 at $15/$30/$60, weighted ARPU is ~$26.25 and monthly revenue ~$26,250.
-        </p>
-        <h3>Assumptions & limitations</h3>
-        <p>
-          Shares are estimates and can shift with packaging. Consider adding an enterprise tier or add‑ons if top segments are constrained.
-        </p>
-        <h3>Design principles</h3>
-        <p>
-          Good‑better‑best tiering, clear price fences (limits, features, SLAs), and decoy tiers can nudge selection. Keep tiers simple and value‑aligned.
-        </p>
-        <h3>Benchmarks</h3>
-        <p>
-          Many products see mixes around 50–35–15 or 60–30–10 (basic/standard/premium). Your mix should evolve with packaging and segment focus.
-        </p>
-        <h3>Common pitfalls</h3>
-        <p>
-          Overlapping tiers, confusing limits, underpriced premium plans, and excessive complexity. Monitor upgrade quality and churn across tiers.
-        </p>
-        <h3>Step‑by‑step check</h3>
-        <p>
-          Normalize shares to sum to 100%, compute weighted ARPU, and multiply by signups. Test alternative price points and feature fences to observe share shifts.
-        </p>
-      </div>
+      <ToolGuide>
+        <div className="prose prose-neutral dark:prose-invert">
+          <h3>Guidance</h3>
+          <p>
+            Use differentiation (features, limits, support) to shift shares toward higher tiers while preserving self-selection.
+          </p>
+          <h3>What is tier pricing optimization?</h3>
+          <p>
+            Tier pricing optimization balances plan prices and customer mix to maximize revenue and capture value from higher‑willingness segments.
+          </p>
+          <h3>How to use this calculator</h3>
+          <p>
+            Enter monthly signups, three tier price points, and the expected share per tier. The tool normalizes shares, computes weighted ARPU, and estimates monthly revenue.
+          </p>
+          <h3>Why it matters</h3>
+          <p>
+            Well‑designed tiers align value to price and let customers self‑select, improving monetization without hard sell tactics.
+          </p>
+          <h3>Example</h3>
+          <p>
+            With 1,000 signups and shares 50/35/15 at $15/$30/$60, weighted ARPU is ~$26.25 and monthly revenue ~$26,250.
+          </p>
+          <h3>Assumptions & limitations</h3>
+          <p>
+            Shares are estimates and can shift with packaging. Consider adding an enterprise tier or add‑ons if top segments are constrained.
+          </p>
+          <h3>Design principles</h3>
+          <p>
+            Good‑better‑best tiering, clear price fences (limits, features, SLAs), and decoy tiers can nudge selection. Keep tiers simple and value‑aligned.
+          </p>
+          <h3>Benchmarks</h3>
+          <p>
+            Many products see mixes around 50–35–15 or 60–30–10 (basic/standard/premium). Your mix should evolve with packaging and segment focus.
+          </p>
+          <h3>Common pitfalls</h3>
+          <p>
+            Overlapping tiers, confusing limits, underpriced premium plans, and excessive complexity. Monitor upgrade quality and churn across tiers.
+          </p>
+          <h3>Step‑by‑step check</h3>
+          <p>
+            Normalize shares to sum to 100%, compute weighted ARPU, and multiply by signups. Test alternative price points and feature fences to observe share shifts.
+          </p>
+        </div>
+      </ToolGuide>
 
     </div>
   );

@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
+import ToolGuide from "@/components/tools/global/guide"
 
 function getScoreLabel(score: number): { label: string; color: string; description: string } {
     if (score <= 2) return { label: "Low Effort", color: "text-green-600 dark:text-green-400", description: "Excellent experience" }
@@ -166,28 +167,30 @@ export default function CesCalculatorTool() {
                 <BackLink />
             </div>
 
-            <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-                <h3>Understanding CES</h3>
-                <p>
-                    Customer Effort Score measures friction in customer experiences. Research shows reducing effort is a stronger predictor of loyalty than increasing satisfaction.
-                </p>
+            <ToolGuide>
+              <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+                  <h3>Understanding CES</h3>
+                  <p>
+                      Customer Effort Score measures friction in customer experiences. Research shows reducing effort is a stronger predictor of loyalty than increasing satisfaction.
+                  </p>
 
-                <h4>CES Benchmarks</h4>
-                <ul>
-                    <li><strong>1-2</strong> — Excellent, effortless experience</li>
-                    <li><strong>2-3</strong> — Good, easy interactions</li>
-                    <li><strong>3-4</strong> — Fair, some friction present</li>
-                    <li><strong>4+</strong> — Poor, frustrating experience</li>
-                </ul>
+                  <h4>CES Benchmarks</h4>
+                  <ul>
+                      <li><strong>1-2</strong> — Excellent, effortless experience</li>
+                      <li><strong>2-3</strong> — Good, easy interactions</li>
+                      <li><strong>3-4</strong> — Fair, some friction present</li>
+                      <li><strong>4+</strong> — Poor, frustrating experience</li>
+                  </ul>
 
-                <h4>How to Reduce Effort</h4>
-                <ul>
-                    <li>Simplify processes and reduce steps.</li>
-                    <li>Improve self-service options.</li>
-                    <li>Reduce wait times and response delays.</li>
-                    <li>Train staff to resolve issues on first contact.</li>
-                </ul>
-            </section>
+                  <h4>How to Reduce Effort</h4>
+                  <ul>
+                      <li>Simplify processes and reduce steps.</li>
+                      <li>Improve self-service options.</li>
+                      <li>Reduce wait times and response delays.</li>
+                      <li>Train staff to resolve issues on first contact.</li>
+                  </ul>
+              </section>
+            </ToolGuide>
         </div>
     )
 }

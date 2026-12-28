@@ -5,10 +5,10 @@ import { LiveDemo } from "@/components/global/demo";
 import { cn } from "@featul/ui/lib/utils";
 
 export const heroPrimaryCtaClass =
-  "ring-primary/30";
+  "rounded-xl border border-transparent bg-primary bg-none px-6 text-base font-semibold text-primary-foreground shadow-none ring-0 hover:bg-primary/90 hover:text-primary-foreground";
 
 export const heroSecondaryCtaClass =
-  "border-border bg-muted text-foreground ring-border/50 hover:bg-muted/80 hover:text-foreground";
+  "rounded-xl border border-foreground/30 bg-transparent bg-none px-6 text-base font-semibold text-foreground shadow-none ring-0 hover:bg-foreground/10 hover:text-foreground";
 
 export const heroKbdClassName = "bg-primary-foreground/20 text-primary-foreground";
 
@@ -38,7 +38,7 @@ type HeroCtaProps = {
 };
 
 const heroButtonClassName =
-  "h-10 min-h-[40px] w-full min-w-[40px] sm:w-auto";
+  "h-12 min-h-[48px] w-full min-w-[40px] sm:w-auto";
 
 export function HeroCta({
   hotkeyLabel,

@@ -77,7 +77,7 @@ export function DocsNavTree() {
 
   return (
     <nav ref={navRef} aria-label="Documentation" className="text-sm">
-      <p className="mb-3 flex items-center px-2 text-xs font-medium text-muted-foreground">Documentation</p>
+      <p className="mb-3 flex items-center px-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">Documentation</p>
       <LayoutGroup id="docs-nav">
         <ul className="space-y-0.5" onMouseLeave={() => setHoveredRow(null)}>
           {docsSections.map((section) => {
@@ -102,7 +102,7 @@ export function DocsNavTree() {
                       layoutId="docs-nav-hover-section"
                       transition={motionConfig.glide}
                       aria-hidden
-                      className="absolute inset-0 rounded-lg bg-muted/70 dark:bg-white/[0.05]"
+                      className="absolute inset-0 rounded-lg bg-muted"
                     />
                   ) : null}
                   <button
@@ -188,7 +188,7 @@ function PageBranch({
   pressable: boolean
 }) {
   return (
-    <ul id={id} className="mb-2 ml-[0.875rem] mt-0.5 border-l border-border/70 dark:border-white/[0.08]">
+    <ul id={id} className="mb-2 ml-[0.875rem] mt-0.5 border-l border-border">
       {items.map((item) => {
         const active = item.href === selectedHref
         const rowKey = `page:${item.href}`
@@ -209,7 +209,7 @@ function PageBranch({
                 layoutId={`docs-nav-hover-${branchKey}`}
                 transition={motionConfig.glide}
                 aria-hidden
-                className="absolute inset-y-0 left-2 right-0 rounded-md bg-muted/60 dark:bg-white/[0.04]"
+                className="absolute inset-y-0 left-2 right-0 rounded-md bg-muted"
               />
             ) : null}
             <motion.div whileTap={pressable ? { scale: 0.985 } : undefined} className="relative origin-left">

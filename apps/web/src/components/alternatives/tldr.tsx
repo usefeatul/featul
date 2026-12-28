@@ -1,5 +1,6 @@
-import { MarketingContainer } from "@/components/layout/container";
+import { CardGrid, cellBodyClass, cellClass } from "@/components/landing/card-grid";
 import Link from "next/link";
+import { FolderSection } from "@/components/landing/folder-section";
 import {
   ALTERNATIVES_UPDATED_LABEL,
   type Alternative,
@@ -7,26 +8,20 @@ import {
 import { getAltDescription } from "@/types/descriptions";
 import { AlternativeIcon } from "@featul/ui/icons/alternative";
 import { FeatulLogoIcon } from "@featul/ui/icons/featul-logo";
-import { BookmarkIcon } from "@featul/ui/icons/bookmark";
-
-import {
-  modalCardInnerClass,
-  modalCardShellClass,
-} from "@featul/ui/lib/overlay";
 import { cn } from "@featul/ui/lib/utils";
 
 import { AUTH_SIGN_IN_URL } from "@/config/auth";
+import { SectionHeading } from "./section";
 
-const comparisonCardClass = cn(
-  modalCardShellClass,
-  "flex h-full min-w-0 flex-col",
-);
-const comparisonCardHeaderClass =
-  "flex items-center justify-between gap-3 px-2.5 py-1.5";
-const comparisonCardBodyClass = cn(
-  modalCardInnerClass,
-  "flex-1 min-w-0 px-5 py-4 sm:px-6 sm:py-5",
-);
+const headerClass = "flex min-h-10 items-center justify-between gap-3";
+const titleClass = "text-base font-semibold text-foreground";
+const bodyClass = "mt-4 text-pretty text-sm leading-6 text-muted-foreground";
+const listClass = "mt-4 text-sm leading-6 text-muted-foreground";
+const itemClass = "flex items-start gap-3 border-t border-border py-3 last:pb-0";
+const logoClass =
+  "flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-[10px]";
+const highlightClass =
+  "rounded-md bg-[#E3F0FF] box-decoration-clone px-1.5 py-px font-medium text-[#0B1E40]";
 
 export default function TLDR({ alt }: { alt: Alternative }) {
   const description = getAltDescription(alt.slug, "first");
@@ -34,102 +29,79 @@ export default function TLDR({ alt }: { alt: Alternative }) {
   const tradeoffs = alt.tradeoffs?.slice(0, 2) ?? alt.pros?.slice(0, 2) ?? [];
 
   return (
-    <MarketingContainer>
-      <section className="py-16" data-component="TLDR">
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <BookmarkIcon
-              aria-hidden
-              className="mb-2 size-5 text-primary sm:mb-3"
-              opacity={1}
-            />
-            <p className="text-xs text-accent sm:text-sm">
-              Updated {ALTERNATIVES_UPDATED_LABEL}
-            </p>
-          </div>
-          <h2 className="mt-6 text-balance text-2xl font-semibold text-foreground sm:text-3xl lg:text-3xl">
-            {alt.name} vs Featul: what is the short answer?
-          </h2>
+    <FolderSection label="Short answer" data-component="TLDR" contentClassName="flex flex-col gap-8 sm:gap-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <SectionHeading
+          title={<>{alt.name} vs Featul: what is the short answer?</>}
+        />
+        <p className="rounded-full border border-[#DDD3BC] bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground">
+          Updated {ALTERNATIVES_UPDATED_LABEL}
+        </p>
+      </div>
 
-          <div className="mt-8 grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2">
-            <article className={comparisonCardClass}>
-              <div className={comparisonCardHeaderClass}>
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-[5px]">
-                    <AlternativeIcon
-                      slug={alt.slug}
-                      alt={`${alt.name} logo`}
-                      size={20}
-                      className="size-full object-cover"
-                    />
-                  </span>
-                  <p className="text-sm font-medium leading-6 text-foreground">
-                    {alt.name}
-                  </p>
-                </div>
-              </div>
-              <div className={comparisonCardBodyClass}>
-                <p className="text-balance text-sm leading-7 text-accent sm:max-w-[60ch] sm:text-base">
-                  {alt.summary ?? description}
-                </p>
-                {tradeoffs.length > 0 ? (
-                  <ul className="mt-4 space-y-2 text-sm leading-6 text-accent">
-                    {tradeoffs.map((item) => (
-                      <li key={item} className="flex items-start gap-2">
-                        <span className="mt-2 size-1.5 shrink-0 rounded-full bg-foreground/30" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-            </article>
-
-            <article className={comparisonCardClass}>
-              <div className={comparisonCardHeaderClass}>
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex size-5 shrink-0 items-center justify-center">
-                    <FeatulLogoIcon className="size-5 text-primary" size={20} />
-                  </span>
-                  <p className="text-sm font-medium leading-6 text-foreground">
-                    Featul
-                  </p>
-                </div>
-                <Link
-                  href={AUTH_SIGN_IN_URL}
-                  className="text-sm font-medium text-primary hover:underline underline-offset-4"
-                  data-sln-event="cta: tldr try featul clicked"
-                >
-                  Try free
-                </Link>
-              </div>
-              <div className={comparisonCardBodyClass}>
-                <p className="text-balance text-sm leading-7 text-accent sm:max-w-[60ch] sm:text-base">
-                  Featul is a modern,
-                  <span className="ml-1 inline rounded-md bg-primary/40 px-1.5 py-0 text-black">
-                    privacy‑first
-                  </span>{" "}
-                  {alt.name} alternative with EU hosting by default and an
-                  <span className="ml-1 inline rounded-md bg-primary/40 px-1.5 py-0 text-black">
-                    end‑to‑end workflow
-                  </span>
-                  : feedback boards, public roadmap, and changelog.
-                </p>
-                {victoryPoints.length > 0 ? (
-                  <ul className="mt-4 space-y-2 text-sm leading-6 text-accent">
-                    {victoryPoints.map((item) => (
-                      <li key={item} className="flex items-start gap-2">
-                        <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-            </article>
+      <CardGrid as="div" cols={2} listClassName="sm:grid-cols-1 lg:grid-cols-2">
+        <article className={cn(cellClass, cellBodyClass)}>
+          <div className={headerClass}>
+            <div className="flex min-w-0 items-center gap-3">
+              <span className={logoClass}>
+                <AlternativeIcon
+                  slug={alt.slug}
+                  alt={`${alt.name} logo`}
+                  size={36}
+                  className="size-full object-cover"
+                />
+              </span>
+              <p className={titleClass}>{alt.name}</p>
+            </div>
           </div>
-        </div>
-      </section>
-    </MarketingContainer>
+          <p className={bodyClass}>{alt.summary ?? description}</p>
+          {tradeoffs.length > 0 ? (
+            <ul className={listClass}>
+              {tradeoffs.map((item) => (
+                <li key={item} className={itemClass}>
+                  <span className="mt-2 size-2 shrink-0 rounded-full bg-[#0B1E40]/25" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </article>
+
+        <article className={cn(cellClass, cellBodyClass)}>
+          <div className={headerClass}>
+            <div className="flex min-w-0 items-center gap-3">
+              <span className={logoClass}>
+                <FeatulLogoIcon className="size-8 text-[#2F7BD8]" size={32} />
+              </span>
+              <p className={titleClass}>Featul</p>
+            </div>
+            <Link
+              href={AUTH_SIGN_IN_URL}
+              className="shrink-0 rounded-xl bg-[#0B1E40] px-4 py-2.5 text-sm font-semibold text-white transition-transform hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1E40] motion-reduce:transform-none"
+              data-sln-event="cta: tldr try featul clicked"
+            >
+              Try free
+            </Link>
+          </div>
+          <p className={bodyClass}>
+            Featul is a modern,
+            <span className={cn("ml-1", highlightClass)}>privacy‑first</span>{" "}
+            {alt.name} alternative with EU hosting by default and an
+            <span className={cn("ml-1", highlightClass)}>end‑to‑end workflow</span>
+            : feedback boards, public roadmap, and changelog.
+          </p>
+          {victoryPoints.length > 0 ? (
+            <ul className={listClass}>
+              {victoryPoints.map((item) => (
+                <li key={item} className={itemClass}>
+                  <span className="mt-2 size-2 shrink-0 rounded-full bg-[#2F7BD8]" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </article>
+      </CardGrid>
+    </FolderSection>
   );
 }

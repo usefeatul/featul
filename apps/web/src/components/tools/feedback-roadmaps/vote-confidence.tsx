@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
 import ToolProductCta from "@/components/tools/global/product-cta"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@featul/ui/components/select"

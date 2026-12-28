@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
+import ToolGuide from "@/components/tools/global/guide"
 
 export default function MeetingCostCalculatorTool() {
     const [attendees, setAttendees] = useState<string>("6")
@@ -166,28 +167,30 @@ export default function MeetingCostCalculatorTool() {
                 <BackLink />
             </div>
 
-            <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-                <h3>The True Cost of Meetings</h3>
-                <p>
-                    Meetings consume significant time and money. Understanding their true cost helps teams make better decisions about when to meet.
-                </p>
+            <ToolGuide>
+              <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+                  <h3>The True Cost of Meetings</h3>
+                  <p>
+                      Meetings consume significant time and money. Understanding their true cost helps teams make better decisions about when to meet.
+                  </p>
 
-                <h4>Tips to Reduce Meeting Costs</h4>
-                <ul>
-                    <li><strong>Invite fewer people</strong> — Only include essential attendees.</li>
-                    <li><strong>Shorten duration</strong> — Default to 25 or 50 minutes instead of 30 or 60.</li>
-                    <li><strong>Cancel if no agenda</strong> — No agenda = no meeting.</li>
-                    <li><strong>Use async alternatives</strong> — Slack, Loom, or documents for updates.</li>
-                    <li><strong>Have meeting-free days</strong> — Block focused work time.</li>
-                </ul>
+                  <h4>Tips to Reduce Meeting Costs</h4>
+                  <ul>
+                      <li><strong>Invite fewer people</strong> — Only include essential attendees.</li>
+                      <li><strong>Shorten duration</strong> — Default to 25 or 50 minutes instead of 30 or 60.</li>
+                      <li><strong>Cancel if no agenda</strong> — No agenda = no meeting.</li>
+                      <li><strong>Use async alternatives</strong> — Slack, Loom, or documents for updates.</li>
+                      <li><strong>Have meeting-free days</strong> — Block focused work time.</li>
+                  </ul>
 
-                <h4>Meeting Efficiency Benchmarks</h4>
-                <ul>
-                    <li>Ideal meeting: 15-30 minutes, 2-5 attendees, clear agenda.</li>
-                    <li>Senior employees spend ~23 hours/week in meetings on average.</li>
-                    <li>71% of meetings are considered unproductive.</li>
-                </ul>
-            </section>
+                  <h4>Meeting Efficiency Benchmarks</h4>
+                  <ul>
+                      <li>Ideal meeting: 15-30 minutes, 2-5 attendees, clear agenda.</li>
+                      <li>Senior employees spend ~23 hours/week in meetings on average.</li>
+                      <li>71% of meetings are considered unproductive.</li>
+                  </ul>
+              </section>
+            </ToolGuide>
         </div>
     )
 }

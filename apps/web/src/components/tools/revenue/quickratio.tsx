@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
+import ToolGuide from "@/components/tools/global/guide"
 
 function getQuickRatioLabel(ratio: number): { label: string; color: string; description: string } {
     if (ratio >= 4) return { label: "Excellent", color: "text-green-600 dark:text-green-400", description: "Strong growth efficiency" }
@@ -192,28 +193,30 @@ export default function QuickRatioTool() {
                 <BackLink />
             </div>
 
-            <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-                <h3>Understanding Quick Ratio</h3>
-                <p>
-                    Quick Ratio measures how efficiently you&apos;re growing by comparing acquired revenue to lost revenue. Higher is better.
-                </p>
+            <ToolGuide>
+              <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+                  <h3>Understanding Quick Ratio</h3>
+                  <p>
+                      Quick Ratio measures how efficiently you&apos;re growing by comparing acquired revenue to lost revenue. Higher is better.
+                  </p>
 
-                <h4>Benchmarks</h4>
-                <ul>
-                    <li><strong>4.0+</strong> — Best-in-class SaaS companies</li>
-                    <li><strong>2.0-4.0</strong> — Healthy, sustainable growth</li>
-                    <li><strong>1.0-2.0</strong> — Growing but efficiency needs work</li>
-                    <li><strong>&lt;1.0</strong> — Losing more revenue than gaining</li>
-                </ul>
+                  <h4>Benchmarks</h4>
+                  <ul>
+                      <li><strong>4.0+</strong> — Best-in-class SaaS companies</li>
+                      <li><strong>2.0-4.0</strong> — Healthy, sustainable growth</li>
+                      <li><strong>1.0-2.0</strong> — Growing but efficiency needs work</li>
+                      <li><strong>&lt;1.0</strong> — Losing more revenue than gaining</li>
+                  </ul>
 
-                <h4>Improving Quick Ratio</h4>
-                <ul>
-                    <li>Focus on reducing churn through better onboarding.</li>
-                    <li>Drive expansion through upsells and add-ons.</li>
-                    <li>Improve customer success to prevent downgrades.</li>
-                    <li>Target higher-quality customer segments.</li>
-                </ul>
-            </section>
+                  <h4>Improving Quick Ratio</h4>
+                  <ul>
+                      <li>Focus on reducing churn through better onboarding.</li>
+                      <li>Drive expansion through upsells and add-ons.</li>
+                      <li>Improve customer success to prevent downgrades.</li>
+                      <li>Target higher-quality customer segments.</li>
+                  </ul>
+              </section>
+            </ToolGuide>
         </div>
     )
 }

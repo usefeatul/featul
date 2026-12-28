@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
+import ToolGuide from "@/components/tools/global/guide"
 
 export default function NpsTool() {
   const [promoters, setPromoters] = useState<string>("120")
@@ -103,25 +104,27 @@ export default function NpsTool() {
         <BackLink />
       </div>
 
-      <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-        <h3>NPS basics</h3>
-        <p>
-          NPS ranges from −100 to +100. Higher scores indicate greater loyalty and word‑of‑mouth potential.
-        </p>
+      <ToolGuide>
+        <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+          <h3>NPS basics</h3>
+          <p>
+            NPS ranges from −100 to +100. Higher scores indicate greater loyalty and word‑of‑mouth potential.
+          </p>
 
-        <h4>How to use the calculator</h4>
-        <ol>
-          <li>Enter counts of promoters, passives, and detractors.</li>
-          <li>Review the distribution and the resulting NPS score.</li>
-          <li>Segment by cohort (e.g., plan, acquisition source) for deeper insight.</li>
-        </ol>
+          <h4>How to use the calculator</h4>
+          <ol>
+            <li>Enter counts of promoters, passives, and detractors.</li>
+            <li>Review the distribution and the resulting NPS score.</li>
+            <li>Segment by cohort (e.g., plan, acquisition source) for deeper insight.</li>
+          </ol>
 
-        <h4>Pitfalls</h4>
-        <ul>
-          <li>Small sample sizes—aggregate cohorts or extend survey window.</li>
-          <li>Unbalanced sampling—ensure representative coverage across customer segments.</li>
-        </ul>
-      </section>
+          <h4>Pitfalls</h4>
+          <ul>
+            <li>Small sample sizes—aggregate cohorts or extend survey window.</li>
+            <li>Unbalanced sampling—ensure representative coverage across customer segments.</li>
+          </ul>
+        </section>
+      </ToolGuide>
     </div>
   )
 }

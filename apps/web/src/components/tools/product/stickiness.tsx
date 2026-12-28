@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
 import StatusBadge from "@/components/tools/global/badge"
+import ToolGuide from "@/components/tools/global/guide"
 
 export default function StickinessCalculator() {
   const [dau, setDau] = useState<number>(1200)
@@ -113,25 +114,27 @@ export default function StickinessCalculator() {
         <BackLink />
       </div>
 
-      <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-        <h3>Interpreting stickiness</h3>
-        <p>
-          Stickiness highlights how frequently users engage within a month. Products with strong habit loops often see
-          DAU/MAU above 20–40%. Consumer social and messaging can exceed 50%, while B2B workflows typically range lower.
-        </p>
-        <h4>Benchmarks</h4>
-        <ul>
-          <li><strong>&gt;= 40%</strong> Strong: habitual daily use for many users.</li>
-          <li><strong>20–40%</strong> Moderate: regular weekly use; good engagement.</li>
-          <li><strong>&lt; 20%</strong> Low: infrequent use or niche cadence.</li>
-        </ul>
-        <h4>Improve stickiness</h4>
-        <ul>
-          <li>Shorten time to value and reduce friction in repeat workflows.</li>
-          <li>Use reminders and in‑product cues aligned to genuine user value.</li>
-          <li>Build features that anchor recurring tasks, not just one‑off actions.</li>
-        </ul>
-      </section>
+      <ToolGuide>
+        <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+          <h3>Interpreting stickiness</h3>
+          <p>
+            Stickiness highlights how frequently users engage within a month. Products with strong habit loops often see
+            DAU/MAU above 20–40%. Consumer social and messaging can exceed 50%, while B2B workflows typically range lower.
+          </p>
+          <h4>Benchmarks</h4>
+          <ul>
+            <li><strong>&gt;= 40%</strong> Strong: habitual daily use for many users.</li>
+            <li><strong>20–40%</strong> Moderate: regular weekly use; good engagement.</li>
+            <li><strong>&lt; 20%</strong> Low: infrequent use or niche cadence.</li>
+          </ul>
+          <h4>Improve stickiness</h4>
+          <ul>
+            <li>Shorten time to value and reduce friction in repeat workflows.</li>
+            <li>Use reminders and in‑product cues aligned to genuine user value.</li>
+            <li>Build features that anchor recurring tasks, not just one‑off actions.</li>
+          </ul>
+        </section>
+      </ToolGuide>
     </div>
   )
 }

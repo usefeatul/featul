@@ -12,6 +12,7 @@ import {
   DEFAULT_DESCRIPTION,
   DEFAULT_KEYWORDS,
 } from "@/config/seo";
+import { brandFontClass } from "@/components/landing/fonts";
 import OrganizationJsonLd from "@/components/seo/organization";
 import {
   buildSiteNavigationSchema,
@@ -102,7 +103,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${interTight.variable} ${geistMono.variable}`}
+      className={`${interTight.variable} ${geistMono.variable} ${brandFontClass}`}
       suppressHydrationWarning
     >
       <head>

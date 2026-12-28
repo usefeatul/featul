@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Textarea } from "@featul/ui/components/textarea"
+import ToolGuide from "@/components/tools/global/guide"
 
 function countSyllables(word: string): number {
     word = word.toLowerCase().replace(/[^a-z]/g, "")
@@ -183,26 +184,28 @@ export default function ReadabilityScoreTool() {
                 <BackLink />
             </div>
 
-            <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-                <h3>Understanding Readability Scores</h3>
-                <p>
-                    Readability formulas estimate how easy text is to understand based on sentence length and word complexity.
-                </p>
+            <ToolGuide>
+              <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+                  <h3>Understanding Readability Scores</h3>
+                  <p>
+                      Readability formulas estimate how easy text is to understand based on sentence length and word complexity.
+                  </p>
 
-                <h4>Flesch Reading Ease (0-100)</h4>
-                <p>Higher scores = easier to read. Aim for 60-70 for general audiences.</p>
+                  <h4>Flesch Reading Ease (0-100)</h4>
+                  <p>Higher scores = easier to read. Aim for 60-70 for general audiences.</p>
 
-                <h4>Flesch-Kincaid Grade Level</h4>
-                <p>Indicates U.S. school grade level needed to understand the text. Most content should target 7-9.</p>
+                  <h4>Flesch-Kincaid Grade Level</h4>
+                  <p>Indicates U.S. school grade level needed to understand the text. Most content should target 7-9.</p>
 
-                <h4>Tips for Better Readability</h4>
-                <ul>
-                    <li>Use shorter sentences (15-20 words average).</li>
-                    <li>Choose simpler words when possible.</li>
-                    <li>Break complex ideas into multiple sentences.</li>
-                    <li>Use active voice instead of passive.</li>
-                </ul>
-            </section>
+                  <h4>Tips for Better Readability</h4>
+                  <ul>
+                      <li>Use shorter sentences (15-20 words average).</li>
+                      <li>Choose simpler words when possible.</li>
+                      <li>Break complex ideas into multiple sentences.</li>
+                      <li>Use active voice instead of passive.</li>
+                  </ul>
+              </section>
+            </ToolGuide>
         </div>
     )
 }

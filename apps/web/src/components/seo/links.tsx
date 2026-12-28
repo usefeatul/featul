@@ -5,39 +5,40 @@
  * to build the hub-and-spoke internal linking structure.
  */
 
+import { CardGrid, cellBodyClass, cellClass, cellLinkClass, cellTitleClass } from "@/components/landing/card-grid";
 import Link from "next/link";
 import type { RelatedLink } from "@/lib/seo/interlink";
-import {
-  OverlayCard,
-  OverlayCardPanel,
-} from "@/components/shared/overlay-card";
+import { cn } from "@featul/ui/lib/utils";
 
 interface Props {
-    links: RelatedLink[];
-    title?: string;
+  links: RelatedLink[];
+  title?: string;
+  className?: string;
 }
 
-export function RelatedLinks({ links, title = "Related Resources" }: Props) {
-    if (links.length === 0) return null;
+export function RelatedLinks({
+  links,
+  title = "Related Resources",
+  className,
+}: Props) {
+  if (links.length === 0) return null;
 
-    return (
-        <section className="py-8 md:py-12 border-t border-border">
-            <h2 className="text-xl font-semibold mb-4">{title}</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-                {links.map((link, i) => (
-                    <Link key={i} href={link.href} className="group block">
-                        <OverlayCard>
-                            <OverlayCardPanel className="px-4 py-3">
-                                <span className="text-sm font-medium text-foreground transition-colors group-hover:text-primary">
-                                    {link.label}
-                                </span>
-                            </OverlayCardPanel>
-                        </OverlayCard>
-                    </Link>
-                ))}
-            </div>
-        </section>
-    );
+  return (
+    <section
+      className={cn("border-t-[1.5px] border-border py-8 md:py-12", className)}
+    >
+      <h2 className="mb-5 text-2xl font-bold sm:text-3xl">{title}</h2>
+      <CardGrid>
+        {links.map((link, i) => (
+          <li key={i} className={cellClass}>
+            <Link href={link.href} className={cn(cellBodyClass, cellLinkClass)}>
+              <span className={cellTitleClass}>{link.label}</span>
+            </Link>
+          </li>
+        ))}
+      </CardGrid>
+    </section>
+  );
 }
 
 export default RelatedLinks;

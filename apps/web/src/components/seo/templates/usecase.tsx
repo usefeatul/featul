@@ -1,22 +1,18 @@
 /**
  * UseCaseTemplate - Smart template for Use Case pages
  *
- * Matches marketing sky-hero pattern used on home / alternatives / integrations.
+ * Folder hero on top, then folder sections that line up with it.
  */
 
-import { MarketingContainer, marketingStackClass } from "@/components/layout/container";
-import Link from "next/link";
+import { CardGrid, cellBodyClass, cellClass, cellTextClass, cellTitleClass } from "@/components/landing/card-grid";
+import { FolderSection } from "@/components/landing/folder-section";
+import { columnClass } from "@/components/landing/shared";
 import { RelatedLinks } from "@/components/seo/links";
+import { BackToIndexLink } from "@/components/seo/back";
+import { SeoFaq } from "@/components/seo/faq";
+import { SectionHeading, } from "@/components/seo/section";
 import { UseCaseHero } from "@/components/use-cases/hero";
-import { SectionStack } from "@/components/layout/stack";
-import { SkyCtaFrame } from "@/components/layout/sky-banner";
-import { HotkeyLink } from "@/components/global/hotkey";
-import { LiveDemo } from "@/components/global/demo";
-import {
-  heroPrimaryCtaClass,
-  skyCardKbdClassName,
-  skyCardPrimaryCtaClass,
-} from "@/components/shared/cta";
+import { Promotion } from "@/components/shared/promotion";
 import { cn } from "@featul/ui/lib/utils";
 import type { UseCasePageData } from "@/lib/data/programmatic/generators";
 import type { RelatedLink } from "@/lib/seo/interlink";
@@ -26,14 +22,6 @@ import {
   buildFaqPageSchema,
   buildUseCasesBreadcrumbSchema,
 } from "@/lib/schema";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@featul/ui/components/accordion";
-import { SquareIcon } from "@featul/ui/icons/square";
-import { SetupIcon } from "@featul/ui/icons/setup";
 
 interface Props {
   data: UseCasePageData;
@@ -66,150 +54,74 @@ export function UseCaseTemplate({ data, relatedLinks }: Props) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
       />
 
-      <UseCaseHero
-        title={meta.h1}
-        description={sections.intro}
-        badge={badge}
-      />
+      <UseCaseHero title={meta.h1} description={sections.intro} badge={badge} />
 
-      <div className={marketingStackClass}>
-        <SectionStack>
-          <MarketingContainer>
-            <section className="py-16" data-component="UseCaseChallenge">
-              <div className="mx-auto w-full max-w-5xl px-0 sm:px-6">
-                <SquareIcon aria-hidden className="size-5 text-primary" />
-                <h2 className="mt-6 text-balance text-2xl font-semibold text-foreground sm:text-3xl">
-                  The challenge
-                </h2>
-                <p className="mt-3 text-accent">
-                  Common friction points this use case is built to solve.
-                </p>
-                <ul className="mt-10 space-y-5">
-                  {sections.painPoints.map((item, i) => (
-                    <li key={i} className="border-b border-border/60 pb-5 last:border-0 last:pb-0">
-                      <h3 className="text-base font-medium text-foreground sm:text-lg">
-                        {item.problem}
-                      </h3>
-                      <p className="mt-2 text-sm leading-7 text-accent sm:text-base">
-                        {item.impact}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
+      <FolderSection label="Pain points" data-component="UseCaseChallenge">
+        <SectionHeading
+          title="The challenge"
+          description="Common friction points this use case is built to solve."
+        />
+        <CardGrid cols={sections.painPoints.length % 3 === 0 ? 3 : 2} className="mt-10">
+          {sections.painPoints.map((item, i) => (
+            <li key={i} className={cellClass}>
+              <div className={cellBodyClass}>
+                <h3 className={cellTitleClass}>{item.problem}</h3>
+                <p className={cellTextClass}>{item.impact}</p>
               </div>
-            </section>
-          </MarketingContainer>
+            </li>
+          ))}
+        </CardGrid>
+      </FolderSection>
 
-          <MarketingContainer>
-            <section className="py-16" data-component="UseCaseSolution">
-              <div className="mx-auto w-full max-w-5xl px-0 sm:px-6">
-                <SetupIcon aria-hidden className="size-5 text-primary" opacity={1} />
-                <h2 className="mt-6 text-balance text-2xl font-semibold text-foreground sm:text-3xl">
-                  How Featul helps
-                </h2>
-                <p className="mt-3 text-accent">
-                  A clearer workflow from feedback intake to shipped updates.
-                </p>
-                <ul className="mt-10 space-y-5">
-                  {sections.solutions.map((item, i) => (
-                    <li key={i} className="flex items-start gap-3">
-                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
-                      <div>
-                        <h3 className="text-base font-medium text-foreground sm:text-lg">
-                          {item.solution}
-                        </h3>
-                        <p className="mt-2 text-sm leading-7 text-accent sm:text-base">
-                          {item.benefit}
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+      <FolderSection
+        label="Workflow"
+        surface="yellow"
+        data-component="UseCaseSolution"
+      >
+        <SectionHeading
+          title="How Featul helps"
+          description="A clearer workflow from feedback intake to shipped updates."
+        />
+        <CardGrid cols={sections.solutions.length % 3 === 0 ? 3 : 2} className="mt-10">
+          {sections.solutions.map((item, i) => (
+            <li key={i} className={cellClass}>
+              <div className={cellBodyClass}>
+                <h3 className={cellTitleClass}>{item.solution}</h3>
+                <p className={cellTextClass}>{item.benefit}</p>
               </div>
-            </section>
-          </MarketingContainer>
+            </li>
+          ))}
+        </CardGrid>
+      </FolderSection>
 
-          <MarketingContainer>
-            <section className="py-10 sm:py-14" data-component="UseCaseVerdict">
-              <div className="mx-auto w-full max-w-5xl px-0 sm:px-6">
-                <SkyCtaFrame>
-                  <p className="text-sm text-foreground/70">{badge}</p>
-                  <h2 className="mt-3 max-w-2xl text-balance font-heading text-xl font-medium text-foreground sm:text-2xl lg:text-3xl">
-                    Put this use case into practice with Featul.
-                  </h2>
-                  <p className="mt-3 max-w-xl text-sm text-foreground/80 sm:text-base">
-                    Start free, invite your team, and ship a clearer feedback
-                    workflow in minutes.
-                  </p>
-                  <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-4">
-                    <HotkeyLink
-                      variant="nav"
-                      label="Try Featul free"
-                      className={cn(
-                        "h-10 min-h-[40px] w-full min-w-[40px] sm:w-auto",
-                        skyCardPrimaryCtaClass,
-                      )}
-                      kbdClassName={skyCardKbdClassName}
-                    />
-                    <LiveDemo
-                      variant="default"
-                      className={cn(
-                        "h-10 min-h-[40px] w-full min-w-[40px] shadow-sm sm:w-auto",
-                        heroPrimaryCtaClass,
-                      )}
-                    />
-                  </div>
-                </SkyCtaFrame>
-              </div>
-            </section>
-          </MarketingContainer>
-
-          <MarketingContainer>
-            <section className="py-16 md:py-24" data-component="UseCaseFaqs">
-              <div className="mx-auto w-full max-w-5xl px-0 sm:px-6">
-                <h2 className="text-balance text-2xl font-semibold text-foreground sm:text-3xl">
-                  Frequently asked questions
-                </h2>
-                <Accordion
-                  type="single"
-                  collapsible
-                  className="mt-8 w-full border-y border-border/60"
-                >
-                  {faqs.map((faq, i) => (
-                    <AccordionItem
-                      key={i}
-                      id={`faq-${useCase.slug}-${i + 1}`}
-                      value={`faq-${useCase.slug}-${i + 1}`}
-                      className="px-0"
-                    >
-                      <AccordionTrigger className="py-4 text-left text-base font-medium !no-underline hover:!no-underline">
-                        {faq.question}
-                      </AccordionTrigger>
-                      <AccordionContent className="text-sm leading-relaxed text-accent">
-                        {faq.answer}
-                      </AccordionContent>
-                    </AccordionItem>
-                  ))}
-                </Accordion>
-              </div>
-            </section>
-          </MarketingContainer>
-
-          <MarketingContainer>
-            <div className="mx-auto w-full max-w-5xl px-0 sm:px-6">
-              <RelatedLinks links={relatedLinks} title="Related resources" />
-              <div className="pb-10">
-                <Link
-                  href="/use-cases"
-                  className="text-sm text-accent hover:text-primary"
-                >
-                  View all use cases
-                </Link>
-              </div>
-            </div>
-          </MarketingContainer>
-        </SectionStack>
+      <div
+        data-component="UseCaseVerdict"
+        className={cn(columnClass, "pb-24 pt-16 sm:pb-28 sm:pt-20")}
+      >
+        <Promotion
+          action={badge}
+          title="Put this use case into practice with Featul."
+          description="Start free, invite your team, and ship a clearer feedback workflow in minutes."
+          label="Try Featul free"
+        />
       </div>
+
+      <FolderSection label="FAQ" surface="yellow" data-component="UseCaseFaqs">
+        <SeoFaq
+          idPrefix={`faq-${useCase.slug}`}
+          title="Frequently asked questions"
+          items={faqs}
+        />
+      </FolderSection>
+
+      <FolderSection label="Read next">
+        <RelatedLinks
+          links={relatedLinks}
+          title="Related resources"
+          className="mb-8 border-t-0 !py-0"
+        />
+        <BackToIndexLink href="/use-cases">View all use cases</BackToIndexLink>
+      </FolderSection>
     </main>
   );
 }

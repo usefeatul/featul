@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { MarketingContainer, MarketingRail } from "@/components/layout/container";
+import { FolderSection } from "@/components/landing/folder-section";
 import { UseCaseHero } from "./hero";
 
 type UseCaseDetailShellProps = {
@@ -19,11 +19,7 @@ export function UseCaseDetailShell({
   return (
     <main className="min-h-screen overflow-x-clip">
       <UseCaseHero title={title} description={description} badge={badge} />
-      <MarketingContainer className="relative z-10 pb-14 text-left sm:pb-20">
-        <MarketingRail>
-          <div className="w-full max-w-3xl">{children}</div>
-        </MarketingRail>
-      </MarketingContainer>
+      <FolderSection label="Guide">{children}</FolderSection>
     </main>
   );
 }

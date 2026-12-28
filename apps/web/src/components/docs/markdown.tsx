@@ -4,7 +4,8 @@ import remarkGfm from "remark-gfm"
 import rehypeHighlight from "rehype-highlight"
 import { DocsCodeBlock } from "./code-block"
 import "@featul/editor/styles/editor.css"
-import "@featul/editor/styles/table.css"
+import { tableClass, tableWrapClass } from "@/components/landing/shared"
+import { cn } from "@featul/ui/lib/utils"
 
 function slugifyHeading(input: string) {
   return input
@@ -33,14 +34,17 @@ function extractTextFromChildren(children: React.ReactNode): string {
   return ""
 }
 
-// Element styling (headings, callouts, code, tables...) is the shared content design in
+// Element styling (headings, callouts, code...) is the shared content design in
 // @featul/editor's editor.css, the same one help articles render with; this only sets the
-// reading container.
+// reading container. Tables use the marketing site's shared table style instead.
 const proseClass = "ProseMirror prose dark:prose-invert max-w-none focus:outline-none"
 
 // Code blocks use the docs' JetBrains Mono (loaded in the docs layout).
 const contentStyle = {
   "--content-mono": "var(--font-docs-code), ui-monospace, SFMono-Regular, Menlo, monospace",
+  // The code frame is drawn from --sidebar: warm it to the cream palette.
+  "--sidebar": "#F4EFE1",
+  "--content-rule": "#E2DAC5",
 } as React.CSSProperties
 
 export function DocsMarkdown({ markdown }: { markdown: string }) {
@@ -53,7 +57,7 @@ export function DocsMarkdown({ markdown }: { markdown: string }) {
           components={{
             h1: () => null,
             h2: ({ children }) => (
-              // Anchor jumps land below the fixed marketing navbar.
+              // Anchor jumps land below the sticky marketing navbar.
               <h2 id={slugifyHeading(extractTextFromChildren(children))} className="scroll-mt-28">
                 {children}
               </h2>
@@ -77,8 +81,8 @@ export function DocsMarkdown({ markdown }: { markdown: string }) {
               )
             },
             table: ({ children }) => (
-              <div className="tableWrapper overflow-x-auto">
-                <table>{children}</table>
+              <div className={cn(tableWrapClass, "not-prose my-7")}>
+                <table className={cn(tableClass, "min-w-[30rem]")}>{children}</table>
               </div>
             ),
             // Read the fence language here on the server so the header label hydrates as rendered.

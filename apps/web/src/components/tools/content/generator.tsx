@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@featul/ui/components/select"
+import ToolGuide from "@/components/tools/global/guide"
 
 const CTA_TEMPLATES: Record<string, { templates: string[]; tips: string[] }> = {
     signup: {
@@ -242,21 +243,23 @@ export default function CtaGeneratorTool() {
                 <BackLink />
             </div>
 
-            <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-                <h3>Writing Effective CTAs</h3>
-                <p>
-                    Great CTAs are clear, action-oriented, and create a sense of value or urgency.
-                </p>
+            <ToolGuide>
+              <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+                  <h3>Writing Effective CTAs</h3>
+                  <p>
+                      Great CTAs are clear, action-oriented, and create a sense of value or urgency.
+                  </p>
 
-                <h4>CTA Best Practices</h4>
-                <ul>
-                    <li><strong>Start with a verb</strong> — "Get", "Start", "Join", "Download"</li>
-                    <li><strong>Keep it short</strong> — 2-6 words is ideal</li>
-                    <li><strong>Create urgency</strong> — "Today", "Now", "Limited time"</li>
-                    <li><strong>Be specific</strong> — Tell them exactly what happens next</li>
-                    <li><strong>Use first person</strong> — "Start my free trial" "Start your free trial"</li>
-                </ul>
-            </section>
+                  <h4>CTA Best Practices</h4>
+                  <ul>
+                      <li><strong>Start with a verb</strong> — "Get", "Start", "Join", "Download"</li>
+                      <li><strong>Keep it short</strong> — 2-6 words is ideal</li>
+                      <li><strong>Create urgency</strong> — "Today", "Now", "Limited time"</li>
+                      <li><strong>Be specific</strong> — Tell them exactly what happens next</li>
+                      <li><strong>Use first person</strong> — "Start my free trial" "Start your free trial"</li>
+                  </ul>
+              </section>
+            </ToolGuide>
         </div>
     )
 }

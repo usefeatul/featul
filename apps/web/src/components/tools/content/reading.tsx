@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Textarea } from "@featul/ui/components/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@featul/ui/components/select"
+import ToolGuide from "@/components/tools/global/guide"
 
 const READING_SPEEDS = {
     slow: { wpm: 150, label: "Slow (150 wpm)" },
@@ -153,26 +154,28 @@ export default function ReadingTimeCalculatorTool() {
                 <BackLink />
             </div>
 
-            <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-                <h3>About Reading Time</h3>
-                <p>
-                    Average adults read 200-250 words per minute, but this varies with content complexity and individual reading habits.
-                </p>
+            <ToolGuide>
+              <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+                  <h3>About Reading Time</h3>
+                  <p>
+                      Average adults read 200-250 words per minute, but this varies with content complexity and individual reading habits.
+                  </p>
 
-                <h4>Reading Speed Benchmarks</h4>
-                <ul>
-                    <li><strong>Slow:</strong> 150 wpm — Careful reading, complex material</li>
-                    <li><strong>Average:</strong> 225 wpm — Normal reading pace</li>
-                    <li><strong>Fast:</strong> 300 wpm — Skimming or familiar content</li>
-                </ul>
+                  <h4>Reading Speed Benchmarks</h4>
+                  <ul>
+                      <li><strong>Slow:</strong> 150 wpm — Careful reading, complex material</li>
+                      <li><strong>Average:</strong> 225 wpm — Normal reading pace</li>
+                      <li><strong>Fast:</strong> 300 wpm — Skimming or familiar content</li>
+                  </ul>
 
-                <h4>Content Complexity</h4>
-                <ul>
-                    <li>Technical and academic content takes 25-75% longer to read.</li>
-                    <li>Legal and scientific text may require re-reading.</li>
-                    <li>Use estimated times for blog posts and article planning.</li>
-                </ul>
-            </section>
+                  <h4>Content Complexity</h4>
+                  <ul>
+                      <li>Technical and academic content takes 25-75% longer to read.</li>
+                      <li>Legal and scientific text may require re-reading.</li>
+                      <li>Use estimated times for blog posts and article planning.</li>
+                  </ul>
+              </section>
+            </ToolGuide>
         </div>
     )
 }

@@ -42,8 +42,8 @@ export function DocsToc({ items }: { items: TocItem[] }) {
 
   return (
     <nav aria-label="On this page">
-      <p className="mb-3 text-xs font-medium text-foreground">On this page</p>
-      <ul className="space-y-0.5 border-l border-border/70 dark:border-white/10">
+      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground">On this page</p>
+      <ul className="space-y-0.5 border-l-[1.5px] border-border">
         {items.map((h) => {
           const isActive = h.id === active
           return (
@@ -59,7 +59,7 @@ export function DocsToc({ items }: { items: TocItem[] }) {
                 }}
                 style={{ paddingLeft: `${0.75 + (h.level - top) * 0.75}rem` }}
                 className={cn(
-                  "-ml-px block border-l py-1 pr-2 text-[13px] leading-5 transition-colors",
+                  "-ml-[1.5px] block border-l-2 py-1 pr-2 text-[13px] leading-5 transition-colors",
                   isActive
                     ? "border-primary font-medium text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground",

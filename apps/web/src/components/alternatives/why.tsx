@@ -1,13 +1,15 @@
-import { MarketingContainer } from "@/components/layout/container";
+import { CardGrid, cellBodyClass, cellClass, cellTextClass, cellTitleClass } from "@/components/landing/card-grid";
+import { FolderSection } from "@/components/landing/folder-section";
 import type { ComponentType, SVGProps } from "react";
 import type { Alternative } from "@/config/alternatives";
-import { AccentBar } from "@featul/ui/components/cardElements";
 import { ShieldIcon } from "@featul/ui/icons/shield";
 import { SetupIcon } from "@featul/ui/icons/setup";
 import { FeatherIcon } from "@featul/ui/icons/feather";
 import { ChartIcon } from "@featul/ui/icons/chart";
 import { UsersIcon } from "@featul/ui/icons/users";
 import { BookmarkIcon } from "@featul/ui/icons/bookmark";
+import { cn } from "@featul/ui/lib/utils";
+import { SectionHeading, } from "./section";
 
 type IconComponent = ComponentType<SVGProps<SVGSVGElement> & { opacity?: number }>;
 
@@ -31,46 +33,31 @@ export default function WhyBetter({ alt }: { alt: Alternative }) {
   const tagline = alt.tagline?.toLowerCase() || "product feedback";
 
   return (
-    <MarketingContainer>
-      <section className="py-16" data-component="WhyBetter">
-        <div className="mx-auto w-full max-w-5xl px-0 sm:px-6">
-          <h2 className="text-foreground text-balance text-2xl sm:text-3xl lg:text-3xl font-semibold">
-            Why do teams choose Featul over {alt.name}?
-          </h2>
+    <FolderSection label="Why Featul" surface="lilac" data-component="WhyBetter" contentClassName="flex flex-col gap-8 sm:gap-10">
+      <SectionHeading
+        title={<>Why do teams choose Featul over {alt.name}?</>}
+        lead={
+          alt.snapshotLead ??
+          `${alt.name} is known for ${tagline}. Featul is a strong ${alt.name} alternative when you want privacy-first defaults, a connected feedback-to-changelog workflow, and less setup overhead.`
+        }
+      />
 
-          <div className="mt-10 flex items-start gap-2">
-            <AccentBar width={8} />
-            <p className="text-accent text-sm sm:text-base">
-              {alt.snapshotLead ??
-                `${alt.name} is known for ${tagline}. Featul is a strong ${alt.name} alternative when you want privacy-first defaults, a connected feedback-to-changelog workflow, and less setup overhead.`}
-            </p>
-          </div>
-
-          <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 gap-10 sm:gap-14 items-start">
-            {victoryPoints.map((point, index) => {
-              const Icon = POINT_ICONS[index % POINT_ICONS.length]!;
-              return (
-                <div
-                  key={point}
-                  className={index % 2 === 1 ? "sm:relative sm:mt-8" : "sm:relative sm:mt-2"}
-                >
-                  <div className="flex items-start gap-3">
-                    <Icon className="mt-0.5 size-4 shrink-0 sm:size-5 text-primary" opacity={1} />
-                    <div>
-                      <h3 className="text-foreground text-balance text-base sm:text-lg font-medium">
-                        {point.replace(/\.$/, "").trim()}
-                      </h3>
-                      <p className="text-accent mt-2 text-sm sm:text-base leading-7">
-                        Compared with {alt.name}, this helps product teams move from raw feedback to shipped updates without juggling separate tools.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-    </MarketingContainer>
+      <CardGrid cols={victoryPoints.length === 3 ? 3 : 2}>
+        {victoryPoints.map((point, index) => {
+          const Icon = POINT_ICONS[index % POINT_ICONS.length]!;
+          return (
+            <li key={point} className={cellClass}>
+              <div className={cellBodyClass}>
+                <Icon className="size-6 text-primary" opacity={1} />
+                <h3 className={cn("mt-4", cellTitleClass)}>{point.replace(/\.$/, "").trim()}</h3>
+                <p className={cellTextClass}>
+                  Compared with {alt.name}, this helps product teams move from raw feedback to shipped updates without juggling separate tools.
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </CardGrid>
+    </FolderSection>
   );
 }

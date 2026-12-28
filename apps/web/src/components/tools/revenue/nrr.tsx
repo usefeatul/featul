@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
+import ToolGuide from "@/components/tools/global/guide"
 
 function getNrrLabel(nrr: number): { label: string; color: string; description: string } {
     if (nrr >= 120) return { label: "Excellent", color: "text-green-600 dark:text-green-400", description: "World-class retention" }
@@ -197,35 +198,37 @@ export default function NetRevenueRetentionTool() {
                 <BackLink />
             </div>
 
-            <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-                <h3>Understanding NRR</h3>
-                <p>
-                    Net Revenue Retention measures your ability to retain and grow revenue from existing customers, excluding new customer acquisition.
-                </p>
+            <ToolGuide>
+              <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+                  <h3>Understanding NRR</h3>
+                  <p>
+                      Net Revenue Retention measures your ability to retain and grow revenue from existing customers, excluding new customer acquisition.
+                  </p>
 
-                <h4>Benchmarks by Company Stage</h4>
-                <ul>
-                    <li><strong>120%+</strong> — Best-in-class (Snowflake, Twilio)</li>
-                    <li><strong>100-120%</strong> — Strong SaaS performance</li>
-                    <li><strong>90-100%</strong> — Acceptable for early-stage</li>
-                    <li><strong>&lt;90%</strong> — Concerning, requires attention</li>
-                </ul>
+                  <h4>Benchmarks by Company Stage</h4>
+                  <ul>
+                      <li><strong>120%+</strong> — Best-in-class (Snowflake, Twilio)</li>
+                      <li><strong>100-120%</strong> — Strong SaaS performance</li>
+                      <li><strong>90-100%</strong> — Acceptable for early-stage</li>
+                      <li><strong>&lt;90%</strong> — Concerning, requires attention</li>
+                  </ul>
 
-                <h4>NRR vs Gross Retention</h4>
-                <ul>
-                    <li><strong>Gross Retention</strong> caps at 100%—measures only losses.</li>
-                    <li><strong>Net Retention</strong> can exceed 100% when expansion outpaces churn.</li>
-                    <li>Both are important: Gross shows churn risk, Net shows growth potential.</li>
-                </ul>
+                  <h4>NRR vs Gross Retention</h4>
+                  <ul>
+                      <li><strong>Gross Retention</strong> caps at 100%—measures only losses.</li>
+                      <li><strong>Net Retention</strong> can exceed 100% when expansion outpaces churn.</li>
+                      <li>Both are important: Gross shows churn risk, Net shows growth potential.</li>
+                  </ul>
 
-                <h4>Improving NRR</h4>
-                <ul>
-                    <li>Build expansion revenue through upsells and cross-sells.</li>
-                    <li>Reduce churn with proactive customer success.</li>
-                    <li>Price based on usage or value metrics.</li>
-                    <li>Invest in product stickiness and integrations.</li>
-                </ul>
-            </section>
+                  <h4>Improving NRR</h4>
+                  <ul>
+                      <li>Build expansion revenue through upsells and cross-sells.</li>
+                      <li>Reduce churn with proactive customer success.</li>
+                      <li>Price based on usage or value metrics.</li>
+                      <li>Invest in product stickiness and integrations.</li>
+                  </ul>
+              </section>
+            </ToolGuide>
         </div>
     )
 }

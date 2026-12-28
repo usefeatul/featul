@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
+import ToolGuide from "@/components/tools/global/guide"
 
 export default function RetentionRateTool() {
   const [startCustomers, setStartCustomers] = useState<string>("300")
@@ -80,13 +81,15 @@ export default function RetentionRateTool() {
         <BackLink />
       </div>
 
-      <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-        <h3>Notes</h3>
-        <ul>
-          <li>Exclude new acquisitions when computing retention for existing cohorts.</li>
-          <li>Complement with revenue retention for a full picture.</li>
-        </ul>
-      </section>
+      <ToolGuide>
+        <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+          <h3>Notes</h3>
+          <ul>
+            <li>Exclude new acquisitions when computing retention for existing cohorts.</li>
+            <li>Complement with revenue retention for a full picture.</li>
+          </ul>
+        </section>
+      </ToolGuide>
     </div>
   )
 }

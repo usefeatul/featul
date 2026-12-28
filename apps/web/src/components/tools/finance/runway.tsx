@@ -12,9 +12,10 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
-} from "@featul/ui/components/card";
+} from "@/components/tools/global/card";
 import { Label } from "@featul/ui/components/label";
 import { Input } from "@featul/ui/components/input";
+import ToolGuide from "@/components/tools/global/guide";
 
 export default function RunwayTool() {
   const [cash, setCash] = React.useState("100000");
@@ -112,64 +113,66 @@ export default function RunwayTool() {
 
         <BackLink />
 
-        <div className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert mt-6">
-          <h3>What is startup runway?</h3>
-          <p>
-            Runway is the number of months your company can operate before cash
-            runs out, given today’s
-            <strong className="font-semibold"> net monthly burn</strong>. Use{" "}
-            <em>net</em> burn (cash outflow minus cash inflow) rather than gross
-            burn to avoid overstating risk.
-          </p>
-          <h3>Why runway matters</h3>
-          <ul>
-            <li>
-              Sets how much time you have to iterate, hire, and fundraise.
-            </li>
-            <li>
-              Helps plan cost reductions or growth investments responsibly.
-            </li>
-            <li>
-              Aligns stakeholders on timing for the next financing or breakeven.
-            </li>
-          </ul>
-          <h3>How to calculate</h3>
-          <p>
-            Runway = Current cash ÷ Net monthly burn. If net burn ≤ 0, you have
-            non‑negative burn and effectively infinite runway while that
-            condition holds.
-          </p>
-          <h3>Example</h3>
-          <p>
-            With {formatUsd(parseNumericInput(cash))} in cash and{" "}
-            {formatUsd(parseNumericInput(monthlyBurn))}/mo burn, runway ≈{" "}
-            {runwayMonths ? runwayMonths.toFixed(1) : "—"} months.
-          </p>
-          <h3>Tips to extend runway</h3>
-          <ul>
-            <li>Prioritize high‑ROI initiatives; pause low‑impact spend.</li>
-            <li>
-              Renegotiate contracts and consolidate tooling where feasible.
-            </li>
-            <li>
-              Improve gross margin (pricing, packaging, lower COGS) to reduce
-              burn.
-            </li>
-          </ul>
-          <h3>FAQ</h3>
-          <p>
-            <strong>Is runway based on net or gross burn?</strong> Use net burn
-            (outflow − inflow). Gross burn ignores inflows and overstates risk.
-          </p>
-          <p>
-            <strong>What’s a good runway?</strong> 12–18 months is common for
-            SaaS to safely iterate and raise; longer if sales cycles are slow.
-          </p>
-          <p>
-            <strong>How often should I recalculate?</strong> Monthly, or anytime
-            burn or cash position changes materially.
-          </p>
-        </div>
+        <ToolGuide>
+          <div className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert mt-6">
+            <h3>What is startup runway?</h3>
+            <p>
+              Runway is the number of months your company can operate before cash
+              runs out, given today’s
+              <strong className="font-semibold"> net monthly burn</strong>. Use{" "}
+              <em>net</em> burn (cash outflow minus cash inflow) rather than gross
+              burn to avoid overstating risk.
+            </p>
+            <h3>Why runway matters</h3>
+            <ul>
+              <li>
+                Sets how much time you have to iterate, hire, and fundraise.
+              </li>
+              <li>
+                Helps plan cost reductions or growth investments responsibly.
+              </li>
+              <li>
+                Aligns stakeholders on timing for the next financing or breakeven.
+              </li>
+            </ul>
+            <h3>How to calculate</h3>
+            <p>
+              Runway = Current cash ÷ Net monthly burn. If net burn ≤ 0, you have
+              non‑negative burn and effectively infinite runway while that
+              condition holds.
+            </p>
+            <h3>Example</h3>
+            <p>
+              With {formatUsd(parseNumericInput(cash))} in cash and{" "}
+              {formatUsd(parseNumericInput(monthlyBurn))}/mo burn, runway ≈{" "}
+              {runwayMonths ? runwayMonths.toFixed(1) : "—"} months.
+            </p>
+            <h3>Tips to extend runway</h3>
+            <ul>
+              <li>Prioritize high‑ROI initiatives; pause low‑impact spend.</li>
+              <li>
+                Renegotiate contracts and consolidate tooling where feasible.
+              </li>
+              <li>
+                Improve gross margin (pricing, packaging, lower COGS) to reduce
+                burn.
+              </li>
+            </ul>
+            <h3>FAQ</h3>
+            <p>
+              <strong>Is runway based on net or gross burn?</strong> Use net burn
+              (outflow − inflow). Gross burn ignores inflows and overstates risk.
+            </p>
+            <p>
+              <strong>What’s a good runway?</strong> 12–18 months is common for
+              SaaS to safely iterate and raise; longer if sales cycles are slow.
+            </p>
+            <p>
+              <strong>How often should I recalculate?</strong> Monthly, or anytime
+              burn or cash position changes materially.
+            </p>
+          </div>
+        </ToolGuide>
       </div>
     </div>
   );

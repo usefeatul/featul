@@ -1,15 +1,14 @@
 "use client"
 
 import type { ReactNode } from "react"
-import {
-  MarketingContainer,
-  MarketingStack,
-} from "@/components/layout/container"
+import { PageHero } from "@/components/landing/page-hero"
+import { columnClass } from "@/components/landing/shared"
+import type { ToneName } from "@/components/landing/tones"
 import { cn } from "@featul/ui/lib/utils"
 
 type SkyPageShellProps = {
   children: ReactNode
-  /** Rendered inside max-w-6xl but outside the padded Container (full rail width). */
+  /** Full-width content after the column. */
   below?: ReactNode
   dataComponent?: string
   eyebrow?: ReactNode
@@ -17,6 +16,7 @@ type SkyPageShellProps = {
   description?: ReactNode
   meta?: ReactNode
   headerClassName?: string
+  tone?: ToneName
 }
 
 export function SkyPageShell({
@@ -28,6 +28,7 @@ export function SkyPageShell({
   description,
   meta,
   headerClassName,
+  tone,
 }: SkyPageShellProps) {
   const hasHeader = Boolean(meta || eyebrow || title || description)
 
@@ -36,52 +37,20 @@ export function SkyPageShell({
       className="flex min-h-full flex-1 flex-col overflow-x-clip"
       data-component={dataComponent}
     >
-      <MarketingStack className="w-full flex-1">
-        <MarketingContainer
-          className={cn(
-            "relative z-10 pt-32 sm:pt-36",
-            below ? "pb-0" : "pb-10 sm:pb-12",
-          )}
-        >
-          <div className="w-full max-w-6xl px-0 sm:px-6">
-            {hasHeader ? (
-              <header
-                className={cn(
-                  "mb-8 max-w-3xl text-left",
-                  headerClassName,
-                )}
-              >
-                {meta}
-                {eyebrow ? (
-                  <div className="text-sm text-accent">{eyebrow}</div>
-                ) : null}
-                {title ? (
-                  <h1
-                    className={cn(
-                      "font-heading text-balance text-3xl font-bold tracking-tight text-foreground md:text-4xl lg:text-5xl",
-                      eyebrow || meta ? "mt-4" : undefined,
-                    )}
-                  >
-                    {title}
-                  </h1>
-                ) : null}
-                {description ? (
-                  <div
-                    className={cn(
-                      "mt-4 max-w-2xl text-base text-accent sm:text-lg",
-                      headerClassName?.includes("text-center") && "mx-auto",
-                    )}
-                  >
-                    {description}
-                  </div>
-                ) : null}
-              </header>
-            ) : null}
-            {children}
-          </div>
-        </MarketingContainer>
-        {below ? <div className="relative z-10 pb-10 sm:pb-12">{below}</div> : null}
-      </MarketingStack>
+      {hasHeader ? (
+        <PageHero
+          meta={meta}
+          eyebrow={eyebrow}
+          title={title}
+          description={description}
+          tone={tone}
+          align={headerClassName?.includes("text-center") ? "center" : "left"}
+        />
+      ) : null}
+      <div className={cn(columnClass, "flex-1 pt-10 sm:pt-14", below ? "pb-0" : "pb-16 sm:pb-20")}>
+        {children}
+      </div>
+      {below ? <div className="relative pb-16 sm:pb-20">{below}</div> : null}
     </main>
   )
 }

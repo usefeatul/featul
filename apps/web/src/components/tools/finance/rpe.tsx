@@ -12,9 +12,10 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
-} from "@featul/ui/components/card";
+} from "@/components/tools/global/card";
 import { Label } from "@featul/ui/components/label";
 import { Input } from "@featul/ui/components/input";
+import ToolGuide from "@/components/tools/global/guide";
 
 export default function RevenuePerEmployeeTool() {
   const [revenue, setRevenue] = React.useState("1000000");
@@ -105,54 +106,56 @@ export default function RevenuePerEmployeeTool() {
 
         <BackLink />
 
-        <div className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert mt-6">
-          <h3>What is revenue per employee (RPE)?</h3>
-          <p>
-            RPE measures how much revenue each team member generates on average.
-            It’s a proxy for operational efficiency and can highlight
-            productivity trends across stages of growth.
-          </p>
-          <h3>Why it matters</h3>
-          <ul>
-            <li>Helps benchmark efficiency against peers and over time.</li>
-            <li>Guides hiring plans by linking headcount to revenue goals.</li>
-            <li>
-              Surfaces scale bottlenecks (support load, infra, process debt).
-            </li>
-          </ul>
-          <h3>How to calculate</h3>
-          <p>
-            RPE = Total revenue ÷ Number of employees. Use an average headcount
-            for the period to avoid skew from rapid hiring.
-          </p>
-          <h3>Example</h3>
-          <p>
-            {formatUsd(parseNumericInput(revenue))} revenue and{" "}
-            {parseNumericInput(employees).toLocaleString()} employees ⇒ RPE{" "}
-            {formatUsd(rpe)}.
-          </p>
-          <h3>Caveats</h3>
-          <ul>
-            <li>Contractors and part‑time staff can distort comparisons.</li>
-            <li>Capital‑intensive or services‑heavy models have lower RPE.</li>
-            <li>
-              Pair RPE with margin metrics to avoid optimizing for revenue only.
-            </li>
-          </ul>
-          <h3>FAQ</h3>
-          <p>
-            <strong>What’s a good RPE?</strong> Varies widely; early SaaS may be
-            $100k–$200k, mature companies higher.
-          </p>
-          <p>
-            <strong>Should I use FTE or total headcount?</strong> Prefer average
-            FTEs during the period for consistency.
-          </p>
-          <p>
-            <strong>How often should I track RPE?</strong> Quarterly gives a
-            balanced view across hiring cycles.
-          </p>
-        </div>
+        <ToolGuide>
+          <div className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert mt-6">
+            <h3>What is revenue per employee (RPE)?</h3>
+            <p>
+              RPE measures how much revenue each team member generates on average.
+              It’s a proxy for operational efficiency and can highlight
+              productivity trends across stages of growth.
+            </p>
+            <h3>Why it matters</h3>
+            <ul>
+              <li>Helps benchmark efficiency against peers and over time.</li>
+              <li>Guides hiring plans by linking headcount to revenue goals.</li>
+              <li>
+                Surfaces scale bottlenecks (support load, infra, process debt).
+              </li>
+            </ul>
+            <h3>How to calculate</h3>
+            <p>
+              RPE = Total revenue ÷ Number of employees. Use an average headcount
+              for the period to avoid skew from rapid hiring.
+            </p>
+            <h3>Example</h3>
+            <p>
+              {formatUsd(parseNumericInput(revenue))} revenue and{" "}
+              {parseNumericInput(employees).toLocaleString()} employees ⇒ RPE{" "}
+              {formatUsd(rpe)}.
+            </p>
+            <h3>Caveats</h3>
+            <ul>
+              <li>Contractors and part‑time staff can distort comparisons.</li>
+              <li>Capital‑intensive or services‑heavy models have lower RPE.</li>
+              <li>
+                Pair RPE with margin metrics to avoid optimizing for revenue only.
+              </li>
+            </ul>
+            <h3>FAQ</h3>
+            <p>
+              <strong>What’s a good RPE?</strong> Varies widely; early SaaS may be
+              $100k–$200k, mature companies higher.
+            </p>
+            <p>
+              <strong>Should I use FTE or total headcount?</strong> Prefer average
+              FTEs during the period for consistency.
+            </p>
+            <p>
+              <strong>How often should I track RPE?</strong> Quarterly gives a
+              balanced view across hiring cycles.
+            </p>
+          </div>
+        </ToolGuide>
       </div>
     </div>
   );

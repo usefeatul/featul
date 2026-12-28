@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@featul/ui/components/select"
+import ToolGuide from "@/components/tools/global/guide"
 
 const HOURS_PER_WEEK = {
     "40": { label: "40 hours (Standard)", hours: 40 },
@@ -200,27 +201,29 @@ export default function SalaryCalculatorTool() {
                 <BackLink />
             </div>
 
-            <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-                <h3>Salary Conversion Formulas</h3>
-                <p>
-                    Understanding your effective hourly rate helps with budgeting and comparing job offers.
-                </p>
+            <ToolGuide>
+              <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+                  <h3>Salary Conversion Formulas</h3>
+                  <p>
+                      Understanding your effective hourly rate helps with budgeting and comparing job offers.
+                  </p>
 
-                <h4>Standard Conversion</h4>
-                <ul>
-                    <li><strong>Hourly to Annual:</strong> Hourly × 2,080 (40 hrs × 52 weeks)</li>
-                    <li><strong>Annual to Hourly:</strong> Annual ÷ 2,080</li>
-                    <li><strong>Annual to Monthly:</strong> Annual ÷ 12</li>
-                </ul>
+                  <h4>Standard Conversion</h4>
+                  <ul>
+                      <li><strong>Hourly to Annual:</strong> Hourly × 2,080 (40 hrs × 52 weeks)</li>
+                      <li><strong>Annual to Hourly:</strong> Annual ÷ 2,080</li>
+                      <li><strong>Annual to Monthly:</strong> Annual ÷ 12</li>
+                  </ul>
 
-                <h4>Things to Consider</h4>
-                <ul>
-                    <li>Benefits add 20-40% to total compensation</li>
-                    <li>Contractors typically charge 1.5-2x hourly equivalent</li>
-                    <li>Factor in commute time and costs</li>
-                    <li>Remote work can save $4,000+ annually</li>
-                </ul>
-            </section>
+                  <h4>Things to Consider</h4>
+                  <ul>
+                      <li>Benefits add 20-40% to total compensation</li>
+                      <li>Contractors typically charge 1.5-2x hourly equivalent</li>
+                      <li>Factor in commute time and costs</li>
+                      <li>Remote work can save $4,000+ annually</li>
+                  </ul>
+              </section>
+            </ToolGuide>
         </div>
     )
 }

@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
+import ToolGuide from "@/components/tools/global/guide"
 
 export default function SprintVelocityCalculatorTool() {
     const [sprint1, setSprint1] = useState<string>("21")
@@ -206,27 +207,29 @@ export default function SprintVelocityCalculatorTool() {
                 <BackLink />
             </div>
 
-            <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-                <h3>Understanding Velocity</h3>
-                <p>
-                    Sprint velocity measures how much work a team completes in a sprint, typically measured in story points. Use 3-5 sprints for a reliable average.
-                </p>
+            <ToolGuide>
+              <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+                  <h3>Understanding Velocity</h3>
+                  <p>
+                      Sprint velocity measures how much work a team completes in a sprint, typically measured in story points. Use 3-5 sprints for a reliable average.
+                  </p>
 
-                <h4>Using Velocity Effectively</h4>
-                <ul>
-                    <li><strong>Plan conservatively</strong> — Use the lower estimate for commitments.</li>
-                    <li><strong>Don&apos;t compare teams</strong> — Story points are team-specific.</li>
-                    <li><strong>Track trends</strong> — Stable or improving velocity indicates healthy teams.</li>
-                    <li><strong>Account for vacations</strong> — Adjust capacity for time off.</li>
-                </ul>
+                  <h4>Using Velocity Effectively</h4>
+                  <ul>
+                      <li><strong>Plan conservatively</strong> — Use the lower estimate for commitments.</li>
+                      <li><strong>Don&apos;t compare teams</strong> — Story points are team-specific.</li>
+                      <li><strong>Track trends</strong> — Stable or improving velocity indicates healthy teams.</li>
+                      <li><strong>Account for vacations</strong> — Adjust capacity for time off.</li>
+                  </ul>
 
-                <h4>Common Velocity Issues</h4>
-                <ul>
-                    <li>High variability often indicates scope creep or estimation problems.</li>
-                    <li>Declining velocity may signal technical debt or team issues.</li>
-                    <li>New team members temporarily reduce velocity during onboarding.</li>
-                </ul>
-            </section>
+                  <h4>Common Velocity Issues</h4>
+                  <ul>
+                      <li>High variability often indicates scope creep or estimation problems.</li>
+                      <li>Declining velocity may signal technical debt or team issues.</li>
+                      <li>New team members temporarily reduce velocity during onboarding.</li>
+                  </ul>
+              </section>
+            </ToolGuide>
         </div>
     )
 }

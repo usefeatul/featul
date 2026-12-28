@@ -1,10 +1,12 @@
-import { MarketingContainer, marketingRailClass, marketingStackClass } from "@/components/layout/container";
+import { FolderSection } from "@/components/landing/folder-section";
 import { getAllAlternatives } from "@/config/alternatives";
 import { ROUNDUP_FAQS } from "@/config/alternatives-roundup";
 import AlternativesList from "@/components/alternatives/list";
 import { AlternativesIndexHero } from "@/components/alternatives/index";
 import { AlternativesRoundup } from "@/components/alternatives/roundup";
 import { FaqAccordion } from "@/components/shared/accordion";
+import { FaqColumns } from "@/components/alternatives/faq-columns";
+import { SectionHeading } from "@/components/alternatives/section";
 import { createPageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/config/seo";
 import { serializeJsonLd } from "@/lib/security";
@@ -35,7 +37,7 @@ export default function AlternativesIndexPage() {
   );
 
   return (
-    <main className="min-h-screen overflow-x-clip">
+    <main className="overflow-x-clip">
       <script
         id="alternatives-itemlist-jsonld"
         type="application/ld+json"
@@ -57,47 +59,32 @@ export default function AlternativesIndexPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
       />
       <AlternativesIndexHero />
-      <div className={marketingStackClass}>
-        <AlternativesRoundup />
-        <MarketingContainer className="relative z-10 pb-6 sm:pb-8">
-          <section>
-            <div className={marketingRailClass}>
-              <p className="text-accent text-[11px] font-medium uppercase tracking-[0.14em]">
-                All comparisons
-              </p>
-              <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-                <h2 className="font-heading text-balance text-xl font-bold sm:text-2xl lg:text-3xl">
-                  Every Featul vs page
-                </h2>
-                <span className="text-accent inline-flex items-center text-xs font-medium">
-                  {allAlternatives.length} comparisons
-                </span>
-              </div>
-              <p className="text-accent mt-3 max-w-2xl text-sm sm:text-base">
-                Detailed Featurebase, Canny, Productboard, and other alternative
-                pages with feature tables, migration notes, and honest tradeoffs.
-              </p>
+      <AlternativesRoundup />
+      <FolderSection label="All comparisons">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SectionHeading title="Every Featul vs page" />
+          <span className="rounded-full border border-[#DDD3BC] bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground">
+            {allAlternatives.length} comparisons
+          </span>
+        </div>
+        <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+          Detailed Featurebase, Canny, Productboard, and other alternative
+          pages with feature tables, migration notes, and honest tradeoffs.
+        </p>
 
-              <div className="mt-8">
-                <AlternativesList items={allAlternatives} />
-              </div>
-            </div>
-          </section>
-        </MarketingContainer>
-        <MarketingContainer>
-          <section className="py-16 md:py-24">
-            <div className="max-w-5xl px-0 sm:px-6">
-              <div className="max-w-xl">
-                <FaqAccordion
-                  title="FAQs about Featurebase and Canny alternatives"
-                  description={ROUNDUP_FAQS.description}
-                  items={ROUNDUP_FAQS.items}
-                />
-              </div>
-            </div>
-          </section>
-        </MarketingContainer>
-      </div>
+        <div className="mt-10">
+          <AlternativesList items={allAlternatives} />
+        </div>
+      </FolderSection>
+      <FolderSection label="Questions" surface="lilac">
+        <FaqColumns>
+          <FaqAccordion
+            title="FAQs about Featurebase and Canny alternatives"
+            description={ROUNDUP_FAQS.description}
+            items={ROUNDUP_FAQS.items}
+          />
+        </FaqColumns>
+      </FolderSection>
     </main>
   );
 }

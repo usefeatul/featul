@@ -1,4 +1,5 @@
-import { MarketingContainer, marketingRailClass, marketingStackClass } from "@/components/layout/container";
+import { FolderSection } from "@/components/landing/folder-section";
+import { CountPill, SectionHeading } from "@/components/seo/section";
 import type { Metadata } from "next";
 import { getAllUseCasesForIndex } from "@/types/scenarios";
 import { UseCasesIndexHero } from "@/components/use-cases/index";
@@ -18,33 +19,20 @@ export default function UseCasesIndexPage() {
   return (
     <main className="min-h-screen overflow-x-clip">
       <UseCasesIndexHero />
-      <div className={marketingStackClass}>
-        <MarketingContainer className="relative z-10 pb-14 sm:pb-20">
-          <section className="mt-4">
-            <div className={marketingRailClass}>
-              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-accent">
-                Use cases
-              </p>
-              <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-                <h2 className="text-balance font-heading text-xl font-bold sm:text-2xl lg:text-3xl">
-                  Guides for real product teams
-                </h2>
-                <span className="inline-flex items-center text-xs font-medium text-accent">
-                  {useCases.length} guide{useCases.length === 1 ? "" : "s"}
-                </span>
-              </div>
-              <p className="mt-3 max-w-2xl text-sm text-accent sm:text-base">
-                Scenario-based walkthroughs for feedback, roadmaps, growth, and
-                customer success.
-              </p>
-
-              <div className="mt-8">
-                <UseCasesList items={useCases} />
-              </div>
-            </div>
-          </section>
-        </MarketingContainer>
-      </div>
+      <FolderSection label="Use cases" surface="yellow">
+        <SectionHeading
+          title="Guides for real product teams"
+          description="Scenario-based walkthroughs for feedback, roadmaps, growth, and customer success."
+          aside={
+            <CountPill>
+              {useCases.length} guide{useCases.length === 1 ? "" : "s"}
+            </CountPill>
+          }
+        />
+        <div className="mt-10">
+          <UseCasesList items={useCases} />
+        </div>
+      </FolderSection>
     </main>
   );
 }

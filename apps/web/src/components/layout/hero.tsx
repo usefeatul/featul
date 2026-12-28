@@ -2,9 +2,8 @@
 
 import type { ReactNode } from "react";
 import Image from "next/image";
-import { MarketingContainer, MarketingRail } from "@/components/layout/container";
-import { SkyDashboardFrame } from "@/components/layout/sky-banner";
-import dashboard from "../../../public/image/dashboard.png";
+import { PageHero } from "@/components/landing/page-hero";
+import { PhoneScene } from "@/components/landing/phone-scenes";
 import { cn } from "@featul/ui/lib/utils";
 
 type SkyMarketingHeroProps = {
@@ -16,40 +15,39 @@ type SkyMarketingHeroProps = {
   bannerClassName?: string;
 };
 
+/** A folder hero with the product peeking out of the bottom of it. */
 export function SkyMarketingHero({
   children,
   beforeBanner,
   dataComponent = "SkyMarketingHero",
   imageAlt = "Featul dashboard preview",
   className,
-  bannerClassName = "mt-10 sm:mt-14",
+  bannerClassName,
 }: SkyMarketingHeroProps) {
   return (
-    <section
-      className={cn("relative pb-8 sm:pb-10", className)}
-      data-component={dataComponent}
-    >
-      <MarketingContainer className="relative z-10">
-        <MarketingRail>
-          <div className="pt-32 sm:pt-36">{children}</div>
-          {beforeBanner}
-          <SkyDashboardFrame
-            data-component={
-              dataComponent ? `${dataComponent}Banner` : undefined
-            }
-            className={bannerClassName}
-          >
-            <Image
-              src={dashboard}
-              alt={imageAlt}
-              priority
-              sizes="(max-width: 1280px) 100vw, 1152px"
-              placeholder="blur"
-              className="block h-auto w-full"
-            />
-          </SkyDashboardFrame>
-        </MarketingRail>
-      </MarketingContainer>
-    </section>
+    <div data-component={dataComponent}>
+      <PageHero className={className}>
+        <div>{children}</div>
+        {beforeBanner}
+        <div
+          data-component={`${dataComponent}Banner`}
+          className={cn(
+            "relative -mb-10 mt-6 w-full max-w-5xl self-center overflow-hidden rounded-t-[18px] border-x-[5px] border-t-[5px] border-white/50 bg-white [box-shadow:#05193C40_0_2px_6px,#05193C59_0_24px_60px] sm:-mb-14",
+            bannerClassName,
+          )}
+        >
+          <PhoneScene name="feedback" label={imageAlt} className="pb-3 md:hidden" />
+          <Image
+            src="/landing/app-hero.webp"
+            alt={imageAlt}
+            width={1760}
+            height={1100}
+            priority
+            sizes="(max-width: 1100px) 100vw, 1024px"
+            className="hidden h-96 w-full object-cover object-left-top md:block"
+          />
+        </div>
+      </PageHero>
+    </div>
   );
 }

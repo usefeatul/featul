@@ -4,10 +4,6 @@ import { generateToc } from "@/lib/toc";
 import { TableOfContents } from "@/components/blog/toc";
 import { PromoCard } from "@/components/blog/promo";
 import { PreferredSourceCard } from "@/components/preferred-source/card";
-import {
-  OverlayCard,
-  OverlayCardPanel,
-} from "@/components/shared/overlay-card";
 import type { MarblePost } from "@/types/marble";
 import { ReadingProgress } from "@/components/blog/progress";
 import Image from "next/image";
@@ -41,10 +37,10 @@ export function SinglePost({ post, showHeader = true }: SinglePostProps) {
   const authorName = author?.name ?? null;
 
   return (
-    <article className={showHeader ? "py-16 md:py-24" : "pb-16 pt-2 md:pb-24"}>
+    <article className={showHeader ? "py-16 md:py-24" : ""}>
       <ReadingProgress targetSelector="article" position="bottom" />
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_260px] lg:items-start lg:gap-12">
-        <div className="text-left w-full max-w-3xl">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-10">
+        <div className="w-full min-w-0 text-left">
           {showHeader ? (
             <>
               <nav
@@ -65,15 +61,15 @@ export function SinglePost({ post, showHeader = true }: SinglePostProps) {
 
               {/* Title/meta constrained to left column width */}
               <header className="mb-6 text-left">
-                <h1 className="font-heading text-foreground text-2xl md:text-3xl font-bold leading-tight tracking-tight wrap-break-words text-balance">
+                <h1 className="text-3xl md:text-5xl font-bold leading-tight text-foreground wrap-break-words text-balance">
                   {post.title}
                 </h1>
                 {post.excerpt ? (
                   <p className="text-muted-foreground mt-3">{post.excerpt}</p>
                 ) : null}
                 {date ? (
-                  <div className="mt-3 text-xs flex items-center flex-wrap gap-2">
-                    <span className="text-accent">Posted on</span>
+                  <div className="mt-3 text-xs flex items-center flex-wrap gap-2 text-muted-foreground">
+                    <span>Posted on</span>
                     <time
                       className="ml-1 text-primary"
                       dateTime={date.toISOString()}
@@ -85,7 +81,7 @@ export function SinglePost({ post, showHeader = true }: SinglePostProps) {
                       })}
                     </time>
                     {authorName || reading ? (
-                      <span className="mx-2 text-zinc-300">•</span>
+                      <span className="mx-2 text-foreground/30">•</span>
                     ) : null}
                     {author?.image ? (
                       <Image
@@ -97,16 +93,16 @@ export function SinglePost({ post, showHeader = true }: SinglePostProps) {
                       />
                     ) : null}
                     {authorName ? (
-                      <span className="text-black dark:text-foreground font-medium">
+                      <span className="text-foreground font-medium">
                         {authorName}
                       </span>
                     ) : null}
                     {reading ? (
                       <>
                         {authorName ? (
-                          <span className="mx-2 text-zinc-300">•</span>
+                          <span className="mx-2 text-foreground/30">•</span>
                         ) : null}
-                        <span className="text-accent">{reading} min read</span>
+                        <span>{reading} min read</span>
                       </>
                     ) : null}
                   </div>
@@ -115,9 +111,8 @@ export function SinglePost({ post, showHeader = true }: SinglePostProps) {
             </>
           ) : null}
 
-          {post.coverImage ? (
-            <OverlayCard className="mb-8 w-full">
-              <OverlayCardPanel className="p-0">
+          <div className="max-w-[46rem]">
+            {post.coverImage ? (
               <Image
                 src={post.coverImage}
                 alt={`${post.title} – cover image`}
@@ -125,29 +120,28 @@ export function SinglePost({ post, showHeader = true }: SinglePostProps) {
                 height={675}
                 placeholder="blur"
                 blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAGCAYAAAD68A/GAAAACXBIWXMAAAsTAAALEwEAmpwYAAAA40lEQVR4nGNgQAJmVta/bWxs/zMwMDAwMjL+Z2Rk/M/IyPifmZn5PxMT039WVtb/7Ozs/zk4OP5zcnL+5+Li+s/Nzf2fh4fnPy8v739+fv7/AgIC/4WEhP4LCwv/FxER+S8qKvpfTEzsv7i4+H8JCYn/kpKS/6WkpP5LS0v/l5GR+S8rK/tfTk7uv7y8/H8FBYX/ioqK/5WUlP4rKyv/V1FR+a+qqvpfTU3tv7q6+n8NDY3/mpqa/7W0tP5ra2v/19HR+a+rq/tfT0/vv76+/n8DA4P/hoaG/42Mjf4bGxv/BwB2mFqQvpnLTAAAAABJRU5ErkJggg=="
-                className="w-full object-cover"
+                className="mb-10 w-full rounded-2xl border border-border object-cover"
               />
-              </OverlayCardPanel>
-            </OverlayCard>
-          ) : null}
+            ) : null}
 
-          {items.length > 0 ? (
-            <div className="mb-8 lg:hidden w-full">
-              <TableOfContents items={items} />
-            </div>
-          ) : null}
+            {items.length > 0 ? (
+              <div className="mb-8 lg:hidden w-full">
+                <TableOfContents items={items} />
+              </div>
+            ) : null}
 
-          {/* Mobile Promo card (always visible) */}
-          <div className="mb-8 lg:hidden w-full">
-            <PromoCard />
+            <Prose html={html ?? undefined} />
+            <PreferredSourceCard />
           </div>
 
-          <Prose html={html ?? undefined} />
-          <PreferredSourceCard />
+          {/* Mobile Promo card (always visible) */}
+          <div className="mt-8 lg:hidden w-full">
+            <PromoCard />
+          </div>
         </div>
 
         {/* Right column (ToC + Promo) aligned to top */}
-        <aside className="hidden lg:block lg:self-start sticky top-28 max-h-[calc(100dvh-7rem)] overflow-y-auto pr-1 space-y-6">
+        <aside className="hidden lg:block lg:self-start sticky top-25 max-h-[calc(100dvh-7rem)] overflow-y-auto space-y-6">
           {items.length > 0 ? <TableOfContents items={items} /> : null}
           <PromoCard />
         </aside>

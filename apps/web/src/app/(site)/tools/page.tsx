@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { FolderSection } from "@/components/landing/folder-section"
 import { TOOL_CATEGORIES } from "@/types/tools"
 import CategoryList from "@/components/tools/global/categories"
 import ToolsPageShell from "@/components/tools/global/shell"
@@ -20,7 +21,9 @@ export default function ToolsIndexPage() {
       title="Free tools for feedback, roadmaps, and changelogs"
       description="Prioritize votes, plan a public roadmap, and write release notes. Also includes SaaS calculators for growth and finance."
     >
-      <CategoryList />
+      <FolderSection label="Categories" className="mt-0">
+        <CategoryList />
+      </FolderSection>
     </ToolsPageShell>
   )
 }

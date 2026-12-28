@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@featul/ui/components/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/tools/global/card";
 import { Input } from "@featul/ui/components/input";
 import BackLink from "../global/backlink";
+import ToolGuide from "@/components/tools/global/guide";
 
 function parseNumber(value: string): number {
   const cleaned = value.replace(/[^0-9.-]/g, "");
@@ -119,46 +120,48 @@ export default function FunnelConversionTool() {
 
       <BackLink />
 
-      <div className="prose prose-neutral dark:prose-invert">
-        <h3>What is funnel conversion?</h3>
-        <p>
-          Funnel conversion tracks progression through stages (e.g., visit → signup → activate → purchase) to quantify drop‑offs and total conversions.
-        </p>
-        <h3>How to use this calculator</h3>
-        <p>
-          Provide top‑of‑funnel volume and three step rates. The calculator produces stage counts and overall conversion rate.
-        </p>
-        <h3>Why it matters</h3>
-        <p>
-          Identifying the leakiest stage helps prioritize UX and messaging improvements where they will have the biggest impact.
-        </p>
-        <h3>Assumptions & limitations</h3>
-        <p>
-          Stages can be correlated and vary by cohort. Use event tracking and experimentation to validate improvements.
-        </p>
-        <h3>Formula</h3>
-        <p>
-          Stage 1 = Top × Rate<sub>1</sub>; Stage 2 = Stage 1 × Rate<sub>2</sub>; Stage 3 = Stage 2 × Rate<sub>3</sub>. Overall conversion = Stage 3 ÷ Top × 100%.
-        </p>
-        <h3>Drop‑off analysis</h3>
-        <p>
-          Compute drop‑off at each stage to locate bottlenecks. Pair with qualitative insights (session replays, surveys) and test hypotheses to reduce friction.
-        </p>
-        <h3>Benchmarks</h3>
-        <p>
-          Benchmarks depend on product, pricing, and audience. Activation and purchase rates often vary widely; use cohort and segment analysis to define realistic targets.
-        </p>
-        <h3>Improve each stage</h3>
-        <ul>
-          <li>Top → Signup: align value proposition, simplify forms, reduce load times.</li>
-          <li>Signup → Activate: guide onboarding, highlight aha moments, nudge via emails.</li>
-          <li>Activate → Purchase: clarify pricing, social proof, trial extensions, sales assists.</li>
-        </ul>
-        <h3>Example</h3>
-        <p>
-          With Top = 50,000, rates 40% → 25% → 10%: Stage 1 = 20,000, Stage 2 = 5,000, Stage 3 = 500. Overall conversion = 500 ÷ 50,000 × 100% = 1%.
-        </p>
-      </div>
+      <ToolGuide>
+        <div className="prose prose-neutral dark:prose-invert">
+          <h3>What is funnel conversion?</h3>
+          <p>
+            Funnel conversion tracks progression through stages (e.g., visit → signup → activate → purchase) to quantify drop‑offs and total conversions.
+          </p>
+          <h3>How to use this calculator</h3>
+          <p>
+            Provide top‑of‑funnel volume and three step rates. The calculator produces stage counts and overall conversion rate.
+          </p>
+          <h3>Why it matters</h3>
+          <p>
+            Identifying the leakiest stage helps prioritize UX and messaging improvements where they will have the biggest impact.
+          </p>
+          <h3>Assumptions & limitations</h3>
+          <p>
+            Stages can be correlated and vary by cohort. Use event tracking and experimentation to validate improvements.
+          </p>
+          <h3>Formula</h3>
+          <p>
+            Stage 1 = Top × Rate<sub>1</sub>; Stage 2 = Stage 1 × Rate<sub>2</sub>; Stage 3 = Stage 2 × Rate<sub>3</sub>. Overall conversion = Stage 3 ÷ Top × 100%.
+          </p>
+          <h3>Drop‑off analysis</h3>
+          <p>
+            Compute drop‑off at each stage to locate bottlenecks. Pair with qualitative insights (session replays, surveys) and test hypotheses to reduce friction.
+          </p>
+          <h3>Benchmarks</h3>
+          <p>
+            Benchmarks depend on product, pricing, and audience. Activation and purchase rates often vary widely; use cohort and segment analysis to define realistic targets.
+          </p>
+          <h3>Improve each stage</h3>
+          <ul>
+            <li>Top → Signup: align value proposition, simplify forms, reduce load times.</li>
+            <li>Signup → Activate: guide onboarding, highlight aha moments, nudge via emails.</li>
+            <li>Activate → Purchase: clarify pricing, social proof, trial extensions, sales assists.</li>
+          </ul>
+          <h3>Example</h3>
+          <p>
+            With Top = 50,000, rates 40% → 25% → 10%: Stage 1 = 20,000, Stage 2 = 5,000, Stage 3 = 500. Overall conversion = 500 ÷ 50,000 × 100% = 1%.
+          </p>
+        </div>
+      </ToolGuide>
 
     </div>
   );

@@ -15,15 +15,15 @@ export function HeroHighlights({ centered = false }: HeroHighlightsProps) {
       aria-label="Key highlights"
     >
       <span className="inline-flex items-center gap-2">
-        <FreeIcon width={14} height={14} className="text-current" />
+        <FreeIcon width={14} height={14} className="text-current!" />
         Free forever
       </span>
       <span className="inline-flex items-center gap-2">
-        <SetupIcon width={14} height={14} className="text-current" />
+        <SetupIcon width={14} height={14} className="text-current!" />
         30-second setup
       </span>
       <span className="inline-flex items-center gap-2">
-        <UsersIcon width={14} height={14} className="text-current" />
+        <UsersIcon width={14} height={14} className="text-current!" />
         Unlimited users
       </span>
     </div>

@@ -6,6 +6,7 @@ import { HeroHighlights } from "@/components/shared/highlights";
 import { Button } from "@featul/ui/components/button";
 import { LinkIcon } from "@featul/ui/icons/link";
 import { cn } from "@featul/ui/lib/utils";
+import { displayClass } from "@/components/landing/shared";
 import {
   heroPrimaryCtaClass,
   heroSecondaryCtaClass,
@@ -14,7 +15,10 @@ import {
 import { AUTH_SIGN_IN_URL } from "@/config/auth";
 
 const heroButtonClassName =
-  "h-10 min-h-[40px] w-full min-w-[40px] sm:w-auto";
+  "h-12 min-h-[48px] w-full min-w-[40px] sm:w-auto";
+
+const iconTileClass =
+  "flex size-16 shrink-0 items-center justify-center rounded-2xl bg-white [box-shadow:#05193C40_0_2px_6px,#05193C40_0_14px_30px_-12px] sm:size-[4.5rem]";
 
 type IconProps = { className?: string; size?: number };
 
@@ -31,35 +35,35 @@ export function IntegrationHeroContent({
 }) {
   return (
     <div className="text-left" data-component="IntegrationHeroContent">
-      <h1 className="max-w-3xl font-heading font-semibold tracking-tight text-foreground">
-        <span className="block text-[2rem] leading-[1.15] text-balance sm:text-5xl sm:leading-tight md:text-6xl">
+      <h1 className={cn(displayClass, "max-w-4xl tracking-[-0.02em]")}>
+        <span className="block text-balance text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
           Featul + {name}
         </span>
 
-        <span className="mt-4 flex items-stretch gap-3 sm:mt-5 sm:gap-4">
+        <span className="mt-5 flex items-center gap-4">
           {website ? (
             <Link
               href={website}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-muted p-2 ring-1 ring-border transition-opacity hover:opacity-90 sm:size-16 sm:rounded-2xl sm:p-2.5 md:size-[4.5rem]"
+              className={cn(iconTileClass, "transition-transform hover:-translate-y-0.5 motion-reduce:transform-none")}
               aria-label={`Visit ${name} website`}
             >
-              <Icon className="size-8 text-foreground sm:size-9 md:size-10" />
+              <Icon className="size-8 text-[#0B1E40] sm:size-9" />
             </Link>
           ) : (
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-muted p-2 ring-1 ring-border sm:size-16 sm:rounded-2xl sm:p-2.5 md:size-[4.5rem]">
-              <Icon className="size-8 text-foreground sm:size-9 md:size-10" />
+            <span className={iconTileClass}>
+              <Icon className="size-8 text-[#0B1E40] sm:size-9" />
             </span>
           )}
 
-          <span className="inline-flex h-14 items-center rounded-xl bg-primary/10 px-3 text-2xl leading-none text-primary sm:h-16 sm:rounded-2xl sm:px-4 sm:text-3xl md:h-[4.5rem] md:text-4xl">
+          <span className="text-2xl leading-tight sm:text-3xl lg:text-4xl">
             {name} integration
           </span>
         </span>
       </h1>
 
-      <p className="mt-4 max-w-xl text-sm font-light leading-relaxed text-accent text-balance sm:mt-6 sm:max-w-2xl sm:text-base md:text-lg">
+      <p className="mt-5 max-w-2xl text-pretty text-base leading-7 text-accent sm:text-lg">
         {description ??
           `Connect Featul with ${name} to keep feedback, roadmaps, and updates in sync.`}
       </p>

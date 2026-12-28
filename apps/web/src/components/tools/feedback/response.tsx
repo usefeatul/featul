@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react"
 import BackLink from "@/components/tools/global/backlink"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@featul/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/tools/global/card"
 import { Label } from "@featul/ui/components/label"
 import { Input } from "@featul/ui/components/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@featul/ui/components/select"
+import ToolGuide from "@/components/tools/global/guide"
 
 const BENCHMARKS: Record<string, { rate: number; label: string }> = {
     email: { rate: 25, label: "Email surveys" },
@@ -198,22 +199,24 @@ export default function ResponseRateCalculatorTool() {
                 <BackLink />
             </div>
 
-            <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
-                <h3>Improving Response Rates</h3>
-                <p>
-                    Higher response rates lead to more reliable data and better insights.
-                </p>
+            <ToolGuide>
+              <section className="mt-8 prose prose-sm sm:prose-base prose-zinc dark:prose-invert">
+                  <h3>Improving Response Rates</h3>
+                  <p>
+                      Higher response rates lead to more reliable data and better insights.
+                  </p>
 
-                <h4>Tips to Boost Responses</h4>
-                <ul>
-                    <li><strong>Keep surveys short</strong> — 5 questions or less is ideal</li>
-                    <li><strong>Send reminders</strong> — 2-3 follow-ups can double responses</li>
-                    <li><strong>Optimize timing</strong> — Tuesdays and Wednesdays work best</li>
-                    <li><strong>Personalize invites</strong> — Use names and relevant context</li>
-                    <li><strong>Offer incentives</strong> — Even small rewards help</li>
-                    <li><strong>Mobile-friendly</strong> — Many respond on mobile devices</li>
-                </ul>
-            </section>
+                  <h4>Tips to Boost Responses</h4>
+                  <ul>
+                      <li><strong>Keep surveys short</strong> — 5 questions or less is ideal</li>
+                      <li><strong>Send reminders</strong> — 2-3 follow-ups can double responses</li>
+                      <li><strong>Optimize timing</strong> — Tuesdays and Wednesdays work best</li>
+                      <li><strong>Personalize invites</strong> — Use names and relevant context</li>
+                      <li><strong>Offer incentives</strong> — Even small rewards help</li>
+                      <li><strong>Mobile-friendly</strong> — Many respond on mobile devices</li>
+                  </ul>
+              </section>
+            </ToolGuide>
         </div>
     )
 }

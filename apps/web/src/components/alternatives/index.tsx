@@ -1,12 +1,10 @@
-"use client";
-
-import { Hero } from "@/components/home/hero";
+import { SkyMarketingHero } from "@/components/layout/hero";
 import { AlternativesIndexHeroContent } from "./intro";
 
 export function AlternativesIndexHero() {
   return (
-    <Hero dataComponent="AlternativesIndexHero">
+    <SkyMarketingHero dataComponent="AlternativesIndexHero">
       <AlternativesIndexHeroContent />
-    </Hero>
+    </SkyMarketingHero>
   );
 }

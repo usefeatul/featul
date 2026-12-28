@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@featul/ui/components/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/tools/global/card";
 import { Input } from "@featul/ui/components/input";
 import BackLink from "../global/backlink";
+import ToolGuide from "@/components/tools/global/guide";
 
 function parseNumber(value: string): number {
   const cleaned = value.replace(/[^0-9.-]/g, "");
@@ -99,47 +100,49 @@ export default function RomiCalculatorTool() {
 
       <BackLink />
 
-      <div className="prose prose-neutral dark:prose-invert">
-        <h3>What is ROMI?</h3>
-        <p>
-          Return on Marketing Investment (ROMI) measures how effectively marketing spend generates profit. It uses margin to convert revenue into incremental profit.
-        </p>
-        <h3>How to use this calculator</h3>
-        <p>
-          Enter marketing spend, attributed revenue, and gross margin. The calculator returns ROMI%, incremental profit, and the revenue‑to‑spend ratio.
-        </p>
-        <h3>Why it matters</h3>
-        <p>
-          ROMI guides budget allocation by identifying which channels or campaigns deliver profitable growth.
-        </p>
-        <h3>Example</h3>
-        <p>
-          $20k spend, $60k revenue, 60% margin → incremental profit $36k, ROMI 80%, revenue‑to‑spend ratio 3.0×.
-        </p>
-        <h3>Assumptions & limitations</h3>
-        <p>
-          Attribution and margin accuracy are critical. Consider lag effects and non‑direct benefits like brand lift.
-        </p>
-        <h3>Formula</h3>
-        <p>
-          Incremental profit = Attributed revenue × Gross margin. ROMI = (Incremental profit − Spend) ÷ Spend × 100%. Revenue‑to‑spend ratio = Attributed revenue ÷ Spend.
-        </p>
-        <h3>ROMI vs ROAS vs ROI</h3>
-        <p>
-          ROAS focuses on revenue per dollar of ad spend (revenue ÷ spend) and ignores margin. ROMI incorporates margin to reflect profit. ROI applies more broadly to any investment and can include fixed costs beyond marketing.
-        </p>
-        <h3>Attribution and incremental lift</h3>
-        <p>
-          Accurate ROMI depends on incremental effects, not just correlated revenue. Use experiments or causal modeling to separate true lift from baseline demand and halo effects.
-        </p>
-        <h3>Best practices and pitfalls</h3>
-        <ul>
-          <li>Use consistent margin assumptions by product mix and channel.</li>
-          <li>Account for time lags and repeat purchases where relevant.</li>
-          <li>Validate attribution with controlled tests or MMM.</li>
-          <li>Combine ROMI with payback and CLTV to guide scaling decisions.</li>
-        </ul>
-      </div>
+      <ToolGuide>
+        <div className="prose prose-neutral dark:prose-invert">
+          <h3>What is ROMI?</h3>
+          <p>
+            Return on Marketing Investment (ROMI) measures how effectively marketing spend generates profit. It uses margin to convert revenue into incremental profit.
+          </p>
+          <h3>How to use this calculator</h3>
+          <p>
+            Enter marketing spend, attributed revenue, and gross margin. The calculator returns ROMI%, incremental profit, and the revenue‑to‑spend ratio.
+          </p>
+          <h3>Why it matters</h3>
+          <p>
+            ROMI guides budget allocation by identifying which channels or campaigns deliver profitable growth.
+          </p>
+          <h3>Example</h3>
+          <p>
+            $20k spend, $60k revenue, 60% margin → incremental profit $36k, ROMI 80%, revenue‑to‑spend ratio 3.0×.
+          </p>
+          <h3>Assumptions & limitations</h3>
+          <p>
+            Attribution and margin accuracy are critical. Consider lag effects and non‑direct benefits like brand lift.
+          </p>
+          <h3>Formula</h3>
+          <p>
+            Incremental profit = Attributed revenue × Gross margin. ROMI = (Incremental profit − Spend) ÷ Spend × 100%. Revenue‑to‑spend ratio = Attributed revenue ÷ Spend.
+          </p>
+          <h3>ROMI vs ROAS vs ROI</h3>
+          <p>
+            ROAS focuses on revenue per dollar of ad spend (revenue ÷ spend) and ignores margin. ROMI incorporates margin to reflect profit. ROI applies more broadly to any investment and can include fixed costs beyond marketing.
+          </p>
+          <h3>Attribution and incremental lift</h3>
+          <p>
+            Accurate ROMI depends on incremental effects, not just correlated revenue. Use experiments or causal modeling to separate true lift from baseline demand and halo effects.
+          </p>
+          <h3>Best practices and pitfalls</h3>
+          <ul>
+            <li>Use consistent margin assumptions by product mix and channel.</li>
+            <li>Account for time lags and repeat purchases where relevant.</li>
+            <li>Validate attribution with controlled tests or MMM.</li>
+            <li>Combine ROMI with payback and CLTV to guide scaling decisions.</li>
+          </ul>
+        </div>
+      </ToolGuide>
     </div>
   );
 }

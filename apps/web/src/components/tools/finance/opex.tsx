@@ -12,9 +12,10 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
-} from "@featul/ui/components/card";
+} from "@/components/tools/global/card";
 import { Label } from "@featul/ui/components/label";
 import { Input } from "@featul/ui/components/input";
+import ToolGuide from "@/components/tools/global/guide";
 
 export default function OpexRatioTool() {
   const [opex, setOpex] = React.useState("200000");
@@ -111,55 +112,57 @@ export default function OpexRatioTool() {
 
         <BackLink />
 
-        <div className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert mt-6">
-          <h3>What is the operating expense ratio?</h3>
-          <p>
-            The operating expense (OpEx) ratio shows the percentage of revenue
-            consumed by operating expenses. It reflects efficiency of the cost
-            structure relative to topline.
-          </p>
-          <h3>Why it matters</h3>
-          <ul>
-            <li>Helps compare efficiency across teams and time periods.</li>
-            <li>
-              Signals scalability: lower ratios at higher revenue are healthy.
-            </li>
-            <li>Guides budget allocation and cost optimization decisions.</li>
-          </ul>
-          <h3>How to calculate</h3>
-          <p>OpEx ratio (%) = Operating expenses ÷ Revenue × 100.</p>
-          <h3>Example</h3>
-          <p>
-            Operating expenses {parseNumericInput(opex).toLocaleString()},
-            Revenue {parseNumericInput(revenue).toLocaleString()} ⇒ OpEx ratio{" "}
-            {formatPercent(ratio)}.
-          </p>
-          <h3>Optimization tips</h3>
-          <ul>
-            <li>
-              Prioritize spend with measurable ROI; sunset underperforming
-              initiatives.
-            </li>
-            <li>Automate manual workflows and leverage shared platforms.</li>
-            <li>
-              Renegotiate vendor contracts and consolidate overlapping tools.
-            </li>
-          </ul>
-          <h3>FAQ</h3>
-          <p>
-            <strong>What is a good OpEx ratio?</strong> It varies by model and
-            stage; trend direction and quality of spend matter most.
-          </p>
-          <p>
-            <strong>Should COGS be included?</strong> No—OpEx excludes COGS; it
-            covers operating expenses like R&D, S&M, and G&A.
-          </p>
-          <p>
-            <strong>How does revenue scale affect the ratio?</strong> As revenue
-            grows, the ratio should generally decline if the business is scaling
-            efficiently.
-          </p>
-        </div>
+        <ToolGuide>
+          <div className="prose prose-sm sm:prose-base prose-zinc dark:prose-invert mt-6">
+            <h3>What is the operating expense ratio?</h3>
+            <p>
+              The operating expense (OpEx) ratio shows the percentage of revenue
+              consumed by operating expenses. It reflects efficiency of the cost
+              structure relative to topline.
+            </p>
+            <h3>Why it matters</h3>
+            <ul>
+              <li>Helps compare efficiency across teams and time periods.</li>
+              <li>
+                Signals scalability: lower ratios at higher revenue are healthy.
+              </li>
+              <li>Guides budget allocation and cost optimization decisions.</li>
+            </ul>
+            <h3>How to calculate</h3>
+            <p>OpEx ratio (%) = Operating expenses ÷ Revenue × 100.</p>
+            <h3>Example</h3>
+            <p>
+              Operating expenses {parseNumericInput(opex).toLocaleString()},
+              Revenue {parseNumericInput(revenue).toLocaleString()} ⇒ OpEx ratio{" "}
+              {formatPercent(ratio)}.
+            </p>
+            <h3>Optimization tips</h3>
+            <ul>
+              <li>
+                Prioritize spend with measurable ROI; sunset underperforming
+                initiatives.
+              </li>
+              <li>Automate manual workflows and leverage shared platforms.</li>
+              <li>
+                Renegotiate vendor contracts and consolidate overlapping tools.
+              </li>
+            </ul>
+            <h3>FAQ</h3>
+            <p>
+              <strong>What is a good OpEx ratio?</strong> It varies by model and
+              stage; trend direction and quality of spend matter most.
+            </p>
+            <p>
+              <strong>Should COGS be included?</strong> No—OpEx excludes COGS; it
+              covers operating expenses like R&D, S&M, and G&A.
+            </p>
+            <p>
+              <strong>How does revenue scale affect the ratio?</strong> As revenue
+              grows, the ratio should generally decline if the business is scaling
+              efficiently.
+            </p>
+          </div>
+        </ToolGuide>
       </div>
     </div>
   );
