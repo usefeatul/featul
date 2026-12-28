@@ -3,6 +3,7 @@
 import Link from "next/link";
 import RoadmapRequestItemFooter from "@/components/roadmap/RoadmapRequestItemFooter";
 import { FlagRibbon } from "@/components/global/FlagRibbon";
+import WorkspaceMark from "@/components/global/WorkspaceMark";
 import {
   buildRoadmapPreview,
   formatRoadmapCardDate,
@@ -31,6 +32,7 @@ export type RoadmapItemData = {
   isPinned?: boolean;
   isFeatured?: boolean;
   isLocked?: boolean;
+  isPrivate?: boolean;
 };
 
 export default function RoadmapRequestItem({
@@ -62,6 +64,11 @@ export default function RoadmapRequestItem({
           href={href}
           className="line-clamp-2 block text-sm font-medium leading-5 text-foreground/95 hover:text-primary"
         >
+          {item.isPrivate ? (
+            <span role="img" title="Team only" aria-label="Team only" className="mr-1 inline-flex align-[-2px]">
+              <WorkspaceMark slug={workspaceSlug} className="size-3.5" />
+            </span>
+          ) : null}
           {item.title}
         </Link>
         <p className="mt-1 line-clamp-1 text-xs leading-4 text-muted-foreground">
@@ -72,6 +79,7 @@ export default function RoadmapRequestItem({
         authorLabel={authorLabel}
         avatarSrc={avatarSrc}
         boardLabel={boardLabel}
+        boardSlug={item.boardSlug}
         dateLabel={dateLabel}
         commentCount={commentCount}
         postId={item.id}

@@ -61,6 +61,7 @@ function MergePostPreview({
         authorLabel={authorLabel}
         avatarSrc={avatarSrc}
         boardLabel={boardLabel}
+        boardSlug={post.boardSlug}
         dateLabel={dateLabel}
         commentCount={Math.max(0, Number(post.commentCount || 0))}
         postId={post.id}
@@ -74,10 +75,12 @@ function MergePostChip({
   href,
   post,
   hidePublicMemberIdentity,
+  pill,
 }: {
   href: string
   post: MergePostSummary
   hidePublicMemberIdentity?: boolean
+  pill?: boolean
 }) {
   const status = normalizeRoadmapStatus(post.roadmapStatus)
   const title = post.title || "Merged request"
@@ -85,19 +88,29 @@ function MergePostChip({
   return (
     <HoverCard>
       <HoverCardTrigger asChild>
-        <Link
-          href={href}
-          className="inline-flex h-6 max-w-[20rem] items-center outline-hidden"
-          aria-label={title}
-        >
-          <OverlayChip
-            className="max-w-full"
-            innerClassName="h-6 min-h-6 w-full max-w-full justify-start gap-1 px-1.5 text-[11px] font-medium text-foreground"
+        {pill ? (
+          <Link
+            href={href}
+            className="inline-flex h-8 max-w-[20rem] items-center gap-2 rounded-lg bg-black/5 px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-black/10 dark:bg-white/5 dark:hover:bg-white/10"
           >
-            <StatusIcon status={status} className="size-3 shrink-0" />
             <span className="min-w-0 truncate">{title}</span>
-          </OverlayChip>
-        </Link>
+            <span className="shrink-0 text-xs tabular-nums text-muted-foreground" title="Upvotes">{Number(post.upvotes || 0)}</span>
+          </Link>
+        ) : (
+          <Link
+            href={href}
+            className="inline-flex h-6 max-w-[20rem] items-center outline-hidden"
+            aria-label={title}
+          >
+            <OverlayChip
+              className="max-w-full"
+              innerClassName="h-6 min-h-6 w-full max-w-full justify-start gap-1 px-1.5 text-[11px] font-medium text-foreground"
+            >
+              <StatusIcon status={status} className="size-3 shrink-0" />
+              <span className="min-w-0 truncate">{title}</span>
+            </OverlayChip>
+          </Link>
+        )}
       </HoverCardTrigger>
       <HoverCardContent innerClassName="flex min-h-[152px] flex-col p-0">
         <MergePostPreview
@@ -116,7 +129,9 @@ function MergeChipRow({
   hrefFor,
   extraCount = 0,
   hidePublicMemberIdentity,
+  pill,
 }: {
+  pill?: boolean
   label: string
   posts: MergePostSummary[]
   hrefFor: (slug: string) => string
@@ -136,6 +151,7 @@ function MergeChipRow({
           href={hrefFor(post.slug)}
           post={post}
           hidePublicMemberIdentity={hidePublicMemberIdentity}
+          pill={pill}
         />
       ))}
       {extraCount > 0 ? (
@@ -155,7 +171,10 @@ export function MergeSubmissionSection({
   sourceHref,
   hidePublicMemberIdentity,
   className,
+  pills,
 }: {
+  /** Larger chips with vote counts, without the divider above. */
+  pills?: boolean
   mergedInto?: MergePostSummary | null
   mergedIntoHref?: string
   mergedSources?: MergePostSummary[]
@@ -172,7 +191,8 @@ export function MergeSubmissionSection({
   return (
     <section
       className={cn(
-        "-mx-4 flex flex-col gap-2 border-t border-border/50 px-4 pt-3",
+        "flex flex-col gap-2",
+        !pills && "-mx-4 border-t border-border/50 px-4 pt-3",
         className,
       )}
     >
@@ -182,6 +202,7 @@ export function MergeSubmissionSection({
           posts={[mergedInto]}
           hrefFor={() => mergedIntoHref}
           hidePublicMemberIdentity={hidePublicMemberIdentity}
+          pill={pills}
         />
       ) : null}
       {sources.length > 0 || extraCount > 0 ? (
@@ -191,6 +212,7 @@ export function MergeSubmissionSection({
           hrefFor={sourceHref}
           extraCount={extraCount}
           hidePublicMemberIdentity={hidePublicMemberIdentity}
+          pill={pills}
         />
       ) : null}
     </section>

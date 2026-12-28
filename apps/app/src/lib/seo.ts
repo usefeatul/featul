@@ -99,6 +99,7 @@ export async function createPostMetadata(subdomain: string, postSlug: string, pa
         eq(board.isPublic, true),
         eq(board.isSystem, false),
         eq(post.status, 'published'),
+        eq(post.isPrivate, false),
         eq(post.slug, postSlug),
       ),
     )

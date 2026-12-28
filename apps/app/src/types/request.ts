@@ -1,3 +1,4 @@
+import type { VoterSummary } from "@featul/api/post/voters"
 import type { TagSummary } from "@/types/post"
 import type { OnboardingPostKind } from "@/lib/onboarding/post"
 
@@ -57,6 +58,8 @@ export const REPORT_REASONS: ReportReasonOption[] = [
 
 /** Dashboard request list row (flags, onboarding, optional report count). */
 export interface RequestItemData extends RequestFlags {
+  /** Team only: not on the public portal. */
+  isPrivate?: boolean
   id: string
   title: string
   slug: string
@@ -115,6 +118,15 @@ export type PostSource =
 
 /** Full request including merge graph, author, and lock/pin flags. */
 export type RequestDetailData = {
+  /** Who upvoted, shown beside the upvote button. */
+  voters?: VoterSummary
+  boardIsPublic?: boolean
+  boardIsVisible?: boolean
+  /** Kept off the public portal whatever the board allows. */
+  isPrivate?: boolean
+  /** The author's own picture; without one they get a gradient picked by `authorSeed`. */
+  authorPhoto?: string | null
+  authorSeed?: string
   id: string
   title: string
   content: string | null

@@ -4,6 +4,12 @@ import { ACTIVITY_ACTIONS } from "../activity/actions"
 
 type PostRow = typeof post.$inferSelect
 
+export const PRIVATE_MERGE_MESSAGE = "A team-only post can't be merged into a public one, its comments would become public"
+
+/** Merging moves comments to the target, so a private source needs a private target. */
+export const mergeWouldPublish = (source: Pick<PostRow, "isPrivate">, target: Pick<PostRow, "isPrivate">) =>
+  source.isPrivate && !target.isPrivate
+
 /**
  * Merges `sourcePost` into `targetPost`: votes, comments and tags move to the target and the
  * source is archived as its duplicate. Returns null when the two posts are already merged.

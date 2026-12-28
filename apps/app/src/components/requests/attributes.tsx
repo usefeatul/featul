@@ -15,6 +15,7 @@ import { StaleMark } from "./StaleIndicator"
 import { LowInteractionMark } from "./LowInteractionIndicator"
 import { ReportIndicator } from "./ReportIndicator"
 import { SnoozeIndicator } from "./SnoozeIndicator"
+import BoardDot from "@/components/global/BoardDot"
 
 export default function Attributes({ item }: { item: RequestItemData }) {
   const author = item.isAnonymous ? "Guest" : item.authorName || "Guest"
@@ -35,7 +36,7 @@ export default function Attributes({ item }: { item: RequestItemData }) {
           <span className="max-w-20 truncate font-medium">{author}</span>
           <span aria-hidden className="text-border">·</span>
           <span title={item.boardName} className="inline-flex h-5 min-w-0 max-w-24 items-center gap-1.5 rounded-lg bg-muted/70 px-1.5 dark:bg-white/[0.055]">
-            <span aria-hidden className="size-1.5 shrink-0 rounded-lg bg-primary" />
+            <BoardDot boardSlug={item.boardSlug} />
             <span className="truncate">{item.boardName}</span>
           </span>
         </div>

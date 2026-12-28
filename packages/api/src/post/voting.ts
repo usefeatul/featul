@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto"
 import { sql, type SQL } from "drizzle-orm"
 import { db } from "@featul/db"
 import { HTTPException } from "hono/http-exception"
+import { ACTIVITY_ACTIONS } from "../activity/actions"
 
 type Voter = { userId?: string | null; widgetUserId?: string | null; fingerprint?: string | null }
 type Activity = { workspaceId: string; title: string; metadata?: Record<string, unknown> }
@@ -46,6 +47,33 @@ export async function togglePostVote(database: typeof db, postId: string, actor:
   const row = results[1].rows[0] as { upvotes: number; hasVoted: boolean } | undefined
   if (!row) throw new HTTPException(404, { message: "Post not found" })
   return row
+}
+
+/**
+ * Sets whether a member's upvote is on a post, on the team's say-so. Unlike a
+ * toggle, repeating it changes nothing.
+ */
+export async function setPostVote(database: typeof db, postId: string, voterId: string, voted: boolean, activity: { workspaceId: string; actorId: string; title: string }) {
+  const change = voted
+    ? sql`insert into vote (id, post_id, user_id, type) select ${randomUUID()}, ${postId}, ${voterId}, 'upvote'
+        where not exists(select 1 from vote where post_id = ${postId} and user_id = ${voterId}) returning id`
+    : sql`delete from vote where post_id = ${postId} and user_id = ${voterId} returning id`
+  const count = sql`(select count(*) from change)`
+  const results = await database.batch([
+    database.execute(sql`select id from post where id = ${postId} for update`),
+    database.execute(sql`with change as (${change}),
+      changed as (update post set upvotes = greatest(0, coalesce(upvotes,0) ${voted ? sql`+` : sql`-`} ${count}), updated_at = now()
+        where id = ${postId} returning upvotes),
+      logged as (insert into activity_log (id, workspace_id, user_id, action, action_type, entity, entity_id, title, metadata)
+        select ${randomUUID()}, ${activity.workspaceId}, ${activity.actorId},
+          ${voted ? ACTIVITY_ACTIONS.POST_VOTER_ADDED : ACTIVITY_ACTIONS.POST_VOTER_REMOVED}, ${voted ? "create" : "delete"},
+          'post', ${postId}, ${activity.title}, ${JSON.stringify({ voterId })}::json
+        from change returning id)
+      select upvotes from changed`),
+  ])
+  const row = results[1].rows[0] as { upvotes: number } | undefined
+  if (!row) throw new HTTPException(404, { message: "Post not found" })
+  return { upvotes: Number(row.upvotes) }
 }
 
 export async function toggleCommentVote(database: typeof db, commentId: string, type: "upvote" | "downvote", actor: Voter, activity?: Activity) {

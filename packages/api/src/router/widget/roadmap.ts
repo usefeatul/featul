@@ -1,4 +1,4 @@
-import { publicBoardConditions } from "../../post/access";
+import { publicPostConditions } from "../../post/access";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { board, post } from "@featul/db";
 import { widgetProcedure } from "./procedure";
@@ -56,7 +56,7 @@ export const widgetRoadmap = widgetProcedure
         and(
           eq(board.workspaceId, resolved.workspaceId),
           eq(board.isSystem, false),
-          publicBoardConditions()!,
+          publicPostConditions()!,
           eq(post.status, "published"),
           inArray(post.roadmapStatus, ["planned", "progress", "completed"]),
         ),

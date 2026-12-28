@@ -5,7 +5,7 @@ import { ACTIVITY_ACTIONS } from "../activity/actions";
 import { publicPortalOrigin } from "../changelog/notify";
 import { getChangelogTags } from "../changelog/types";
 import { createCommentAtomically } from "../post/comments";
-import { mergePostInto } from "../post/merge";
+import { mergePostInto, mergeWouldPublish, PRIVATE_MERGE_MESSAGE } from "../post/merge";
 import { STATUSES, normalizeStatus } from "../shared/status";
 import { toSlug } from "../shared/slug";
 import { notifyPostStatusChange } from "../status/notify";
@@ -151,6 +151,8 @@ function serialize(row: FeedbackRow, key: ApiKeyContext, tags: string[]) {
     upvotes: row.upvotes ?? 0,
     commentCount: row.commentCount ?? 0,
     duplicateOfId: row.duplicateOfId,
+    // Team-only posts have no page on the portal; keep them out of anything published.
+    isPrivate: row.isPrivate,
     url: `${origin}/board/p/${row.slug}`,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -491,6 +493,7 @@ export async function mergeFeedback(
     const hint = target.duplicateOfId ? `; it was merged into ${target.duplicateOfId}, merge into that post instead` : "";
     throw new ApiError(400, "invalid_target", `The target post must be published (it is ${target.status})${hint}`);
   }
+  if (mergeWouldPublish(source, target)) throw new ApiError(400, "invalid_target", PRIVATE_MERGE_MESSAGE);
   const merged = await mergePostInto(db, {
     sourcePost: source,
     targetPost: target,

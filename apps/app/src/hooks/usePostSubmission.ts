@@ -43,7 +43,8 @@ export function usePostSubmission({
     images?: Array<{ url: string; name?: string; type?: string }>,
     roadmapStatus?: string,
     tags?: string[],
-    authorId?: string
+    authorId?: string,
+    isPrivate?: boolean
   ) => {
     if (!selectedBoard) return
 
@@ -83,6 +84,7 @@ export function usePostSubmission({
           roadmapStatus: roadmapStatus || undefined,
           tags: tags || undefined,
           authorId,
+          isPrivate,
         })
 
         if (res.ok) {

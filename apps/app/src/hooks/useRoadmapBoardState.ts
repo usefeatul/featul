@@ -42,6 +42,7 @@ export const toRoadmapCardItem = (item: Item) => ({
   isPinned: item.isPinned,
   isFeatured: item.isFeatured,
   isLocked: item.isLocked,
+  isPrivate: item.isPrivate,
 });
 
 /** Roadmap columns, collapse bits, and drag-to-status. POSTs status and persists collapse in a cookie. */

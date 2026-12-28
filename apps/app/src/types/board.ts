@@ -4,6 +4,7 @@ export interface Board {
     id: string;
     name: string;
     slug: string;
+    isPublic?: boolean;
     isVisible?: boolean;
 }
 

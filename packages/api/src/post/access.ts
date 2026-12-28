@@ -8,7 +8,10 @@ export const publicBoardConditions = () => and(
   eq(board.isActive, true), eq(board.isSystem, false),
 )
 
-export async function findSimilarVisiblePosts(database: typeof db, workspaceSlug: string, boardSlug: string, userId: string | null, search: SQL) {
+/** A public board's post that the team hasn't marked private. */
+export const publicPostConditions = () => and(publicBoardConditions(), eq(post.isPrivate, false))
+
+export async function findSimilarVisiblePosts(database: typeof db, workspaceSlug: string, boardSlug: string, userId: string | null, search: SQL, options: { includePrivate?: boolean } = {}) {
   const member = userId ? or(eq(workspace.ownerId, userId), sql`exists (
     select 1 from ${workspaceMember} where ${workspaceMember.workspaceId} = ${workspace.id}
       and ${workspaceMember.userId} = ${userId} and ${workspaceMember.isActive} = true
@@ -17,7 +20,9 @@ export async function findSimilarVisiblePosts(database: typeof db, workspaceSlug
     .from(post).innerJoin(board, eq(post.boardId, board.id)).innerJoin(workspace, eq(board.workspaceId, workspace.id))
     .where(and(eq(workspace.slug, workspaceSlug), eq(workspace.isActive, true), eq(board.slug, boardSlug),
       eq(board.isActive, true), eq(board.isSystem, false), eq(post.status, "published"), search,
-      or(and(eq(board.isPublic, true), eq(board.isVisible, true)), member)))
+      or(and(eq(board.isPublic, true), eq(board.isVisible, true)), member),
+      // The portal never suggests team-only posts, even to a signed-in member.
+      options.includePrivate ? or(eq(post.isPrivate, false), member) : eq(post.isPrivate, false)))
     .limit(3)
 }
 
@@ -28,6 +33,7 @@ export async function requirePostAccess(database: typeof db, postId: string, use
     status: post.status, workspaceId: workspace.id, ownerId: workspace.ownerId,
     isActive: board.isActive, isPublic: board.isPublic, isVisible: board.isVisible,
     isSystem: board.isSystem, isLocked: post.isLocked, allowComments: board.allowComments,
+    isPrivate: post.isPrivate,
   }).from(post).innerJoin(board, eq(post.boardId, board.id))
     .innerJoin(workspace, eq(board.workspaceId, workspace.id))
     .where(and(eq(post.id, postId), eq(workspace.isActive, true))).limit(1)
@@ -35,7 +41,7 @@ export async function requirePostAccess(database: typeof db, postId: string, use
     throw new HTTPException(404, { message: "Post not found" })
   }
   const member = await hasActiveWorkspaceAccess({ db: database }, target.workspaceId, target.ownerId, userId)
-  if ((target.status !== "published" && !(options.allowUnpublishedForMembers && member)) || ((!target.isPublic || !target.isVisible) && !member)) {
+  if ((target.status !== "published" && !(options.allowUnpublishedForMembers && member)) || ((!target.isPublic || !target.isVisible || target.isPrivate) && !member)) {
     throw new HTTPException(404, { message: "Post not found" })
   }
   return { ...target, member }

@@ -54,6 +54,7 @@ export async function getHelpSuggestions(
           eq(board.isSystem, false),
           eq(post.status, "published"),
           eq(post.roadmapStatus, "completed"),
+          eq(post.isPrivate, false),
         ),
       )
       .orderBy(desc(post.upvotes))

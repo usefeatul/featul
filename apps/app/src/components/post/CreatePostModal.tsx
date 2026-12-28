@@ -10,9 +10,11 @@ import { StatusSelector } from "./StatusSelector"
 import { TagSelector } from "./TagSelector"
 import { composerChipClass, PostComposer } from "./PostComposer"
 import { AuthorPicker } from "./AuthorPicker"
-import { useQuery } from "@tanstack/react-query"
-import { useSession } from "@featul/auth/client"
-import { fetchWorkspaceMembers, teamQueryKeys } from "@/lib/team/client"
+import { useTeamMembers } from "@/hooks/useTeamMembers"
+import VisibilityPicker from "@/components/requests/meta/VisibilityPicker"
+import { DomainIcon } from "@/components/global/icons"
+import WorkspaceMark from "@/components/global/WorkspaceMark"
+import { Button } from "@featul/ui/components/button"
 import type { Member } from "@/types/team"
 import { usePostSubmission } from "@/hooks/usePostSubmission"
 import { usePostUpload } from "@/hooks/usePostUpload"
@@ -52,21 +54,14 @@ export function CreatePostModal({
 
   // Who the post is from. Null means the signed-in person.
   const [author, setAuthor] = useState<Member | null>(null)
-  const { data: session } = useSession()
-  const meId = session?.user?.id ?? ""
-  const { data: members = [] } = useQuery({
-    queryKey: teamQueryKeys.members(workspaceSlug),
-    queryFn: () => fetchWorkspaceMembers(workspaceSlug),
-    enabled: open,
-  })
-  const me = members.find((member) => member.userId === meId)
-  // Viewers can't post as someone else; the server enforces the same rule.
-  const canPostAsOthers = Boolean(me && (me.isOwner || me.role !== "viewer"))
+  const { members, meId, canActForOthers } = useTeamMembers(workspaceSlug, open)
+  const [isPrivate, setIsPrivate] = useState(false)
 
   useEffect(() => {
     if (open) {
       setStatus(initialStatus)
       setAuthor(null)
+      setIsPrivate(false)
     }
   }, [open, initialStatus])
 
@@ -163,7 +158,7 @@ export function CreatePostModal({
     if (dictation.state !== "idle") return
     // Find tag IDs from selected slugs/ids
     const tagIds = availableTags.filter(t => selectedTags.includes(t.id)).map(t => t.id)
-    submitPost(selectedBoard, user ?? null, uploadedImages, status, tagIds, author?.userId)
+    submitPost(selectedBoard, user ?? null, uploadedImages, status, tagIds, author?.userId, isPrivate)
   }
 
   const { posts: similarPosts } = useSimilarPosts({
@@ -171,6 +166,7 @@ export function CreatePostModal({
     boardSlug: selectedBoard?.slug,
     workspaceSlug,
     enabled: open,
+    surface: "workspace",
   })
 
   const toggleTag = (tagId: string) => {
@@ -222,7 +218,7 @@ export function CreatePostModal({
             name: author ? author.name || "Unnamed member" : user?.name || "You",
             image: author ? author.image : user?.image,
             note: "Your team",
-            wrap: canPostAsOthers
+            wrap: canActForOthers
               ? (identity) => (
                   <AuthorPicker
                     members={members}
@@ -267,6 +263,25 @@ export function CreatePostModal({
                 emptyLabel="Add tags"
                 className="h-8"
               />
+              {canActForOthers ? (
+                <VisibilityPicker
+                  workspaceSlug={workspaceSlug}
+                  isPrivate={isPrivate}
+                  onSelect={setIsPrivate}
+                  trigger={
+                    <Button
+                      type="button"
+                      variant="plain"
+                      size="sm"
+                      aria-label={`Visibility: ${isPrivate ? "Team only" : "Everyone"}`}
+                      className={`gap-1.5 rounded-lg px-2.5 text-xs font-medium ${composerChipClass}`}
+                    >
+                      {isPrivate ? <WorkspaceMark slug={workspaceSlug} className="size-3.5" /> : <DomainIcon className="size-3.5" />}
+                      {isPrivate ? "Team only" : "Everyone"}
+                    </Button>
+                  }
+                />
+              ) : null}
             </>
           }
           voice={<Dictation onStart={dictation.start} disabled={isPending} />}

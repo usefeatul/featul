@@ -1,5 +1,5 @@
 import { togglePostVote, toggleCommentVote } from "../../post/voting";
-import { publicBoardConditions } from "../../post/access";
+import { publicPostConditions } from "../../post/access";
 import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { board, comment, post } from "@featul/db";
@@ -26,7 +26,7 @@ export const widgetVote = widgetProcedure
           eq(post.id, input.postId),
           eq(post.status, "published"),
           eq(board.workspaceId, resolved.workspaceId),
-          publicBoardConditions(),
+          publicPostConditions(),
         ),
       )
       .limit(1);
@@ -72,7 +72,7 @@ export const widgetVoteComment = widgetProcedure
           eq(comment.isInternal, false),
           eq(post.status, "published"),
           eq(board.workspaceId, resolved.workspaceId),
-          publicBoardConditions(),
+          publicPostConditions(),
         ),
       )
       .limit(1);

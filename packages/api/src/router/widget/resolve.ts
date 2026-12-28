@@ -1,4 +1,4 @@
-import { publicBoardConditions } from "../../post/access";
+import { publicBoardConditions, publicPostConditions } from "../../post/access";
 import { createHash } from "crypto";
 import { and, asc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
@@ -412,7 +412,7 @@ export function publicPostWhere(
   const filters = [
     eq(board.workspaceId, workspaceId),
     eq(board.isSystem, false),
-    publicBoardConditions()!,
+    publicPostConditions()!,
     eq(post.status, "published"),
   ];
   if (boardId) filters.push(eq(board.id, boardId));

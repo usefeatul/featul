@@ -32,6 +32,11 @@ const postImagesSchema = z
 
 export const byIdSchema = z.object({ postId: z.string().min(1) })
 
+export const setMemberVoteSchema = byIdSchema.extend({
+  userId: z.string().min(1),
+  voted: z.boolean(),
+})
+
 export const postActivitySchema = byIdSchema.extend({
   surface: z.enum(["workspace", "public"]).default("public"),
   offset: z.coerce.number().int().min(0).max(100000).default(0),
@@ -43,6 +48,7 @@ export const updatePostMetaSchema = z.object({
   isPinned: z.boolean().optional(),
   isLocked: z.boolean().optional(),
   isFeatured: z.boolean().optional(),
+  isPrivate: z.boolean().optional(),
   snoozedUntil: z
     .union([z.string().datetime(), z.coerce.date()])
     .nullable()
@@ -76,6 +82,8 @@ export const createPostSchema = z.object({
   tags: z.array(z.string().min(1)).optional(),
   /** Workspace member to post as; team only. Defaults to the signed-in user. */
   authorId: z.string().min(1).optional(),
+  /** Keeps the post off the public portal; team only. */
+  isPrivate: z.boolean().optional(),
 })
 
 export const updatePostSchema = z.object({
@@ -105,6 +113,8 @@ export const getSimilarSchema = z.object({
   title: z.string().min(1),
   boardSlug: z.string().min(1),
   workspaceSlug: z.string().min(1),
+  /** "workspace" lets team members be warned about team-only duplicates too. */
+  surface: z.enum(["workspace", "public"]).default("public"),
 })
 
 export const mergePostSchema = z.object({

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import StatusIcon from "./StatusIcon";
 import { CommentsIcon } from "@/components/global/icons";
+import WorkspaceMark from "@/components/global/WorkspaceMark";
 import {
   Avatar,
   AvatarImage,
@@ -35,6 +36,7 @@ import { isActivelySnoozed } from "@featul/api/shared/snooze";
 import { relativeTime } from "@/lib/time";
 import { normalizeRoadmapStatus } from "@/lib/roadmap";
 import { requestBadgeClass } from "./styles";
+import BoardDot from "@/components/global/BoardDot";
 
 interface RequestItemProps {
   item: RequestItemData;
@@ -71,10 +73,10 @@ function RequestMetaChip({
   );
 }
 
-function RequestBoardChip({ name }: { name: string }) {
+function RequestBoardChip({ name, slug }: { name: string; slug: string }) {
   return (
     <RequestMetaChip title={name}>
-      <span className="size-1.5 shrink-0 rounded-lg bg-primary" aria-hidden />
+      <BoardDot boardSlug={slug} />
       <span className="min-w-0 truncate uppercase tracking-wide">{name}</span>
     </RequestMetaChip>
   );
@@ -258,6 +260,11 @@ function RequestItemBase({
           >
             {displayTitle}
           </span>
+          {item.isPrivate ? (
+            <span title="Team only" aria-label="Team only" className="inline-flex shrink-0">
+              <WorkspaceMark slug={workspaceSlug} className="size-3.5" />
+            </span>
+          ) : null}
           {lowInteractionDays != null ? (
             <LowInteractionMark
               days={lowInteractionDays}
@@ -298,7 +305,7 @@ function RequestItemBase({
           />
           {item.boardName?.trim() ? (
             <span className="hidden xl:inline-flex">
-              <RequestBoardChip name={item.boardName} />
+              <RequestBoardChip name={item.boardName} slug={item.boardSlug} />
             </span>
           ) : null}
           <span className="hidden w-12 text-right text-[10px] tabular-nums sm:inline">

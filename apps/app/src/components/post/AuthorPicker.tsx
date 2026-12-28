@@ -1,15 +1,9 @@
 "use client"
 
 import React, { useState } from "react"
-import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avatar"
-import {
-  Popover,
-  PopoverContent,
-  PopoverList,
-  PopoverListItem,
-  PopoverTrigger,
-} from "@featul/ui/components/popover"
+import { Popover, PopoverContent, PopoverTrigger } from "@featul/ui/components/popover"
 import { cn } from "@featul/ui/lib/utils"
+import { MemberList } from "@/components/global/MemberList"
 import type { Member } from "@/types/team"
 
 interface AuthorPickerProps {
@@ -43,31 +37,16 @@ export function AuthorPicker({ members, selectedId, meId, onSelect, authorName, 
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" list>
-        <PopoverList className="max-h-64 max-w-72">
-          {members.map((member) => {
-            const name = member.name || "Unnamed member"
-            const selected = member.userId === selectedId
-            return (
-              <PopoverListItem
-                key={member.userId}
-                role="menuitemradio"
-                aria-checked={selected}
-                onClick={() => {
-                  onSelect(member)
-                  setOpen(false)
-                }}
-              >
-                <Avatar className="size-5 shrink-0">
-                  {member.image ? <AvatarImage src={member.image} alt="" /> : null}
-                  <AvatarFallback className="text-[10px]">{name.charAt(0).toUpperCase()}</AvatarFallback>
-                </Avatar>
-                <span className="min-w-0 truncate text-sm">{name}</span>
-                {member.userId === meId ? <span className="text-xs text-muted-foreground">You</span> : null}
-                {selected ? <span className="ml-auto text-xs">✓</span> : null}
-              </PopoverListItem>
-            )
-          })}
-        </PopoverList>
+        <MemberList
+          members={members}
+          meId={meId}
+          role="menuitemradio"
+          isSelected={(userId) => userId === selectedId}
+          onSelect={(member) => {
+            onSelect(member)
+            setOpen(false)
+          }}
+        />
       </PopoverContent>
     </Popover>
   )

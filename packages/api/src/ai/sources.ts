@@ -76,6 +76,7 @@ export async function fetchAiSourcePostsList(params: {
         eq(board.workspaceId, params.workspaceId),
         inArray(post.roadmapStatus, [...SHIPPABLE_ROADMAP_STATUSES]),
         eq(post.status, "published"),
+        eq(post.isPrivate, false),
       ),
     )
     .orderBy(desc(post.updatedAt))
@@ -134,6 +135,7 @@ export async function fetchAiSourcePostsByIds(params: {
           inArray(post.id, params.postIds),
           inArray(post.roadmapStatus, [...SHIPPABLE_ROADMAP_STATUSES]),
           eq(post.status, "published"),
+          eq(post.isPrivate, false),
         ),
       ) as Promise<
       Array<{

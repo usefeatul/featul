@@ -103,12 +103,14 @@ async function notifyPostStatusChangeInternal({
       authorId: post.authorId,
       widgetUserId: post.widgetUserId,
       boardId: post.boardId,
+      isPrivate: post.isPrivate,
     })
     .from(post)
     .where(eq(post.id, postId))
     .limit(1)
 
-  if (!postRow) return
+  // The email links to the portal, where a team-only post does not exist.
+  if (!postRow || postRow.isPrivate) return
 
   const [boardRow] = await db
     .select({ workspaceId: board.workspaceId })

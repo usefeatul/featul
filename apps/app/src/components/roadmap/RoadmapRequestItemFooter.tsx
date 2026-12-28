@@ -9,11 +9,13 @@ import { CommentsIcon } from "@/components/global/icons";
 import RoleBadge from "@/components/global/RoleBadge";
 import { UpvoteButton } from "@/components/upvote/UpvoteButton";
 import { getInitials } from "@/utils/user";
+import BoardDot from "@/components/global/BoardDot";
 
 export default function RoadmapRequestItemFooter({
   authorLabel,
   avatarSrc,
   boardLabel,
+  boardSlug,
   dateLabel,
   commentCount,
   postId,
@@ -26,6 +28,7 @@ export default function RoadmapRequestItemFooter({
   authorLabel: string;
   avatarSrc: string;
   boardLabel: string;
+  boardSlug?: string | null;
   dateLabel: string;
   commentCount: number;
   postId: string;
@@ -58,10 +61,7 @@ export default function RoadmapRequestItemFooter({
           className="inline-flex h-5 min-w-0 max-w-20 items-center gap-1.5 rounded-lg bg-background/60 px-1.5 dark:bg-black/20"
           title={boardLabel}
         >
-          <span
-            className="size-1.5 shrink-0 rounded-lg bg-primary"
-            aria-hidden
-          />
+          <BoardDot boardSlug={boardSlug} />
           <span className="truncate whitespace-nowrap">{boardLabel}</span>
         </span>
         <span

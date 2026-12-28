@@ -10,6 +10,8 @@ import { toolbarItemClass } from "@featul/ui/components/toolbar"
 import { client } from "@featul/api/client"
 import { useQuery } from "@tanstack/react-query"
 import { analyticsEvents, captureAnalyticsEvent } from "@/lib/posthog"
+import { toast } from "sonner"
+import { readApiErrorMessage } from "@/hooks/postApiError"
 
 type MergeCandidate = {
   id: string
@@ -59,12 +61,15 @@ export function MergePopover({ postId, workspaceSlug, className }: MergePopoverP
 
   async function onSelectCandidate(targetId: string, slug: string) {
     if (!mode) return
+    const res =
+      mode === "merge_into"
+        ? await client.post.merge.$post({ postId, targetPostId: targetId, mergeType: "merge_into" })
+        : await client.post.mergeHere.$post({ postId, sourcePostIds: [targetId] })
+    if (!res.ok) {
+      toast.error(await readApiErrorMessage(res, "Couldn't merge these posts"))
+      return
+    }
     if (mode === "merge_into") {
-      await client.post.merge.$post({
-        postId,
-        targetPostId: targetId,
-        mergeType: "merge_into",
-      })
       captureAnalyticsEvent(analyticsEvents.postsMerged, {
         post_id: postId,
         target_post_id: targetId,
@@ -73,7 +78,6 @@ export function MergePopover({ postId, workspaceSlug, className }: MergePopoverP
       setSearchOpen(false)
       router.push(`/workspaces/${workspaceSlug}/requests/${slug}`)
     } else {
-      await client.post.mergeHere.$post({ postId, sourcePostIds: [targetId] })
       captureAnalyticsEvent(analyticsEvents.postsMerged, {
         post_id: postId,
         target_post_id: targetId,

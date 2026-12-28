@@ -189,6 +189,7 @@ export async function loadPublicMergedPostRedirectSlug({
         sql`(board.system_type is null or board.system_type not in ('roadmap','changelog'))`,
         eq(board.isPublic, true), eq(board.isVisible, true), eq(board.isActive, true),
         eq(post.status, "archived"),
+        eq(post.isPrivate, false),
         eq(post.slug, postSlug),
       ),
     )
@@ -211,6 +212,7 @@ export async function loadPublicMergedPostRedirectSlug({
       .where(
         and(
           eq(post.id, targetId),
+          eq(post.isPrivate, false),
           eq(board.workspaceId, ws.id),
           sql`(board.system_type is null or board.system_type not in ('roadmap','changelog'))`,
           eq(board.isPublic, true), eq(board.isVisible, true), eq(board.isActive, true),
@@ -259,6 +261,7 @@ async function loadPostWithAuthorAndBoard(
         sql`(board.system_type is null or board.system_type not in ('roadmap','changelog'))`,
         eq(board.isPublic, true), eq(board.isVisible, true), eq(board.isActive, true),
         eq(post.status, "published"),
+        eq(post.isPrivate, false),
         eq(post.slug, postSlug),
       ),
     )

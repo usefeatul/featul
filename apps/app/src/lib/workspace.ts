@@ -20,6 +20,7 @@ import {
 } from "@featul/db";
 import { resolvePostAuthorImage } from "@/lib/author/avatar";
 import { isOnboardingPost, getOnboardingPostKind } from "@/lib/onboarding/post";
+import { canViewPrivatePosts } from "@/lib/post-visibility";
 import {
   eq,
   and,
@@ -216,6 +217,7 @@ function buildPostFilters({
   tagPostIds,
   search,
   publicOnly,
+  includePrivate = false,
 }: {
   workspaceId: string;
   matchStatuses: string[];
@@ -223,6 +225,8 @@ function buildPostFilters({
   tagPostIds: string[] | null;
   search: string;
   publicOnly: boolean;
+  /** Team-only posts; pass only for a confirmed workspace member. */
+  includePrivate?: boolean;
 }): SQL[] {
   const filters: SQL[] = [
     eq(board.workspaceId, workspaceId),
@@ -230,6 +234,9 @@ function buildPostFilters({
   ];
   if (publicOnly) {
     filters.push(eq(board.isPublic, true), eq(board.isVisible, true), eq(board.isActive, true), eq(post.status, "published"));
+  }
+  if (publicOnly || !includePrivate) {
+    filters.push(eq(post.isPrivate, false));
   }
   const wantsStale = matchStatuses.some(isStaleStatusFilter);
   const wantsLowInteraction = matchStatuses.some(isLowInteractionStatusFilter);
@@ -425,6 +432,7 @@ export async function getWorkspacePosts(
     tagPostIds,
     search,
     publicOnly,
+    includePrivate: !publicOnly && (await canViewPrivatePosts(ws.id, ws.ownerId)),
   });
 
   const rows = await db
@@ -454,6 +462,7 @@ export async function getWorkspacePosts(
       isPinned: post.isPinned,
       isLocked: post.isLocked,
       isFeatured: post.isFeatured,
+      isPrivate: post.isPrivate,
       metadata: post.metadata,
       role: workspaceMember.role,
       ...(includeReportCounts
@@ -573,6 +582,7 @@ export async function getWorkspacePostsCount(
     tagPostIds,
     search,
     publicOnly,
+    includePrivate: !publicOnly && (await canViewPrivatePosts(ws.id, ws.ownerId)),
   });
 
   const [row] = await db
@@ -595,6 +605,9 @@ export async function getWorkspaceStatusCounts(
 ): Promise<Record<string, number>> {
   const ws = await getWorkspaceBySlug(slug);
   if (!ws) return {};
+  const visible = (await canViewPrivatePosts(ws.id, ws.ownerId))
+    ? undefined
+    : eq(post.isPrivate, false);
 
   const rows = await db
     .select({ status: post.roadmapStatus, count: sql<number>`count(*)` })
@@ -604,6 +617,7 @@ export async function getWorkspaceStatusCounts(
       and(
         eq(board.workspaceId, ws.id),
         eq(board.isSystem, false),
+        visible,
         buildNotActivelySnoozedCondition(),
       ),
     )
@@ -636,6 +650,7 @@ export async function getWorkspaceStatusCounts(
       and(
         eq(board.workspaceId, ws.id),
         eq(board.isSystem, false),
+        visible,
         buildNotActivelySnoozedCondition(),
         buildStalePostCondition(),
       ),
@@ -650,6 +665,7 @@ export async function getWorkspaceStatusCounts(
       and(
         eq(board.workspaceId, ws.id),
         eq(board.isSystem, false),
+        visible,
         buildNotActivelySnoozedCondition(),
         buildLowInteractionPostCondition(),
       ),
@@ -664,6 +680,7 @@ export async function getWorkspaceStatusCounts(
       and(
         eq(board.workspaceId, ws.id),
         eq(board.isSystem, false),
+        visible,
         buildActiveSnoozeCondition(),
       ),
     );
@@ -697,7 +714,7 @@ export async function getWorkspaceBoards(
     .from(board)
     .leftJoin(
       post,
-      and(eq(post.boardId, board.id), eq(post.status, "published")),
+      and(eq(post.boardId, board.id), eq(post.status, "published"), eq(post.isPrivate, false)),
     )
     .where(
       and(
@@ -1129,6 +1146,7 @@ export async function getPostNavigation(
     tagPostIds,
     search,
     publicOnly: false,
+    includePrivate: await canViewPrivatePosts(ws.id, ws.ownerId),
   });
 
   const rows = await db

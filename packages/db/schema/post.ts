@@ -49,6 +49,8 @@ export const post = pgTable(
     isPinned: boolean("is_pinned").default(false),
     isLocked: boolean("is_locked").default(false),
     isFeatured: boolean("is_featured").default(false),
+    // Team only: never shown on the public portal or widget, whatever the board says.
+    isPrivate: boolean("is_private").notNull().default(false),
     publishedAt: timestamp("published_at"),
     snoozedUntil: timestamp("snoozed_until"),
     createdAt: timestamp("created_at").notNull().defaultNow(),

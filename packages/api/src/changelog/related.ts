@@ -30,6 +30,7 @@ export async function getRelatedPosts(
         options.publicOnly ? eq(board.isPublic, true) : undefined,
         options.publicOnly ? eq(board.isVisible, true) : undefined,
         options.publicOnly ? eq(board.isSystem, false) : undefined,
+        options.publicOnly ? eq(post.isPrivate, false) : undefined,
         options.ids ? inArray(post.id, options.ids) : undefined,
         options.search
           ? ilike(post.title, `%${options.search.replace(/[\\%_]/g, "\\$&")}%`)

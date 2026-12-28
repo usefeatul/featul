@@ -12,6 +12,8 @@ interface UseSimilarPostsProps {
   enabled?: boolean
   debounceMs?: number
   minTitleLength?: number
+  /** "workspace" also suggests team-only posts; never pass it from the portal. */
+  surface?: "workspace" | "public"
 }
 
 interface UseSimilarPostsResult {
@@ -27,6 +29,7 @@ export function useSimilarPosts({
   enabled = true,
   debounceMs = 1000,
   minTitleLength = 3,
+  surface = "public",
 }: UseSimilarPostsProps): UseSimilarPostsResult {
   const [posts, setPosts] = useState<SimilarPost[]>([])
   const [isSearching, setIsSearching] = useState(false)
@@ -49,6 +52,7 @@ export function useSimilarPosts({
           title: searchTitle,
           boardSlug,
           workspaceSlug,
+          surface,
         })
 
         if (!res.ok) {
@@ -80,7 +84,7 @@ export function useSimilarPosts({
     return () => {
       canceled = true
     }
-  }, [enabled, debouncedTitle, boardSlug, workspaceSlug, minTitleLength])
+  }, [enabled, debouncedTitle, boardSlug, workspaceSlug, minTitleLength, surface])
 
   return { posts, isSearching }
 }

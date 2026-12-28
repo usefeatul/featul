@@ -1,12 +1,13 @@
 import { requireImageReferenceAccess } from "../storage/delivery"
 import { listPostActivity } from "../post/activity"
 import { postActivitySchema } from "../validators/post"
-import { togglePostVote } from "../post/voting"
+import { setPostVote, togglePostVote } from "../post/voting"
+import { listRecentVoters } from "../post/voters"
 import { requirePostAccess, findSimilarVisiblePosts } from "../post/access"
 import { eq, and, sql, isNull, ilike, or, inArray, type SQL } from "drizzle-orm"
 import { j, privateProcedure, publicProcedure } from "../jstack"
 import { vote, post, workspace, board, postTag, workspaceMember, postReport, postMerge, comment, activityLog, tag, user } from "@featul/db"
-import { votePostSchema, createPostSchema, updatePostSchema, byIdSchema, reportPostSchema, getSimilarSchema, mergePostSchema, mergeHerePostSchema, searchMergeCandidatesSchema, transcribePostAudioSchema } from "../validators/post"
+import { votePostSchema, createPostSchema, updatePostSchema, byIdSchema, reportPostSchema, getSimilarSchema, mergePostSchema, mergeHerePostSchema, searchMergeCandidatesSchema, transcribePostAudioSchema, setMemberVoteSchema } from "../validators/post"
 import { HTTPException } from "hono/http-exception"
 import { auth } from "@featul/auth"
 import { headers } from "next/headers"
@@ -16,7 +17,7 @@ import { reserveVoiceTranscription } from "./comment/voice-quota"
 import { transcribeOpenRouterAudio } from "../services/openrouter"
 import { applyRateLimitHeaders, limitCommentTranscribe } from "../services/ratelimiter"
 import { createPostAtomically } from "../post/creation"
-import { mergePostInto } from "../post/merge"
+import { mergePostInto, mergeWouldPublish, PRIVATE_MERGE_MESSAGE } from "../post/merge"
 import { notifyPostStatusChange } from "../status/notify"
 import { normalizeStatus } from "../shared/status"
 import { enforceTrustedBrowserOrigin } from "../request/origin"
@@ -119,7 +120,7 @@ export function createPostRouter() {
       .post(async ({ ctx, input, c }) => {
         const request = getRequestFromContext(c)
         enforceTrustedBrowserOrigin(request)
-        const { title, content, image, images, workspaceSlug, boardSlug, fingerprint, roadmapStatus, tags, authorId } = input
+        const { title, content, image, images, workspaceSlug, boardSlug, fingerprint, roadmapStatus, tags, authorId, isPrivate } = input
 
         const userId = await getOptionalSessionUserId(c)
 
@@ -223,6 +224,8 @@ export function createPostRouter() {
               imageFields.attachments,
             ) as PostMetadata | undefined,
             roadmapStatus: nextStatus,
+            // Public submitters can't hide a post from the portal they posted it on.
+            isPrivate: isModerator && Boolean(isPrivate),
           },
           voter: { userId: postAuthorId, fingerprint: userId ? null : anonymousFingerprint || null },
           tagIds: resolvedTags.ids,
@@ -723,8 +726,33 @@ export function createPostRouter() {
         const { title, boardSlug, workspaceSlug } = input
 
         const userId = await getOptionalSessionUserId(c)
-        const posts = await findSimilarVisiblePosts(ctx.db, workspaceSlug, boardSlug, userId, buildTitleSearchCondition(title))
+        const posts = await findSimilarVisiblePosts(ctx.db, workspaceSlug, boardSlug, userId, buildTitleSearchCondition(title), { includePrivate: input.surface === "workspace" })
         return c.superjson({ posts })
+      }),
+
+    recentVoters: privateProcedure
+      .input(byIdSchema)
+      .get(async ({ ctx, input, c }) => {
+        c.header("Cache-Control", "private, no-store")
+        return c.superjson(await listRecentVoters(ctx.db, input.postId, String(ctx.session.user.id)))
+      }),
+
+    // The team adding or removing a member's upvote for them.
+    setMemberVote: privateProcedure
+      .input(setMemberVoteSchema)
+      .post(async ({ ctx, input, c }) => {
+        enforceTrustedBrowserOrigin(c.req.raw)
+        const actorId = String(ctx.session.user.id)
+        const target = await requirePostAccess(ctx.db, input.postId, actorId, { allowUnpublishedForMembers: true })
+        if (!(await canModerateWorkspace(ctx, target.workspaceId, target.ownerId, actorId))) {
+          throw new HTTPException(403, { message: "You can't vote for another member" })
+        }
+        if (!(await hasActiveWorkspaceAccess(ctx, target.workspaceId, target.ownerId, input.userId))) {
+          throw new HTTPException(400, { message: "That person is not a member of this workspace" })
+        }
+        return c.superjson(await setPostVote(ctx.db, input.postId, input.userId, input.voted, {
+          workspaceId: target.workspaceId, actorId, title: target.title,
+        }))
       }),
 
     getVoteStatus: publicProcedure
@@ -838,6 +866,10 @@ export function createPostRouter() {
           throw new HTTPException(403, { message: "You don't have permission to merge posts" })
         }
 
+        if (mergeWouldPublish(sourcePost, targetPost)) {
+          throw new HTTPException(400, { message: PRIVATE_MERGE_MESSAGE })
+        }
+
         const mergeRecord = await mergePostInto(ctx.db, {
           sourcePost,
           targetPost,
@@ -897,6 +929,17 @@ export function createPostRouter() {
           }
         }
         if (!allowed) throw new HTTPException(403, { message: "You don't have permission to merge posts" })
+
+        // Refuse before merging anything, so a batch never half-applies.
+        if (!targetPost.isPrivate && sourcePostIds.length > 0) {
+          const [privateSource] = await ctx.db
+            .select({ id: post.id })
+            .from(post)
+            .innerJoin(board, eq(post.boardId, board.id))
+            .where(and(inArray(post.id, sourcePostIds), eq(board.workspaceId, ws.id), eq(post.isPrivate, true)))
+            .limit(1)
+          if (privateSource) throw new HTTPException(400, { message: PRIVATE_MERGE_MESSAGE })
+        }
 
         // Process each source post
         for (const sourceId of sourcePostIds) {

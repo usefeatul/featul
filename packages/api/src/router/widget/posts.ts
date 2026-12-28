@@ -1,6 +1,6 @@
 import { createPostAtomically } from "../../post/creation";
 import { requireImageReferenceAccess } from "../../storage/delivery";
-import { publicBoardConditions } from "../../post/access";
+import { publicBoardConditions, publicPostConditions } from "../../post/access";
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { board, post, widgetUser } from "@featul/db";
@@ -146,7 +146,7 @@ export const widgetSimilar = widgetProcedure
         and(
           eq(board.workspaceId, resolved.workspaceId),
           eq(board.isSystem, false),
-          publicBoardConditions()!,
+          publicPostConditions()!,
           eq(post.status, "published"),
           input.boardId ? eq(board.id, input.boardId) : sql`true`,
           or(ilike(post.title, q), ilike(post.content, q)),

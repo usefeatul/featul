@@ -8,7 +8,7 @@ export type ActivityChange =
       after: string;
     }
   | { kind: "tags"; added: ActivityTag[]; removed: ActivityTag[] }
-  | { kind: "pinned" | "locked" | "featured"; enabled: boolean }
+  | { kind: "pinned" | "locked" | "featured" | "private"; enabled: boolean }
   | { kind: "snooze"; until: string | null }
   | { kind: "merge"; title: string }
   | { kind: "images"; added: number; removed: number };
@@ -74,6 +74,7 @@ export function getPostActivityDetails(
       ["isPinned", "pinned"],
       ["isLocked", "locked"],
       ["isFeatured", "featured"],
+      ["isPrivate", "private"],
     ] as const) {
       if (typeof data[key] === "boolean")
         changes.push({ kind, enabled: data[key] });

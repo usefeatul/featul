@@ -13,6 +13,7 @@ import { cn } from "@featul/ui/lib/utils";
 import { ChevronDownIcon } from "@/components/global/icons";
 
 import type { BoardSummary } from "@/types/post";
+import BoardDot from "@/components/global/BoardDot";
 
 interface BoardSelectorProps {
   boards: BoardSummary[];
@@ -44,7 +45,7 @@ export function BoardSelector({
             className,
           )}
         >
-          <span className="size-1.5 shrink-0 rounded-lg bg-primary" aria-hidden />
+          <BoardDot boardSlug={selectedBoard?.slug} />
           {selectedBoard ? selectedBoard.name : "Select Board"}
           {chevron ? <ChevronDownIcon className="size-3.5 opacity-60" /> : null}
         </Button>
@@ -60,7 +61,7 @@ export function BoardSelector({
               }}
               className={cn(selectedBoard?.slug === b.slug && "bg-muted")}
             >
-              <span className="size-1.5 shrink-0 rounded-lg bg-primary" aria-hidden />
+              <BoardDot boardSlug={b.slug} />
               <span className="font-medium text-sm">{b.name}</span>
             </PopoverListItem>
           ))}

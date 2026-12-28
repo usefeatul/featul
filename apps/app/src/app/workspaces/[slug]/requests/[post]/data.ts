@@ -12,6 +12,8 @@ import {
 } from "@featul/db";
 import { and, eq, sql } from "drizzle-orm";
 import { readHasVotedForPost } from "@/lib/vote.server";
+import { getServerSession } from "@featul/auth/session";
+import { avatarSeed, listRecentVoters } from "@featul/api/post/voters";
 import { getPostNavigation, normalizeStatus } from "@/lib/workspace";
 import { normalizeSlugList } from "@/utils/search/params";
 import {
@@ -25,6 +27,7 @@ import type { RequestDetailData } from "@/types/request";
 import type { CommentData } from "@/types/comment";
 import { parseRequestFiltersFromRecord } from "@/utils/request/filters";
 import { isOnboardingPost } from "@/lib/onboarding/post";
+import { canViewPrivatePosts } from "@/lib/post-visibility";
 
 export type RequestDetailSearchParams = Record<
   string,
@@ -54,6 +57,7 @@ type PMetadata = {
 
 type RawPostRecord = RequestDetailData & {
   authorId: string | null;
+  widgetUserId: string | null;
   metadata: PMetadata | null;
   author: {
     name: string | null;
@@ -77,7 +81,16 @@ export async function loadRequestDetailPageData({
 
   const rawPost = await loadPostWithAuthorAndBoard(ws.id, postSlug);
   if (!rawPost) return null;
+  if (rawPost.isPrivate && !(await canViewPrivatePosts(ws.id, ws.ownerId))) {
+    return null;
+  }
 
+  // Read before ensureAuthorAvatar fills in a stand-in for guests.
+  const authorPhoto = rawPost.author?.image ?? null;
+  const fingerprint = rawPost.metadata?.fingerprint;
+  const authorSeed = avatarSeed(
+    rawPost.authorId || rawPost.widgetUserId || fingerprint || rawPost.id,
+  );
   const postWithAuthor = ensureAuthorAvatar(rawPost);
   // These reads only depend on the resolved post, not on one another.
   const [
@@ -86,6 +99,7 @@ export async function loadRequestDetailPageData({
     hasVoted,
     { initialComments, initialCollapsedIds, initialActivity },
     navigation,
+    voters,
   ] = await Promise.all([
     loadAuthorRoleAndOwnership({
       workspaceId: ws.id,
@@ -100,6 +114,10 @@ export async function loadRequestDetailPageData({
       postId: rawPost.id,
       searchParams,
     }),
+    getServerSession()
+      .then((session) => listRecentVoters(db, rawPost.id, session?.user?.id ?? null))
+      // The avatars are a nicety: never fail the page over them.
+      .catch(() => ({ voters: [], userIds: [] })),
   ]);
 
   let reportCount = 0;
@@ -120,6 +138,9 @@ export async function loadRequestDetailPageData({
     isOnboarding: isOnboardingPost(rawPost.metadata),
     tags,
     hasVoted,
+    voters,
+    authorPhoto,
+    authorSeed,
     reportCount,
   } as RequestDetailData & { reportCount: number };
 
@@ -139,7 +160,12 @@ async function loadPostWithAuthorAndBoard(
   postSlug: string,
 ): Promise<RawPostRecord | null> {
   const [p] = await db
-    .select(buildPostSelect())
+    .select(
+      buildPostSelect({
+        boardIsPublic: board.isPublic,
+        boardIsVisible: board.isVisible,
+      }),
+    )
     .from(post)
     .innerJoin(board, eq(post.boardId, board.id))
     .leftJoin(user, eq(post.authorId, user.id))

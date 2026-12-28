@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { boardColorsKey } from "@/components/global/BoardDot";
 import {
   Table,
   TableBody,
@@ -205,6 +206,7 @@ export default function ManageBoards({
                                   "Delete failed",
                                 );
                                 toast.success("Board deleted");
+                                void queryClient.invalidateQueries({ queryKey: boardColorsKey });
                                 await refetch();
                               } catch (e: unknown) {
                                 toast.error(
@@ -251,6 +253,7 @@ export default function ManageBoards({
             });
             await assertBoardMutationOk(res, "Create failed");
             toast.success("Board created");
+            void queryClient.invalidateQueries({ queryKey: boardColorsKey });
             captureAnalyticsEvent(analyticsEvents.boardCreated, {
               workspace_slug: slug,
               board_slug: s || undefined,

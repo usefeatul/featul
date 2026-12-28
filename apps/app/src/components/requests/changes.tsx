@@ -34,6 +34,7 @@ const icons = {
   pinned: PinIcon,
   locked: LockIcon,
   featured: StarIcon,
+  private: LockIcon,
   snooze: Clock,
   merge: MergeIcon,
   images: ImageIcon,
@@ -192,6 +193,7 @@ export default function Changes({
           case "pinned":
           case "locked":
           case "featured":
+          case "private":
             return (
               <span key={key} className={chip}>
                 <ActivitySymbol kind={change.kind} className="size-3.5" />
@@ -200,11 +202,13 @@ export default function Changes({
                       pinned: "Pinned",
                       locked: "Locked",
                       featured: "Featured",
+                      private: "Made private",
                     }[change.kind]
                   : {
                       pinned: "Unpinned",
                       locked: "Unlocked",
                       featured: "Unfeatured",
+                      private: "Made public",
                     }[change.kind]}
               </span>
             );

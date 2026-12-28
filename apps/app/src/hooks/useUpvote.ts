@@ -98,6 +98,7 @@ export function useUpvote({
             queryClient.invalidateQueries({ queryKey: ["member-stats"] });
             queryClient.invalidateQueries({ queryKey: ["member-activity"] });
             queryClient.invalidateQueries({ queryKey: ["post-vote-status", postId] });
+            queryClient.invalidateQueries({ queryKey: ["post-voters", postId] });
           } catch {
             // Silently ignore query invalidation errors - these are non-critical
           }

@@ -28,11 +28,14 @@ export default function FlagsPicker({
   value,
   onChange,
   className,
+  iconOnly,
 }: {
   postId: string;
   value: RequestFlags;
   onChange: (v: RequestFlags) => void;
   className?: string;
+  /** Hide the "Flags" label until a flag is set. */
+  iconOnly?: boolean;
 }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = React.useState(false);
@@ -77,7 +80,7 @@ export default function FlagsPicker({
             disabled={saving}
           >
             <FlagIcon className="size-3.5 shrink-0 text-muted-foreground" />
-            <span className="max-w-[140px] truncate">{label}</span>
+            <span className={cn("max-w-[140px] truncate", iconOnly && activeFlags.length === 0 && "sr-only")}>{label}</span>
           </Button>
         </PopoverTrigger>
       <PopoverContent list className="min-w-0 w-fit">

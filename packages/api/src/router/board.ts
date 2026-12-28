@@ -412,6 +412,33 @@ export function createBoardRouter() {
         });
         return c.superjson({ ok: true });
       }),
+    // Each feedback board's place in creation order, which picks its colour dot. Counted over
+    // every board so the portal and dashboard agree, but only visible boards are named.
+    colorsByWorkspaceSlug: publicProcedure
+      .input(checkSlugInputSchema)
+      .get(async ({ ctx, input, c }) => {
+        c.header("Cache-Control", "private, no-store");
+        const [ws] = await ctx.db
+          .select({ id: workspace.id, ownerId: workspace.ownerId })
+          .from(workspace)
+          .where(and(eq(workspace.slug, input.slug), eq(workspace.isActive, true)))
+          .limit(1);
+        if (!ws) return c.superjson({ colors: {} });
+
+        const rows = await ctx.db
+          .select({ slug: board.slug, isPublic: board.isPublic, isVisible: board.isVisible, isActive: board.isActive })
+          .from(board)
+          .where(and(eq(board.workspaceId, ws.id), eq(board.isSystem, false)))
+          .orderBy(asc(board.createdAt), asc(board.sortOrder), asc(board.id));
+        const member = await resolveIncludePrivateBoardPosts(ctx, c, ws);
+        const colors = Object.fromEntries(
+          rows.flatMap((b: { slug: string; isPublic: boolean; isVisible: boolean; isActive: boolean }, position: number) =>
+            member || (b.isPublic && b.isVisible && b.isActive) ? [[b.slug, position] as const] : [],
+          ),
+        );
+        return c.superjson({ colors });
+      }),
+
     byWorkspaceSlug: publicProcedure
       .input(checkSlugInputSchema)
       .get(async ({ ctx, input, c }) => {
@@ -440,7 +467,7 @@ export function createBoardRouter() {
           ? await ctx.db
               .select({ boardId: post.boardId, count: sql<number>`count(*)` })
               .from(post)
-              .where(and(inArray(post.boardId, boardsList.map((b: { id: string }) => b.id)), eq(post.status, "published")))
+              .where(and(inArray(post.boardId, boardsList.map((b: { id: string }) => b.id)), eq(post.status, "published"), eq(post.isPrivate, false)))
               .groupBy(post.boardId)
           : [];
         const countsByBoard = new Map(counts.map((row: { boardId: string; count: number }) => [row.boardId, Number(row.count)] as const));
@@ -484,7 +511,7 @@ export function createBoardRouter() {
           ftsFilter,
         ];
         if (input.publicOnly || !includePrivateBoards) {
-          filters.push(publicBoardConditions()!, eq(post.status, "published"));
+          filters.push(publicBoardConditions()!, eq(post.status, "published"), eq(post.isPrivate, false));
         }
 
         const rows = await ctx.db
@@ -942,6 +969,7 @@ export function createBoardRouter() {
               eq(board.workspaceId, ws.id),
               publicBoardConditions(),
               eq(post.status, "published"),
+              eq(post.isPrivate, false),
             ),
           )
           .where(eq(tag.workspaceId, ws.id))
@@ -994,7 +1022,7 @@ export function createBoardRouter() {
           eq(board.isSystem, false),
         ];
         if (!includePrivateBoards) {
-          filters.push(publicBoardConditions()!, eq(post.status, "published"));
+          filters.push(publicBoardConditions()!, eq(post.status, "published"), eq(post.isPrivate, false));
         }
         if (normalizedStatuses.length > 0)
           filters.push(inArray(post.roadmapStatus, normalizedStatuses));
@@ -1091,6 +1119,7 @@ export function createBoardRouter() {
         if (input.isPinned !== undefined) patch.isPinned = input.isPinned;
         if (input.isLocked !== undefined) patch.isLocked = input.isLocked;
         if (input.isFeatured !== undefined) patch.isFeatured = input.isFeatured;
+        if (input.isPrivate !== undefined) patch.isPrivate = input.isPrivate;
         if (input.snoozedUntil !== undefined)
           patch.snoozedUntil = input.snoozedUntil;
         if (Object.keys(patch).length === 0) return c.superjson({ ok: true });
@@ -1120,6 +1149,7 @@ export function createBoardRouter() {
             isPinned: input.isPinned,
             isLocked: input.isLocked,
             isFeatured: input.isFeatured,
+            isPrivate: input.isPrivate,
             snoozedUntil:
               input.snoozedUntil === undefined
                 ? undefined

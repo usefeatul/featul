@@ -10,37 +10,21 @@ import Navigator, { type RequestNavigatorPage } from "./navigator";
 import { useRequestPanel } from "@/hooks/useRequestPanel";
 import { useRequestNavigation } from "@/hooks/useRequestNavigation";
 import { buildRequestsUrl } from "@/utils/request";
-import { UpvoteButton } from "../upvote/UpvoteButton";
+import { VoteRow } from "./voters";
 import Discussion from "./discussion";
-import Properties from "./properties";
+import { RequestControls, RequestMeta } from "./properties";
 import type { CommentData } from "../../types/comment";
-import { Button } from "@featul/ui/components/button";
 import { EditIcon } from "@/components/global/icons";
-import { useIsMobile } from "@featul/ui/hooks/use-mobile";
 import EditPostModal from "../subdomain/request/EditPostModal";
-import type { PostSource, RequestDetailData } from "@/types/request";
+import type { RequestDetailData } from "@/types/request";
 import { isOnboardingPost } from "@/lib/onboarding/post";
 import { OnboardingPostContent } from "./OnboardingPostContent";
-import {
-  Avatar,
-  AvatarImage,
-  AvatarFallback,
-} from "@featul/ui/components/avatar";
-import { getDisplayUser, getInitials } from "@/utils/user";
-import { relativeTime } from "@/lib/time";
+import { PersonAvatar } from "@/components/global/PersonAvatar";
+import { getDisplayUser } from "@/utils/user";
 import RoleBadge from "../global/RoleBadge";
 import { MergeSubmissionSection } from "./MergeSubmission";
 import { Linkify } from "@/components/post/linkify";
 import { usePanelShortcut } from "@/hooks/shortcut";
-
-const SOURCE_LABELS: Record<PostSource, string> = {
-  board: "board",
-  widget: "widget",
-  csv: "CSV",
-  canny: "Canny",
-  nolt: "Nolt",
-  productboard: "ProductBoard",
-};
 
 type RequestDetailProps = {
   post: RequestDetailData;
@@ -75,7 +59,6 @@ export default function RequestDetail({
     navigation,
   );
   const backHref = buildRequestsUrl(workspaceSlug, searchParams, {});
-  const isMobile = useIsMobile();
   const [listOpen, toggleList] = useRequestPanel(initialPanelOpen);
   usePanelShortcut(() => toggleList(!listOpen));
   useEffect(() => {
@@ -96,10 +79,6 @@ export default function RequestDetail({
   const normalizedContent = showOnboardingContent
     ? post.content
     : post.content?.replace(/\n{2,}/g, "\n");
-  const editButtonClassName = isMobile
-    ? "absolute right-0 -top-1 h-7 w-7 p-0 text-muted-foreground"
-    : "absolute right-0 -top-2 h-7 w-7 p-0 text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:text-foreground hover:bg-muted/40";
-
   return (
     <section
       data-request-detail
@@ -130,100 +109,90 @@ export default function RequestDetail({
         <div className="px-4 sm:px-8">
           <div className="mx-auto w-full max-w-[720px] pb-10 pt-5 sm:pt-7 lg:pt-8">
             <div className="flex min-w-0 flex-col gap-4">
-              <article className="min-w-0">
-                <header className="space-y-4">
-                  <h1 className="text-xl font-semibold leading-snug tracking-tight wrap-break-word text-foreground sm:text-2xl">
-                    {post.title}
-                  </h1>
-                  <div className="flex items-center gap-2.5">
-                    <Avatar className="relative size-8 overflow-visible">
-                      <AvatarImage
-                        src={author.image || undefined}
-                        alt={author.name}
+              <article className="flex min-w-0 flex-col gap-5 pb-2">
+                <header className="space-y-5">
+                  <div className="flex items-center gap-3">
+                    <span className="relative flex shrink-0">
+                      <PersonAvatar
+                        name={author.name}
+                        image={post.authorPhoto}
+                        seed={post.authorSeed || post.id}
+                        className="size-11 rounded-[50%]"
                       />
-                      <AvatarFallback>
-                        {getInitials(author.name)}
-                      </AvatarFallback>
                       <RoleBadge
                         role={post.role}
                         isOwner={post.isOwner}
                         isFeatul={post.isFeatul}
                       />
-                    </Avatar>
-                    <div className="min-w-0">
+                    </span>
+                    <div className="min-w-0 space-y-0.5">
                       <p className="truncate text-sm font-medium">
                         {author.name}
                       </p>
-                      <p className="text-xs text-accent">
-                        <time dateTime={post.publishedAt ?? post.createdAt}>
-                          {relativeTime(post.publishedAt ?? post.createdAt)}
-                        </time>
-                        {post.source ? <> · via {SOURCE_LABELS[post.source]}</> : null}
-                      </p>
+                      <RequestMeta
+                        key={post.id}
+                        post={post}
+                        workspaceSlug={workspaceSlug}
+                        readonly={readonly}
+                      />
                     </div>
                   </div>
-                </header>
-
-                <div className="space-y-5 pt-5 pb-2">
-                  <div className="relative group space-y-5">
+                  <div className="flex items-start gap-2">
+                    <h1 className="min-w-0 text-xl font-semibold leading-snug tracking-tight wrap-break-word text-foreground sm:text-2xl">
+                      {post.title}
+                    </h1>
                     {canEdit ? (
-                      <Button
+                      <button
                         type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        className={editButtonClassName}
+                        className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:mt-0.5"
                         onClick={() => setEditOpen(true)}
                         aria-label="Edit post"
                       >
                         <EditIcon className="size-3.5" />
-                      </Button>
+                      </button>
                     ) : null}
-                    {normalizedContent ? (
-                      showOnboardingContent ? (
-                        <OnboardingPostContent content={normalizedContent} />
-                      ) : (
-                        <div className="prose min-w-0 wrap-break-word whitespace-pre-wrap text-sm leading-7 text-foreground/85 dark:prose-invert">
-                          <Linkify content={normalizedContent} />
-                        </div>
-                      )
-                    ) : null}
-                    <PostImageGallery
-                      image={post.image}
-                      metadata={post.metadata}
-                      alt={post.title}
-                      className="mt-3"
-                    />
                   </div>
-                  <MergeSubmissionSection
-                    mergedInto={post.mergedInto}
-                    mergedIntoHref={
-                      post.mergedInto
-                        ? `/workspaces/${workspaceSlug}/requests/${post.mergedInto.slug}`
-                        : undefined
-                    }
-                    mergedSources={post.mergedSources}
-                    mergedCount={post.mergedCount}
-                    sourceHref={(slug) =>
-                      `/workspaces/${workspaceSlug}/requests/${slug}`
-                    }
-                  />
-                  <div className="pt-1">
-                    <Properties
-                      key={post.id}
-                      post={post}
-                      workspaceSlug={workspaceSlug}
-                      readonly={readonly}
-                    />
-                  </div>
-                  <div className="flex justify-end">
-                    <UpvoteButton
-                      postId={post.id}
-                      upvotes={post.upvotes}
-                      hasVoted={post.hasVoted}
-                      className="h-8 px-2.5"
-                    />
-                  </div>
-                </div>
+                </header>
+
+                {normalizedContent ? (
+                  showOnboardingContent ? (
+                    <OnboardingPostContent content={normalizedContent} />
+                  ) : (
+                    <div className="prose min-w-0 wrap-break-word whitespace-pre-wrap text-sm leading-7 text-foreground/85 dark:prose-invert">
+                      <Linkify content={normalizedContent} />
+                    </div>
+                  )
+                ) : null}
+                <PostImageGallery
+                  image={post.image}
+                  metadata={post.metadata}
+                  alt={post.title}
+                />
+                <MergeSubmissionSection
+                  pills
+                  mergedInto={post.mergedInto}
+                  mergedIntoHref={
+                    post.mergedInto
+                      ? `/workspaces/${workspaceSlug}/requests/${post.mergedInto.slug}`
+                      : undefined
+                  }
+                  mergedSources={post.mergedSources}
+                  mergedCount={post.mergedCount}
+                  sourceHref={(slug) =>
+                    `/workspaces/${workspaceSlug}/requests/${slug}`
+                  }
+                />
+                <VoteRow
+                  key={post.id}
+                  postId={post.id}
+                  workspaceSlug={workspaceSlug}
+                  upvotes={post.upvotes}
+                  hasVoted={post.hasVoted}
+                  initialVoters={post.voters}
+                  readonly={readonly}
+                >
+                  <RequestControls post={post} readonly={readonly} />
+                </VoteRow>
               </article>
               <Discussion
                 key={post.id}

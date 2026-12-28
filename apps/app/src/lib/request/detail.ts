@@ -50,6 +50,7 @@ export function buildPostSelect<T extends Record<string, unknown>>(
     isFeatured: post.isFeatured,
     isLocked: post.isLocked,
     isPinned: post.isPinned,
+    isPrivate: post.isPrivate,
     publishedAt: post.publishedAt,
     createdAt: post.createdAt,
     boardName: board.name,
@@ -245,6 +246,7 @@ export async function loadMergedPostData({
             eq(board.workspaceId, workspaceId),
             eq(board.isPublic, true),
             eq(post.status, "published"),
+            eq(post.isPrivate, false),
           ),
         )
         .limit(1)
@@ -265,7 +267,11 @@ export async function loadMergedPostData({
       .leftJoin(user, eq(post.authorId, user.id))
       .leftJoin(widgetUser, eq(post.widgetUserId, widgetUser.id))
       .where(
-        and(eq(board.workspaceId, workspaceId), eq(post.id, duplicateOfId)),
+        and(
+          eq(board.workspaceId, workspaceId),
+          eq(post.id, duplicateOfId),
+          publicOnly ? eq(post.isPrivate, false) : undefined,
+        ),
       )
       .limit(1);
     const [mergeRow] = await db
@@ -302,6 +308,7 @@ export async function loadMergedPostData({
               eq(board.workspaceId, workspaceId),
               eq(board.isPublic, true),
               eq(post.status, "published"),
+              eq(post.isPrivate, false),
             )
           : eq(postMerge.targetPostId, postId),
       )

@@ -14,6 +14,7 @@ import { client } from "@featul/api/client";
 import { cn } from "@featul/ui/lib/utils";
 import { Toolbar, toolbarItemClass } from "@featul/ui/components/toolbar";
 import type { Board } from "@/types/board";
+import BoardDot from "@/components/global/BoardDot";
 
 export default function BoardPicker({
   workspaceSlug,
@@ -21,12 +22,15 @@ export default function BoardPicker({
   value,
   onChange,
   className,
+  trigger,
 }: {
   workspaceSlug: string;
   postId: string;
   value: { name: string; slug: string };
-  onChange: (v: { name: string; slug: string }) => void;
+  onChange: (v: { name: string; slug: string; isPublic?: boolean; isVisible?: boolean }) => void;
   className?: string;
+  /** Replaces the default chip. */
+  trigger?: React.ReactElement;
 }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = React.useState(false);
@@ -46,6 +50,8 @@ export default function BoardPicker({
           id: b.id,
           name: b.name,
           slug: b.slug,
+          isPublic: b.isPublic,
+          isVisible: b.isVisible,
         }));
         const filtered = rows.filter(
           (b) => b.slug !== "roadmap" && b.slug !== "changelog",
@@ -57,23 +63,23 @@ export default function BoardPicker({
     };
   }, [workspaceSlug]);
 
-  const select = async (slug: string, name: string) => {
+  const select = async ({ slug, name, isPublic, isVisible }: Board) => {
     if (saving) return;
     setSaving(true);
     try {
       await client.board.updatePostBoard.$post({ postId, boardSlug: slug });
       void queryClient.invalidateQueries({ queryKey: ["post-activity", postId] });
-      onChange({ name, slug });
+      onChange({ name, slug, isPublic, isVisible });
       setOpen(false);
     } finally {
       setSaving(false);
     }
   };
 
-  return (
-    <Toolbar variant="plain" size="sm" className="w-fit rounded-lg border-0 bg-black/5 dark:bg-white/5">
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
+  const popover = (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        {trigger ?? (
           <Button
             type="button"
             variant="plain"
@@ -84,10 +90,11 @@ export default function BoardPicker({
               className,
             )}
           >
-            <span className="size-1.5 shrink-0 rounded-lg bg-primary" aria-hidden />
+            <BoardDot boardSlug={value?.slug} />
             <span>{value?.name || "Board"}</span>
           </Button>
-        </PopoverTrigger>
+        )}
+      </PopoverTrigger>
       <PopoverContent list className="w-fit">
         <PopoverList>
           {boards.map((b) => (
@@ -95,9 +102,9 @@ export default function BoardPicker({
               key={b.slug}
               role="menuitemradio"
               aria-checked={value?.slug === b.slug}
-              onClick={() => select(b.slug, b.name)}
+              onClick={() => select(b)}
             >
-              <span className="size-1.5 shrink-0 rounded-lg bg-primary" aria-hidden />
+              <BoardDot boardSlug={b.slug} />
               <span className="text-sm">{b.name}</span>
               {value?.slug === b.slug ? (
                 <span className="ml-auto text-xs">✓</span>
@@ -106,7 +113,13 @@ export default function BoardPicker({
           ))}
         </PopoverList>
       </PopoverContent>
-      </Popover>
+    </Popover>
+  );
+
+  if (trigger) return popover;
+  return (
+    <Toolbar variant="plain" size="sm" className="w-fit rounded-lg border-0 bg-black/5 dark:bg-white/5">
+      {popover}
     </Toolbar>
   );
 }

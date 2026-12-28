@@ -35,6 +35,7 @@ import { cn } from "@featul/ui/lib/utils";
 import { filterToolbarButtonClass } from "@/utils/filter/toolbar";
 import StatusIcon from "@/components/requests/StatusIcon";
 import { requestBadgeClass } from "@/components/requests/styles";
+import BoardDot from "@/components/global/BoardDot";
 
 export type WorkspaceSearchResult = {
   id: string;
@@ -107,10 +108,7 @@ function SearchResultItem({
             className={cn(requestBadgeClass, "hidden max-w-20 sm:inline-flex")}
             title={result.boardName}
           >
-            <span
-              className="size-1.5 shrink-0 rounded-lg bg-primary"
-              aria-hidden
-            />
+            <BoardDot boardSlug={result.boardSlug} />
             <span className="truncate uppercase tracking-wide">
               {result.boardName}
             </span>

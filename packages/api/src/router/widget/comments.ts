@@ -1,6 +1,6 @@
 import { createCommentAtomically } from "../../post/comments";
 import { requireImageReferenceAccess } from "../../storage/delivery";
-import { publicBoardConditions } from "../../post/access";
+import { publicPostConditions } from "../../post/access";
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import {
@@ -91,7 +91,7 @@ export const widgetComments = widgetProcedure
           eq(post.id, input.postId),
           eq(post.status, "published"),
           eq(board.workspaceId, resolved.workspaceId),
-          publicBoardConditions()!,
+          publicPostConditions()!,
         ),
       )
       .limit(1);
@@ -233,7 +233,7 @@ export const widgetCreateComment = widgetProcedure
           eq(post.id, input.postId),
           eq(post.status, "published"),
           eq(board.workspaceId, resolved.workspaceId),
-          publicBoardConditions()!,
+          publicPostConditions()!,
         ),
       )
       .limit(1);

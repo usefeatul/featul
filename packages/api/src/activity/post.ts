@@ -67,6 +67,8 @@ export function describePostActivity(
       changes.push(
         data.isFeatured ? "featured this post" : "unfeatured this post",
       );
+    if (typeof data.isPrivate === "boolean")
+      changes.push(data.isPrivate ? "made this post private" : "made this post public");
     if ("snoozedUntil" in data)
       changes.push(
         data.snoozedUntil ? "snoozed this post" : "removed the snooze",
