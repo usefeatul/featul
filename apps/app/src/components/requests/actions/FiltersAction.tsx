@@ -522,7 +522,7 @@ export default function FiltersAction({
         onInteractOutside={(event) => {
           if (field && inputRef.current?.contains(event.target as Node)) event.preventDefault();
         }}
-        list className="w-[256px] min-w-0 rounded-[14px]! [&>div]:w-full [&_[data-slot=popover-content-inner]]:w-full [&_[data-slot=popover-list]]:w-full [&_[data-slot=popover-list]]:p-1.5! [&_[data-slot=popover-list]]:gap-0.5 [&_[data-slot=popover-list]]:max-h-[min(22rem,55vh)] [&_[data-slot=popover-separator]]:shrink-0 [&_[data-slot=popover-separator]]:my-1 [&_[data-slot=popover-list-item]]:h-9 [&_[data-slot=popover-list-item]]:shrink-0 [&_[data-slot=popover-list-item]]:gap-3 [&_[data-slot=popover-list-item]]:px-3 [&_[data-slot=popover-list-item]]:py-0 [&_[data-slot=popover-list-back]]:rounded-[8px]! [&_[data-slot=popover-list-highlight]]:rounded-[8px]! [&_[data-slot=popover-list-item]]:rounded-[8px]!">
+        list className="w-max min-w-[152px] max-w-[260px] rounded-[12px]! [&>div]:w-full [&_[data-slot=popover-content-inner]]:w-full [&_[data-slot=popover-list]]:w-full [&_[data-slot=popover-list]]:p-1! [&_[data-slot=popover-list]]:gap-px [&_[data-slot=popover-list]]:max-h-[min(18rem,50vh)] [&_[data-slot=popover-separator]]:shrink-0 [&_[data-slot=popover-separator]]:my-0.5 [&_[data-slot=popover-list-item]]:h-[30px] [&_[data-slot=popover-list-item]]:shrink-0 [&_[data-slot=popover-list-item]]:gap-2 [&_[data-slot=popover-list-item]]:px-2 [&_[data-slot=popover-list-item]]:py-0 [&_[data-slot=popover-list-item]]:rounded-[8px]! [&_[data-slot=popover-list-item]_.text-sm]:text-[13px] [&_[data-slot=popover-list-item]_svg]:size-3.5 [&_[data-slot=popover-list-back]]:rounded-[8px]! [&_[data-slot=popover-list-highlight]]:rounded-[8px]!">
         <div
           ref={menuRef}
           className="w-full"
@@ -530,7 +530,7 @@ export default function FiltersAction({
           onMouseDown={field ? (event) => event.preventDefault() : undefined}
         >
           {field && view === "root" ? null : (
-          <div className="flex h-10 items-center gap-2 border-b border-border/60 px-3">
+          <div className="flex h-8 items-center gap-2 border-b border-border/60 px-3">
             {view === "root" ? (
               <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
             ) : (
@@ -544,7 +544,7 @@ export default function FiltersAction({
               </button>
             )}
             {field && view !== "root" ? (
-              <span className="text-sm font-medium">{VIEW_TITLES[view]}</span>
+              <span className="text-[13px] font-medium">{VIEW_TITLES[view]}</span>
             ) : (
               <input
                 ref={inputRef}
@@ -554,7 +554,7 @@ export default function FiltersAction({
                 placeholder={view === "root" ? "Filter..." : `${VIEW_TITLES[view]}...`}
                 autoComplete="off"
                 spellCheck={false}
-                className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                className="w-0 min-w-0 flex-1 bg-transparent text-[13px] text-foreground outline-none placeholder:text-muted-foreground"
               />
             )}
           </div>

@@ -44,7 +44,7 @@ import {
   IconCalendarFilled,
   IconSortDescending2Filled,
   IconListCheckFilled,
-  IconClipboardListFilled,
+  IconStack2Filled,
   IconInfoSquareRoundedFilled,
   IconHelpSquareRoundedFilled,
   IconAlertSquareRoundedFilled,
@@ -205,7 +205,7 @@ export const ShieldIcon = solid(IconShieldCheckFilled);
 export const EditIcon = solid(IconEditFilled);
 export const AppearanceIcon = solid(IconPaletteFilled);
 export const ArchiveIcon = solid(IconArchiveFilled);
-export const RequestsIcon = solid(IconClipboardListFilled);
+export const RequestsIcon = solid(IconStack2Filled);
 export const BillingIcon = solid(IconCreditCardFilled);
 export const PlanIcon = solid(IconCrownFilled);
 export const DocsIcon = solid(IconFolderFilled);

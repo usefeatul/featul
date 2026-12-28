@@ -33,7 +33,8 @@ const PLURALS: Partial<Record<ActiveFilterKind, string>> = {
   author: "authors",
 };
 
-const segmentClass = "flex h-[30px] items-center gap-[7px] bg-muted/70 px-[11px] dark:bg-white/[0.06]";
+/** Light purple, so what is being filtered on stands apart from the field around it. */
+const segmentClass = "flex h-[30px] items-center gap-[7px] bg-[#e9e3fb] px-[11px] dark:bg-[#a78bfa]/[0.2]";
 
 /** A search field holding the active filters, one chip for each kind, with the caret after them. */
 export default function FilterBar({ className }: { className?: string }) {
@@ -59,10 +60,10 @@ export default function FilterBar({ className }: { className?: string }) {
         return (
           <div key={group.key} className="flex min-w-0 items-center gap-0.5 overflow-hidden rounded-[8px]">
             <span className={segmentClass}>
-              <Icon className="size-4 shrink-0 text-muted-foreground" />
+              <Icon className="size-4 shrink-0 text-foreground/60" />
               {group.field}
             </span>
-            <span className={cn(segmentClass, "font-mono text-xs text-muted-foreground")}>{group.operator}</span>
+            <span className={cn(segmentClass, "font-mono text-xs text-foreground/60")}>{group.operator}</span>
             <span className={cn(segmentClass, "min-w-0")} title={group.values.join(", ")}>
               <span className="max-w-64 truncate">
                 {group.values.length > 1 ? `${group.values.length} ${PLURALS[group.key]}` : group.values[0]}
@@ -72,7 +73,7 @@ export default function FilterBar({ className }: { className?: string }) {
               type="button"
               onClick={group.onRemove}
               aria-label={`Remove ${group.field} filter`}
-              className={cn(segmentClass, "cursor-pointer px-2.5 text-muted-foreground hover:text-foreground")}
+              className={cn(segmentClass, "cursor-pointer px-2.5 text-foreground/60 hover:bg-[#ddd4f8] hover:text-foreground dark:hover:bg-[#a78bfa]/[0.3]")}
             >
               <XMarkIcon className="size-3.5" />
             </button>
