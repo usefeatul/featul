@@ -21,6 +21,7 @@ import { useImageUpload } from "../../hooks/useImageUpload";
 import { useMentions } from "../../hooks/useMentions";
 import { useCommentSubmit } from "../../hooks/useCommentSubmit";
 import { useSpeechDictation } from "../../hooks/useSpeechDictation";
+import { transcribeCommentAudio } from "@/lib/comment/service";
 import type { CommentSurface } from "@/lib/comment/shared";
 
 interface CommentFormProps {
@@ -80,7 +81,8 @@ export default function CommentForm({
     [members],
   );
 
-  const dictation = useSpeechDictation(postId, (transcript) => {
+  const transcribe = (audio: string) => transcribeCommentAudio(postId, audio);
+  const dictation = useSpeechDictation(transcribe, (transcript) => {
     const textarea = textareaRef.current;
     setContent((prev) => {
       const caret = Math.min(

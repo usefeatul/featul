@@ -6,12 +6,15 @@ import { requirePostAccess, findSimilarVisiblePosts } from "../post/access"
 import { eq, and, sql, isNull, ilike, or, inArray, type SQL } from "drizzle-orm"
 import { j, privateProcedure, publicProcedure } from "../jstack"
 import { vote, post, workspace, board, postTag, workspaceMember, postReport, postMerge, comment, activityLog, tag, user } from "@featul/db"
-import { votePostSchema, createPostSchema, updatePostSchema, byIdSchema, reportPostSchema, getSimilarSchema, mergePostSchema, mergeHerePostSchema, searchMergeCandidatesSchema } from "../validators/post"
+import { votePostSchema, createPostSchema, updatePostSchema, byIdSchema, reportPostSchema, getSimilarSchema, mergePostSchema, mergeHerePostSchema, searchMergeCandidatesSchema, transcribePostAudioSchema } from "../validators/post"
 import { HTTPException } from "hono/http-exception"
 import { auth } from "@featul/auth"
 import { headers } from "next/headers"
 import { mapPermissions } from "../shared/permissions"
-import { canModerateWorkspace } from "../shared/access"
+import { canModerateWorkspace, getWorkspaceAccessPlan, hasActiveWorkspaceAccess, requireActiveWorkspaceMemberBySlug } from "../shared/access"
+import { reserveVoiceTranscription } from "./comment/voice-quota"
+import { transcribeOpenRouterAudio } from "../services/openrouter"
+import { applyRateLimitHeaders, limitCommentTranscribe } from "../services/ratelimiter"
 import { createPostAtomically } from "../post/creation"
 import { mergePostInto } from "../post/merge"
 import { notifyPostStatusChange } from "../status/notify"
@@ -116,7 +119,7 @@ export function createPostRouter() {
       .post(async ({ ctx, input, c }) => {
         const request = getRequestFromContext(c)
         enforceTrustedBrowserOrigin(request)
-        const { title, content, image, images, workspaceSlug, boardSlug, fingerprint, roadmapStatus, tags } = input
+        const { title, content, image, images, workspaceSlug, boardSlug, fingerprint, roadmapStatus, tags, authorId } = input
 
         const userId = await getOptionalSessionUserId(c)
 
@@ -198,18 +201,30 @@ export function createPostRouter() {
           ? await resolveWorkspaceTags(ctx.db, ws.id, tags)
           : { ids: [] as string[], summaries: [] as TagSummary[] }
 
+        // Posting as someone else: moderators only, and only as a current member of this workspace.
+        const onBehalfOf = authorId && authorId !== userId ? authorId : null
+        if (onBehalfOf) {
+          if (!isModerator) {
+            throw new HTTPException(403, { message: "You can't post as another member" })
+          }
+          if (!(await hasActiveWorkspaceAccess(ctx, ws.id, ws.ownerId, onBehalfOf))) {
+            throw new HTTPException(400, { message: "That person is not a member of this workspace" })
+          }
+        }
+        const postAuthorId = onBehalfOf ?? userId ?? null
+
         const newPost = await createPostAtomically(ctx.db, {
           workspaceId: ws.id,
           values: {
             boardId: b.id, title, content, image: imageFields.image, slug,
-            authorId: userId || null, isAnonymous: !userId, source: "board",
+            authorId: postAuthorId, isAnonymous: !userId, source: "board",
             metadata: mergePostMetadata(
               !userId ? { fingerprint: anonymousFingerprint } : undefined,
               imageFields.attachments,
             ) as PostMetadata | undefined,
             roadmapStatus: nextStatus,
           },
-          voter: { userId: userId || null, fingerprint: userId ? null : anonymousFingerprint || null },
+          voter: { userId: postAuthorId, fingerprint: userId ? null : anonymousFingerprint || null },
           tagIds: resolvedTags.ids,
           activity: {
             workspaceId: ws.id, userId, action: ACTIVITY_ACTIONS.POST_CREATED,
@@ -217,11 +232,36 @@ export function createPostRouter() {
             metadata: {
               boardId: b.id, slug, roadmapStatus: nextStatus,
               tagIds: resolvedTags.ids, tags: resolvedTags.summaries, isAnonymous: !userId,
+              ...(onBehalfOf ? { authorId: onBehalfOf } : {}),
             },
           },
         })
 
         return c.superjson({ post: newPost })
+      }),
+
+    // Voice typing: turns a short recording into text for the new post box.
+    transcribe: privateProcedure
+      .input(transcribePostAudioSchema)
+      .post(async ({ ctx, input, c }) => {
+        enforceTrustedBrowserOrigin(c.req.raw)
+        const userId = String(ctx.session.user.id || "")
+        const ws = await requireActiveWorkspaceMemberBySlug(ctx, input.workspaceSlug)
+        applyRateLimitHeaders(
+          c,
+          await limitCommentTranscribe(userId),
+          "Too many voice requests. Please try again shortly.",
+        )
+
+        const refund = await reserveVoiceTranscription(ws.id, await getWorkspaceAccessPlan(ws.id))
+        let text: string
+        try {
+          text = await transcribeOpenRouterAudio(input.audio, input.format)
+        } catch (error) {
+          await refund()
+          throw error
+        }
+        return c.superjson({ text })
       }),
 
     update: privateProcedure

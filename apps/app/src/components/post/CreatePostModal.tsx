@@ -2,10 +2,18 @@
 
 import React, { useState, useEffect } from "react"
 import { SettingsDialogShell } from "@/components/settings/global/SettingsDialogShell"
-import { DocumentTextIcon } from "@/components/global/icons"
-import { PostHeader } from "./PostHeader"
-import { PostContent } from "./PostContent"
-import { PostFooter } from "./PostFooter"
+import Dictation, { DictationBar } from "@/components/comments/dictation"
+import { useSpeechDictation } from "@/hooks/useSpeechDictation"
+import { transcribePostAudio } from "@/lib/post/voice"
+import { BoardSelector } from "./BoardSelector"
+import { StatusSelector } from "./StatusSelector"
+import { TagSelector } from "./TagSelector"
+import { composerChipClass, PostComposer } from "./PostComposer"
+import { AuthorPicker } from "./AuthorPicker"
+import { useQuery } from "@tanstack/react-query"
+import { useSession } from "@featul/auth/client"
+import { fetchWorkspaceMembers, teamQueryKeys } from "@/lib/team/client"
+import type { Member } from "@/types/team"
 import { usePostSubmission } from "@/hooks/usePostSubmission"
 import { usePostUpload } from "@/hooks/usePostUpload"
 import { useWorkspaceBoards } from "@/hooks/useWorkspaceBoards"
@@ -42,9 +50,23 @@ export function CreatePostModal({
   const [availableTags, setAvailableTags] = useState<TagSummary[]>([])
   const [selectedTags, setSelectedTags] = useState<string[]>([])
 
+  // Who the post is from. Null means the signed-in person.
+  const [author, setAuthor] = useState<Member | null>(null)
+  const { data: session } = useSession()
+  const meId = session?.user?.id ?? ""
+  const { data: members = [] } = useQuery({
+    queryKey: teamQueryKeys.members(workspaceSlug),
+    queryFn: () => fetchWorkspaceMembers(workspaceSlug),
+    enabled: open,
+  })
+  const me = members.find((member) => member.userId === meId)
+  // Viewers can't post as someone else; the server enforces the same rule.
+  const canPostAsOthers = Boolean(me && (me.isOwner || me.role !== "viewer"))
+
   useEffect(() => {
     if (open) {
       setStatus(initialStatus)
+      setAuthor(null)
     }
   }, [open, initialStatus])
 
@@ -124,11 +146,24 @@ export function CreatePostModal({
     }
   }, [open, workspaceSlug])
 
+  // Voice typing adds to the description, so the title stays the person's own.
+  const transcribe = (audio: string) => transcribePostAudio(workspaceSlug, audio)
+  const dictation = useSpeechDictation(transcribe, (transcript) => {
+    setContent(content.trim() ? `${content.trimEnd()} ${transcript}` : transcript)
+  })
+  const { cancel: cancelDictation } = dictation
+
+  // The hook outlives the dialog, so closing it has to stop the microphone.
+  useEffect(() => {
+    if (!open) cancelDictation()
+  }, [open, cancelDictation])
+
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault()
+    if (dictation.state !== "idle") return
     // Find tag IDs from selected slugs/ids
     const tagIds = availableTags.filter(t => selectedTags.includes(t.id)).map(t => t.id)
-    submitPost(selectedBoard, user ?? null, uploadedImages, status, tagIds)
+    submitPost(selectedBoard, user ?? null, uploadedImages, status, tagIds, author?.userId)
   }
 
   const { posts: similarPosts } = useSimilarPosts({
@@ -165,53 +200,89 @@ export function CreatePostModal({
       open={open}
       onOpenChange={onOpenChange}
       title="Create post"
-      width="widest"
+      width="wide"
       offsetY="10%"
-      icon={<DocumentTextIcon className="size-3.5" />}
-      innerClassName="relative isolate"
-    >
-      <form
-        onSubmit={handleSubmit}
-        className="flex min-h-0 flex-1 flex-col"
-        {...imageTransfer}
-      >
-        <PostHeader
-          user={user || null}
-          initials={user?.name?.[0] || "?"}
+      innerClassName="px-2.5 py-4"
+      headerContent={
+        <BoardSelector
           boards={boards}
           selectedBoard={selectedBoard}
           onSelectBoard={setSelectedBoard}
-          status={status}
-          onStatusChange={setStatus}
-          availableTags={availableTags}
-          selectedTags={selectedTags}
-          onToggleTag={toggleTag}
+          chevron
         />
-        <PostContent
+      }
+    >
+      <form
+        onSubmit={handleSubmit}
+        className="flex min-h-0 flex-1 flex-col px-1.5"
+        {...imageTransfer}
+      >
+        <PostComposer
+          author={{
+            name: author ? author.name || "Unnamed member" : user?.name || "You",
+            image: author ? author.image : user?.image,
+            note: "Your team",
+            wrap: canPostAsOthers
+              ? (identity) => (
+                  <AuthorPicker
+                    members={members}
+                    selectedId={author?.userId ?? meId}
+                    meId={meId}
+                    onSelect={(member) => setAuthor(member.userId === meId ? null : member)}
+                    authorName={author ? author.name || "Unnamed member" : user?.name || "You"}
+                  >
+                    {identity}
+                  </AuthorPicker>
+                )
+              : undefined,
+          }}
           title={title}
           setTitle={setTitle}
           content={content}
           setContent={setContent}
+          contentPlaceholder="Describe the request, or drop images here"
           uploadedImages={uploadedImages}
           uploadingImage={uploadingImage}
           handleRemoveImage={handleRemoveImage}
-        />
-
-        <SimilarPosts
-          posts={similarPosts}
-          linkPrefix={`/workspaces/${workspaceSlug}/requests`}
-          onLinkClick={() => onOpenChange(false)}
-        />
-
-        <PostFooter
-          isPending={isPending}
-          disabled={!canSubmit}
-          uploadedImages={uploadedImages}
-          uploadingImage={uploadingImage}
           fileInputRef={fileInputRef}
           handleFileSelect={handleFileSelect}
           ALLOWED_IMAGE_TYPES={ALLOWED_IMAGE_TYPES}
           maxImages={maxFiles}
+          isPending={isPending}
+          canSubmit={canSubmit && dictation.state === "idle"}
+          similar={
+            <SimilarPosts
+              posts={similarPosts}
+              linkPrefix={`/workspaces/${workspaceSlug}/requests`}
+              onLinkClick={() => onOpenChange(false)}
+            />
+          }
+          tools={
+            <>
+              <StatusSelector status={status} onStatusChange={setStatus} className={composerChipClass} />
+              <TagSelector
+                availableTags={availableTags}
+                selectedTags={selectedTags}
+                onToggleTag={toggleTag}
+                emptyLabel="Add tags"
+                className="h-8"
+              />
+            </>
+          }
+          voice={<Dictation onStart={dictation.start} disabled={isPending} />}
+          recording={
+            dictation.state === "idle" ? null : (
+              <DictationBar
+                state={dictation.state}
+                elapsed={dictation.elapsed}
+                analyser={dictation.analyser}
+                failure={dictation.failure}
+                onCancel={dictation.cancel}
+                onDone={dictation.stop}
+                onRetry={dictation.retry}
+              />
+            )
+          }
         />
       </form>
     </SettingsDialogShell>

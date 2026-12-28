@@ -27,7 +27,7 @@ export function SimilarPosts({ posts, linkPrefix, onLinkClick }: SimilarPostsPro
           transition={{ duration: 0.4, ease: "easeInOut" }}
           className=" overflow-hidden"
         >
-          <div className="px-4 py-2 flex items-center justify-between border-t border-border/50 dark:border-border/50">
+          <div className="px-4 py-2 flex items-center justify-between">
             <div className="text-xs font-extralight text-accent uppercase tracking-wide">
               Similar Posts
             </div>

@@ -18,12 +18,17 @@ interface TagSelectorProps {
   availableTags: TagSummary[];
   selectedTags: string[];
   onToggleTag: (tagId: string) => void;
+  className?: string;
+  /** Text on the button while no tag is picked. */
+  emptyLabel?: string;
 }
 
 export function TagSelector({
   availableTags,
   selectedTags,
   onToggleTag,
+  className,
+  emptyLabel = "Tags",
 }: TagSelectorProps) {
   const [open, setOpen] = useState(false);
 
@@ -36,10 +41,11 @@ export function TagSelector({
           className={cn(
             "toolbar-item h-8 gap-1.5 rounded-none border-0 bg-transparent px-2.5 text-xs font-medium text-muted-foreground shadow-none before:hidden hover:bg-black/5 hover:text-foreground dark:bg-transparent dark:hover:bg-white/5",
             open && "bg-black/5 text-foreground dark:bg-white/5",
+            className,
           )}
         >
           <TagIcon className="size-3.5" />
-          <span>{selectedTags.length > 0 ? `${selectedTags.length} tag${selectedTags.length > 1 ? "s" : ""}` : "Tags"}</span>
+          <span>{selectedTags.length > 0 ? `${selectedTags.length} tag${selectedTags.length > 1 ? "s" : ""}` : emptyLabel}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-fit" align="start" list>

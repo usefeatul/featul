@@ -19,6 +19,9 @@ export interface PostContentProps {
   uploadedImages: UploadedImage[]
   uploadingImage: boolean
   handleRemoveImage: (index: number) => void
+  contentPlaceholder?: string
+  autoFocusTitle?: boolean
+  className?: string
 }
 
 export function PostContent({
@@ -29,6 +32,9 @@ export function PostContent({
   uploadedImages,
   uploadingImage,
   handleRemoveImage,
+  contentPlaceholder = "Add post contents",
+  autoFocusTitle,
+  className = "px-3 md:px-4",
 }: PostContentProps) {
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   const pendingCaretRef = React.useRef<number | null>(null)
@@ -122,9 +128,10 @@ export function PostContent({
   }
 
   return (
-    <div className="px-3 md:px-4 flex min-h-0 flex-1 flex-col gap-2">
+    <div className={`flex min-h-0 flex-1 flex-col gap-2 ${className}`}>
       <input
         placeholder="Post title"
+        autoFocus={autoFocusTitle}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         onKeyDown={handleTitleKeyDown}
@@ -138,7 +145,7 @@ export function PostContent({
       >
         <TextareaAutosize
           ref={textareaRef}
-          placeholder="Add post contents"
+          placeholder={contentPlaceholder}
           value={content}
           onChange={(e) => setContent(e.target.value)}
           onKeyDown={handleContentKeyDown}

@@ -74,6 +74,8 @@ export const createPostSchema = z.object({
   fingerprint: fingerprintSchema.optional(),
   roadmapStatus: z.string().min(1).max(64).optional(),
   tags: z.array(z.string().min(1)).optional(),
+  /** Workspace member to post as; team only. Defaults to the signed-in user. */
+  authorId: z.string().min(1).optional(),
 })
 
 export const updatePostSchema = z.object({
@@ -91,6 +93,12 @@ export const reportPostSchema = z.object({
   postId: z.string().min(1),
   reason: z.enum(["spam", "harassment", "inappropriate", "off_topic", "other"]),
   description: z.string().max(500).optional(),
+})
+
+export const transcribePostAudioSchema = z.object({
+  workspaceSlug: z.string().min(1),
+  audio: z.string().min(1).max(2_700_000),
+  format: z.literal("wav"),
 })
 
 export const getSimilarSchema = z.object({

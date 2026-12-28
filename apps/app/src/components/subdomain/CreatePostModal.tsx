@@ -2,11 +2,8 @@
 
 import React from "react"
 import { SettingsDialogShell } from "@/components/settings/global/SettingsDialogShell"
-import { DocumentTextIcon } from "@/components/global/icons"
-import { getInitials } from "@/utils/user"
-import { PostHeader } from "../post/PostHeader"
-import { PostContent } from "../post/PostContent"
-import { PostFooter } from "../post/PostFooter"
+import { BoardSelector } from "../post/BoardSelector"
+import { PostComposer } from "../post/PostComposer"
 import { useCreatePostData } from "../../hooks/useCreatePostData"
 import { usePostSubmission } from "../../hooks/usePostSubmission"
 import { usePostUpload } from "../../hooks/usePostUpload"
@@ -107,7 +104,6 @@ export default function CreatePostModal({
     enabled: open,
   })
 
-  const initials = user?.name ? getInitials(user.name) : "?"
   const canSubmit = canSubmitPostForm({
     title,
     hasSelectedBoard: !!selectedBoard,
@@ -127,49 +123,44 @@ export default function CreatePostModal({
         open={open}
         onOpenChange={onOpenChange}
         title="Create post"
-        // description="Share an idea or request"
-        width="widest"
+        width="wide"
         offsetY="10%"
-        icon={<DocumentTextIcon className="size-3.5" />}
-        innerClassName="relative isolate"
-      >
-        <form
-          onSubmit={handleSubmit}
-          className="flex min-h-0 flex-1 flex-col pb-3"
-          {...imageTransfer}
-        >
-          <PostHeader
-            user={user}
-            initials={initials}
+        innerClassName="p-4"
+        headerContent={
+          <BoardSelector
             boards={boards}
             selectedBoard={selectedBoard}
             onSelectBoard={setSelectedBoard}
+            chevron
           />
-
-          <PostContent
+        }
+      >
+        <form
+          onSubmit={handleSubmit}
+          className="flex min-h-0 flex-1 flex-col"
+          {...imageTransfer}
+        >
+          <PostComposer
+            author={{
+              name: user?.name || "Guest",
+              image: user?.image,
+              note: user ? "Posting publicly" : "Not signed in",
+            }}
             title={title}
             setTitle={setTitle}
             content={content}
             setContent={setContent}
+            contentPlaceholder="What would you like to see? Drop images here"
             uploadedImages={uploadedImages}
             uploadingImage={uploadingImage}
             handleRemoveImage={handleRemoveImage}
-          />
-
-          <SimilarPosts
-            posts={similarPosts}
-            onLinkClick={() => onOpenChange(false)}
-          />
-
-          <PostFooter
-            isPending={isPending}
-            disabled={!canSubmit}
-            uploadedImages={uploadedImages}
-            uploadingImage={uploadingImage}
             fileInputRef={fileInputRef}
             handleFileSelect={handleFileSelect}
             ALLOWED_IMAGE_TYPES={ALLOWED_IMAGE_TYPES}
             maxImages={maxFiles}
+            isPending={isPending}
+            canSubmit={canSubmit}
+            similar={<SimilarPosts posts={similarPosts} onLinkClick={() => onOpenChange(false)} />}
           />
         </form>
       </SettingsDialogShell>

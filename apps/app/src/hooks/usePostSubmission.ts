@@ -42,7 +42,8 @@ export function usePostSubmission({
     user: PostUser | null,
     images?: Array<{ url: string; name?: string; type?: string }>,
     roadmapStatus?: string,
-    tags?: string[]
+    tags?: string[],
+    authorId?: string
   ) => {
     if (!selectedBoard) return
 
@@ -81,6 +82,7 @@ export function usePostSubmission({
           fingerprint: user ? undefined : fingerprint,
           roadmapStatus: roadmapStatus || undefined,
           tags: tags || undefined,
+          authorId,
         })
 
         if (res.ok) {

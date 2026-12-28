@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { encodeWavBase64 } from "@/lib/audio/wav";
-import { transcribeCommentAudio } from "@/lib/comment/service";
 
 /** Keeps uploads under the API's body cap (~2.6 MB of base64 WAV). */
 export const MAX_RECORDING_SECONDS = 60;
@@ -34,12 +33,13 @@ function errorMessage(error: unknown) {
 
 /**
  * Voice typing: records the microphone, then transcribes the clip through the
- * API (OpenRouter). `onTranscript` receives the text once the recording ends.
+ * API (OpenRouter) using `transcribeAudio`. `onTranscript` receives the text once
+ * the recording ends.
  * While recording, `elapsed` counts seconds and `analyser` exposes live input
  * levels for a waveform. A failed transcription keeps the clip for `retry`.
  */
 export function useSpeechDictation(
-  postId: string,
+  transcribeAudio: (base64Wav: string) => Promise<string>,
   onTranscript: (transcript: string) => void,
 ) {
   const [state, setState] = useState<DictationState>("idle");
@@ -51,8 +51,10 @@ export function useSpeechDictation(
   // Bumped by cancel/start so late results from an abandoned run are ignored.
   const runRef = useRef(0);
   const onTranscriptRef = useRef(onTranscript);
+  const transcribeRef = useRef(transcribeAudio);
   useEffect(() => {
     onTranscriptRef.current = onTranscript;
+    transcribeRef.current = transcribeAudio;
   });
 
   const transcribe = useCallback(
@@ -76,7 +78,7 @@ export function useSpeechDictation(
       try {
         const { base64, duration, voiced } = await encodeWavBase64(clip);
         if (duration < 0.3 || voiced < MIN_VOICED_SECONDS) return noSpeech();
-        const text = await transcribeCommentAudio(postId, base64);
+        const text = await transcribeRef.current(base64);
         if (run !== runRef.current) return;
         if (!text) return noSpeech();
         clipRef.current = null;
@@ -86,7 +88,7 @@ export function useSpeechDictation(
         fail(errorMessage(error));
       }
     },
-    [postId],
+    [],
   );
 
   const start = useCallback(async () => {

@@ -24,6 +24,8 @@ type SettingsDialogShellProps = {
   width?: DialogWidth
   offsetY?: string | number
   icon?: React.ReactNode
+  /** Controls shown in place of the title, which stays readable to screen readers. */
+  headerContent?: React.ReactNode
   onOpenAutoFocus?: (event: Event) => void
   /** When false, overlay / outside pointer events do not dismiss the dialog (close button and Escape still do). */
   dismissOnOutside?: boolean
@@ -44,6 +46,7 @@ export function SettingsDialogShell({
   width = "default",
   offsetY = "50%",
   icon,
+  headerContent,
   onOpenAutoFocus,
   dismissOnOutside = true,
   contentClassName,
@@ -64,10 +67,16 @@ export function SettingsDialogShell({
 
   const header = (
     <DialogHeader className="flex flex-row items-center justify-between space-y-0 pb-0">
-      <DialogTitle className="flex items-center gap-2 px-2 mt-0.5 py-1.5 text-sm font-normal">
+      <DialogTitle
+        className={cn(
+          "flex items-center gap-2 px-2 mt-0.5 py-1.5 text-sm font-normal",
+          headerContent ? "sr-only" : undefined,
+        )}
+      >
         {icon}
         {title}
       </DialogTitle>
+      {headerContent ? <div className="flex min-h-8 items-center">{headerContent}</div> : null}
     </DialogHeader>
   )
 

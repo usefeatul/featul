@@ -18,9 +18,10 @@ const STATUSES = ["pending", "review", "planned", "progress", "completed", "clos
 interface StatusSelectorProps {
   status: string;
   onStatusChange: (status: string) => void;
+  className?: string;
 }
 
-export function StatusSelector({ status, onStatusChange }: StatusSelectorProps) {
+export function StatusSelector({ status, onStatusChange, className }: StatusSelectorProps) {
   const [open, setOpen] = useState(false);
   const currentStatus = normalizeRoadmapStatus(status);
 
@@ -33,6 +34,7 @@ export function StatusSelector({ status, onStatusChange }: StatusSelectorProps) 
           className={cn(
             "toolbar-item h-8 gap-1.5 rounded-none border-0 bg-transparent px-2.5 text-xs font-medium text-foreground shadow-none before:hidden hover:bg-black/5 dark:bg-transparent dark:hover:bg-white/5",
             open && "bg-black/5 dark:bg-white/5",
+            className,
           )}
         >
           <StatusIcon status={currentStatus} className="size-4" />
