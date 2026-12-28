@@ -19,17 +19,15 @@ const bricolage = Bricolage_Grotesque({
 const TONES = {
   blue: { panel: "#2F7BD8", line: "#79B3F7", dune: "#5AA2EE", grain: "mid", shine: 0.22, ink: "#FFFFFF", sub: "#EAF3FF" },
   lilac: { panel: "#CDC0FA", line: "#9A87DF", dune: "#AE9BF4", grain: "light", shine: 0.55, ink: "#1F1450", sub: "#3B2F78" },
-  yellow: { panel: "#FFD86B", line: "#D4A526", dune: "#F5C444", grain: "light", shine: 0.55, ink: "#2A1D00", sub: "#4A3A06" },
 } as const;
 
 const buttonClass =
   "flex h-9 w-full cursor-pointer items-center justify-center rounded-[11px] text-[13px] font-semibold transition-transform hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current motion-reduce:transform-none";
 
-/** The button on each card: white on the blue folder, navy on the pale ones. */
+/** The button on each card: white on the blue folder, navy on the pale one. */
 export const cardActionClass = {
   blue: cn(buttonClass, "bg-white text-[#0E1726]"),
   lilac: cn(buttonClass, "bg-[#0B1E40] text-white"),
-  yellow: cn(buttonClass, "bg-[#0B1E40] text-white"),
 };
 
 export type StackCard = {

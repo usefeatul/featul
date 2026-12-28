@@ -218,7 +218,6 @@ export default function WorkspaceHeader({
 
   const isCompactListHeader =
     isRequestList ||
-    rest[0] === "share" ||
     showRoadmapActions ||
     showChangelogActions ||
     showEditorActions ||

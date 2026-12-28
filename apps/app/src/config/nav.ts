@@ -20,7 +20,6 @@ import {
   MemberIcon as WorkspaceMembersIcon,
   RoadmapIcon as WorkspaceRoadmapIcon,
   SettingIcon as WorkspaceSettingsIcon,
-  ShareIcon,
   PlannedIcon,
   ProgressIcon,
   ReviewIcon,
@@ -111,7 +110,6 @@ export function buildMiddleNav(
       icon: WorkspaceChangelogIcon,
     },
     { label: "Members", href: w(slug, "/members"), icon: WorkspaceMembersIcon },
-    { label: "Share", href: w(slug, "/share"), icon: ShareIcon },
     {
       label: "My Board",
       href: publicBoardUrlForWorkspace(slug, customDomain),

@@ -17,7 +17,6 @@ export default function Upgrade({ slug, collapsed, initialPlan, userKey }: {
   const scope = `${encodeURIComponent(userKey)}:${slug}`;
   const upgrade = useCardDismissal(`featul:upgrade-dismissed:${scope}`);
   const invite = useCardDismissal(`featul:invite-dismissed:${scope}`);
-  const share = useCardDismissal(`featul:share-dismissed:${scope}`);
   const { canInvite, loading: accessLoading } = useCanInvite(slug);
   const { data: workspace } = useQuery({
     queryKey: workspaceQueryKeys.bySlug(slug),
@@ -27,7 +26,7 @@ export default function Upgrade({ slug, collapsed, initialPlan, userKey }: {
     refetchOnMount: false,
   });
   const plan = workspace?.plan ?? initialPlan;
-  if (!slug || !plan || !upgrade.ready || !invite.ready || !share.ready || accessLoading) return null;
+  if (!slug || !plan || !upgrade.ready || !invite.ready || accessLoading) return null;
 
   const canUpgrade = plan !== "professional";
   const pricing = (
@@ -58,15 +57,6 @@ export default function Upgrade({ slug, collapsed, initialPlan, userKey }: {
     description: "Invite your team to review requests.",
     action: <Link className={cardActionClass.lilac} href={`/workspaces/${slug}/settings/team`}>Invite teammates</Link>,
     dismiss: invite.dismiss,
-  });
-  if (share.visible) cards.push({
-    id: "share",
-    label: "Share",
-    tone: "yellow",
-    title: "Let users weigh in",
-    description: "Share your board and see what matters.",
-    action: <Link className={cardActionClass.yellow} href={`/workspaces/${slug}/share`}>Share board</Link>,
-    dismiss: share.dismiss,
   });
 
   return <Stack key={scope} cards={cards} />;

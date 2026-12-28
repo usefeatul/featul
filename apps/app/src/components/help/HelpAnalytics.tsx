@@ -125,7 +125,7 @@ export function HelpAnalytics({
 
   if (error && !data) {
     return (
-      // Same column as the Share page: max-w-4xl content, with padding that undoes the page's bleed.
+      // A centred column: max-w-4xl content, with padding that undoes the page's bleed.
     <div className="mx-auto box-content max-w-4xl space-y-4 px-4 pb-14 sm:px-8 lg:px-12 xl:px-16">
         <Panel
           title={`Help center · last ${days} days`}
@@ -181,7 +181,7 @@ export function HelpAnalytics({
     : null;
 
   return (
-    // Same column as the Share page: max-w-4xl content, with padding that undoes the page's bleed.
+    // A centred column: max-w-4xl content, with padding that undoes the page's bleed.
     <div className="mx-auto box-content max-w-4xl space-y-4 px-4 pb-14 sm:px-8 lg:px-12 xl:px-16">
       <Hero
         views={range ? range.views : totals.views}

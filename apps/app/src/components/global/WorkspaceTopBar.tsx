@@ -24,7 +24,6 @@ import {
   MoreHorizontal,
   RoadmapIcon,
   SettingIcon,
-  ShareIcon,
 } from "@/components/global/icons";
 import UserDropdown from "@/components/account/UserDropdown";
 import StatusIcon from "@/components/requests/StatusIcon";
@@ -142,9 +141,6 @@ function resolveTrail(
     const crumbs = [workspace, { label: "Members", href: child ? `${base}/members` : undefined }];
     if (child && page) crumbs.push({ label: page.label, href: undefined });
     return { icon: MemberIcon, tone: TONES.blue, crumbs };
-  }
-  if (section === "share") {
-    return { icon: ShareIcon, tone: TONES.blue, crumbs: [workspace, { label: "Share" }] };
   }
   return { icon: RequestsIcon, tone: TONES.grey, crumbs: [workspace, { label: statusLabel(section) }] };
 }
