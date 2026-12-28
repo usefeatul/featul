@@ -1098,7 +1098,7 @@ function LockedCard({
       )}
     >
       <p className="max-w-md text-sm text-muted-foreground">{description}</p>
-      <Button asChild size="sm" className="mt-4 w-fit rounded-full">
+      <Button asChild size="sm" className="mt-4 w-fit">
         <Link href={href}>
           Upgrade to {plan}
           <ArrowRight className="size-3.5" />

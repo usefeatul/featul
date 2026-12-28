@@ -76,7 +76,7 @@ export default function RoadmapBoard({
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-background">
       {hasActiveFilters ? (
-        <p className="shrink-0 border-b border-border/30 px-4 py-2 text-xs text-accent sm:px-6 dark:border-white/5">
+        <p className="shrink-0 px-4 py-2 text-xs text-accent sm:px-6">
           Showing {totalVisible} of {totalItems} items
         </p>
       ) : null}

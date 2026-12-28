@@ -674,7 +674,6 @@ function Review({
                   ? `collection:${group.collection.name.trim().toLowerCase()}`
                   : "uncategorized"
               }
-              className="border-b border-border/60 last:border-0 dark:border-white/[0.07]"
             >
               <header className="sticky top-0 z-[1] flex items-center gap-3 border-b border-border/60 bg-card px-5 py-3 sm:px-6 dark:border-white/[0.07]">
                 <HelpCollectionTile
@@ -693,7 +692,7 @@ function Review({
                   ) : null}
                 </div>
               </header>
-              <ul className="divide-y divide-border/50 dark:divide-white/[0.06]">
+              <ul>
                 {group.items.map(({ article, index }) => (
                   <li key={index} className="px-5 py-3.5 sm:px-6">
                     <div className="flex items-start gap-3">
@@ -1029,7 +1028,7 @@ const formatElapsed = (ms: number) => {
  */
 /** One timeline row; a fixed height so skeleton rows line up with the real ones they stand in for. */
 const timelineRowClass =
-  "grid h-9 grid-cols-[2.5rem_1rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-dashed border-border/70 px-5 text-[13px] last:border-0 dark:border-white/[0.07]";
+  "grid h-9 grid-cols-[2.5rem_1rem_minmax(0,1fr)_auto] items-center gap-3 px-5 text-[13px]";
 /** Enough placeholder rows to fill the timeline before anything has been read. */
 const SKELETON_WIDTHS = ["55%", "40%", "65%", "35%", "50%", "45%"];
 
@@ -1337,7 +1336,7 @@ function RunningStage({
             <button
               type="button"
               onClick={onKeepGoing}
-              className="h-9 cursor-pointer rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="control-radius h-9 cursor-pointer rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               Keep going
             </button>
@@ -1392,7 +1391,7 @@ function DoneStage({
   ];
   const stepClass =
     // Raised surface like the other cards (gradient, lit top edge), with only the hairline drop shadow.
-    "group/next flex h-full w-full cursor-pointer flex-col rounded-xl [corner-shape:squircle] border border-black/[0.08] bg-card bg-linear-to-b from-card to-[color-mix(in_oklab,var(--card),var(--foreground)_4%)] p-3.5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,1),inset_0_-1px_0_rgba(0,0,0,0.04),0_1px_1px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:from-[color-mix(in_oklab,var(--card),white_4%)] dark:to-card dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-1px_0_rgba(0,0,0,0.35),0_1px_1px_rgba(0,0,0,0.12)]";
+    "control-radius group/next flex h-full w-full cursor-pointer flex-col rounded-xl [corner-shape:squircle] border border-black/[0.08] bg-card bg-linear-to-b from-card to-[color-mix(in_oklab,var(--card),var(--foreground)_4%)] p-3.5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,1),inset_0_-1px_0_rgba(0,0,0,0.04),0_1px_1px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:from-[color-mix(in_oklab,var(--card),white_4%)] dark:to-card dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-1px_0_rgba(0,0,0,0.35),0_1px_1px_rgba(0,0,0,0.12)]";
   return (
     <DialogInner className="p-0">
       {/* A cropped look at the help page with the new drafts on it, fading into the dialog. */}
@@ -1424,7 +1423,7 @@ function DoneStage({
               +{result.created} {result.created === 1 ? "draft" : "drafts"}
             </span>
           </div>
-          <ul className="divide-y divide-border/50 dark:divide-white/[0.06]">
+          <ul>
             {shown.map((title, i) => (
               <li
                 key={`${i}-${title}`}

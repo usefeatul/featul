@@ -209,7 +209,7 @@ function CollectionPicker({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-border/70 px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground dark:border-white/10"
+          className="control-radius inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-border/70 px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground dark:border-white/10"
         >
           {selected ? (
             <HelpCollectionIcon icon={selected.icon} className="size-3.5" />

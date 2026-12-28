@@ -1,17 +1,17 @@
 import { cn } from "@featul/ui/lib/utils"
 
-/** Row hover/selected styles. Selection mode overrides default hover. */
+/** Row hover/selected styles for a `row-highlight` row. Selection mode overrides default hover. */
 export function getSelectableRowClassName(
   isSelecting: boolean,
   isSelected: boolean,
   baseClassName: string,
-  hoverClassName = "hover:bg-muted/40",
+  hoverClassName = "hover:before:bg-muted/40",
 ) {
   return cn(
     baseClassName,
     isSelecting && "cursor-pointer select-none",
-    isSelecting && !isSelected && "hover:bg-muted/20",
-    isSelecting && isSelected && "bg-muted/45 dark:bg-muted/20",
+    isSelecting && !isSelected && "hover:before:bg-muted/20",
+    isSelecting && isSelected && "before:bg-muted/45 dark:before:bg-muted/20",
     !isSelecting && cn(hoverClassName, "transition-colors"),
   )
 }

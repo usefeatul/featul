@@ -20,7 +20,7 @@ const squircleClass =
 
 /** Recessed track the raised pill slides along. */
 export const segmentedTrackClass =
-  "inline-flex w-fit items-center gap-0.5 rounded-lg border border-border/70 bg-muted/40 p-0.5 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[calc(var(--radius)*2)] dark:border-white/[0.06] dark:bg-black/20";
+  "control-radius inline-flex w-fit items-center gap-0.5 rounded-lg border border-border/70 bg-muted/40 p-0.5 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[calc(var(--radius)*2)] dark:border-white/[0.06] dark:bg-black/20";
 
 const sizeClass = {
   sm: "h-6 px-2 text-xs",

@@ -41,7 +41,7 @@ function AiSourcePostItemBase({ post, isSelected, onToggle }: AiSourcePostItemPr
   const rowClassName = getSelectableRowClassName(
     true,
     isSelected,
-    "flex w-full items-start gap-3 px-5 py-3 bg-card dark:bg-black/40 relative overflow-hidden",
+    "row-highlight flex w-full items-start gap-3 px-5 py-3 bg-card dark:bg-black/40 overflow-hidden",
   );
 
   const contentPreview = post.content?.trim();

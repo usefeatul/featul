@@ -284,7 +284,7 @@ function PanelCard({ title, children }: { title: string; children: ReactNode }) 
       <div
         className={cn(
           modalCardInnerClass,
-          "rounded-lg divide-y divide-border/60 dark:divide-white/[0.06]",
+          "rounded-lg",
         )}
       >
         {children}
@@ -318,7 +318,7 @@ function RowButton({
       disabled={disabled}
       aria-expanded={open}
       className={cn(
-        "flex h-10 w-full cursor-pointer items-center gap-2 px-3 text-left text-xs transition-colors hover:bg-muted/40 disabled:cursor-default disabled:hover:bg-transparent data-[state=open]:bg-muted/40",
+        "row-highlight flex h-10 w-full cursor-pointer items-center gap-2 px-3 text-left text-xs hover:before:bg-muted/40 disabled:cursor-default disabled:hover:before:bg-transparent data-[state=open]:before:bg-muted/40",
         className,
       )}
       {...props}

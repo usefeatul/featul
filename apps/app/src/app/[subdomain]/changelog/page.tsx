@@ -70,7 +70,7 @@ export default async function ChangelogPage({
             />
           </div>
         ) : (
-          <div className="flex flex-col divide-y divide-border/60 dark:divide-white/[0.07] [&>*]:py-12 [&>*:first-child]:pt-0">
+          <div className="flex flex-col [&>*]:py-12 [&>*:first-child]:pt-0">
             {entries.map((entry) => (
               <ChangelogCard key={entry.id} item={entry} linkPrefix="/changelog/p" />
             ))}

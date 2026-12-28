@@ -174,7 +174,7 @@ export function Attachments({
           key={post.id}
           type="button"
           onClick={() => onRemove(post.id)}
-          className="inline-flex max-w-full cursor-pointer items-center gap-1 rounded-lg bg-muted/70 px-2 py-1 text-[11px] font-medium text-foreground/80 transition-colors hover:bg-muted hover:text-foreground dark:bg-secondary dark:hover:bg-muted"
+          className="control-radius inline-flex max-w-full cursor-pointer items-center gap-1 rounded-lg bg-muted/70 px-2 py-1 text-[11px] font-medium text-foreground/80 transition-colors hover:bg-muted hover:text-foreground dark:bg-secondary dark:hover:bg-muted"
         >
           <StatusIcon
             status={post.roadmapStatus || undefined}

@@ -40,7 +40,7 @@ export default function DataImportSection({ slug, plan }: Props) {
   return (
     <>
       <SectionCard title="Import feedback" contentClassName="py-0">
-        <div className="-mx-5 divide-y divide-border/50 [&>*]:px-5">
+        <div className="-mx-5 [&>*]:px-5">
           {importCardConfigs.map((card) => {
             const Icon = card.icon;
             return (

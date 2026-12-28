@@ -477,7 +477,7 @@ export default function GithubSync({
         }
       >
         {connected && settings ? (
-          <div className="divide-y divide-border/40">
+          <div>
             <Row
               title="Update roadmap status"
               description="Change a linked request's status when its issue is closed, reopened, or labeled."

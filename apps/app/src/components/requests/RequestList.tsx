@@ -113,7 +113,7 @@ function RequestListBase(props: RequestListProps) {
       }
     >
       <ul
-        className="m-0 min-w-0 list-none p-0 [&>li+li]:border-t [&>li+li]:border-border/40 dark:[&>li+li]:border-white/6"
+        className="m-0 min-w-0 list-none p-0"
         {...dragSelection}
       >
         {listItems.map((item, index) => (

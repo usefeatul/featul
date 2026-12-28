@@ -82,7 +82,7 @@ export default function ActiveSessions({ initialSessions }: { initialSessions?: 
                             Loading sessions...
                         </div>
                     ) : (
-                        <div className="-mx-5 flex flex-col divide-y divide-border/50 [&>div]:px-5">
+                        <div className="-mx-5 flex flex-col [&>div]:px-5">
                             {(sessions || []).slice(0, expanded ? undefined : 8).map((s) => {
                                 const isCurrent = Boolean(s.isCurrent)
                                 const deviceName = parseUserAgent(s.userAgent)

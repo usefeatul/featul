@@ -68,8 +68,8 @@ export function EntryUrlRow({
     <div>
       <label
         className={cn(
-          "flex h-10 w-full items-center gap-2 px-3 text-xs transition-colors",
-          editable && "cursor-text hover:bg-muted/40 focus-within:bg-muted/40",
+          "row-highlight flex h-10 w-full items-center gap-2 px-3 text-xs",
+          editable && "cursor-text hover:before:bg-muted/40 focus-within:before:bg-muted/40",
         )}
       >
         <span className="text-muted-foreground">{icon}</span>

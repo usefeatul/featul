@@ -14,7 +14,6 @@ import {
 } from "@/components/settings/global/SectionCard";
 import { helpArticleHref, helpCollectionHref } from "./content";
 
-const rule = "border-t border-border/70 dark:border-white/[0.08]";
 
 /**
  * Help center landing: an open hero (dither behind the title and search), a grid of small
@@ -149,7 +148,7 @@ export function NumberedArticles({
   return (
     <ol className={cn("grid grid-cols-1 gap-x-12 lg:grid-cols-2", className)}>
       {articles.map((a, i) => (
-        <li key={a.id} className={cn(rule, "min-w-0")}>
+        <li key={a.id} className="min-w-0">
           <Link
             href={helpArticleHref(a.slug)}
             className="group flex items-start gap-4 py-4.5 focus-visible:outline-none"

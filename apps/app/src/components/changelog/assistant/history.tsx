@@ -66,7 +66,7 @@ export function ConversationHistory({
           </div>
         ) : null}
 
-        <ul className="m-0 min-w-0 list-none divide-y divide-border/50 pb-2 dark:divide-white/[0.07]">
+        <ul className="m-0 min-w-0 list-none pb-2">
           {conversations.map((conversation) => {
             const active = conversation.id === activeId;
             const updatedAt = formatUpdatedAt(conversation.updatedAt);
@@ -74,10 +74,10 @@ export function ConversationHistory({
               <li
                 key={conversation.id}
                 className={cn(
-                  "transition-colors",
+                  "row-highlight",
                   active
-                    ? "bg-muted/65 dark:bg-white/[0.055]"
-                    : "hover:bg-muted/35 dark:hover:bg-white/[0.03]",
+                    ? "before:bg-muted/65 dark:before:bg-white/[0.055]"
+                    : "hover:before:bg-muted/35 dark:hover:before:bg-white/[0.03]",
                 )}
               >
                 <div className="group/history relative overflow-hidden px-5 py-3">

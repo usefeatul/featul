@@ -9,7 +9,7 @@ export const widgetToolbarInnerClass =
   "flex min-h-8 flex-1 items-stretch overflow-hidden rounded-lg bg-[rgb(var(--widget-surface))] ring-1 ring-[rgb(var(--widget-fg)/0.1)]";
 
 export const widgetToolbarItemClass =
-  "h-full rounded-none border-none bg-transparent shadow-none ring-0 hover:bg-[rgb(var(--widget-fg)/0.06)]";
+  "toolbar-item h-full rounded-none border-none bg-transparent shadow-none ring-0 hover:bg-[rgb(var(--widget-fg)/0.06)]";
 
 export const widgetToolbarSeparatorClass =
   "w-px shrink-0 self-stretch bg-[rgb(var(--widget-fg)/0.1)]";

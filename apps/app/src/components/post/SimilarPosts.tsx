@@ -33,14 +33,14 @@ export function SimilarPosts({ posts, linkPrefix, onLinkClick }: SimilarPostsPro
             </div>
           </div>
 
-          <div className="divide-y divide-border">
+          <div>
             {posts.map((post, index) => (
               <motion.div
                 key={post.id}
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: index * 0.15, duration: 0.4 }}
-                className="relative group p-4 hover:bg-muted/30 dark:hover:bg-black/30 transition-colors"
+                className="row-highlight group p-4 hover:before:bg-muted/30 dark:hover:before:bg-black/30"
               >
                 <Link
                   href={`${baseHref}/${post.slug}`}

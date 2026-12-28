@@ -74,7 +74,7 @@ export function ChangelogList({
       deleteDescription="This action cannot be undone. These changelog entries will be permanently removed."
       totalCount={listItems.length}
     >
-      <ul className="m-0 min-w-0 list-none p-0 [&>li+li]:border-t [&>li+li]:border-border/40 dark:[&>li+li]:border-white/6">
+      <ul className="m-0 min-w-0 list-none p-0">
         {listItems.map((entry, index) => (
           <ChangelogItem
             key={entry.id}

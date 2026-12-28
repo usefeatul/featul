@@ -34,7 +34,7 @@ export function ImportResultSummary({ result, source, onDone }: Props) {
             +{imported} {imported === 1 ? "post" : "posts"}
           </span>
         </div>
-        <ul className="divide-y divide-border/50 dark:divide-white/[0.06]">
+        <ul>
           {rows.map((row, i) => (
             <li
               key={row.label}

@@ -23,7 +23,7 @@ export default function DataExportSection({ slug }: Props) {
   return (
     <>
       <SectionCard title="Export data" contentClassName="py-0">
-        <div className="-mx-5 divide-y divide-border/50 [&>*]:px-5">
+        <div className="-mx-5 [&>*]:px-5">
           {exportCardConfigs.map((card) => {
             const Icon = card.icon;
             return (

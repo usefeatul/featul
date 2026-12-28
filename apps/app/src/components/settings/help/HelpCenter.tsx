@@ -105,7 +105,7 @@ export default function HelpCenterSection({
           We read these sources and draft new help articles. New drafts never
           overwrite articles you already have.
         </p>
-        <div className="-mx-5 divide-y divide-border/50 border-t border-border/50">
+        <div className="-mx-5">
           <div className={sourceRow}>
             <span className="w-28 shrink-0 text-sm text-muted-foreground">
               Website
@@ -161,7 +161,7 @@ export default function HelpCenterSection({
       </SectionCard>
 
       <SectionCard title="Help center usage" contentClassName="py-0">
-        <div className="-mx-5 divide-y divide-border/50">
+        <div className="-mx-5">
           <UsageMeter
             label={monthly ? "Scans this month" : "Setup scan"}
             icon={SparklesIcon}

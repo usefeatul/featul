@@ -299,7 +299,7 @@ export default function Navigator({
                   key={chip.key}
                   type="button"
                   onClick={() => clearFilter(chip.key)}
-                  className="inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-black/5 px-2 text-[10px] font-medium capitalize text-muted-foreground transition-colors hover:bg-black/10 hover:text-foreground dark:bg-white/[0.05] dark:hover:bg-white/[0.08]"
+                  className="control-radius inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-black/5 px-2 text-[10px] font-medium capitalize text-muted-foreground transition-colors hover:bg-black/10 hover:text-foreground dark:bg-white/[0.05] dark:hover:bg-white/[0.08]"
                   aria-label={`Remove ${chip.label} filter`}
                 >
                   {chip.label}
@@ -321,7 +321,7 @@ export default function Navigator({
             className="scrollbar-hide min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3"
             aria-busy={isFetching}
           >
-            <ul className="m-0 min-w-0 list-none divide-y divide-border/50 pb-2 dark:divide-white/[0.07]">
+            <ul className="m-0 min-w-0 list-none pb-2">
               {listItems.map((item) => (
                 <QueueItem
                   key={item.id}

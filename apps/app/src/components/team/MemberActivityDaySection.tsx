@@ -18,7 +18,7 @@ interface MemberActivityDaySectionProps {
 }
 
 const groupButtonClassName =
-  "block w-full px-5 py-3 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+  "row-highlight block w-full px-5 py-3 text-left hover:before:bg-muted/50 focus-visible:outline-none focus-visible:before:ring-2 focus-visible:before:ring-inset focus-visible:before:ring-ring"
 
 const groupRowClassName = "text-sm text-accent flex items-center gap-2 min-w-0"
 
@@ -59,7 +59,7 @@ export function MemberActivityDaySection({
 }: MemberActivityDaySectionProps) {
   return (
     <SectionCard title={dayGroup.label} contentClassName="p-0">
-      <ul className="w-full min-w-0 divide-y divide-border/50">
+      <ul className="w-full min-w-0">
         {dayGroup.rows.map((row) => {
           if (row.kind === "item") {
             return <MemberActivityItemRow key={row.key} item={row.item} href={row.href} />

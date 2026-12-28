@@ -203,8 +203,8 @@ function RequestItemBase({
   const rowClassName = getSelectableRowClassName(
     isSelectingMode,
     isSelectedMode,
-    "group/request relative flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-1.5",
-    "hover:bg-muted/50 dark:hover:bg-white/[0.04]",
+    "row-highlight group/request relative flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-1.5",
+    "hover:before:bg-muted/50 dark:hover:before:bg-white/[0.04]",
   );
   const actionsClassName = cn(
     "relative z-10 flex w-full basis-full shrink-0 items-center justify-end gap-2 pl-7 text-[10px] text-muted-foreground sm:w-auto sm:basis-auto sm:justify-start sm:pl-0 lg:gap-3",

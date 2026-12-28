@@ -17,7 +17,7 @@ export const toolbarInnerClass = cn(
 )
 
 export const toolbarItemClass =
-  "h-full rounded-none first:rounded-l-lg last:rounded-r-lg border-none bg-transparent bg-none shadow-none ring-0 ring-offset-0 before:hidden hover:bg-muted/40 dark:bg-transparent dark:shadow-none dark:hover:bg-muted/30"
+  "toolbar-item h-full rounded-none first:rounded-l-lg last:rounded-r-lg border-none bg-transparent bg-none shadow-none ring-0 ring-offset-0 before:hidden hover:bg-muted/40 dark:bg-transparent dark:shadow-none dark:hover:bg-muted/30"
 
 const toolbarVariants = cva("flex items-stretch overflow-visible", {
     variants: {

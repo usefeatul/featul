@@ -42,10 +42,10 @@ export function MemberTopPosts({ slug, topPosts, isLoading, className }: MemberT
           No posts yet
         </div>
       ) : (
-        <ol className="m-0 list-none divide-y divide-border/50 p-0">
+        <ol className="m-0 list-none p-0">
           {displayedPosts.map((p, index) => (
             <li key={p.id}>
-              <div className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 focus-within:bg-muted/50">
+              <div className="row-highlight flex items-center gap-3 px-4 py-3 hover:before:bg-muted/50 focus-within:before:bg-muted/50">
                 <Link
                   href={`/workspaces/${slug}/requests/${p.slug}`}
                   className="flex min-w-0 flex-1 items-start gap-2 rounded-lg text-sm font-medium leading-5 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"

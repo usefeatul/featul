@@ -39,12 +39,12 @@ export default function MemberList({ slug, initialMembers = [] }: Props) {
           <EmptyState illustration="members" title="No members yet" description="Workspace members will appear here." />
         </div>
       ) : (
-        <ul className="m-0 min-w-0 list-none p-0 [&>li+li]:border-t [&>li+li]:border-border/40 dark:[&>li+li]:border-white/6">
+        <ul className="m-0 min-w-0 list-none p-0">
           {items.map((member) => {
             const name = member.name || member.email || member.userId
             return (
               <li key={member.userId} className="list-none">
-                <div className="group/member relative flex min-h-10 items-center gap-3 overflow-hidden px-4 py-1.5 transition-colors hover:bg-muted/50 sm:px-6 dark:hover:bg-white/[0.04]">
+                <div className="row-highlight group/member flex min-h-10 items-center gap-3 overflow-hidden px-4 py-1.5 sm:px-6 hover:before:bg-muted/50 dark:hover:before:bg-white/[0.04]">
                   <Link
                     href={`/workspaces/${slug}/members/${member.userId}`}
                     aria-label={`View ${name}`}

@@ -47,7 +47,7 @@ export default function SettingsEntry({
         disabled={disabled}
         className={cn(
           rowClass,
-          "group relative transition-colors enabled:cursor-pointer enabled:hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed",
+          "row-highlight group enabled:cursor-pointer enabled:hover:before:bg-muted/50 focus-visible:outline-none focus-visible:before:ring-2 focus-visible:before:ring-inset focus-visible:before:ring-ring disabled:cursor-not-allowed",
         )}
       >
         {content}

@@ -274,7 +274,7 @@ export default function BrandingSection({
   return (
     <div className="space-y-8">
       <SectionCard title="Brand">
-        <div className="-mx-5 -my-4 divide-y divide-border/50 [&>*]:px-5">
+        <div className="-mx-5 -my-4 [&>*]:px-5">
           <SettingRow label="Workspace name" description="The name shown across your workspace and public board.">
             <Input
               aria-label="Workspace name"
@@ -318,7 +318,7 @@ export default function BrandingSection({
         </div>
       </SectionCard>
       <SectionCard title="Appearance">
-        <div className="-mx-5 -my-4 divide-y divide-border/50 [&>*]:px-5">
+        <div className="-mx-5 -my-4 [&>*]:px-5">
           <SettingRow label="Primary color" description="The accent used across your public board.">
             <ColorPicker
               valueHex={primaryColor}
@@ -335,7 +335,7 @@ export default function BrandingSection({
         </div>
       </SectionCard>
       <SectionCard title="Public board">
-        <div className="-mx-5 -my-4 divide-y divide-border/50 [&>*]:px-5">
+        <div className="-mx-5 -my-4 [&>*]:px-5">
           <SettingRow label="Sidebar position" description="Choose which side holds your board navigation.">
             <SidebarPositionPicker value={sidebarPosition} onSelect={setSidebarPosition} disabled={!canEditBranding} />
           </SettingRow>

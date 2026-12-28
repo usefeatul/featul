@@ -492,7 +492,7 @@ export function WorkspaceSearchAction({
                     setOpen(false);
                     onResultSelect(result);
                   }}
-                  className="my-0 min-h-10 items-center gap-3 rounded-none border-t border-border/40 first:border-t-0 dark:border-white/6 px-6 py-2 hover:bg-muted/50 hover:text-foreground aria-selected:bg-muted/50 aria-selected:text-foreground dark:hover:bg-white/[0.04] dark:aria-selected:bg-white/[0.04]"
+                  className="row-highlight my-0 min-h-10 items-center gap-3 rounded-none border-t border-border/40 first:border-t-0 dark:border-white/6 px-6 py-2 hover:bg-transparent aria-selected:bg-transparent hover:text-foreground aria-selected:text-foreground hover:before:bg-muted/50 aria-selected:before:bg-muted/50 dark:hover:before:bg-white/[0.04] dark:aria-selected:before:bg-white/[0.04]"
                 >
                   <SearchResultItem result={result} query={debouncedQuery} />
                 </CommandItem>

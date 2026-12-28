@@ -34,7 +34,7 @@ export function TagSelector({
           variant="plain"
           size="sm"
           className={cn(
-            "h-8 gap-1.5 rounded-none border-0 bg-transparent px-2.5 text-xs font-medium text-muted-foreground shadow-none before:hidden hover:bg-black/5 hover:text-foreground dark:bg-transparent dark:hover:bg-white/5",
+            "toolbar-item h-8 gap-1.5 rounded-none border-0 bg-transparent px-2.5 text-xs font-medium text-muted-foreground shadow-none before:hidden hover:bg-black/5 hover:text-foreground dark:bg-transparent dark:hover:bg-white/5",
             open && "bg-black/5 text-foreground dark:bg-white/5",
           )}
         >

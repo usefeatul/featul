@@ -20,13 +20,13 @@ export default function Profile({
   return (
     <div className="flex flex-col gap-8">
       <SectionCard title="Personal details" contentClassName="py-0">
-        <div className="-mx-5 divide-y divide-border/50 [&>*]:px-5">
+        <div className="-mx-5 [&>*]:px-5">
           <AvatarUpload initialUser={initialUser} />
           <AccountDetails initialUser={initialUser} />
         </div>
       </SectionCard>
       <SectionCard title="Sign-in methods" contentClassName="py-0">
-        <div className="-mx-5 divide-y divide-border/50 [&>*]:px-5">
+        <div className="-mx-5 [&>*]:px-5">
           <Passkeys initialPasskeys={initialPasskeys} />
           <OAuthConnections initialAccounts={initialAccounts} />
         </div>

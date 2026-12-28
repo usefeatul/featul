@@ -32,7 +32,7 @@ export default function WebsiteLinks({
       description="Add them to your help menu, footer, or docs once and keep collecting."
       flush
     >
-      <ul className="divide-y divide-border/50 dark:divide-white/[0.06]">
+      <ul>
         {links.map((link) => {
           const Icon =
             linkIcons[link.label as keyof typeof linkIcons] ?? CollectIcon;
@@ -40,7 +40,7 @@ export default function WebsiteLinks({
           return (
             <li
               key={link.label}
-              className="group flex items-center gap-3.5 px-4 py-3 transition-colors hover:bg-muted/30 sm:px-5 dark:hover:bg-white/[0.02]"
+              className="row-highlight group flex items-center gap-3.5 px-4 py-3 sm:px-5 hover:before:bg-muted/30 dark:hover:before:bg-white/[0.02]"
             >
               <span
                 aria-hidden
@@ -88,7 +88,7 @@ export default function WebsiteLinks({
           <li>
             <Link
               href={`/workspaces/${slug}/settings/board`}
-              className="flex items-center gap-3.5 px-4 py-3 text-xs text-accent transition-colors hover:bg-muted/30 hover:text-foreground sm:px-5 dark:hover:bg-white/[0.02]"
+              className="row-highlight flex items-center gap-3.5 px-4 py-3 text-xs text-accent transition-colors hover:text-foreground sm:px-5 hover:before:bg-muted/30 dark:hover:before:bg-white/[0.02]"
             >
               <span
                 aria-hidden

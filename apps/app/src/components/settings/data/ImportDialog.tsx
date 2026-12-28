@@ -149,7 +149,7 @@ export function ImportDialog({ slug, open, onOpenChange }: Props) {
                 onDrop={handleDrop}
                 onDragOver={handleDragOver}
                 onClick={() => fileInputRef.current?.click()}
-                className="cursor-pointer rounded-xl [corner-shape:squircle] border-2 border-dashed border-border p-6 text-center transition-colors hover:border-primary/50"
+                className="control-radius cursor-pointer rounded-xl [corner-shape:squircle] border-2 border-dashed border-border p-6 text-center transition-colors hover:border-primary/50"
               >
                 <input
                   ref={fileInputRef}

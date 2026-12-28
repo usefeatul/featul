@@ -110,7 +110,7 @@ export default function Usage({
 
   return (
     <SectionCard title="Workspace usage" contentClassName="py-0">
-      <div className="-mx-5 divide-y divide-border/50">
+      <div className="-mx-5">
         {rows.map((row) => (
           <UsageMeter key={row.label} {...row} />
         ))}

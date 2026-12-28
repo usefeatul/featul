@@ -461,7 +461,7 @@ function CollectionGroup({
 
   return (
     <section aria-label={collection?.name ?? "Uncategorized"}>
-      <header className="group/collection flex items-center gap-3 border-b border-border/60 px-4 pb-2.5 sm:px-6 dark:border-white/[0.07]">
+      <header className="group/collection flex items-center gap-3 px-4 pb-2.5 sm:px-6">
         <HelpCollectionTile icon={collection?.icon} />
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2">
@@ -515,11 +515,7 @@ function CollectionGroup({
         >
           <SortableContext items={articleIds} strategy={verticalListSortingStrategy} disabled={isSelecting}>
             <ul
-              className={cn(
-                "m-0 list-none p-0 [&>li+li]:border-t [&>li+li]:border-border/40 dark:[&>li+li]:border-white/6",
-                // Dividers ride along with the shifting rows, so fade them out mid-drag.
-                activeId && "[&>li+li]:border-transparent dark:[&>li+li]:border-transparent",
-              )}
+              className="m-0 list-none p-0"
             >
               {articles.map((article, index) => (
                 <ArticleRow
@@ -799,8 +795,8 @@ function ArticleRow({
           className={getSelectableRowClassName(
             isSelecting,
             isSelected,
-            "group/article relative flex min-h-10 items-center gap-3 px-4 py-1.5 sm:px-6",
-            listDragging ? "" : "hover:bg-muted/50 dark:hover:bg-white/[0.04]",
+            "row-highlight group/article relative flex min-h-10 items-center gap-3 px-4 py-1.5 sm:px-6",
+            listDragging ? "" : "hover:before:bg-muted/50 dark:hover:before:bg-white/[0.04]",
           )}
         >
           {isDragging ? (

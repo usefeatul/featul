@@ -5,7 +5,7 @@ export function WidgetSection({ children }: { children: ReactNode }) {
   return (
     <SectionCard
       title="Widget"
-      contentClassName="divide-y divide-border/50 p-0"
+      contentClassName="p-0"
     >
       {children}
     </SectionCard>

@@ -72,7 +72,7 @@ export function ChangelogContent({ entry }: ChangelogContentProps) {
           <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/80">
             Related posts
           </h2>
-          <ul className="divide-y divide-border/60 dark:divide-white/[0.07]">
+          <ul>
             {entry.relatedPosts.map((post) => (
               <li key={post.id}>
                 <Link

@@ -99,7 +99,7 @@ const NotificationsPanel = React.forwardRef<
               <li key={n.id} className="px-1.5 py-1">
                 <Link
                   href={resolveNotificationHref(n, linkMode)}
-                  className="px-2 py-1.5 flex items-center gap-2 rounded-[0.625rem] [corner-shape:squircle] transition-colors hover:bg-foreground/[0.05] dark:hover:bg-foreground/[0.07]"
+                  className="menu-row px-2 py-1.5 flex items-center gap-2 rounded-[0.625rem] [corner-shape:squircle] transition-colors hover:bg-foreground/[0.05] dark:hover:bg-foreground/[0.07]"
                   onClick={() => markRead(n.id)}
                 >
                   <div className="relative">

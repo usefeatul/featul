@@ -29,10 +29,10 @@ export function QueueItem({
   return (
     <li
       className={cn(
-        "transition-colors",
+        "row-highlight",
         active
-          ? "bg-muted/65 dark:bg-white/[0.055]"
-          : "hover:bg-muted/35 dark:hover:bg-white/[0.03]",
+          ? "before:bg-muted/65 dark:before:bg-white/[0.055]"
+          : "hover:before:bg-muted/35 dark:hover:before:bg-white/[0.03]",
       )}
     >
       <div className="group/queue relative overflow-hidden px-5 py-3">

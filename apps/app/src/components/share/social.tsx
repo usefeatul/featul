@@ -70,7 +70,7 @@ export default function Social({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Share on ${network}`}
-                className="group flex h-full flex-col gap-8 px-4 py-5 transition-colors hover:bg-muted/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                className="row-highlight group flex h-full flex-col gap-8 px-4 py-5 hover:before:bg-muted/20 focus-visible:outline-none focus-visible:before:ring-2 focus-visible:before:ring-inset focus-visible:before:ring-ring"
               >
                 <span className="flex items-start justify-between">
                   <Icon

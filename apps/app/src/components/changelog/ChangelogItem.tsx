@@ -64,8 +64,8 @@ function ChangelogItem({
   const rowClassName = getSelectableRowClassName(
     isSelectingMode,
     isSelectedMode,
-    "group/changelog relative flex min-h-10 items-center gap-3 overflow-hidden px-4 py-1.5 sm:px-6",
-    "hover:bg-muted/50 dark:hover:bg-white/[0.04]",
+    "row-highlight group/changelog relative flex min-h-10 items-center gap-3 overflow-hidden px-4 py-1.5 sm:px-6",
+    "hover:before:bg-muted/50 dark:hover:before:bg-white/[0.04]",
   )
 
   return (

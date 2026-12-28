@@ -164,6 +164,7 @@ function PopoverListItem({
       {!disabled && (showAccent || activeId === undefined) && (
         <span
           aria-hidden
+          data-slot="popover-list-accent"
           ref={active ? list?.accentRef : undefined}
           className={cn(
             "pointer-events-none absolute inset-y-0 left-0 w-[var(--radius)] border-l-2 group-first/popover-item:rounded-tl-md group-first/popover-item:border-t-2 group-last/popover-item:rounded-bl-md group-last/popover-item:border-b-2",

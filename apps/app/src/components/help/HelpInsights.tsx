@@ -42,10 +42,10 @@ function Empty(props: React.ComponentProps<typeof EmptyState>) {
 function List({ intro, children }: { intro: string; children: React.ReactNode }) {
   return (
     <div className="pb-10">
-      <p className="border-b border-border/60 px-4 pb-2.5 text-xs text-muted-foreground sm:px-6 dark:border-white/[0.07]">
+      <p className="px-4 pb-2.5 text-xs text-muted-foreground sm:px-6">
         {intro}
       </p>
-      <ul className="m-0 list-none p-0 [&>li+li]:border-t [&>li+li]:border-border/40 dark:[&>li+li]:border-white/6">
+      <ul className="m-0 list-none p-0">
         {children}
       </ul>
     </div>
@@ -68,7 +68,7 @@ function Row({
     <li>
       <Link
         href={href}
-        className="flex min-h-10 items-center gap-3 px-4 py-1.5 transition-colors hover:bg-muted/50 sm:px-6 dark:hover:bg-white/[0.04]"
+        className="row-highlight flex min-h-10 items-center gap-3 px-4 py-1.5 sm:px-6 hover:before:bg-muted/50 dark:hover:before:bg-white/[0.04]"
       >
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium leading-5">{title}</span>

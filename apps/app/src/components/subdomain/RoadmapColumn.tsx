@@ -57,7 +57,7 @@ export function RoadmapColumn({
         <span aria-hidden className={`absolute left-0 top-1/2 h-0.5 w-10 -translate-y-1/2 rounded-full ${ACCENT[status]}`} />
       </div>
 
-      <ol className="divide-y divide-border/60 dark:divide-white/[0.07]">
+      <ol>
         {items.length === 0 ? (
           <li className="flex flex-col items-center py-10 text-center text-sm text-muted-foreground/80">
             <Illustration name="roadmap" className="mb-3" />
