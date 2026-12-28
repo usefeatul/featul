@@ -32,8 +32,8 @@ export function useRefreshHelpTree(slug: string) {
   return useCallback(async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: helpTreeKey(slug) }),
-      // Keeps the sidebar's article and collection counts in step with the list.
       queryClient.invalidateQueries({ queryKey: helpSettingsKey(slug) }),
+      queryClient.invalidateQueries({ queryKey: ["help-insights", slug] }),
     ]);
   }, [queryClient, slug]);
 }

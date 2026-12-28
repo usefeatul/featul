@@ -36,10 +36,11 @@ function resolveTitle(segment: string): string {
   return found ? found.label : "";
 }
 
-const HELP_LIST_TITLES: Record<string, string> = {
-  published: "Published",
-  drafts: "Drafts",
-  collections: "Collections",
+const HELP_PAGE_TITLES: Record<string, string> = {
+  suggestions: "Suggestions",
+  feedback: "Feedback",
+  "search-gaps": "Search gaps",
+  "broken-links": "Broken links",
 };
 
 // Matches the requests/roadmap header buttons.
@@ -106,13 +107,13 @@ export default function WorkspaceHeader({
   const showRoadmapActions = rest[0] === "roadmap" && rest.length === 1;
   const showChangelogActions = rest[0] === "changelog" && rest.length === 1;
   const showChangelogEditActions = rest[0] === "changelog" && rest.length >= 2;
-  // Article list views share the main help center header.
-  const helpListView =
+  // Help center pages listed in the sidebar; everything else under /help is the editor.
+  const helpPage =
     rest[0] === "help" && rest.length === 2
-      ? HELP_LIST_TITLES[rest[1] ?? ""]
+      ? HELP_PAGE_TITLES[rest[1] ?? ""]
       : undefined;
   const isHelpList =
-    rest[0] === "help" && (rest.length === 1 || Boolean(helpListView));
+    rest[0] === "help" && (rest.length === 1 || Boolean(helpPage));
   // Help Center sub-pages that get a back button instead of the article editor chrome.
   const helpSubpage =
     rest[0] === "help" ? ({ analytics: "Analytics" } as Record<string, string>)[rest[1] ?? ""] : undefined;
@@ -121,7 +122,7 @@ export default function WorkspaceHeader({
     rest[0] === "help" &&
     rest.length >= 2 &&
     !isHelpAnalytics &&
-    !helpListView;
+    !helpPage;
   const showEditorActions = showChangelogEditActions || showHelpEditActions;
   const isMembersSection = rest[0] === "members";
   const isMemberDetail = isMembersSection && rest.length > 1;
@@ -148,7 +149,7 @@ export default function WorkspaceHeader({
     title = rest[1] === "new" ? "New article" : "Edit article";
   }
   if (helpSubpage) title = helpSubpage;
-  if (helpListView) title = helpListView;
+  if (helpPage) title = helpPage;
 
   const pageActions = showRequestsActions ? (
     <HeaderActions />

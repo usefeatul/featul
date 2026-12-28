@@ -4,18 +4,18 @@ import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { client } from "@featul/api/client";
-import type { HelpNavSummary } from "@featul/api/help/queries";
+import type { HelpSettings } from "@featul/api/help/queries";
 import { expectOk, helpSettingsKey } from "./useHelpTree";
 
 /** Help center visibility and counts, shared by the sidebar, list header and settings. */
-export function useHelpSettings(slug: string, initialData?: HelpNavSummary) {
+export function useHelpSettings(slug: string, initialData?: HelpSettings) {
   const queryClient = useQueryClient();
-  const { data } = useQuery<HelpNavSummary>({
+  const { data } = useQuery<HelpSettings>({
     queryKey: helpSettingsKey(slug),
     queryFn: async () => {
       const res = await client.help.settings.$get({ slug });
       await expectOk(res, "Couldn't load help center settings");
-      return (await res.json()) as HelpNavSummary;
+      return (await res.json()) as HelpSettings;
     },
     enabled: !!slug,
     initialData,
@@ -25,7 +25,7 @@ export function useHelpSettings(slug: string, initialData?: HelpNavSummary) {
   const setVisible = useCallback(
     async (next: boolean) => {
       const apply = (isVisible: boolean) =>
-        queryClient.setQueryData<HelpNavSummary>(helpSettingsKey(slug), (prev) =>
+        queryClient.setQueryData<HelpSettings>(helpSettingsKey(slug), (prev) =>
           prev ? { ...prev, isVisible } : prev,
         );
       apply(next);

@@ -25,6 +25,8 @@ import {
   IconPhotoFilled,
   IconMicrophoneFilled,
   IconMoodSmileFilled,
+  IconZoomCancelFilled,
+  IconLinkOff,
   IconThumbUpFilled,
   IconLockFilled,
   IconFlagFilled,
@@ -208,6 +210,8 @@ export const DocsIcon = solid(IconFolderFilled);
 export const ExportIcon = solid(IconDatabaseFilled);
 export const HelpCenterIcon = solid(IconHelpSquareRoundedFilled);
 export const BookIcon = solid(IconBookFilled);
+export const SearchGapIcon = solid(IconZoomCancelFilled);
+export const BrokenLinkIcon = solid(IconLinkOff);
 export const BoltIcon = solid(IconBoltFilled);
 export const GiftIcon = solid(IconGiftFilled);
 export const SparklesIcon = solid(IconSparklesFilled);

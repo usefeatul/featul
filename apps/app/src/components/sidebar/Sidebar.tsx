@@ -6,7 +6,6 @@ import { cn } from "@featul/ui/lib/utils";
 import {
   buildBottomNav,
   buildHelpNav,
-  getHelpNavCounts,
   getSlugFromPath,
   isWorkspaceSettingsPath,
   workspaceBase,
@@ -16,7 +15,7 @@ import {
   EditIcon as WorkspaceCreateIcon,
 } from "@/components/global/icons";
 
-import type { HelpNavSummary } from "@featul/api/help/queries";
+import type { HelpSettings } from "@featul/api/help/queries";
 import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import SettingsNav from "@/components/settings/global/SettingsNav";
 import { CreatePostModal } from "../post/CreatePostModal";
@@ -55,7 +54,7 @@ export default function Sidebar({
   initialCollapsed?: boolean;
   initialPins?: string[];
   initialCounts?: Record<string, number>;
-  initialHelp?: HelpNavSummary;
+  initialHelp?: HelpSettings;
   initialTimezone?: string | null;
   initialServerNow?: number;
   initialWorkspace:
@@ -111,7 +110,6 @@ export default function Sidebar({
     () => (help.isVisible ? buildHelpNav(slug) : []),
     [help.isVisible, slug],
   );
-  const helpCounts = getHelpNavCounts(help.data);
   const pinnableNav = React.useMemo(
     () => [...primaryNav, ...workspaceNav, ...helpNav],
     [primaryNav, workspaceNav, helpNav],
@@ -270,7 +268,7 @@ export default function Sidebar({
                                 ? statusCounts?.[
                                     item.label.trim().toLowerCase()
                                   ]
-                                : helpCounts[item.label]
+                                : undefined
                             }
                             pinned
                             onTogglePin={togglePin}
@@ -331,7 +329,6 @@ export default function Sidebar({
                     pathname={pathname}
                     collapsed={collapsed}
                     mutedIcon
-                    count={helpCounts[item.label]}
                     onClick={revealNavigation}
                     onTogglePin={togglePin}
                   />

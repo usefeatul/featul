@@ -6,12 +6,11 @@ import { cn } from "@featul/ui/lib/utils";
 import { Drawer } from "@featul/ui/components/drawer";
 import { useWorkspaceNav } from "@/hooks/useWorkspaceNav";
 import { useHelpSettings } from "@/hooks/useHelpSettings";
-import type { HelpNavSummary } from "@featul/api/help/queries";
+import type { HelpSettings } from "@featul/api/help/queries";
 import {
   buildBottomNav,
   buildHelpNav,
   buildHelpTab,
-  getHelpNavCounts,
   buildSettingsNav,
   getSlugFromPath,
   isWorkspaceSettingsPath,
@@ -34,7 +33,7 @@ export default function MobileSidebar({
 }: {
   className?: string;
   initialCounts?: Record<string, number>;
-  initialHelp?: HelpNavSummary;
+  initialHelp?: HelpSettings;
   initialTimezone?: string | null;
   initialServerNow?: number;
   initialWorkspace:
@@ -92,7 +91,6 @@ export default function MobileSidebar({
           initialServerNow={initialServerNow}
           secondaryNav={secondaryNav}
           helpNav={help.isVisible ? buildHelpNav(slug) : []}
-          helpCounts={getHelpNavCounts(help.data)}
           initialWorkspace={initialWorkspace}
           initialWorkspaces={initialWorkspaces}
           initialUser={initialUser}

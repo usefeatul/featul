@@ -1,10 +1,10 @@
 import {
   AccountIcon as WorkspaceAccountIcon,
-  AnalyticsIcon,
-  ArticleIcon,
   BookIcon,
-  ChangelogDraftIcon,
-  ChangelogPublishedIcon,
+  BrokenLinkIcon,
+  BulbIcon,
+  EmojiIcon,
+  SearchGapIcon,
   ArchiveIcon as WorkspaceArchiveIcon,
   BillingIcon as WorkspaceBillingIcon,
   BoardIcon as WorkspaceBoardIcon,
@@ -82,40 +82,15 @@ export function buildTopNav(slug: string): NavItem[] {
   ];
 }
 
-/** Help center section: article lists by status, collections, and analytics. */
+/** Help center section: articles and the places they need work. */
 export function buildHelpNav(slug: string): NavItem[] {
   return [
-    { label: "Articles", href: w(slug, "/help"), icon: ArticleIcon, exact: true },
-    {
-      label: "Published",
-      href: w(slug, "/help/published"),
-      icon: ChangelogPublishedIcon,
-    },
-    { label: "Drafts", href: w(slug, "/help/drafts"), icon: ChangelogDraftIcon },
-    { label: "Collections", href: w(slug, "/help/collections"), icon: BookIcon },
-    {
-      label: "Analytics",
-      href: w(slug, "/help/analytics"),
-      icon: AnalyticsIcon,
-    },
+    { label: "Articles", href: w(slug, "/help"), icon: BookIcon, exact: true },
+    { label: "Suggestions", href: w(slug, "/help/suggestions"), icon: BulbIcon },
+    { label: "Feedback", href: w(slug, "/help/feedback"), icon: EmojiIcon },
+    { label: "Search gaps", href: w(slug, "/help/search-gaps"), icon: SearchGapIcon },
+    { label: "Broken links", href: w(slug, "/help/broken-links"), icon: BrokenLinkIcon },
   ];
-}
-
-/** Badge counts keyed by help nav label. */
-export function getHelpNavCounts(
-  summary?: {
-    publishedCount: number;
-    draftCount: number;
-    collectionCount: number;
-  },
-): Record<string, number | undefined> {
-  if (!summary) return {};
-  return {
-    Articles: summary.publishedCount + summary.draftCount,
-    Published: summary.publishedCount,
-    Drafts: summary.draftCount,
-    Collections: summary.collectionCount,
-  };
 }
 
 /** Single help center entry for the compact mobile bottom bar. */

@@ -40,7 +40,6 @@ export default function MobileDrawerContent({
   statusCounts,
   secondaryNav,
   helpNav,
-  helpCounts,
   initialTimezone,
   initialServerNow,
   initialWorkspace,
@@ -55,7 +54,6 @@ export default function MobileDrawerContent({
   statusCounts?: Record<string, number>;
   secondaryNav: NavItem[];
   helpNav: NavItem[];
-  helpCounts: Record<string, number | undefined>;
   initialTimezone?: string | null;
   initialServerNow?: number;
   initialWorkspace?:
@@ -186,7 +184,6 @@ export default function MobileDrawerContent({
                     key={item.label}
                     item={item}
                     pathname={pathname}
-                    count={helpCounts[item.label]}
                     mutedIcon
                     onClick={onLinkClick}
                   />

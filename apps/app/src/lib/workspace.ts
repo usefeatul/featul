@@ -1,5 +1,5 @@
 import { getBillingUsage } from "@/lib/billing";
-import { getHelpNavSummary } from "@featul/api/help/queries";
+import { getHelpSettings } from "@featul/api/help/queries";
 import type { BillingUsage } from "@/types/billing";
 import {
   db,
@@ -584,10 +584,10 @@ export async function getWorkspacePostsCount(
 
   return Number(row?.count || 0);
 }
-/** Help center visibility and nav counts, for the sidebar's first paint. */
-export async function getWorkspaceHelpSummary(slug: string) {
+/** Help center visibility, so the sidebar section is right on first paint. */
+export async function getWorkspaceHelpSettings(slug: string) {
   const ws = await getWorkspaceBySlug(slug);
-  return ws ? getHelpNavSummary(db, ws.id) : undefined;
+  return ws ? getHelpSettings(db, ws.id) : undefined;
 }
 /** Per-status counts plus stale, low-traction, and snoozed, excluding the other bucket. */
 export async function getWorkspaceStatusCounts(

@@ -43,11 +43,13 @@ import {
   countPublishedHelpArticles,
   findPublicHelpWorkspace,
   getHelpAdminTree,
-  getHelpNavSummary,
+  isHelpCenterEnabled,
   nextHelpPosition,
   uniqueHelpSlug,
 } from "../help/queries";
-import { getHelpAnalytics } from "../help/analytics";
+import { getHelpAnalytics, helpAnalyticsAccess } from "../help/analytics";
+import { getHelpReaderFeedback, getHelpSearchGaps, getHelpSuggestions } from "../help/insights";
+import { findBrokenHelpLinks } from "../help/links";
 import { searchHelpCenter } from "../help/rank";
 import { bumpHelpArticleDaily, normalizeHelpQuery, recordHelpSearch } from "../help/stats";
 import { claimHelpSearchTrack, claimHelpView, swapHelpVote } from "../services/ratelimiter";
@@ -241,6 +243,36 @@ export function createHelpRouter() {
         return c.superjson(await getHelpAnalytics(ctx.db, ws.id, plan, input.days));
       }),
 
+    suggestions: privateProcedure
+      .input(bySlugSchema)
+      .get(async ({ ctx, input, c }) => {
+        const ws = await requireActiveWorkspaceMemberBySlug(ctx, input.slug);
+        return c.superjson({ items: await getHelpSuggestions(ctx.db, ws.id) });
+      }),
+
+    readerFeedback: privateProcedure
+      .input(bySlugSchema)
+      .get(async ({ ctx, input, c }) => {
+        const ws = await requireActiveWorkspaceMemberBySlug(ctx, input.slug);
+        return c.superjson({ items: await getHelpReaderFeedback(ctx.db, ws.id) });
+      }),
+
+    searchGaps: privateProcedure
+      .input(bySlugSchema)
+      .get(async ({ ctx, input, c }) => {
+        const ws = await requireActiveWorkspaceMemberBySlug(ctx, input.slug);
+        const allowed = helpAnalyticsAccess(await getWorkspaceAccessPlan(ws.id)).searches;
+        return c.superjson({ allowed, items: allowed ? await getHelpSearchGaps(ctx.db, ws.id) : [] });
+      }),
+
+    // Managers only: the check makes outbound requests to every linked address.
+    brokenLinks: privateProcedure
+      .input(bySlugSchema)
+      .get(async ({ ctx, input, c }) => {
+        const ws = await requireBoardManagerBySlug(ctx, input.slug);
+        return c.superjson(await findBrokenHelpLinks(ctx.db, ws.id));
+      }),
+
     importStatus: privateProcedure
       .input(bySlugSchema)
       .get(async ({ ctx, input, c }) => {
@@ -411,7 +443,11 @@ export function createHelpRouter() {
       .input(bySlugSchema)
       .get(async ({ ctx, input, c }) => {
         const ws = await requireActiveWorkspaceMemberBySlug(ctx, input.slug);
-        return c.superjson(await getHelpNavSummary(ctx.db, ws.id));
+        const [isVisible, publishedCount] = await Promise.all([
+          isHelpCenterEnabled(ctx.db, ws.id),
+          countPublishedHelpArticles(ctx.db, ws.id),
+        ]);
+        return c.superjson({ isVisible, publishedCount });
       }),
 
     toggleVisibility: privateProcedure
