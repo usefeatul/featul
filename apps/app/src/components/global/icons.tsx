@@ -362,8 +362,6 @@ export { DownloadIcon } from "@featul/ui/icons/download";
 export { CannyIcon } from "@featul/ui/icons/canny";
 export { NoltIcon } from "@featul/ui/icons/nolt";
 export { ProductBoardIcon } from "@featul/ui/icons/productboard";
-export const MaximizeIcon = Maximize2;
-export { default as MinimizeIcon } from "@featul/ui/icons/minimize";
 export { DiscordIcon } from "@featul/ui/icons/discord";
 export { SlackIcon } from "@featul/ui/icons/slack";
 export const DangerDeleteIcon = TrashIcon;

@@ -114,7 +114,7 @@ export function getPlanLimits(plan: PlanKey | string): PlanLimits {
   return LIMITS[normalizePlan(String(plan))];
 }
 
-/** Brand fill for each plan; drives the plan cards' dither pattern, icons and solid badges. */
+/** Brand fill for each plan; drives the plan icons and solid badges. */
 export const PLAN_FILL: Record<PlanKey, [number, number, number]> = {
   free: [110, 114, 122],
   starter: [53, 143, 243],

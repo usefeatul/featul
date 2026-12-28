@@ -2,7 +2,6 @@
 
 import React from "react"
 import { TextareaAutosize } from "@featul/ui/components/TextareaAutosize"
-import { useDialogExpanded } from "@/components/settings/global/SettingsDialogShell"
 import { continuePlainList, indentPlainList } from "@/lib/list/plain"
 import { PostImageGallery } from "@/components/post/PostImageGallery"
 
@@ -31,7 +30,6 @@ export function PostContent({
   uploadingImage,
   handleRemoveImage,
 }: PostContentProps) {
-  const expanded = useDialogExpanded()
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   const pendingCaretRef = React.useRef<number | null>(null)
 
@@ -145,8 +143,8 @@ export function PostContent({
           onChange={(e) => setContent(e.target.value)}
           onKeyDown={handleContentKeyDown}
           minRows={2}
-          maxRows={expanded ? 22 : 10}
-          className={`w-full min-h-[72px] resize-none overflow-y-auto border-none bg-transparent py-2 text-base text-foreground outline-none placeholder:text-accent wrap-break-word ${expanded ? "max-h-[52dvh]" : "max-h-[32dvh]"}`}
+          maxRows={10}
+          className="w-full min-h-[72px] max-h-[32dvh] resize-none overflow-y-auto border-none bg-transparent py-2 text-base text-foreground outline-none placeholder:text-accent wrap-break-word"
         />
       </div>
       

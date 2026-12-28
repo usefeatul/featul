@@ -1,7 +1,6 @@
 "use client";
 
 import { Illustration } from "@featul/ui/components/illustration";
-import { DitherGradient } from "@featul/ui/components/gradient";
 import { raisedSurfaceClass } from "@featul/ui/lib/overlay";
 import { ShortcutKey } from "./keys";
 
@@ -185,20 +184,10 @@ function SearchStatusMessage({
   );
 }
 
-/** No matches: the illustration on a faint dither halo that dissolves into the list on every side. */
+/** No matches: the illustration and a hint. */
 function SearchEmptyState({ query }: { query: string }) {
   return (
     <div className="relative isolate flex flex-col items-center overflow-hidden px-6 pb-7 pt-7 text-center">
-      <div
-        aria-hidden
-        className="absolute left-1/2 top-2 -z-10 h-28 w-56 -translate-x-1/2"
-        style={{
-          maskImage:
-            "radial-gradient(closest-side, black 0%, rgba(0,0,0,0.35) 55%, transparent 100%)",
-        }}
-      >
-        <DitherGradient to="primary" direction="down" cell={3} opacity={0.22} />
-      </div>
       <Illustration name="search" size={56} />
       <p className="mt-3 max-w-xs truncate text-sm font-medium text-foreground">
         No posts match &ldquo;{query}&rdquo;
@@ -428,7 +417,6 @@ export function WorkspaceSearchAction({
         shouldFilter={false}
         contentClassName="px-0"
         width="search"
-        pattern
         icon={<SearchIcon className="size-3.5 opacity-80" />}
         footer={
           <div className="flex items-center justify-between border-t border-foreground/10 bg-sidebar px-4 py-2.5 text-sm text-muted-foreground">

@@ -13,7 +13,7 @@ type Props = {
   onDone: () => void;
 };
 
-/** Finished import: the counts as a board card rising out of the dither, then any notes. */
+/** Finished import: the counts as a board card rising into view, then any notes. */
 export function ImportResultSummary({ result, source, onDone }: Props) {
   const rows = [
     { label: "New posts", value: result?.createdCount ?? 0 },

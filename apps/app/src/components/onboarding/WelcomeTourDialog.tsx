@@ -4,7 +4,6 @@ import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { SettingsDialogShell } from "@/components/settings/global/SettingsDialogShell";
 import { Button } from "@featul/ui/components/button";
-import { DitherClouds } from "@featul/ui/components/clouds";
 import {
   ArrowRight,
   ChevronLeftIcon,
@@ -33,13 +32,10 @@ const stepMotion = {
 
 const stepTransition = { duration: 0.24, ease: [0.22, 1, 0.36, 1] } as const;
 
-/** Brand plate: the kit's primary contours behind one real product row. */
+/** Brand plate behind one real product row. */
 function StepPlate({ step }: { step: WelcomeTourStep }) {
   return (
     <div className="relative isolate h-44 shrink-0 overflow-hidden bg-primary px-6 sm:h-48">
-      <div className="absolute inset-0 -z-10">
-        <DitherClouds primary fit="cover" />
-      </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={step.id}

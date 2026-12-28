@@ -14,8 +14,6 @@ import { client } from "@featul/api/client";
 import { Button } from "@featul/ui/components/button";
 import { Checkbox } from "@featul/ui/components/checkbox";
 import { Input, InputGroup } from "@featul/ui/components/input";
-import { DitherClouds } from "@featul/ui/components/clouds";
-import { DitherGradient } from "@featul/ui/components/gradient";
 import {
   Dialog,
   DialogContent,
@@ -614,13 +612,6 @@ function Review({
     <>
       <DialogInner className="flex min-h-0 flex-col p-0">
         <div className="relative isolate shrink-0 overflow-hidden bg-primary px-5 py-5 text-white sm:px-6">
-          <div className="absolute inset-0 -z-10 opacity-80">
-            <DitherClouds primary fit="cover" />
-          </div>
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10 bg-linear-to-r from-[var(--primary)] via-[color-mix(in_oklab,var(--primary)_70%,transparent)] to-transparent"
-          />
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/75">
@@ -886,13 +877,6 @@ function SourceIcon({
 function Banner({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative isolate overflow-hidden bg-primary px-5 pb-6 pt-5 text-white sm:px-6">
-      <div className="absolute inset-0 -z-10 opacity-90">
-        <DitherClouds primary fit="cover" />
-      </div>
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-linear-to-r from-[var(--primary)] via-[color-mix(in_oklab,var(--primary)_70%,transparent)] to-transparent"
-      />
       {children}
     </div>
   );
@@ -1113,15 +1097,8 @@ function RunningStage({
   return (
     <>
       <DialogInner className="p-0" aria-live="polite">
-        {/* Pattern banner: the ring and what's being worked on right now. */}
+        {/* Banner: the ring and what's being worked on right now. */}
         <div className="relative isolate overflow-hidden bg-primary px-5 py-6 text-white sm:px-6">
-          <div className="absolute inset-0 -z-10">
-            <DitherClouds primary fit="cover" />
-          </div>
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10 bg-linear-to-r from-[var(--primary)] via-[color-mix(in_oklab,var(--primary)_55%,transparent)] to-transparent"
-          />
           {/* Tall enough for a two-line title, so a wrapping page title doesn't resize the banner. */}
           <div className="flex min-h-[6.25rem] items-center gap-5">
             <div
@@ -1399,20 +1376,6 @@ function DoneStage({
         aria-hidden
         className="relative isolate overflow-hidden px-6 pt-8 sm:px-10"
       >
-        <div
-          className="absolute inset-0 -z-10"
-          style={{
-            maskImage:
-              "radial-gradient(ellipse 85% 100% at 50% 0%, black 0%, rgba(0,0,0,0.45) 55%, transparent 95%)",
-          }}
-        >
-          <DitherGradient
-            to="primary"
-            direction="down"
-            cell={3}
-            opacity={0.45}
-          />
-        </div>
         <div className="mx-auto max-w-md rounded-t-xl [corner-shape:squircle] border border-b-0 border-black/[0.08] bg-card shadow-[inset_0_1px_0_rgba(255,255,255,1),0_1px_1px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[color-mix(in_oklab,var(--card),white_3%)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
           <div className="flex items-center gap-2 border-b border-border/60 px-4 py-2.5 dark:border-white/[0.07]">
             <BookIcon className="size-3.5 text-primary" />

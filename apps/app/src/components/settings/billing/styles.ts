@@ -33,16 +33,11 @@ export const plansDialogSurfaceClass = [
   "[&>[data-slot=dialog-close]]:top-5 [&>[data-slot=dialog-close]]:right-5",
 ].join(" ");
 
-// Matches the sidebar stack: the pattern hugs the top-left corner and fades toward the copy.
-export const planPatternClass =
-  "pointer-events-none absolute inset-0 -z-10 opacity-80 mask-[radial-gradient(ellipse_85%_75%_at_top_left,black_10%,rgba(0,0,0,0.4)_45%,transparent_80%)] dark:opacity-100";
-
 // Cell padding lives on the table so every row lines up with the plan cards above.
 export const planComparisonTableClass = [
   "w-full min-w-[28rem] table-fixed border-collapse text-xs",
   "[&_:is(th,td)]:px-2 [&_:is(th,td)]:py-3 [&_thead_th]:pt-0 [&_thead_th]:pb-4",
   "[&_tr>:first-child]:pl-7 [&_tr>:last-child]:pr-7 [&_tbody_tr:last-child>*]:pb-0",
-  "[&_tbody_tr]:border-t [&_tbody_tr]:border-border/60",
   "max-sm:min-w-0 max-sm:text-[0.625rem] max-sm:[&_:is(th,td)]:px-1 max-sm:[&_:is(th,td)]:wrap-anywhere",
   "max-sm:[&_tr>:first-child]:pl-5 max-sm:[&_tr>:last-child]:pr-5",
 ].join(" ");

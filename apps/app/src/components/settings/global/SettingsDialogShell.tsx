@@ -1,18 +1,9 @@
 "use client"
 
 import React from "react"
-import { motion } from "framer-motion"
 import { Dialog, DialogContent, DialogHeader, DialogInner, DialogTitle, DialogDescription } from "@featul/ui/components/dialog"
-import { MaximizeIcon, MinimizeIcon } from "@/components/global/icons";
 
 import { cn } from "@featul/ui/lib/utils"
-
-const DialogExpandedContext = React.createContext(false)
-
-/** Whether the surrounding SettingsDialogShell is currently expanded. */
-export function useDialogExpanded() {
-  return React.useContext(DialogExpandedContext)
-}
 
 type DialogWidth = "default" | "wide" | "widest" | "xl" | "xxl"
 
@@ -24,14 +15,6 @@ const BASE_WIDTH_PX: Record<DialogWidth, number> = {
   xxl: 1400,
 }
 
-const EXPANDED_WIDTH_PX: Record<DialogWidth, number> = {
-  default: 620,
-  wide: 700,
-  widest: 860,
-  xl: 940,
-  xxl: 1600,
-}
-
 type SettingsDialogShellProps = {
   open: boolean
   onOpenChange: (v: boolean) => void
@@ -41,8 +24,6 @@ type SettingsDialogShellProps = {
   width?: DialogWidth
   offsetY?: string | number
   icon?: React.ReactNode
-  /** Shows an expand/collapse toggle that grows the dialog with a framer-motion animation. */
-  expandable?: boolean
   onOpenAutoFocus?: (event: Event) => void
   /** When false, overlay / outside pointer events do not dismiss the dialog (close button and Escape still do). */
   dismissOnOutside?: boolean
@@ -63,7 +44,6 @@ export function SettingsDialogShell({
   width = "default",
   offsetY = "50%",
   icon,
-  expandable = false,
   onOpenAutoFocus,
   dismissOnOutside = true,
   contentClassName,
@@ -71,12 +51,6 @@ export function SettingsDialogShell({
   aside,
   children,
 }: SettingsDialogShellProps) {
-  const [expanded, setExpanded] = React.useState(false)
-
-  React.useEffect(() => {
-    if (!open) setExpanded(false)
-  }, [open])
-
   const styleWidth = {
     width: `min(${width === "xxl" ? "calc(100vw - 8rem)" : "92vw"}, ${BASE_WIDTH_PX[width]}px)`,
     maxWidth: "none" as const,
@@ -94,17 +68,6 @@ export function SettingsDialogShell({
         {icon}
         {title}
       </DialogTitle>
-      {expandable ? (
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          className="absolute top-3 right-9 inline-flex items-center justify-center rounded-lg opacity-70 transition-opacity hover:opacity-100 cursor-pointer"
-          aria-label={expanded ? "Collapse dialog" : "Expand dialog"}
-          title={expanded ? "Collapse" : "Expand"}
-        >
-          {expanded ? <MinimizeIcon size={14} /> : <MaximizeIcon size={14} />}
-        </button>
-      ) : null}
     </DialogHeader>
   )
 
@@ -116,9 +79,7 @@ export function SettingsDialogShell({
         </DialogDescription>
       ) : null}
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <DialogExpandedContext.Provider value={expanded}>
-          {children}
-        </DialogExpandedContext.Provider>
+        {children}
       </div>
     </DialogInner>
   )
@@ -127,7 +88,7 @@ export function SettingsDialogShell({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         fluid
-        style={{ ...(expandable ? {} : styleWidth), ...positionStyle }}
+        style={{ ...styleWidth, ...positionStyle }}
         className={cn(
           "flex max-h-[min(92dvh,680px)] max-w-none flex-col overflow-hidden sm:max-w-none",
           contentClassName,
@@ -143,28 +104,9 @@ export function SettingsDialogShell({
           if (!dismissOnOutside) event.preventDefault()
         }}
       >
-        {expandable ? (
-          <motion.div
-            className="flex min-h-0 min-w-0 flex-1 flex-col gap-2"
-            initial={false}
-            animate={{
-              width: expanded ? EXPANDED_WIDTH_PX[width] : BASE_WIDTH_PX[width],
-              minHeight: expanded ? "45dvh" : "0dvh",
-            }}
-            transition={{ type: "spring", stiffness: 300, damping: 34, mass: 0.9 }}
-            style={{ maxWidth: "92vw" }}
-          >
-            {header}
-            {body}
-            {aside}
-          </motion.div>
-        ) : (
-          <>
-            {header}
-            {body}
-            {aside}
-          </>
-        )}
+        {header}
+        {body}
+        {aside}
       </DialogContent>
     </Dialog>
   )

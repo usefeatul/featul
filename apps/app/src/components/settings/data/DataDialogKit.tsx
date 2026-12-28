@@ -2,8 +2,6 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { DitherClouds } from "@featul/ui/components/clouds";
-import { DitherGradient } from "@featul/ui/components/gradient";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
 import { LoaderIcon } from "@/components/global/icons";
@@ -36,13 +34,6 @@ export function DataBanner({
 }) {
   return (
     <div className="relative isolate shrink-0 overflow-hidden bg-primary px-5 pb-6 pt-5 text-white sm:px-6">
-      <div className="absolute inset-0 -z-10 opacity-90">
-        <DitherClouds primary fit="cover" />
-      </div>
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-linear-to-r from-[var(--primary)] via-[color-mix(in_oklab,var(--primary)_70%,transparent)] to-transparent"
-      />
       {eyebrow ? (
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-medium backdrop-blur-sm">
           {busy ? <LoaderIcon className="size-3" /> : null}
@@ -72,22 +63,13 @@ export function BannerChips({ items }: { items: string[] }) {
 }
 
 /**
- * Dither fade at the top of a finished step, with one real card rising out of it.
+ * The top of a finished step, with one real card rising out of it.
  * The card runs past the plate's bottom and is clipped, so it reads as continuing
  * behind the divider instead of ending on it.
  */
 export function ResultPlate({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative isolate shrink-0 overflow-hidden px-6 pt-8 sm:px-10">
-      <div
-        className="absolute inset-0 -z-10"
-        style={{
-          maskImage:
-            "radial-gradient(ellipse 85% 100% at 50% 0%, black 0%, rgba(0,0,0,0.45) 55%, transparent 95%)",
-        }}
-      >
-        <DitherGradient to="primary" direction="down" cell={3} opacity={0.45} />
-      </div>
       <div className={cn("mx-auto -mb-4 max-w-sm pb-4", raisedCardClass)}>{children}</div>
     </div>
   );

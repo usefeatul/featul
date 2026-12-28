@@ -6,7 +6,7 @@ export type WelcomeTourStep = {
   id: string;
   title: string;
   description: React.ReactNode;
-  /** One real product row shown on the dither plate above the copy. */
+  /** One real product row shown on the brand plate above the copy. */
   detail: React.ReactNode;
 };
 

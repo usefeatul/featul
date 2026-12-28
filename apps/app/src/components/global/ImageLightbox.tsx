@@ -9,7 +9,6 @@ import {
 
 import { Toolbar, toolbarItemClass } from "@featul/ui/components/toolbar";
 import { SettingsDialogShell } from "@/components/settings/global/SettingsDialogShell";
-import { DitherWash } from "./DitherWash";
 
 export const imageLightboxContentClassName =
   "h-[min(88dvh,860px)] max-h-[92dvh] overflow-visible";
@@ -158,7 +157,6 @@ export function ImageLightbox({
         ) : null
       }
     >
-      <DitherWash />
       <ImageLightboxView
         images={images}
         index={safeIndex}

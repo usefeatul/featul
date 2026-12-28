@@ -1,11 +1,10 @@
 "use client";
 
 import type { ComponentType, CSSProperties, ReactNode } from "react";
-import { DitherGradient } from "@featul/ui/components/gradient";
 import Counter from "./counter";
 import { modalCardInnerClass, modalCardShellClass } from "@featul/ui/lib/overlay";
 import { cn } from "@featul/ui/lib/utils";
-import { planComparisonTableClass, planPatternClass } from "./styles";
+import { planComparisonTableClass } from "./styles";
 import { getPlanLimits } from "@featul/api/shared/plan";
 import {
   AccountIcon,
@@ -34,11 +33,11 @@ import {
   RoadmapIcon,
   StarIcon,
 } from "@/components/global/icons";
-import { PLAN_FILL, getPlanFill, type PlanKey } from "@/lib/plan";
+import { getPlanFill, type PlanKey } from "@/lib/plan";
 import PlanBadge from "@/components/global/PlanBadge";
 import { PLAN_ORDER, getPlan, type BillingCycle } from "./data";
 
-/** Filled plan marks, tinted with the plan's pattern color. */
+/** Filled plan marks, tinted with the plan's color. */
 const planIcon = {
   free: GiftIcon,
   starter: StarIcon,
@@ -245,20 +244,9 @@ export default function Comparison({
               <div
                 className={cn(
                   modalCardInnerClass,
-                  "relative isolate flex flex-1 flex-col p-3",
+                  "flex flex-1 flex-col p-3",
                 )}
               >
-                {/* Pattern sits in the top-left corner and fades out toward the copy. */}
-                <div aria-hidden="true" className={planPatternClass}>
-                  <DitherGradient
-                    from={PLAN_FILL[key]}
-                    to="transparent"
-                    direction="down"
-                    cell={3}
-                    bloom="low"
-                    opacity={0.45}
-                  />
-                </div>
                 <p className="text-xs text-muted-foreground">{plan.tagline}</p>
                 <div className="mb-5 mt-4">
                   <p className="flex items-baseline gap-1.5">
