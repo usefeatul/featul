@@ -154,7 +154,7 @@ function PopoverListItem({
       data-slot="popover-list-item"
       data-popover-item-id={id}
       className={cn(
-        "relative group group/popover-item flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-left whitespace-nowrap",
+        "relative group group/popover-item flex cursor-pointer items-center gap-1.5 rounded-md py-1.5 pl-2 pr-3 text-left text-[13px] whitespace-nowrap [&_.text-sm]:text-[13px]",
         activeId === undefined && "isolate",
         className,
       )}

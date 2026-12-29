@@ -53,7 +53,6 @@ export function EditorHeader({
                             <PopoverListItem
                                 onClick={onSave}
                                 disabled={isSaving}
-                                className="gap-2 text-sm"
                             >
                                 {isSaving ? <LoaderIcon className="h-4 w-4" /> : <Save className="h-4 w-4" />}
                                 Save Changes

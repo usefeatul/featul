@@ -89,7 +89,7 @@ export default function Visibility({
                     : description
                 }
                 className={cn(
-                  "text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+                  "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
                   selected && value
                     ? "bg-primary text-primary-foreground hover:bg-primary/90 dark:hover:bg-primary/90"
                     : "text-foreground",

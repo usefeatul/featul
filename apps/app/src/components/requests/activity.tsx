@@ -97,8 +97,7 @@ function FilterMenu({
               type="button"
               aria-pressed={filter.value === value}
               className={cn(
-                "text-sm",
-                filter.value === value && "bg-muted/60 dark:bg-muted/40",
+                                filter.value === value && "bg-muted/60 dark:bg-muted/40",
               )}
               onClick={() => {
                 onChange(filter.value);

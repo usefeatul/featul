@@ -11,8 +11,6 @@ import { toast } from "sonner";
 import { DeletePostButton } from "./DeletePostButton";
 import { workspaceHost } from "@/config/domain";
 
-const itemClass = "text-sm";
-
 type MenuProps = { postId: string; workspaceSlug: string; title: string; backHref: string; readonly?: boolean; className?: string; /** Needed where the URL is not the request's own, such as the side peek. */ postSlug?: string; /** Replaces the vertical dots. */ icon?: React.ReactNode };
 
 export default function Menu({ postId, workspaceSlug, title, backHref, readonly, className, postSlug: givenSlug, icon }: MenuProps) {
@@ -38,16 +36,16 @@ export default function Menu({ postId, workspaceSlug, title, backHref, readonly,
       </PopoverTrigger>
       <PopoverContent align="end" list className="w-fit">
         <PopoverList>
-          <PopoverListItem as="a" href={publicUrl} target="_blank" rel="noopener noreferrer" className={itemClass}>
+          <PopoverListItem as="a" href={publicUrl} target="_blank" rel="noopener noreferrer">
             <ExternalLink className="size-4" />Visit
           </PopoverListItem>
-          <RequestShareAction url={publicUrl} title={title} className={itemClass} />
-          <PopoverListItem onClick={copyLink} className={itemClass}>
+          <RequestShareAction url={publicUrl} title={title} />
+          <PopoverListItem onClick={copyLink}>
             <Copy className="size-4" /><span>Copy</span>
           </PopoverListItem>
           {!readonly ? <>
             <PopoverSeparator />
-            <DeletePostButton postId={postId} workspaceSlug={workspaceSlug} backHref={backHref} className={itemClass} menuItem />
+            <DeletePostButton postId={postId} workspaceSlug={workspaceSlug} backHref={backHref} menuItem />
           </> : null}
         </PopoverList>
       </PopoverContent>
