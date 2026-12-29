@@ -18,6 +18,7 @@ import RichCommentEdit from "./RichCommentEdit"
 import Reactions from "./reactions"
 import CommentReplyButton from "./actions/CommentReplyAction"
 import CommentActions from "./actions/CommentActions"
+import { ReplyIcon } from "@/components/global/icons"
 import { useCommentEdit } from "../../hooks/useCommentEdit"
 import { useMentionableMembers } from "../../hooks/useMentions"
 import type { CommentData } from "../../types/comment"
@@ -156,7 +157,7 @@ export default function CommentItem({
       surface={surface}
       onEdit={() => setIsEditing(true)}
       onDeleteSuccess={onUpdate}
-      bare={timeline || variant === "page"}
+      bare={variant === "page" ? "toolbar" : timeline}
     />
   )
 
@@ -213,7 +214,37 @@ export default function CommentItem({
     const hasReactions = (comment.reactions?.length ?? 0) > 0
     return (
       <div className="group/comment min-w-0">
-        <div className="flex min-w-0 items-start gap-2.5">
+        <div className="relative isolate flex min-w-0 items-start gap-2.5">
+          {/* A barely-there wash so the toolbar reads as belonging to this comment. */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-2 -inset-y-1 -z-10 rounded-[8px] bg-[#37352F]/[0.015] opacity-0 transition-opacity duration-150 group-hover/comment:opacity-100 group-has-[[data-toolbar]_[data-state=open]]/comment:opacity-100 dark:bg-white/[0.015]"
+          />
+          {!isEditing ? (
+            <div
+              data-toolbar
+              className="absolute -top-1 right-0 z-10 flex items-center gap-px rounded-[8px] border border-[#37352F]/[0.09] bg-white p-0.5 opacity-0 shadow-[0_4px_12px_rgba(15,15,15,0.08)] transition-opacity focus-within:opacity-100 group-hover/comment:opacity-100 has-[[data-state=open]]:opacity-100 dark:border-white/[0.08] dark:bg-[#252525] dark:shadow-[0_4px_12px_rgba(0,0,0,0.35)]"
+            >
+              <Reactions commentId={comment.id} postId={comment.postId} surface={surface} reactions={comment.reactions} variant="toolbar" />
+              {canReply ? (
+                <button
+                  type="button"
+                  onClick={() => setShowReplyForm((open) => !open)}
+                  disabled={isReplyBusy}
+                  aria-expanded={showReplyForm}
+                  aria-label={showReplyForm ? "Cancel reply" : "Reply"}
+                  title={showReplyForm ? "Cancel reply" : "Reply"}
+                  className={cn(
+                    "flex size-[26px] cursor-pointer items-center justify-center rounded-[6px] text-[#787774] transition-colors hover:bg-[#37352F]/[0.06] hover:text-[#37352F] focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 dark:text-[#9B9B9B] dark:hover:bg-white/[0.07] dark:hover:text-[#D4D4D4]",
+                    showReplyForm && "bg-[#37352F]/[0.06] text-[#37352F] dark:bg-white/[0.07] dark:text-[#D4D4D4]",
+                  )}
+                >
+                  <ReplyIcon className="size-3.5" />
+                </button>
+              ) : null}
+              {actions}
+            </div>
+          ) : null}
           <Avatar className="relative mt-px size-6 shrink-0 overflow-visible">
             <AvatarImage src={displayUser.image} alt={displayUser.name} />
             <AvatarFallback className="bg-[#E3E2E0] text-[11px] font-semibold text-[#32302C]">{initials}</AvatarFallback>
@@ -239,28 +270,15 @@ export default function CommentItem({
                     : "Hide replies"}
                 </button>
               ) : null}
-              {!isEditing ? (
-                <span className="ml-auto flex items-center gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover/comment:opacity-100 has-[[data-state=open]]:opacity-100">
-                  {!hasReactions ? reactions : null}
-                  {canReply ? (
-                    <button
-                      type="button"
-                      onClick={() => setShowReplyForm((open) => !open)}
-                      disabled={isReplyBusy}
-                      aria-expanded={showReplyForm}
-                      className="h-6 cursor-pointer rounded-[4px] px-1.5 text-xs font-medium text-[#787774] transition-colors hover:bg-[#37352F]/[0.06] focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 dark:text-[#9B9B9B] dark:hover:bg-white/[0.055]"
-                    >
-                      {showReplyForm ? "Cancel" : "Reply"}
-                    </button>
-                  ) : null}
-                  {actions}
-                </span>
-              ) : null}
             </div>
             <div className="text-[#37352F] dark:text-[#D4D4D4] [&>div:first-child]:text-sm [&>div:first-child]:leading-[21px] [&>div:first-child]:text-inherit">
               {body}
             </div>
-            {hasReactions && !isEditing ? <div className="mt-1.5">{reactions}</div> : null}
+            {hasReactions && !isEditing ? (
+              <div className="mt-1.5 flex">
+                <Reactions commentId={comment.id} postId={comment.postId} surface={surface} reactions={comment.reactions} variant="pill" />
+              </div>
+            ) : null}
           </div>
         </div>
         {showReplyForm ? (

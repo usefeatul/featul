@@ -130,6 +130,7 @@ import {
   Paperclip as LucidePaperclip,
   Plus as LucidePlus,
   Redo2 as LucideRedo2,
+  Reply as LucideReply,
   Save as LucideSave,
   ScanFace as LucideScanFace,
   Sparkles as LucideSparkles,
@@ -282,6 +283,7 @@ export const Maximize2 = outline(LucideMaximize2);
 export const MessageCircleOff = LowTractionIcon;
 export const MessageSquareText = outline(LucideMessageSquareText);
 export const MoreHorizontal = outline(LucideMoreHorizontal);
+export const ReplyIcon = outline(LucideReply);
 export const MoreVertical = EllipsisVertical;
 export const Paperclip = outline(LucidePaperclip);
 export const Plus = outline(LucidePlus);

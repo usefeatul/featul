@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { MoreVertical } from "@/components/global/icons"
+import { MoreHorizontal, MoreVertical } from "@/components/global/icons"
 import {
   Popover,
   PopoverTrigger,
@@ -31,8 +31,8 @@ interface CommentActionsProps {
   canToggleVisibility?: boolean
   onEdit?: () => void
   onDeleteSuccess?: () => void
-  /** Just the menu button, without the toolbar frame around it. */
-  bare?: boolean
+  /** Just the menu button, without the toolbar frame around it; "toolbar" sizes it for the comment hover bar. */
+  bare?: boolean | "toolbar"
 }
 
 export default function CommentActions({
@@ -56,13 +56,23 @@ export default function CommentActions({
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             {bare ? (
-              <button
-                type="button"
-                className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                aria-label="More options"
-              >
-                <MoreVertical className="size-3.5" />
-              </button>
+              bare === "toolbar" ? (
+                <button
+                  type="button"
+                  className="flex size-[26px] cursor-pointer items-center justify-center rounded-[6px] text-[#787774] transition-colors hover:bg-[#37352F]/[0.06] hover:text-[#37352F] focus-visible:outline-2 focus-visible:outline-ring data-[state=open]:bg-[#37352F]/[0.06] dark:text-[#9B9B9B] dark:hover:bg-white/[0.07] dark:hover:text-[#D4D4D4] dark:data-[state=open]:bg-white/[0.07]"
+                  aria-label="More options"
+                >
+                  <MoreHorizontal className="size-3.5" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  aria-label="More options"
+                >
+                  <MoreVertical className="size-3.5" />
+                </button>
+              )
             ) : (
               <Button
                 type="button"
