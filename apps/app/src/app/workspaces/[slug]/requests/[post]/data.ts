@@ -1,4 +1,5 @@
 import type { InitialActivity } from "@/types/activity";
+import { getDashboardDesign } from "@/lib/dashboard/server";
 import {
   db,
   board,
@@ -273,6 +274,7 @@ async function loadNavigation({
     authorIds,
     order,
     search,
+    groupByStatus: (await getDashboardDesign()) !== "classic",
   });
 
   return {

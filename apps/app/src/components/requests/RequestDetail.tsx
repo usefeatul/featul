@@ -13,6 +13,8 @@ import { buildRequestsUrl } from "@/utils/request";
 import { useBreadcrumbPage } from "@/lib/breadcrumb/store";
 import { VoteRow } from "./voters";
 import Discussion from "./discussion";
+import ClassicDiscussion from "@/components/classic/requests/discussion";
+import { useIsClassicDashboard } from "@/components/providers/DashboardDesign";
 import { RequestControls, RequestMeta } from "./properties";
 import type { CommentData } from "../../types/comment";
 import { EditIcon } from "@/components/global/icons";
@@ -61,6 +63,7 @@ export default function RequestDetail({
   );
   const backHref = buildRequestsUrl(workspaceSlug, searchParams, {});
   useBreadcrumbPage(post.title, post.roadmapStatus);
+  const classic = useIsClassicDashboard();
   const [listOpen, toggleList] = useRequestPanel(initialPanelOpen);
   usePanelShortcut(() => toggleList(!listOpen));
   useEffect(() => {
@@ -196,19 +199,34 @@ export default function RequestDetail({
                   <RequestControls post={post} readonly={readonly} />
                 </VoteRow>
               </article>
-              <Discussion
-                key={post.id}
-                plain
-                postId={post.id}
-                initialCount={post.commentCount}
-                workspaceSlug={workspaceSlug}
-                surface="workspace"
-                allowComments={post.allowComments}
-                initialComments={initialComments}
-          initialActivity={initialActivity}
-                initialCollapsedIds={initialCollapsedIds}
-                mergedSources={post.mergedSources}
-              />
+              {classic ? (
+                <ClassicDiscussion
+                  key={post.id}
+                  plain
+                  postId={post.id}
+                  initialCount={post.commentCount}
+                  workspaceSlug={workspaceSlug}
+                  surface="workspace"
+                  allowComments={post.allowComments}
+                  initialComments={initialComments}
+                  initialActivity={initialActivity}
+                  initialCollapsedIds={initialCollapsedIds}
+                />
+              ) : (
+                <Discussion
+                  key={post.id}
+                  plain
+                  postId={post.id}
+                  initialCount={post.commentCount}
+                  workspaceSlug={workspaceSlug}
+                  surface="workspace"
+                  allowComments={post.allowComments}
+                  initialComments={initialComments}
+                  initialActivity={initialActivity}
+                  initialCollapsedIds={initialCollapsedIds}
+                  mergedSources={post.mergedSources}
+                />
+              )}
             </div>
           </div>
         </div>

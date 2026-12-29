@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import RequestList from "@/components/requests/RequestList";
+import ClassicRequestList from "@/components/classic/requests/RequestList";
+import { getDashboardDesign } from "@/lib/dashboard/server";
 import PostCountSeed from "@/components/requests/PostCountSeed";
 import { createPageMetadata } from "@/lib/seo";
 import { readInitialSelectionState } from "@/lib/selection/server";
@@ -34,6 +36,7 @@ export default async function RequestsPage({ params, searchParams }: Props) {
 
   const data = await loadRequestsPageData({ slug, searchParams: sp });
   if (!data) return notFound();
+  const classic = (await getDashboardDesign()) === "classic";
 
   return (
     <section className="-mx-4 space-y-3 sm:-mx-8 lg:-mx-12 xl:-mx-16">
@@ -45,6 +48,16 @@ export default async function RequestsPage({ params, searchParams }: Props) {
         search={data.search}
         count={data.totalCount}
       />
+      {classic ? (
+        <ClassicRequestList
+          items={data.rows}
+          workspaceSlug={slug}
+          initialTotalCount={data.totalCount}
+          initialOffset={(data.page - 1) * data.pageSize + data.rows.length}
+          initialIsSelecting={initialIsSelecting}
+          initialSelectedIds={initialSelectedIds}
+        />
+      ) : (
       <RequestList
         items={data.rows}
         workspaceSlug={slug}
@@ -54,6 +67,7 @@ export default async function RequestsPage({ params, searchParams }: Props) {
         initialIsSelecting={initialIsSelecting}
         initialSelectedIds={initialSelectedIds}
       />
+      )}
     </section>
   );
 }

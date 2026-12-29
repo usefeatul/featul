@@ -14,16 +14,24 @@
   --control-radius: 0.875rem;
 }
 
-/* The app is set in Geist. The shared stylesheet's Inter Tight stays with the website.
-   Declared twice: `:root` for plain `var()` readers, the theme for the `font-*` utilities. */
+/* The app is set in Geist. The shared stylesheet's Inter Tight stays with the website, and with
+   the classic dashboard picked in account settings (`data-dashboard="classic"` on <html>).
+   The theme points at `--app-font-*` so the `font-*` utilities follow that switch too. */
 :root {
-  --font-sans: var(--font-geist-sans, "Geist"), var(--font-geist-mono, "Geist Mono"), "Helvetica Neue", Arial, Helvetica, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
-  --font-heading: var(--font-geist-sans, "Geist"), "Helvetica Neue", Arial, Helvetica, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --app-font-sans: var(--font-geist-sans, "Geist"), var(--font-geist-mono, "Geist Mono"), "Helvetica Neue", Arial, Helvetica, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+  --app-font-heading: var(--font-geist-sans, "Geist"), "Helvetica Neue", Arial, Helvetica, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-sans: var(--app-font-sans);
+  --font-heading: var(--app-font-heading);
+}
+
+:root[data-dashboard="classic"] {
+  --app-font-sans: var(--font-inter-tight, "Inter Tight"), var(--font-geist-mono, "Geist Mono"), "Helvetica Neue", Arial, Helvetica, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+  --app-font-heading: var(--font-inter-tight, "Inter Tight"), "Helvetica Neue", Arial, Helvetica, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans, "Geist"), var(--font-geist-mono, "Geist Mono"), "Helvetica Neue", Arial, Helvetica, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
-  --font-heading: var(--font-geist-sans, "Geist"), "Helvetica Neue", Arial, Helvetica, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-sans: var(--app-font-sans);
+  --font-heading: var(--app-font-heading);
 }
 
 @theme inline {
@@ -201,7 +209,7 @@ body .drag-handle::after {
 }
 
 /* The dashboard shell is a shade darker than the app's sidebar, so the content panel stands out. */
-:root:not(.dark) .workspace-shell {
+:root:not(.dark):not([data-dashboard="classic"]) .workspace-shell {
   --sidebar: #e9e9e9;
   --sidebar-accent: #dedede;
 }

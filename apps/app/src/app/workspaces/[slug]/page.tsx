@@ -13,6 +13,8 @@ export const metadata = createPageMetadata({
   description: "All requests",
 });
 import RequestList from "@/components/requests/RequestList";
+import ClassicRequestList from "@/components/classic/requests/RequestList";
+import { getDashboardDesign } from "@/lib/dashboard/server";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { REQUEST_BATCH_SIZE } from "@/lib/request/pagination";
@@ -35,13 +37,14 @@ export default async function WorkspacePage({ params, searchParams }: Props) {
   const offset = (page - 1) * pageSize;
 
   const statuses = [...DEFAULT_REQUEST_STATUSES];
+  const classic = (await getDashboardDesign()) === "classic";
   const [rows, statusTotals] = await Promise.all([
     getWorkspacePosts(slug, {
       statuses,
       order: "newest",
       limit: pageSize,
       offset,
-      groupByStatus: true,
+      groupByStatus: !classic,
     }),
     getWorkspacePostStatusTotals(slug, { statuses }),
   ]);
@@ -56,6 +59,17 @@ export default async function WorkspacePage({ params, searchParams }: Props) {
 
   return (
     <section className="-mx-4 space-y-3 sm:-mx-8 lg:-mx-12 xl:-mx-16">
+      {classic ? (
+        <ClassicRequestList
+          items={items}
+          workspaceSlug={slug}
+          initialTotalCount={totalCount}
+          initialOffset={offset + items.length}
+          variant="workspace"
+          initialIsSelecting={initialIsSelecting}
+          initialSelectedIds={initialSelectedIds}
+        />
+      ) : (
       <RequestList
         items={items}
         workspaceSlug={slug}
@@ -66,6 +80,7 @@ export default async function WorkspacePage({ params, searchParams }: Props) {
         initialIsSelecting={initialIsSelecting}
         initialSelectedIds={initialSelectedIds}
       />
+      )}
     </section>
   );
 }

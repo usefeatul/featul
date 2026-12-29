@@ -1195,6 +1195,8 @@ export async function getPostNavigation(
     order?: "newest" | "oldest" | "likes";
     search?: string;
     authorIds?: string[];
+    /** Step through status groups as the grouped list shows them; off for the classic flat list. */
+    groupByStatus?: boolean;
   },
 ) {
   const ws = await getWorkspaceBySlug(slug);
@@ -1232,7 +1234,11 @@ export async function getPostNavigation(
     .from(post)
     .innerJoin(board, eq(post.boardId, board.id))
     .where(and(...filters))
-    .orderBy(asc(postGroupRank), desc(post.isPinned), order, desc(post.id));
+    .orderBy(
+      ...(opts?.groupByStatus === false
+        ? [order]
+        : [asc(postGroupRank), desc(post.isPinned), order, desc(post.id)]),
+    );
 
   const idx = rows.findIndex((p) => p.id === currentPostId);
   if (idx === -1) return { prev: null, next: null };

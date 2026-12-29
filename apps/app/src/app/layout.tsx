@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { DitherEngineScript } from "@featul/ui/components/dither-engine";
 import { headers } from "next/headers";
 import Script from "next/script";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Inter_Tight } from "next/font/google";
+import { DashboardDesignProvider } from "@/components/providers/DashboardDesign";
+import { getDashboardDesign } from "@/lib/dashboard/server";
 import { Providers } from "../components/providers/providers";
 import ConditionalThemeProvider from "@/components/global/ConditionalThemeProvider";
 import WidgetTestEmbed from "@/components/widget/embed";
@@ -21,6 +23,15 @@ const geist = Geist({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-geist-sans",
+});
+
+// The classic dashboard, picked in account settings, keeps its Inter Tight.
+const interTight = Inter_Tight({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+  preload: false,
+  variable: "--font-inter-tight",
 });
 
 const geistMono = Geist_Mono({
@@ -91,11 +102,13 @@ export default async function RootLayout({
   const headerStore = await headers();
   const isPublicWorkspace =
     headerStore.get("x-featul-public-workspace") === "1";
+  const dashboardDesign = await getDashboardDesign();
 
   return (
     <html
       lang="en"
-      className={`${geist.variable} ${geistMono.variable}`}
+      className={`${geist.variable} ${interTight.variable} ${geistMono.variable}`}
+      data-dashboard={dashboardDesign}
       suppressHydrationWarning
     >
       <head>
@@ -111,9 +124,11 @@ export default async function RootLayout({
       </head>
       <body suppressHydrationWarning>
         <Providers>
-          <ConditionalThemeProvider publicWorkspace={isPublicWorkspace}>
-            {children}
-          </ConditionalThemeProvider>
+          <DashboardDesignProvider initialDesign={dashboardDesign}>
+            <ConditionalThemeProvider publicWorkspace={isPublicWorkspace}>
+              {children}
+            </ConditionalThemeProvider>
+          </DashboardDesignProvider>
         </Providers>
         {process.env.NEXT_PUBLIC_WIDGET_TEST_PROJECT_ID ||
         process.env.NEXT_PUBLIC_FEATUL_WORKSPACE_ID ? (

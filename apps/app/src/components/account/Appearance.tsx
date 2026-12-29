@@ -8,6 +8,9 @@ import { useTheme } from "next-themes"
 import { DarkMode } from "./theme/DarkTheme"
 import { LightMode } from "./theme/LightTheme"
 import { SystemMode } from "./theme/SystemTheme"
+import { Switch } from "@featul/ui/components/switch"
+import SettingRow from "@/components/settings/global/row"
+import { useDashboardDesign } from "@/components/providers/DashboardDesign"
 
 type ThemeOption = "light" | "dark" | "system"
 
@@ -16,6 +19,7 @@ export default function Appearance() {
   const [mounted, setMounted] = React.useState(false)
   React.useEffect(() => setMounted(true), [])
 
+  const { design, setDesign } = useDashboardDesign()
   const selectedTheme = mounted ? ((theme as ThemeOption) || "system") : null
 
   const options: Array<{
@@ -72,6 +76,16 @@ export default function Appearance() {
           )
         })}
       </div>
+      <SettingRow
+        label="Classic dashboard"
+        description="Go back to the dashboard from before the redesign: one list of requests, the account menu in the sidebar, and comments and activity in separate tabs. Saved on this browser."
+      >
+        <Switch
+          checked={design === "classic"}
+          onCheckedChange={(checked) => setDesign(checked ? "classic" : "new")}
+          aria-label="Use the classic dashboard"
+        />
+      </SettingRow>
     </SectionCard>
   )
 }
