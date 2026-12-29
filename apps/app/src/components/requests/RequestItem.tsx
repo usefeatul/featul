@@ -212,7 +212,7 @@ function RequestItemBase({
   const rowClassName = getSelectableRowClassName(
     isSelectingMode,
     isSelectedMode,
-    "row-highlight group/request relative flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-1.5 lg:min-h-[42px] lg:px-10 lg:py-[5px] lg:before:inset-x-7 lg:before:inset-y-px lg:before:rounded-[10px] after:pointer-events-none after:absolute after:bottom-0 after:left-11 after:right-4 after:h-px after:bg-black/[0.07] sm:after:left-[52px] sm:after:right-6 lg:after:left-[68px] lg:after:right-7 dark:after:bg-white/[0.07]",
+    "row-highlight group/request relative flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-1.5 lg:min-h-[42px] lg:px-10 lg:py-[5px] lg:before:inset-x-7 lg:before:inset-y-px lg:before:rounded-[10px]",
     "hover:before:bg-muted/50 dark:hover:before:bg-white/[0.04]",
   );
   const actionsClassName = cn(

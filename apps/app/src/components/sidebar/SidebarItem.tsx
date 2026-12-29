@@ -104,12 +104,12 @@ function SidebarItem({
         />
       </span>
       {!collapsed ? (
-        <span className={cn("relative z-[1] min-w-0 truncate transition-colors duration-200", !chip && "flex-1")}>
+        <span className="relative z-[1] min-w-0 flex-1 truncate transition-colors duration-200">
           {item.label}
         </span>
       ) : null}
       {chip && typeof count === "number" && count > 0 ? (
-        <span className="shrink-0 tabular-nums text-muted-foreground/70">{count}</span>
+        <span className={cn("ml-auto shrink-0 tabular-nums text-muted-foreground/70", pinnable && "transition-opacity group-hover/pin:opacity-0 group-focus-within/pin:opacity-0")}>{count}</span>
       ) : null}
       {!chip && !collapsed && typeof count === "number" && count > 0 ? (
         <SidebarBadge className={cn("relative z-[1] ml-auto shrink-0", pinnable && "transition-opacity group-hover/pin:opacity-0 group-focus-within/pin:opacity-0")} innerClassName="font-medium text-muted-foreground/70" fixedWidth={count < 10}>
@@ -159,7 +159,7 @@ function SidebarItem({
   if (pinnable) {
     const pinLabel = `${pinned ? "Unpin" : "Pin"} ${item.label}`;
     return (
-      <div className={cn("group/pin relative", chip && "w-fit max-w-[calc(100%-2rem)]")}>
+      <div className="group/pin relative">
         {link}
         <button
           type="button"
@@ -169,11 +169,7 @@ function SidebarItem({
           onClick={() => onTogglePin(item.label)}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
-          className={cn(
-            "absolute top-1/2 z-[2] flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md opacity-0 transition-opacity focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/pin:opacity-100",
-            // Beside the chip, with no gap for the pointer to fall through.
-            chip ? "left-full w-7" : "right-1",
-          )}
+          className="absolute right-1 top-1/2 z-[2] flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md opacity-0 transition-opacity focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/pin:opacity-100"
         >
           <PinIcon aria-hidden className={cn("size-3.5", pinned ? "text-primary" : "text-muted-foreground hover:text-primary")} />
         </button>
