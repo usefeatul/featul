@@ -10,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@featul/ui/components/dropdown-menu";
+import { Skeleton } from "@featul/ui/components/skeleton";
 import { cn } from "@featul/ui/lib/utils";
 import {
   ArrowLeft,
@@ -35,8 +36,11 @@ import { useCurrentBreadcrumbPage, type BreadcrumbPage } from "@/lib/breadcrumb/
 import { normalizeRoadmapStatus, statusLabel } from "@/lib/roadmap";
 import { parseRequestFiltersFromSearchParams } from "@/utils/request/filters";
 
-/** `status` puts that roadmap status's icon beside the crumb. */
-type Crumb = { label: string; href?: string; status?: string };
+/**
+ * `status` puts that roadmap status's icon beside the crumb. `loading` holds the
+ * crumb's place with a skeleton until the open record names it.
+ */
+type Crumb = { label: string; href?: string; status?: string; loading?: "status" | "title" };
 
 type Trail = {
   icon: React.ComponentType<{ className?: string }>;
@@ -92,6 +96,8 @@ function resolveTrail(
       const crumbs = [requests];
       if (page) {
         crumbs.push(statusCrumb(normalizeRoadmapStatus(page.status)), { label: page.label });
+      } else {
+        crumbs.push({ label: "", loading: "status" }, { label: "", loading: "title" });
       }
       return { icon: RequestsIcon, tone: TONES.blue, crumbs };
     }
@@ -139,7 +145,7 @@ function resolveTrail(
   }
   if (section === "members") {
     const crumbs = [workspace, { label: "Members", href: child ? `${base}/members` : undefined }];
-    if (child && page) crumbs.push({ label: page.label, href: undefined });
+    if (child) crumbs.push(page ? { label: page.label } : { label: "", loading: "title" });
     return { icon: MemberIcon, tone: TONES.blue, crumbs };
   }
   return { icon: RequestsIcon, tone: TONES.grey, crumbs: [workspace, { label: statusLabel(section) }] };
@@ -211,12 +217,17 @@ export default function WorkspaceTopBar({
             return (
               <li key={`${index}-${crumb.label}`} className={cn("flex items-center gap-[9px]", last ? "min-w-0" : "shrink-0")}>
                 {index > 0 ? <ChevronRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground" /> : null}
-                {crumb.status ? (
+                {crumb.loading ? (
+                  <span aria-hidden className="flex items-center gap-[9px]">
+                    {crumb.loading === "status" ? <Skeleton className="size-4 shrink-0 rounded-full" /> : null}
+                    <Skeleton className={cn("h-3.5 rounded-[5px]", crumb.loading === "status" ? "w-16" : "w-40")} />
+                  </span>
+                ) : crumb.status ? (
                   <span aria-hidden className="flex shrink-0">
                     <StatusIcon status={crumb.status} className="size-4" />
                   </span>
                 ) : null}
-                {crumb.href && !last ? (
+                {crumb.loading ? null : crumb.href && !last ? (
                   <Link href={crumb.href} className="rounded-md transition-colors hover:text-primary">
                     {crumb.label}
                   </Link>
