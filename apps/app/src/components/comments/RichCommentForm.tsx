@@ -22,6 +22,7 @@ import ContentImage from "@/components/global/ContentImage";
 import { getInitials } from "@/utils/user";
 import { DictationBar } from "./dictation";
 import { formatCommands, mentionCommand, slashIcons, useCommentSlash, type SlashCommand } from "./slash";
+import { emptyBlockState, readBlockState, sameBlockState, SendRow, type BlockState } from "./send-row";
 import { useImageUpload } from "../../hooks/useImageUpload";
 import { useMentionableMembers } from "../../hooks/useMentions";
 import { useCommentSubmit } from "../../hooks/useCommentSubmit";
@@ -112,6 +113,7 @@ export default function RichCommentForm({
   const { data: session } = useSession();
   const [isInternal, setIsInternal] = useState(defaultInternal);
   const [hasText, setHasText] = useState(false);
+  const [blocks, setBlocks] = useState<BlockState>(emptyBlockState);
   const internalForced = Boolean(parentId && defaultInternal);
   const internal = internalForced || isInternal;
   const mentionSuggestions = useMentionSuggestions(workspaceSlug);
@@ -173,6 +175,10 @@ export default function RichCommentForm({
     [fileInputRef, internalForced, isInternal, workspaceSlug],
   );
   const slash = useCommentSlash(commands);
+  const syncBlocks = (current: Editor) => {
+    const next = readBlockState(current);
+    setBlocks((previous) => (sameBlockState(previous, next) ? previous : next));
+  };
 
   const editor = useCommentEditor({
     placeholder,
@@ -184,7 +190,11 @@ export default function RichCommentForm({
         "aria-label": parentId ? "Reply" : "Comment",
       },
     },
-    onUpdate: ({ editor }) => setHasText(!editor.isEmpty),
+    onUpdate: ({ editor }) => {
+      setHasText(!editor.isEmpty);
+      syncBlocks(editor);
+    },
+    onSelectionUpdate: ({ editor }) => syncBlocks(editor),
     onSubmit: () => submitRef.current(),
     slash: slash.bridge,
   });
@@ -195,6 +205,7 @@ export default function RichCommentForm({
   const resetForm = () => {
     editor?.commands.clearContent(true);
     setHasText(false);
+    setBlocks(emptyBlockState);
     setUploadedImage(null);
     setIsInternal(defaultInternal);
   };
@@ -244,6 +255,18 @@ export default function RichCommentForm({
   const name = session?.user?.name ?? "";
   const image = session?.user?.image ?? null;
   const listening = dictation.state !== "idle";
+  const sendButton = (
+    <button
+      type="submit"
+      disabled={!canSubmit}
+      aria-label={submitLabel}
+      title={`${submitLabel} (Enter)`}
+      aria-busy={isPending}
+      className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#2383E2] text-white transition-colors hover:bg-[#0077D4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+    >
+      {isPending ? <LoaderIcon className="size-3" /> : <SendArrow />}
+    </button>
+  );
 
   return (
     <form onSubmit={submit} data-dictation={dictation.state} className="flex flex-col gap-1.5">
@@ -260,19 +283,13 @@ export default function RichCommentForm({
             {editor ? <CommentBubbleMenu /> : null}
           </div>
         </EditorContext.Provider>
-        {canSubmit || isPending ? (
-          <button
-            type="submit"
-            disabled={!canSubmit}
-            aria-label={submitLabel}
-            title={`${submitLabel} (Enter)`}
-            aria-busy={isPending}
-            className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#2383E2] text-white transition-colors hover:bg-[#0077D4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
-          >
-            {isPending ? <LoaderIcon className="size-3" /> : <SendArrow />}
-          </button>
-        ) : null}
+        {!blocks.hasBlocks && (canSubmit || isPending) ? sendButton : null}
       </div>
+      {blocks.hasBlocks && editor ? (
+        <SendRow editor={editor} blocks={blocks}>
+          {sendButton}
+        </SendRow>
+      ) : null}
       {slash.menu}
 
       {internal || uploadedImage || listening ? (

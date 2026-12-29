@@ -22,6 +22,7 @@ const commentStarterKit = StarterKit.configure({
 	heading: false,
 	horizontalRule: false,
 	code: { HTMLAttributes: { spellcheck: "false" } },
+	codeBlock: { HTMLAttributes: { spellcheck: "false" } },
 	link: {
 		autolink: true,
 		defaultProtocol: "https",
@@ -143,7 +144,7 @@ const commentSlash = (keys: { current: CommentKeys }) =>
 	});
 
 /**
- * Enter sends, Shift+Enter breaks the line. Lists, code blocks and an open @mention menu
+ * Enter sends, Shift+Enter starts a new paragraph. Lists, code blocks and an open @mention menu
  * keep Enter for themselves. Runs before the default keymap (priority 1000).
  */
 const commentKeys = (keys: { current: CommentKeys }) =>
@@ -157,8 +158,16 @@ const commentKeys = (keys: { current: CommentKeys }) =>
 					if (!submit || keys.current.slash?.isOpen()) return false;
 					if (editor.isActive("listItem") || editor.isActive("codeBlock")) return false;
 					if (editor.view.dom.querySelector(".suggestion")) return false;
+					// "```" + Enter opens a code block instead of sending.
+					if (/^```[\w-]*$/.test(editor.state.selection.$from.parent.textContent)) return false;
 					submit();
 					return true;
+				},
+				// A new paragraph, not a line break, so "/" blocks and ``` work on the next line.
+				"Shift-Enter": ({ editor }) => {
+					if (!keys.current.onSubmit) return false;
+					if (editor.isActive("listItem") || editor.isActive("codeBlock")) return false;
+					return editor.commands.splitBlock();
 				},
 				"Mod-Enter": () => {
 					const submit = keys.current.onSubmit;
@@ -210,6 +219,7 @@ export function useCommentEditor({
 const descriptionStarterKit = StarterKit.configure({
 	heading: { levels: [2, 3] },
 	code: { HTMLAttributes: { spellcheck: "false" } },
+	codeBlock: { HTMLAttributes: { spellcheck: "false" } },
 	link: {
 		autolink: true,
 		defaultProtocol: "https",
