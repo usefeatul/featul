@@ -235,15 +235,15 @@ export default function WorkspaceTopBar({
               <MoreHorizontal className="size-4" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-48 rounded-[14px]!">
+          <DropdownMenuContent align="start" className="w-fit min-w-0! rounded-[14px]!">
             <DropdownMenuItem onSelect={copyLink} className="rounded-[8px]! flex cursor-pointer items-center gap-2">
               <Copy className="size-4" />
-              Copy link
+              Copy
             </DropdownMenuItem>
             <DropdownMenuItem asChild className="rounded-[8px]! flex cursor-pointer items-center gap-2">
               <a href={boardUrl} target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="size-4" />
-                Open public board
+                Open
               </a>
             </DropdownMenuItem>
           </DropdownMenuContent>
