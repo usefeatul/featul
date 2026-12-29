@@ -37,7 +37,6 @@ import { relativeTime } from "@/lib/time";
 import { normalizeRoadmapStatus } from "@/lib/roadmap";
 import { requestBadgeClass } from "./styles";
 import BoardDot from "@/components/global/BoardDot";
-import RequestPreviewCard from "./RequestPreviewCard";
 import { canPeek } from "@/hooks/useRequestPeek";
 
 interface RequestItemProps {
@@ -284,21 +283,19 @@ function RequestItemBase({
               {displayTitle}
             </span>
           ) : (
-            <RequestPreviewCard item={item} authorLabel={authorLabel}>
-              {/* The row's link covers it for keyboards and readers; this one is the hover target. */}
-              <Link
-                href={href}
-                onClick={handleLinkClick}
-                tabIndex={-1}
-                aria-hidden
-                className={cn(
-                  "relative z-10 min-w-0 truncate text-sm font-medium leading-5",
-                  isSnoozed ? "text-muted-foreground" : "text-foreground",
-                )}
-              >
-                {displayTitle}
-              </Link>
-            </RequestPreviewCard>
+            // The row's link covers it for keyboards and readers.
+            <Link
+              href={href}
+              onClick={handleLinkClick}
+              tabIndex={-1}
+              aria-hidden
+              className={cn(
+                "relative z-10 min-w-0 truncate text-sm font-medium leading-5",
+                isSnoozed ? "text-muted-foreground" : "text-foreground",
+              )}
+            >
+              {displayTitle}
+            </Link>
           )}
           {item.isPrivate ? (
             <span title="Team only" aria-label="Team only" className="inline-flex shrink-0">
