@@ -13,6 +13,8 @@ import { getInitials, getPrivacySafeDisplayUser } from "@/utils/user"
 import CommentHeader from "./CommentHeader"
 import CommentContent from "./CommentContent"
 import CommentEditor from "./CommentEditor"
+import RichCommentForm from "./RichCommentForm"
+import RichCommentEdit from "./RichCommentEdit"
 import Reactions from "./reactions"
 import CommentReplyButton from "./actions/CommentReplyAction"
 import CommentActions from "./actions/CommentActions"
@@ -22,6 +24,7 @@ import type { CommentData } from "../../types/comment"
 import type { CommentSurface } from "@/lib/comment/shared"
 import { settingsSurfaceHeaderClass } from "@/components/settings/global/SectionCard"
 import { cn } from "@featul/ui/lib/utils"
+import { relativeTime } from "@/lib/time"
 import { commentCardInnerClass, commentCardShellClass } from "./styles"
 
 interface CommentItemProps {
@@ -36,8 +39,8 @@ interface CommentItemProps {
   workspaceSlug?: string
   surface?: CommentSurface
   hidePublicMemberIdentity?: boolean
-  /** `timeline` puts the author on a line above a card, for the activity timeline. */
-  variant?: "thread" | "timeline"
+  /** `timeline` puts the author on a line above a card, for the activity timeline. `page` is the compact Notion-style comment on a request page. */
+  variant?: "thread" | "timeline" | "page"
   /** Names of the person reading, to say when a comment mentions them. */
   viewerName?: string
 }
@@ -111,7 +114,19 @@ export default function CommentItem({
   const initials = getInitials(displayUser.name)
   const timeline = variant === "timeline"
 
-  const body = isEditing ? (
+  // The request page is the team's view: comments, replies and edits use the rich text editor.
+  const rich = variant === "page" && surface === "workspace"
+
+  const body = isEditing && rich ? (
+    <RichCommentEdit
+      commentId={comment.id}
+      content={comment.content}
+      isMarkdown={comment.metadata?.format === "markdown"}
+      workspaceSlug={workspaceSlug}
+      onDone={() => setIsEditing(false)}
+      onSaved={onUpdate}
+    />
+  ) : isEditing ? (
     <CommentEditor
       value={editContent}
       onChange={setEditContent}
@@ -141,11 +156,26 @@ export default function CommentItem({
       surface={surface}
       onEdit={() => setIsEditing(true)}
       onDeleteSuccess={onUpdate}
-      bare={timeline}
+      bare={timeline || variant === "page"}
     />
   )
 
-  const replyFields = (
+  const replyFields = rich ? (
+    <RichCommentForm
+      postId={comment.postId}
+      parentId={comment.id}
+      workspaceSlug={workspaceSlug}
+      defaultInternal={Boolean(comment.isInternal)}
+      onSuccess={() => {
+        setShowReplyForm(false)
+        onReplySuccess?.()
+      }}
+      onBusyChange={setIsReplyBusy}
+      placeholder={`Reply to ${displayUser.name}, / for commands…`}
+      autoFocus
+      buttonText="Reply"
+    />
+  ) : (
     <CommentForm
       postId={comment.postId}
       parentId={comment.id}
@@ -158,7 +188,7 @@ export default function CommentItem({
       }}
       onBusyChange={setIsReplyBusy}
       compact
-      placeholder={timeline ? `Reply to ${displayUser.name}…` : "Write a reply..."}
+      placeholder={timeline || variant === "page" ? `Reply to ${displayUser.name}…` : "Write a reply..."}
       autoFocus
       buttonText="Reply"
     />
@@ -178,6 +208,67 @@ export default function CommentItem({
       <div className={commentCardInnerClass}>{replyFields}</div>
     </div>
   )
+
+  if (variant === "page") {
+    const hasReactions = (comment.reactions?.length ?? 0) > 0
+    return (
+      <div className="group/comment min-w-0">
+        <div className="flex min-w-0 items-start gap-2.5">
+          <Avatar className="relative mt-px size-6 shrink-0 overflow-visible">
+            <AvatarImage src={displayUser.image} alt={displayUser.name} />
+            <AvatarFallback className="bg-[#E3E2E0] text-[11px] font-semibold text-[#32302C]">{initials}</AvatarFallback>
+            {!showHiddenIdentity && <RoleBadge role={comment.role} isOwner={comment.isOwner} className="scale-75" />}
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <div className="flex min-h-6 min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="text-sm font-semibold leading-[18px] text-[#37352F] dark:text-[#D4D4D4]">{displayUser.name}</span>
+              <span className="text-xs leading-4 text-[#9B9A97] dark:text-[#7F7F7F]">
+                {relativeTime(comment.createdAt)}
+                {comment.isEdited ? " · edited" : ""}
+                {comment.isInternal ? " · Only your team" : ""}
+              </span>
+              {hasReplies && onToggleCollapse ? (
+                <button
+                  type="button"
+                  aria-expanded={!isCollapsed}
+                  onClick={onToggleCollapse}
+                  className="cursor-pointer text-xs leading-4 text-[#787774] underline decoration-[#D3D1CB] underline-offset-2 hover:text-[#37352F] focus-visible:outline-2 focus-visible:outline-ring dark:text-[#9B9B9B]"
+                >
+                  {isCollapsed
+                    ? `${comment.replyCount ?? "Show"} ${comment.replyCount === 1 ? "reply" : "replies"}`
+                    : "Hide replies"}
+                </button>
+              ) : null}
+              {!isEditing ? (
+                <span className="ml-auto flex items-center gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover/comment:opacity-100 has-[[data-state=open]]:opacity-100">
+                  {!hasReactions ? reactions : null}
+                  {canReply ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowReplyForm((open) => !open)}
+                      disabled={isReplyBusy}
+                      aria-expanded={showReplyForm}
+                      className="h-6 cursor-pointer rounded-[4px] px-1.5 text-xs font-medium text-[#787774] transition-colors hover:bg-[#37352F]/[0.06] focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 dark:text-[#9B9B9B] dark:hover:bg-white/[0.055]"
+                    >
+                      {showReplyForm ? "Cancel" : "Reply"}
+                    </button>
+                  ) : null}
+                  {actions}
+                </span>
+              ) : null}
+            </div>
+            <div className="text-[#37352F] dark:text-[#D4D4D4] [&>div:first-child]:text-sm [&>div:first-child]:leading-[21px] [&>div:first-child]:text-inherit">
+              {body}
+            </div>
+            {hasReactions && !isEditing ? <div className="mt-1.5">{reactions}</div> : null}
+          </div>
+        </div>
+        {showReplyForm ? (
+          <div className="mt-2.5 ml-[34px]">{replyFields}</div>
+        ) : null}
+      </div>
+    )
+  }
 
   if (timeline) {
     const mentionsViewer = Boolean(

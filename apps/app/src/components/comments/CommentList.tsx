@@ -2,6 +2,9 @@ import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { client } from "@featul/api/client";
 import CommentForm from "./CommentForm";
+import RichCommentForm from "./RichCommentForm";
+import { EmptyNote } from "@/components/requests/page/empty";
+import { EmptyCommentsIcon } from "@/components/requests/page/icons";
 import CommentThread from "./CommentThread";
 import { useSession } from "@featul/auth/client";
 import type { CommentData } from "../../types/comment";
@@ -21,6 +24,8 @@ import {
 } from "@/components/settings/global/SectionCard";
 import { cn } from "@featul/ui/lib/utils";
 import { commentCardInnerClass, commentCardShellClass } from "./styles";
+import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avatar";
+import { getInitials } from "@/utils/user";
 
 export type DiscussionData = {
   comments: CommentData[];
@@ -37,6 +42,8 @@ interface CommentListProps {
   ) => React.ReactNode;
   /** A single flat card for the comment box, used by the workspace timeline. */
   flatComposer?: boolean;
+  /** Comments first, then a one-line "Add a comment…" that opens the box, like a Notion page. */
+  inlineComposer?: boolean;
   hideHeading?: boolean;
   plain?: boolean;
   initialCount?: number;
@@ -61,6 +68,7 @@ export default function CommentList({
   initialCollapsedIds,
   hidePublicMemberIdentity,
   flatComposer = false,
+  inlineComposer = false,
 }: CommentListProps) {
   const { data: session } = useSession();
   const currentUserId = session?.user?.id || null;
@@ -72,7 +80,7 @@ export default function CommentList({
 
   const queryKey = getCommentsQueryKey(postId, surface);
 
-  const { data: commentsData, refetch } = useQuery<CommentListResponse>({
+  const { data: commentsData, refetch, isPending: isLoading } = useQuery<CommentListResponse>({
     queryKey,
     queryFn: async () => {
       const res = await client.comment.list.$get({
@@ -139,6 +147,36 @@ export default function CommentList({
       </div>
     ) : null;
 
+  if (inlineComposer) {
+    return (
+      <div className="flex flex-col gap-2">
+        {commentCount > 0 ? (
+          <PageComments
+            postId={postId}
+            comments={comments}
+            currentUserId={currentUserId}
+            onUpdate={handleCommentSuccess}
+            workspaceSlug={workspaceSlug}
+            surface={surface}
+            hidePublicMemberIdentity={hidePublicMemberIdentity}
+          />
+        ) : !isLoading ? (
+          <EmptyNote icon={EmptyCommentsIcon} className="h-8">
+            No comments yet
+          </EmptyNote>
+        ) : null}
+        <InlineComposer
+          postId={postId}
+          onSuccess={handleCommentSuccess}
+          workspaceSlug={workspaceSlug}
+          surface={surface}
+          name={session?.user?.name ?? ""}
+          image={session?.user?.image ?? null}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       {flatComposer ? (
@@ -180,6 +218,108 @@ export default function CommentList({
             refetch: handleCommentSuccess,
           })
         : thread}
+    </div>
+  );
+}
+
+/** "Add a comment…" beside your avatar; the full box opens once you click it. */
+function InlineComposer({
+  postId,
+  onSuccess,
+  workspaceSlug,
+  surface,
+  name,
+  image,
+}: {
+  postId: string;
+  onSuccess: () => void;
+  workspaceSlug?: string;
+  surface: CommentSurface;
+  name: string;
+  image: string | null;
+}) {
+  // The team writes on a plain line ("ghost line"); the portal keeps its click-to-open box.
+  const [open, setOpen] = useState(false);
+  if (surface === "workspace") {
+    return (
+      <RichCommentForm
+        postId={postId}
+        onSuccess={onSuccess}
+        workspaceSlug={workspaceSlug}
+      />
+    );
+  }
+  const avatar = (
+    <Avatar className="size-6 shrink-0">
+      {image ? <AvatarImage src={image} alt="" /> : null}
+      <AvatarFallback className="bg-[#E8D9C4] text-[11px] font-semibold text-[#7A5A2E]">
+        {getInitials(name || "You")}
+      </AvatarFallback>
+    </Avatar>
+  );
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex w-full cursor-text items-center gap-2.5 rounded-md text-left text-sm leading-[18px] text-[#9B9A97] focus-visible:outline-2 focus-visible:outline-ring dark:text-[#7F7F7F]"
+      >
+        {avatar}
+        Add a comment…
+      </button>
+    );
+  }
+
+  return (
+    <div className="flex items-start gap-2.5">
+      <span className="pt-2">{avatar}</span>
+      <div className="min-w-0 flex-1 rounded-[10px] border border-[#E9E9E7] bg-background px-3 pb-2.5 pt-1 has-[[data-dictation=recording]]:ring-1 has-[[data-dictation=recording]]:ring-primary/50 dark:border-white/[0.09]">
+        <CommentForm
+          postId={postId}
+          onSuccess={() => {
+            onSuccess();
+            setOpen(false);
+          }}
+          workspaceSlug={workspaceSlug}
+          surface={surface}
+          placeholder="Add a comment, @ to mention a teammate…"
+          autoFocus
+          compact
+        />
+      </div>
+    </div>
+  );
+}
+
+const PAGE_COMMENT_LIMIT = 3;
+
+/** The first few threads, replies folded, with the rest a click away. */
+function PageComments({
+  comments,
+  ...props
+}: Omit<React.ComponentProps<typeof CommentThread>, "compact" | "initialCollapsedIds" | "parentId">) {
+  const [showAll, setShowAll] = useState(false);
+  const roots = comments.filter((comment) => !comment.parentId);
+  const hidden = showAll ? 0 : Math.max(0, roots.length - PAGE_COMMENT_LIMIT);
+  const shown = hidden > 0
+    ? [...roots.slice(0, PAGE_COMMENT_LIMIT), ...comments.filter((comment) => comment.parentId)]
+    : comments;
+  // Replies start folded so a busy request still reads like a page.
+  const [collapsed] = useState(() => comments.filter((comment) => comment.replyCount > 0 || comments.some((c) => c.parentId === comment.id)).map((comment) => comment.id));
+
+  return (
+    <div className="flex flex-col">
+      <CommentThread {...props} comments={shown} initialCollapsedIds={collapsed} compact />
+      {hidden > 0 ? (
+        <button
+          type="button"
+          onClick={() => setShowAll(true)}
+          className="flex h-8 w-fit cursor-pointer items-center rounded-[4px] text-sm text-[#787774] underline decoration-[#D3D1CB] underline-offset-[3px] hover:text-[#37352F] focus-visible:outline-2 focus-visible:outline-ring dark:text-[#9B9B9B]"
+        >
+          {hidden} more {hidden === 1 ? "comment" : "comments"}
+        </button>
+      ) : null}
     </div>
   );
 }

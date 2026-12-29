@@ -39,6 +39,8 @@ import type { CommentData } from "@/types/comment";
 import type { MergedRequestSummary } from "@/types/request";
 import { getInitials } from "@/utils/user";
 import EventRow, { TimelineRow } from "./changes";
+import { EmptyNote } from "./page/empty";
+import { EmptyActivityIcon } from "./page/icons";
 
 const SHOW_ALL_KEY = "featul:activity:show-all";
 
@@ -246,14 +248,19 @@ export default function Activity({
   activity,
   mergedSources,
   allowComments = true,
+  variant = "timeline",
   ...props
 }: Omit<CommentProps, "viewerName"> & {
   activity: ReturnType<typeof usePostActivity>;
   mergedSources?: MergedRequestSummary[];
   allowComments?: boolean;
+  /** `page` lists changes only, under a plain heading, for the request page's own Activity section. */
+  variant?: "timeline" | "page";
 }) {
   const { data: session } = useSession();
-  const [filter, setFilter] = useState<TimelineFilter>("all");
+  const page = variant === "page";
+  const [chosenFilter, setFilter] = useState<TimelineFilter>("all");
+  const filter: TimelineFilter = page ? "changes" : chosenFilter;
   const [showAll, setShowAll] = useShowAll();
   const [showEarlier, setShowEarlier] = useState(false);
   const {
@@ -278,7 +285,12 @@ export default function Activity({
   const more = hasNextPage && filter !== "comments" && filter !== "internal";
 
   return (
-    <section aria-label="Activity" className="pt-3">
+    <section aria-label="Activity" className={page ? undefined : "pt-3"}>
+      {page ? (
+        <h2 className="pb-3 text-xl font-semibold leading-7 tracking-[-0.01em] text-[#37352F] dark:text-[#D4D4D4]">
+          Activity
+        </h2>
+      ) : (
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
         <h2 className="flex items-baseline gap-2 text-base font-semibold tracking-tight text-foreground">
           Activity
@@ -296,6 +308,7 @@ export default function Activity({
           <FilterMenu value={filter} onChange={setFilter} />
         </div>
       </div>
+      )}
 
       {isError && (
         <div
@@ -351,7 +364,11 @@ export default function Activity({
             </MoreRow>
           )}
         </ol>
-      ) : isPending ? null : (
+      ) : isPending ? null : page ? (
+        <EmptyNote icon={EmptyActivityIcon} className="h-9">
+          No changes yet
+        </EmptyNote>
+      ) : (
         <div className="flex flex-col items-center py-8 text-center text-sm text-muted-foreground">
           <Illustration name="activity" className="mb-3" />
           {filter === "all"

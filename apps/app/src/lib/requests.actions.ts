@@ -6,6 +6,7 @@ import { getWorkspacePosts, getWorkspacePostsCount, listUserWorkspaces } from "@
 import { toRequestItemData } from "@/lib/request/item";
 import { getDashboardDesign } from "@/lib/dashboard/server";
 import { loadRequestsPageData } from "@/app/workspaces/[slug]/requests/data";
+import { loadRequestDetailPageData } from "@/app/workspaces/[slug]/requests/[post]/data";
 import { REQUEST_BATCH_SIZE } from "@/lib/request/pagination";
 import { DEFAULT_REQUEST_STATUSES } from "@/lib/request/statuses";
 
@@ -58,4 +59,28 @@ export async function loadMoreRequests(input: z.infer<typeof batchInput>) {
   ]);
   const nextOffset = offset + rows.length;
   return { items: rows.map(toRequestItemData), nextOffset, totalCount, hasMore: rows.length > 0 && nextOffset < totalCount };
+}
+
+const peekInput = z.object({
+  slug: z.string().min(1),
+  postSlug: z.string().min(1).max(500),
+  query: z.string().max(10000),
+});
+
+/** A request's page data for the side peek over the list. */
+export async function loadRequestPeek(input: z.infer<typeof peekInput>) {
+  const { slug, postSlug, query } = peekInput.parse(input);
+  const session = await getServerSession();
+  if (!session?.user?.id) throw new Error("Sign in to view requests");
+  const workspaces = await listUserWorkspaces(session.user.id);
+  if (!workspaces.some((workspace) => workspace.slug === slug)) {
+    throw new Error("Workspace access denied");
+  }
+  const params = new URLSearchParams(query);
+  params.delete("peek");
+  return loadRequestDetailPageData({
+    workspaceSlug: slug,
+    postSlug,
+    searchParams: Object.fromEntries(params.entries()),
+  });
 }

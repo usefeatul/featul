@@ -95,6 +95,8 @@ export const updatePostSchema = z.object({
   boardSlug: z.string().min(1).optional(),
   roadmapStatus: z.string().min(1).max(64).optional(),
   tags: z.array(z.string().min(1)).optional(),
+  /** "markdown" when the description was written in the rich editor. */
+  format: z.enum(["markdown", "plain"]).optional(),
 })
 
 export const reportPostSchema = z.object({

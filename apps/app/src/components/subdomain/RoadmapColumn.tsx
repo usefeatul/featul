@@ -8,6 +8,7 @@ import StatusIcon from "@/components/requests/StatusIcon"
 import { UpvoteButton } from "@/components/upvote/UpvoteButton"
 import type { RequestItemData } from "@/types/request"
 import { statusHref } from "./DomainSidebar"
+import { previewText } from "@/lib/post/plain"
 
 export type RoadmapColumnStatus = "planned" | "progress" | "completed"
 
@@ -18,10 +19,7 @@ const COLUMN_META: Record<RoadmapColumnStatus, { label: string; hint: string }> 
 }
 
 /** Strip HTML tags. Collapse whitespace. Empty in → empty out. */
-function toPlain(s?: string | null): string {
-  if (!s) return ""
-  return s.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
-}
+const toPlain = previewText
 
 /** Accent rule under each column heading, matching the status icon fills. */
 const ACCENT: Record<RoadmapColumnStatus, string> = {

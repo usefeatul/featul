@@ -139,6 +139,8 @@ export type RequestDetailData = {
   isPinned?: boolean
   publishedAt: string | null
   createdAt: string
+  /** Last change to the post itself, for "Edited 2h ago". */
+  updatedAt?: string | null
   boardName: string
   boardSlug: string
   source?: PostSource | null

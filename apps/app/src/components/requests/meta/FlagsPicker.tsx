@@ -29,6 +29,7 @@ export default function FlagsPicker({
   onChange,
   className,
   iconOnly,
+  trigger,
 }: {
   postId: string;
   value: RequestFlags;
@@ -36,6 +37,8 @@ export default function FlagsPicker({
   className?: string;
   /** Hide the "Flags" label until a flag is set. */
   iconOnly?: boolean;
+  /** Replaces the default chip. */
+  trigger?: React.ReactElement;
 }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = React.useState(false);
@@ -62,11 +65,10 @@ export default function FlagsPicker({
         ? (activeFlags.at(0)?.label ?? "Flags")
         : `${activeFlags.length} flags`;
 
-  return (
-    <Toolbar variant="plain" size="sm" className="w-fit rounded-lg border-0 bg-black/5 dark:bg-white/5">
+  const popover = (
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button
+          {trigger ?? (<Button
             type="button"
             variant="plain"
             size="sm"
@@ -81,7 +83,7 @@ export default function FlagsPicker({
           >
             <FlagIcon className="size-3.5 shrink-0 text-muted-foreground" />
             <span className={cn("max-w-[140px] truncate", iconOnly && activeFlags.length === 0 && "sr-only")}>{label}</span>
-          </Button>
+          </Button>)}
         </PopoverTrigger>
       <PopoverContent list className="min-w-0 w-fit">
         <PopoverList>
@@ -107,6 +109,12 @@ export default function FlagsPicker({
         </PopoverList>
       </PopoverContent>
       </Popover>
+  );
+
+  if (trigger) return popover;
+  return (
+    <Toolbar variant="plain" size="sm" className="w-fit rounded-lg border-0 bg-black/5 dark:bg-white/5">
+      {popover}
     </Toolbar>
   );
 }

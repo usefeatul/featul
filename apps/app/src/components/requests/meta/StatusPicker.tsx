@@ -15,7 +15,7 @@ import StatusIcon from "../StatusIcon"
 const STATUSES: RoadmapStatus[] = ["pending", "review", "planned", "progress", "completed", "closed"]
 type StatusCounts = Record<string, number>
 
-export default function StatusPicker({ postId, value, onChange, className }: { postId: string; value?: string | null; onChange: (v: RoadmapStatus) => void; className?: string }) {
+export default function StatusPicker({ postId, value, onChange, className, trigger }: { postId: string; value?: string | null; onChange: (v: RoadmapStatus) => void; className?: string; /** Replaces the default chip. */ trigger?: React.ReactElement }) {
   const [open, setOpen] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
   const pathname = usePathname() || "/"
@@ -48,10 +48,10 @@ export default function StatusPicker({ postId, value, onChange, className }: { p
     }
   }
 
-  return (
-    <Toolbar variant="plain" size="sm" className="w-fit rounded-lg border-0 bg-black/5 dark:bg-white/5">
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
+  const popover = (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        {trigger ?? (
           <Button
             type="button"
             variant="plain"
@@ -65,7 +65,8 @@ export default function StatusPicker({ postId, value, onChange, className }: { p
             <StatusIcon status={currentStatus} className="size-4" />
             <span className="capitalize">{currentStatus}</span>
           </Button>
-        </PopoverTrigger>
+        )}
+      </PopoverTrigger>
       <PopoverContent list className="min-w-0 w-fit">
         <PopoverList>
           {STATUSES.map((s) => (
@@ -77,7 +78,13 @@ export default function StatusPicker({ postId, value, onChange, className }: { p
           ))}
         </PopoverList>
       </PopoverContent>
-      </Popover>
+    </Popover>
+  )
+
+  if (trigger) return popover
+  return (
+    <Toolbar variant="plain" size="sm" className="w-fit rounded-lg border-0 bg-black/5 dark:bg-white/5">
+      {popover}
     </Toolbar>
   )
 }

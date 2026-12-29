@@ -5,6 +5,7 @@ import ContentImage from "@/components/global/ContentImage"
 import { ImageLightbox } from "@/components/global/ImageLightbox"
 import type { CommentData } from "../../types/comment"
 import { renderCommentMentions } from "./mentionText"
+import RichCommentBody from "./RichCommentBody"
 
 interface CommentContentProps {
   content: string
@@ -28,7 +29,13 @@ export default function CommentContent({ content, metadata }: CommentContentProp
 
   return (
     <>
-      {content && (
+      {content && metadata?.format === "markdown" ? (
+        <RichCommentBody
+          content={content}
+          mentions={(metadata?.mentions || []).filter(Boolean)}
+          className="text-foreground/90"
+        />
+      ) : content && (
         <div className="text-sm text-foreground/90 whitespace-pre-wrap wrap-break-word leading-7 font-normal">
           {renderText()}
         </div>

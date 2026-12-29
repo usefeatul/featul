@@ -8,8 +8,12 @@ const attachmentSchema = z.object({
 })
 
 // Mentions are parsed server-side from the content; client values are dropped.
+// "markdown" marks comments written in the team's rich text editor; plain text is the default.
+const commentFormatSchema = z.enum(["markdown"])
+
 const metadataSchema = z.object({
   attachments: z.array(attachmentSchema).max(5).optional(),
+  format: commentFormatSchema.optional(),
 })
 
 const commentSurfaceSchema = z.enum(["workspace", "public"])
@@ -42,6 +46,7 @@ export const transcribeCommentAudioInputSchema = z.object({
 export const updateCommentInputSchema = z.object({
   commentId: z.string().min(1),
   content: z.string().min(1).max(5000),
+  format: z.enum(["markdown", "plain"]).optional(),
 })
 
 export const deleteCommentInputSchema = z.object({

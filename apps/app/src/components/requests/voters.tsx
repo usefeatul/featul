@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { client } from "@featul/api/client"
@@ -22,31 +22,29 @@ function describeVoters(voters: RecentVoter[], total: number) {
   return `${names.join(", ")} and ${others} other${others === 1 ? "" : "s"}`
 }
 
-/** The upvote button, who has upvoted, and a way for the team to add a member's vote. */
-export function VoteRow({
-  postId,
-  workspaceSlug,
-  upvotes,
-  hasVoted,
-  initialVoters,
-  readonly,
-  children,
-}: {
+type VotersOptions = {
   postId: string
   workspaceSlug: string
   upvotes: number
   hasVoted?: boolean
   initialVoters?: VoterSummary
   readonly?: boolean
-  /** Sits at the far end of the row. */
-  children?: React.ReactNode
-}) {
+  /** Told about every new count, from either button. */
+  onUpvotesChange?: (upvotes: number) => void
+}
+
+/** The vote count, who has upvoted, and the team's way to add a member's vote. */
+export function useVoters({ postId, workspaceSlug, upvotes, hasVoted, initialVoters, readonly, onUpvotesChange }: VotersOptions) {
   const queryClient = useQueryClient()
   // `revision` remounts the button when the count changes from somewhere else.
   const [tally, setTally] = useState({ upvotes, hasVoted: Boolean(hasVoted), revision: 0 })
-  const [open, setOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const { members, meId, canActForOthers } = useTeamMembers(workspaceSlug, !readonly)
+  const notify = useRef(onUpvotesChange)
+  notify.current = onUpvotesChange
+  useEffect(() => {
+    notify.current?.(tally.upvotes)
+  }, [tally.upvotes])
 
   const { data } = useQuery({
     // Voting invalidates this key, so your own avatar appears and disappears.
@@ -61,7 +59,6 @@ export function VoteRow({
   })
   const voters = data?.voters ?? []
   const votedIds = new Set(data?.userIds)
-  const summary = describeVoters(voters, tally.upvotes)
 
   const toggleMember = async (member: Member) => {
     if (saving) return
@@ -88,6 +85,41 @@ export function VoteRow({
     }
   }
 
+  const onVote = (next: { upvotes: number; hasVoted: boolean }) => setTally((current) => ({ ...current, ...next }))
+
+  return { tally, onVote, voters, votedIds, members, meId, canActForOthers, toggleMember, saving }
+}
+
+/** The upvote button, who has upvoted, and a way for the team to add a member's vote. */
+export function VoteRow({
+  postId,
+  workspaceSlug,
+  upvotes,
+  hasVoted,
+  initialVoters,
+  readonly,
+  children,
+}: {
+  postId: string
+  workspaceSlug: string
+  upvotes: number
+  hasVoted?: boolean
+  initialVoters?: VoterSummary
+  readonly?: boolean
+  /** Sits at the far end of the row. */
+  children?: React.ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+  const { tally, onVote, voters, votedIds, members, meId, canActForOthers, toggleMember, saving } = useVoters({
+    postId,
+    workspaceSlug,
+    upvotes,
+    hasVoted,
+    initialVoters,
+    readonly,
+  })
+  const summary = describeVoters(voters, tally.upvotes)
+
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <UpvoteButton
@@ -96,7 +128,7 @@ export function VoteRow({
         upvotes={tally.upvotes}
         hasVoted={tally.hasVoted}
         className="h-8 px-3"
-        onChange={(next) => setTally((current) => ({ ...current, ...next }))}
+        onChange={onVote}
       />
 
       {voters.length > 0 || canActForOthers ? (

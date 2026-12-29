@@ -1,0 +1,62 @@
+/*
+ * Comment-sized rich text: the content design at 14px with tight block spacing.
+ * Used by the comment box and by rendered markdown comments.
+ */
+.ProseMirror.comment-rich {
+	font-size: 14px;
+	line-height: 21px;
+	color: inherit;
+	outline: none;
+}
+
+.ProseMirror.comment-rich :is(p, ul, ol, blockquote, pre) {
+	margin: 0 0 0.4em;
+}
+
+.ProseMirror.comment-rich > :last-child {
+	margin-bottom: 0;
+}
+
+.ProseMirror.comment-rich li {
+	margin: 0.1em 0;
+}
+
+.ProseMirror.comment-rich blockquote {
+	padding: 0 0 0 0.8em;
+	border: 0;
+	border-left: 3px solid currentColor;
+	border-radius: 0;
+	background: none;
+	color: inherit;
+}
+
+.ProseMirror.comment-rich pre {
+	padding: 0.6em 0.8em;
+	border-radius: 0.375rem;
+	font-size: 12.5px;
+	line-height: 1.6;
+}
+
+.ProseMirror.comment-rich a {
+	font-weight: inherit;
+}
+
+.ProseMirror.comment-rich [data-type="mention"],
+.ProseMirror.comment-rich .mention {
+	padding: 0;
+	background: none;
+	border-radius: 0;
+}
+
+.ProseMirror.comment-rich p.is-editor-empty:first-child::before {
+	color: #9b9a97;
+	content: attr(data-placeholder);
+	float: left;
+	height: 0;
+	pointer-events: none;
+}
+
+/* Only an empty comment shows the placeholder, not each blank line inside one. */
+.ProseMirror.comment-rich > p.is-empty:not(.is-editor-empty)::before {
+	content: none;
+}

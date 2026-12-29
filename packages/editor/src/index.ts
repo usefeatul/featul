@@ -92,3 +92,20 @@ export type {
   SlashNodeAttrs,
   SuggestionItem,
 } from "./types";
+
+export {
+  CommentKit,
+  DescriptionKit,
+  parseCommentMarkdown,
+  parseDescriptionMarkdown,
+  renderDescriptionHtml,
+  useDescriptionEditor,
+  type DescriptionKitOptions,
+  type UseDescriptionEditorOptions,
+  renderCommentHtml,
+  useCommentEditor,
+  type CommentKitOptions,
+  type CommentSlashBridge,
+  type CommentSlashState,
+  type UseCommentEditorOptions,
+} from "./comment";

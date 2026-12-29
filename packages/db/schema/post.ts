@@ -63,6 +63,8 @@ export const post = pgTable(
       integrations?: { github?: string; jira?: string };
       customFields?: Record<string, unknown>;
       fingerprint?: string;
+      /** The description is markdown from the rich editor. */
+      format?: "markdown";
     }>(),
     metaTitle: text("meta_title"),
     metaDescription: text("meta_description"),

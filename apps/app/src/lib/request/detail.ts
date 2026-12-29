@@ -53,6 +53,7 @@ export function buildPostSelect<T extends Record<string, unknown>>(
     isPrivate: post.isPrivate,
     publishedAt: post.publishedAt,
     createdAt: post.createdAt,
+    updatedAt: post.updatedAt,
     boardName: board.name,
     boardSlug: board.slug,
     allowComments: board.allowComments,

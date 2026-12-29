@@ -38,6 +38,7 @@ import { normalizeRoadmapStatus } from "@/lib/roadmap";
 import { requestBadgeClass } from "./styles";
 import BoardDot from "@/components/global/BoardDot";
 import RequestPreviewCard from "./RequestPreviewCard";
+import { canPeek } from "@/hooks/useRequestPeek";
 
 interface RequestItemProps {
   item: RequestItemData;
@@ -48,6 +49,10 @@ interface RequestItemProps {
   isSelected?: boolean;
   onToggle?: (checked: boolean, meta?: SelectionToggleMeta) => void;
   disableLink?: boolean;
+  /** Opens the request in the side peek instead of going to its page. */
+  onOpen?: (slug: string) => void;
+  /** This row's request is open in the side peek. */
+  isPeeked?: boolean;
 }
 
 // Small capitals on a phone; roomier and as written once there's width for it.
@@ -170,6 +175,8 @@ function RequestItemBase({
   isSelected,
   onToggle,
   disableLink,
+  onOpen,
+  isPeeked,
 }: RequestItemProps) {
   const searchParams = useSearchParams();
   const queryString = searchParams.toString()
@@ -209,11 +216,24 @@ function RequestItemBase({
       },
       [isSelectingMode, isSelectedMode, onToggle],
     );
+  const handleLinkClick: React.MouseEventHandler<HTMLAnchorElement> =
+    React.useCallback(
+      (e) => {
+        if (!onOpen || !canPeek()) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        onOpen(item.slug);
+      },
+      [onOpen, item.slug],
+    );
   const rowClassName = getSelectableRowClassName(
     isSelectingMode,
     isSelectedMode,
     "row-highlight group/request relative flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-1.5 lg:min-h-[42px] lg:px-10 lg:py-[5px] lg:before:inset-x-7 lg:before:inset-y-px lg:before:rounded-[10px]",
-    "hover:before:bg-muted/50 dark:hover:before:bg-white/[0.04]",
+    cn(
+      "hover:before:bg-muted/50 dark:hover:before:bg-white/[0.04]",
+      isPeeked && "before:bg-muted/80 hover:before:bg-muted/80 dark:before:bg-white/[0.06] dark:hover:before:bg-white/[0.06]",
+    ),
   );
   const actionsClassName = cn(
     "relative z-10 flex w-full basis-full shrink-0 items-center justify-end gap-2 pl-7 text-[10px] text-muted-foreground sm:w-auto sm:basis-auto sm:justify-start sm:pl-0 lg:gap-3",
@@ -240,6 +260,8 @@ function RequestItemBase({
         {isLinkDisabled ? null : (
           <Link
             href={href}
+            onClick={handleLinkClick}
+            aria-current={isPeeked ? "true" : undefined}
             className="absolute inset-0 z-0"
             aria-label={displayTitle}
           />
@@ -266,6 +288,7 @@ function RequestItemBase({
               {/* The row's link covers it for keyboards and readers; this one is the hover target. */}
               <Link
                 href={href}
+                onClick={handleLinkClick}
                 tabIndex={-1}
                 aria-hidden
                 className={cn(

@@ -26,6 +26,7 @@ import { ACTIVITY_ACTIONS } from "../activity/actions"
 import type { RequestCarrier } from "../types/post"
 import { mergePostMetadata, resolvePostImageFields, listPostImageUrls, droppedImageUrls } from "../storage/images"
 import { deleteUnreferencedImageUrls } from "../storage/delete"
+import { foldTextEdit, withDescriptionFormat } from "../post/edits"
 import { assertPostImageFields } from "../storage/urls"
 
 type PostMetadata = NonNullable<(typeof post.$inferInsert)["metadata"]>
@@ -270,7 +271,7 @@ export function createPostRouter() {
     update: privateProcedure
       .input(updatePostSchema)
       .post(async ({ ctx, input, c }) => {
-        const { postId, title, content, image, images, boardSlug, roadmapStatus, tags } = input
+        const { postId, title, content, image, images, boardSlug, roadmapStatus, tags, format } = input
         const userId = ctx.session.user.id
         await requirePostAccess(ctx.db, postId, userId, { allowUnpublishedForMembers: true })
 
@@ -354,12 +355,13 @@ export function createPostRouter() {
         if (imageFields) await requireImageReferenceAccess(ctx.db, [imageFields.image, ...imageFields.attachments.map(a => a.url)].filter((url): url is string => Boolean(url)), userId)
         const nextImage =
           imageFields ? imageFields.image : existingPost.image
-        const nextMetadata = imageFields
+        const mergedMetadata = imageFields
           ? mergePostMetadata(
               (existingPost.metadata as Record<string, unknown> | null) ?? undefined,
               imageFields.attachments
             )
           : existingPost.metadata
+        const nextMetadata = withDescriptionFormat(mergedMetadata, format)
 
         const previousImageUrls = listPostImageUrls(
           existingPost.image,
@@ -447,6 +449,14 @@ export function createPostRouter() {
         const statusChanged = isModerator && roadmapStatus !== undefined
         const fromStatus = statusChanged ? existingPost.roadmapStatus : null
         const toStatus = statusChanged ? nextStatus : updatedPost.roadmapStatus
+
+        // Autosave sends a title or description change every few seconds. Fold those into
+        // the author's last text-only edit from the past few minutes instead of logging each.
+        const textOnly =
+          !imageFields && !applyTags && boardId === existingPost.boardId && roadmapStatus === undefined
+        if (textOnly && (await foldTextEdit(ctx.db, { postId, userId, existingPost, title, content, nextTitle: updatedPost.title }))) {
+          return c.superjson({ post: updatedPost })
+        }
 
         await ctx.db.insert(activityLog).values({
           workspaceId: boardWorkspace.workspaceId,

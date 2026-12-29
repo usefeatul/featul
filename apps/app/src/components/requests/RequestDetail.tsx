@@ -28,9 +28,18 @@ import RoleBadge from "../global/RoleBadge";
 import { MergeSubmissionSection } from "./MergeSubmission";
 import { Linkify } from "@/components/post/linkify";
 import { usePanelShortcut } from "@/hooks/shortcut";
+import { REQUEST_PEEK_PARAM } from "@/hooks/useRequestPeek";
+import RequestPage from "./page/RequestPage";
+import RequestBar, { BarTip, barButtonClass } from "./page/RequestBar";
+import { SidePeekIcon } from "./page/icons";
+import Link from "next/link";
+import { BackButton } from "@/components/global/BackButton";
+import { isMarkdownDescription, RichDescriptionBody } from "@/components/post/RichDescription";
 
 type RequestDetailProps = {
   post: RequestDetailData;
+  /** The slug in the URL; the post data doesn't carry it. */
+  postSlug: string;
   workspaceSlug: string;
   initialPanelOpen?: boolean;
   initialPanelWidth?: number;
@@ -45,7 +54,78 @@ type RequestDetailProps = {
   };
 };
 
-export default function RequestDetail({
+export default function RequestDetail(props: RequestDetailProps) {
+  const classic = useIsClassicDashboard();
+  return classic ? <ClassicRequestDetail {...props} /> : <RequestFullPage {...props} />;
+}
+
+/** The new design: the request as a full Notion-style page, the same page the side peek shows. */
+function RequestFullPage({
+  post,
+  postSlug,
+  workspaceSlug,
+  readonly = false,
+  initialComments,
+  initialActivity,
+  initialCollapsedIds,
+  navigation,
+}: RequestDetailProps) {
+  const { prevHref, nextHref, searchParams } = useRequestNavigation(
+    workspaceSlug,
+    navigation,
+  );
+  const listQuery = searchParams.toString();
+  const backHref = buildRequestsUrl(workspaceSlug, searchParams, {});
+  const peekParams = new URLSearchParams(listQuery);
+  peekParams.set(REQUEST_PEEK_PARAM, postSlug);
+  const peekHref = `/workspaces/${workspaceSlug}/requests?${peekParams.toString()}`;
+  const requestHref = (slug: string) =>
+    `/workspaces/${workspaceSlug}/requests/${slug}${listQuery ? `?${listQuery}` : ""}`;
+  useBreadcrumbPage(post.title, post.roadmapStatus);
+
+  return (
+    <section
+      data-request-detail
+      className="relative -mx-4 flex h-[calc(100dvh-var(--workspace-mobile-nav-height))] min-w-0 flex-col overflow-hidden bg-background sm:-mx-8 lg:-mx-12 lg:h-(--workspace-frame-height) xl:-mx-16"
+    >
+      <RequestPage
+        key={post.id}
+        post={post}
+        workspaceSlug={workspaceSlug}
+        readonly={readonly}
+        initialComments={initialComments}
+        initialActivity={initialActivity}
+        initialCollapsedIds={initialCollapsedIds}
+        requestHref={requestHref}
+        renderBar={({ featured, toggleFeatured, showComments }) => (
+          <RequestBar
+            leading={
+              <>
+                <BackButton href={backHref} label="requests" className="size-7 rounded-[6px]" />
+                <BarTip label="Open in side peek">
+                  <Link href={peekHref} aria-label="Open in side peek" className={`${barButtonClass} hidden lg:inline-flex`}>
+                    <SidePeekIcon />
+                  </Link>
+                </BarTip>
+              </>
+            }
+            prev={{ href: prevHref }}
+            next={{ href: nextHref }}
+            post={{ id: post.id, slug: postSlug, title: post.title, updatedAt: post.updatedAt, featured }}
+            workspaceSlug={workspaceSlug}
+            backHref={backHref}
+            readonly={readonly}
+            onToggleFeatured={toggleFeatured}
+            onShowComments={showComments}
+          />
+        )}
+      />
+    </section>
+  );
+}
+
+/** The request page from before the redesign, kept for the classic dashboard. */
+function ClassicRequestDetail({
   post,
   workspaceSlug,
   readonly = false,
@@ -162,6 +242,8 @@ export default function RequestDetail({
                 {normalizedContent ? (
                   showOnboardingContent ? (
                     <OnboardingPostContent content={normalizedContent} />
+                  ) : isMarkdownDescription(post.metadata) ? (
+                    <RichDescriptionBody content={post.content ?? ""} className="text-foreground/85" />
                   ) : (
                     <div className="prose min-w-0 wrap-break-word whitespace-pre-wrap text-sm leading-7 text-foreground/85 dark:prose-invert">
                       <Linkify content={normalizedContent} />

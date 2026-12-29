@@ -30,6 +30,8 @@ export type CommentData = {
     attachments?: { name: string; url: string; type: string }[]
     mentions?: string[]
     editHistory?: { content: string; editedAt: string }[]
+    /** "markdown" when written in the team's rich text editor. */
+    format?: "markdown"
   } | null
   reportCount?: number
 }

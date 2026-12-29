@@ -10,7 +10,10 @@ import type { ReactNode } from "react";
 import { useCallback } from "react";
 import { isCustomNodeSelected, isTextSelected } from "../../lib/utils";
 
-export type EditorBubbleMenuProps = Omit<TiptapBubbleMenuProps, "editor">;
+export type EditorBubbleMenuProps = Omit<TiptapBubbleMenuProps, "editor"> & {
+	/** `plain`: one flat bar of buttons, no "Text" header. */
+	variant?: "default" | "plain";
+};
 
 /**
  * Bubble Menu Component
@@ -33,6 +36,7 @@ export const EditorBubbleMenu = ({
 	className,
 	children,
 	shouldShow: customShouldShow,
+	variant = "default",
 	...props
 }: EditorBubbleMenuProps) => {
 	const { editor } = useCurrentEditor();
@@ -68,6 +72,23 @@ export const EditorBubbleMenu = ({
 		},
 		[editor, customShouldShow],
 	);
+
+	if (variant === "plain") {
+		return (
+			<TiptapBubbleMenu
+				className={cn(
+					"z-50 flex items-center gap-0.5 rounded-[8px] bg-white p-[3px] [&_button]:h-7 [&_button]:min-w-7 [&_button]:rounded-[5px] [&_button:hover]:bg-[#37352F]/[0.06] dark:[&_button:hover]:bg-white/[0.055] text-[#37352F] shadow-[0_0_0_1px_rgba(15,15,15,0.06),0_4px_10px_rgba(15,15,15,0.06),0_12px_32px_rgba(15,15,15,0.08)] dark:bg-[#252525] dark:text-[#D4D4D4] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_12px_32px_rgba(0,0,0,0.4)]",
+					className,
+				)}
+				editor={editor ?? undefined}
+				shouldShow={shouldShow}
+				data-bubble-menu="true"
+				{...props}
+			>
+				{children}
+			</TiptapBubbleMenu>
+		);
+	}
 
 	return (
 		<TiptapBubbleMenu

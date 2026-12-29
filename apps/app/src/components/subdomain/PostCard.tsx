@@ -10,6 +10,7 @@ import { getInitials, getPrivacySafeDisplayUser } from "@/utils/user"
 import RoleBadge from "@/components/global/RoleBadge"
 import { StatusChip } from "./StatusChip"
 import { subdomainListItemClassName } from "./subdomainListItemStyles"
+import { previewText } from "@/lib/post/plain"
 
 /** Locale-stable "3d ago" / "Sep 5" label so server and client markup agree. */
 function postedLabel(value?: string | null): string {
@@ -30,10 +31,7 @@ function postedLabel(value?: string | null): string {
 }
 
 /** Strip HTML tags. Collapse whitespace. Empty in → empty out. */
-function toPlain(s?: string | null): string {
-  if (!s) return ""
-  return s.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
-}
+const toPlain = previewText
 
 function PostCardBase({
   item,

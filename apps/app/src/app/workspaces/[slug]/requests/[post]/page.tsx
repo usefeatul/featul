@@ -6,6 +6,7 @@ import RequestDetail from "@/components/requests/RequestDetail"
 import { resolveSearchParams } from "@/utils/search/params"
 import { loadRequestDetailPageData, type RequestDetailSearchParams } from "./data"
 import { loadRequestsPageData } from "../data"
+import { getDashboardDesign } from "@/lib/dashboard/server"
 
 export const revalidate = 0
 
@@ -25,17 +26,21 @@ export default async function RequestDetailPage({ params, searchParams }: Props)
   const cookieStore = await cookies()
   const initialPanelOpen = cookieStore.get(REQUEST_PANEL_COOKIE)?.value === "true"
 
+  // Only the classic page has the request list beside it.
+  const classic = (await getDashboardDesign()) === "classic"
   const [data, navigatorData] = await Promise.all([
     loadRequestDetailPageData({
       workspaceSlug: slug,
       postSlug,
       searchParams: sp,
     }),
-    loadRequestsPageData({
-      slug,
-      searchParams: sp,
-      offset: 0,
-    }),
+    classic
+      ? loadRequestsPageData({
+          slug,
+          searchParams: sp,
+          offset: 0,
+        })
+      : null,
   ])
 
   if (!data) return notFound()
@@ -43,6 +48,7 @@ export default async function RequestDetailPage({ params, searchParams }: Props)
   return (
     <RequestDetail
       post={data.post}
+      postSlug={postSlug}
       initialPanelOpen={initialPanelOpen}
       initialPanelWidth={parsePanelWidth(cookieStore.get(PANEL_WIDTH_COOKIES.requests)?.value)}
       initialNavigatorPage={navigatorData ? {

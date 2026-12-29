@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import { LoaderIcon } from "@/components/global/icons";
 import { Button } from "@featul/ui/components/button";
 import { useInfiniteRequests } from "@/hooks/useInfiniteRequests";
@@ -18,6 +18,9 @@ import { useBulkDeleteRequests } from "@/hooks/useBulkDeleteList";
 import { useBulkStatusUpdate } from "@/hooks/useBulkStatusUpdate";
 import { useSelectableList } from "@/hooks/useSelectableList";
 import { useRequestDragSelection } from "@/hooks/useRequestDragSelection";
+import { useRequestPeek } from "@/hooks/useRequestPeek";
+import RequestPeek from "./page/RequestPeek";
+import type { RoadmapStatus } from "@/lib/roadmap";
 
 interface RequestListProps {
   items: RequestItemData[];
@@ -92,6 +95,24 @@ function RequestListBase(props: RequestListProps) {
   );
   const itemIds = useMemo(() => orderedItems.map((item) => item.id), [orderedItems]);
   const { data: session } = useSession();
+  const { peekSlug, openPeek, closePeek } = useRequestPeek();
+  const peekIndex = peekSlug ? orderedItems.findIndex((item) => item.slug === peekSlug) : -1;
+  const peekItem = peekIndex >= 0 ? orderedItems[peekIndex] : undefined;
+  const peekPosition = peekItem
+    ? (() => {
+        const status = groupOf(peekItem);
+        const place = orderedItems.slice(0, peekIndex + 1).filter((item) => groupOf(item) === status).length;
+        return `${place} of ${counts[status] ?? place} in ${status.charAt(0).toUpperCase()}${status.slice(1)}`;
+      })()
+    : undefined;
+  // Keep the peek's place in the list as it moves, so a status change doesn't lose it.
+  const handlePeekStatus = useCallback(
+    (postId: string, status: RoadmapStatus) =>
+      setListItems((current) =>
+        current.map((item) => (item.id === postId ? { ...item, roadmapStatus: status } : item)),
+      ),
+    [setListItems],
+  );
   const [newPostStatus, setNewPostStatus] = useState<RequestGroupStatus | null>(null);
 
   const { isPending, isRefetching, handleBulkDelete } = useBulkDeleteRequests({
@@ -184,6 +205,8 @@ function RequestListBase(props: RequestListProps) {
                 workspaceSlug={workspaceSlug}
                 linkBase={linkBase}
                 disableLink={selection.isSelectingForRender}
+                onOpen={openPeek}
+                isPeeked={item.slug === peekSlug}
                 {...selection.getItemSelectionProps(item.id, index)}
               />
             </React.Fragment>
@@ -207,6 +230,18 @@ function RequestListBase(props: RequestListProps) {
           </span>
         ) : null}
       </div>
+      {peekSlug ? (
+        <RequestPeek
+          workspaceSlug={workspaceSlug}
+          slug={peekSlug}
+          prevSlug={peekIndex > 0 ? orderedItems[peekIndex - 1]?.slug : undefined}
+          position={peekPosition}
+          nextSlug={peekIndex >= 0 ? orderedItems[peekIndex + 1]?.slug : undefined}
+          onOpen={openPeek}
+          onClose={closePeek}
+          onStatusChange={handlePeekStatus}
+        />
+      ) : null}
       {newPostStatus ? (
         <CreatePostModal
           open

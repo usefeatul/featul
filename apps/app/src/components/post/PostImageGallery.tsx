@@ -21,6 +21,7 @@ export function PostImageGallery({
   className,
   onRemove,
   removeDisabled,
+  removeOnHover = false,
 }: {
   image?: string | null
   metadata?: unknown
@@ -29,6 +30,8 @@ export function PostImageGallery({
   className?: string
   onRemove?: (index: number) => void
   removeDisabled?: boolean
+  /** Hide the remove buttons until the image is hovered or focused. */
+  removeOnHover?: boolean
 }) {
   const images: GalleryImage[] = items ?? listPostImages(image, metadata)
   const scrollerRef = React.useRef<HTMLDivElement>(null)
@@ -63,7 +66,7 @@ export function PostImageGallery({
         {images.map((item, index) => (
           <div
             key={`${item.url}-${index}`}
-            className="relative shrink-0 snap-start"
+            className="group/image relative shrink-0 snap-start"
           >
             <ContentImage
               url={item.previewUrl || item.url}
@@ -78,7 +81,11 @@ export function PostImageGallery({
                   event.stopPropagation()
                   onRemove(index)
                 }}
-                className="absolute -top-1.5 -right-1.5 z-20 flex size-4 cursor-pointer items-center justify-center rounded-lg bg-destructive text-destructive-foreground shadow-md ring-1 ring-background hover:bg-destructive/90"
+                className={cn(
+                  "absolute -top-1.5 -right-1.5 z-20 flex size-4 cursor-pointer items-center justify-center rounded-lg bg-destructive text-destructive-foreground shadow-md ring-1 ring-background hover:bg-destructive/90",
+                  removeOnHover &&
+                    "opacity-0 transition-opacity focus-visible:opacity-100 group-hover/image:opacity-100",
+                )}
                 disabled={removeDisabled}
                 aria-label={`Remove ${item.name || `image ${index + 1}`}`}
               >

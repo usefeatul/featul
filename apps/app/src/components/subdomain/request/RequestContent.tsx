@@ -11,6 +11,7 @@ import { isOnboardingPost } from "@/lib/onboarding/post";
 import { OnboardingPostContent } from "@/components/requests/OnboardingPostContent";
 import { MergeSubmissionSection } from "@/components/requests/MergeSubmission";
 import { PostBody } from "./PostBody";
+import { isMarkdownDescription, RichDescriptionBody } from "@/components/post/RichDescription";
 import { relativeTime } from "@/lib/time";
 
 interface RequestContentProps {
@@ -69,6 +70,8 @@ export function RequestContent({
               content={normalizedContent}
               className="mb-6"
             />
+          ) : isMarkdownDescription(post.metadata) ? (
+            <RichDescriptionBody content={post.content ?? ""} className="mb-6 text-accent" />
           ) : (
             <PostBody content={normalizedContent} className="mb-6" />
           )

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DitherEngineScript } from "@featul/ui/components/dither-engine";
 import { headers } from "next/headers";
 import Script from "next/script";
-import { Geist, Geist_Mono, Inter_Tight } from "next/font/google";
+import { Geist, Geist_Mono, Inter, Inter_Tight } from "next/font/google";
 import { DashboardDesignProvider } from "@/components/providers/DashboardDesign";
 import { getDashboardDesign } from "@/lib/dashboard/server";
 import { Providers } from "../components/providers/providers";
@@ -32,6 +32,14 @@ const interTight = Inter_Tight({
   display: "swap",
   preload: false,
   variable: "--font-inter-tight",
+});
+
+// Request pages are set in Inter, like a Notion page.
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+  variable: "--font-inter",
 });
 
 const geistMono = Geist_Mono({
@@ -107,7 +115,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geist.variable} ${interTight.variable} ${geistMono.variable}`}
+      className={`${geist.variable} ${interTight.variable} ${inter.variable} ${geistMono.variable}`}
       data-dashboard={dashboardDesign}
       suppressHydrationWarning
     >

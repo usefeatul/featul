@@ -4,6 +4,7 @@ import Link from "next/link"
 import StatusIcon from "@/components/requests/StatusIcon"
 import { statusLabel } from "@/lib/roadmap"
 import { subdomainListItemClassName } from "./subdomainListItemStyles"
+import { previewText } from "@/lib/post/plain"
 
 export type RoadmapItemData = {
   id: string
@@ -14,10 +15,7 @@ export type RoadmapItemData = {
 }
 
 /** Strip HTML tags. Collapse whitespace. Empty in → empty out. */
-function toPlain(s?: string | null): string {
-  if (!s) return ""
-  return s.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
-}
+const toPlain = previewText
 
 export default function DomainRoadmapItem({ item }: { item: RoadmapItemData & { boardSlug?: string } }) {
   const href = item.boardSlug ? `/board/p/${item.slug}?from=roadmap` : `/p/${item.slug}?from=roadmap`

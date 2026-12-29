@@ -192,6 +192,7 @@ async function loadPostWithAuthorAndBoard(
     ...p,
     publishedAt: p.publishedAt ? new Date(p.publishedAt).toISOString() : null,
     createdAt: new Date(p.createdAt).toISOString(),
+    updatedAt: p.updatedAt ? new Date(p.updatedAt).toISOString() : null,
     mergedCount,
     mergedInto,
     mergedSources,

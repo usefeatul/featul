@@ -81,6 +81,7 @@ type CommentMetadata = {
   mentions?: string[];
   editHistory?: { content: string; editedAt: string }[];
   fingerprint?: string;
+  format?: "markdown";
 };
 
 async function loadMentionableUsers(
@@ -372,7 +373,11 @@ export function createCommentRouter() {
             const { userName, userImage, memberRole, workspaceOwnerId, ...publicRow } = row;
             const isOwner = Boolean(row.authorId) && workspaceOwnerId === row.authorId;
             const shared = {
-              metadata: { attachments: row.metadata?.attachments, mentions: row.metadata?.mentions },
+              metadata: {
+                attachments: row.metadata?.attachments,
+                mentions: row.metadata?.mentions,
+                ...(row.metadata?.format === "markdown" ? { format: "markdown" as const } : {}),
+              },
               userVote: userVotes.get(row.id) || null,
               reactions: emojiReactions.get(row.id) || [],
               reportCount: canViewInternal && row.reportCount ? Number(row.reportCount) : 0,
@@ -567,8 +572,11 @@ export function createCommentRouter() {
         }
 
         // Mentions are derived server-side below; clients only supply attachments.
+        // Rich text is a team tool: only members may store markdown comments.
+        const isMarkdown = metadata?.format === "markdown" && canUseInternal;
         const commentMetadata = {
           ...(metadata?.attachments ? { attachments: metadata.attachments } : {}),
+          ...(isMarkdown ? { format: "markdown" as const } : {}),
           ...(anonymousFingerprint ? { fingerprint: anonymousFingerprint } : {}),
         };
 
@@ -659,11 +667,14 @@ export function createCommentRouter() {
     update: privateProcedure
       .input(updateCommentInputSchema)
       .post(async ({ ctx, input, c }) => {
-        const { commentId, content } = input;
+        const { commentId, content, format } = input;
         const userId = ctx.session.user.id;
 
         const access = await requireCommentAccess(ctx.db, commentId, userId, { allowUnpublishedForMembers: true });
         if (access.isLocked) throw new HTTPException(403, { message: "This post is locked" });
+        if (format === "markdown" && !access.member) {
+          throw new HTTPException(403, { message: "Rich text comments are for workspace members" });
+        }
 
         // Check if comment exists and user is author
         const [existingComment] = await ctx.db
@@ -682,13 +693,22 @@ export function createCommentRouter() {
           });
         }
 
-        // Update comment
+        // Update comment. `format` switches between the rich text editor and plain text;
+        // leaving it out keeps whatever the comment was written in.
+        const existingMeta = (existingComment.metadata as CommentMetadata | null) || null;
+        let formatMeta = existingMeta;
+        if (format) {
+          const { format: _previous, ...rest } = existingMeta || {};
+          const next: CommentMetadata = format === "markdown" ? { ...rest, format: "markdown" } : rest;
+          formatMeta = Object.keys(next).length > 0 ? next : null;
+        }
         const [updatedComment] = await ctx.db
           .update(comment)
           .set({
             content,
             isEdited: true,
             editedAt: new Date(),
+            ...(format ? { metadata: formatMeta } : {}),
           })
           .where(eq(comment.id, commentId))
           .returning();

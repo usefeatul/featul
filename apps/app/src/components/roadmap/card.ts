@@ -1,4 +1,5 @@
 import { normalizeRoadmapStatus, type RoadmapStatus } from "@/lib/roadmap";
+import { previewText } from "@/lib/post/plain";
 
 export type RoadmapStatusTone = {
   color: string;
@@ -26,13 +27,7 @@ const ROADMAP_STATUS_TONES: Record<RoadmapStatus, RoadmapStatusTone> = {
 };
 
 /** Strip HTML to a single-line preview. */
-function toPlainText(value?: string | null): string {
-  if (!value) return "";
-  return value
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+const toPlainText = previewText;
 
 /** Display colour for a normalized roadmap status. */
 export function getRoadmapStatusTone(

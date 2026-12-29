@@ -20,7 +20,7 @@ import BoardDot from "@/components/global/BoardDot";
 
 export type PropertiesProps = { post: RequestDetailData; workspaceSlug: string; readonly?: boolean };
 
-const SOURCE_LABELS: Record<PostSource, string> = {
+export const SOURCE_LABELS: Record<PostSource, string> = {
   board: "board",
   widget: "widget",
   csv: "CSV",
@@ -30,7 +30,7 @@ const SOURCE_LABELS: Record<PostSource, string> = {
 };
 
 // Fixed to UTC so the server and the browser print the same day.
-const dateFormat = new Intl.DateTimeFormat("en-US", {
+export const dateFormat = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
   year: "numeric",
@@ -39,6 +39,35 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 
 const itemClass = "inline-flex min-w-0 items-center gap-1.5";
 const triggerClass = `${itemClass} -mx-1 cursor-pointer rounded-md px-1 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-ring dark:hover:bg-white/5`;
+
+/** Who can see a post, saved before the new value shows. */
+export function usePostVisibility(postId: string, initial: boolean) {
+  const queryClient = useQueryClient();
+  const [isPrivate, setIsPrivate] = useState(initial);
+  const [saving, setSaving] = useState(false);
+
+  // Only show the new value once it is saved, so the label never claims a post is hidden when it isn't.
+  const setVisibility = async (next: boolean) => {
+    if (saving || next === isPrivate) return;
+    setSaving(true);
+    try {
+      const res = await client.board.updatePostMeta.$post({ postId, isPrivate: next });
+      if (!res.ok) {
+        toast.error(await readApiErrorMessage(res, "Couldn't change who can see this post"));
+        return;
+      }
+      setIsPrivate(next);
+      void queryClient.invalidateQueries({ queryKey: ["post-activity", postId] });
+      toast.success(next ? "Only your team can see this post now" : "This post is on your public portal now");
+    } catch {
+      toast.error("Couldn't change who can see this post");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return { isPrivate, saving, setVisibility };
+}
 
 /** The line under the author: date, board, who can see it, and tags. */
 export function RequestMeta({ post, workspaceSlug, readonly }: PropertiesProps) {
@@ -51,31 +80,9 @@ export function RequestMeta({ post, workspaceSlug, readonly }: PropertiesProps) 
   });
   const [tags, setTags] = useState(post.tags || []);
   const publishedAt = post.publishedAt ?? post.createdAt;
-  const queryClient = useQueryClient();
-  const [isPrivate, setIsPrivate] = useState(Boolean(post.isPrivate));
-  const [saving, setSaving] = useState(false);
+  const { isPrivate, saving, setVisibility } = usePostVisibility(post.id, Boolean(post.isPrivate));
   const boardPublic = board.isPublic !== false && board.isVisible !== false;
   const everyone = boardPublic && !isPrivate;
-
-  // Only show the new value once it is saved, so the label never claims a post is hidden when it isn't.
-  const setVisibility = async (next: boolean) => {
-    if (saving || next === isPrivate) return;
-    setSaving(true);
-    try {
-      const res = await client.board.updatePostMeta.$post({ postId: post.id, isPrivate: next });
-      if (!res.ok) {
-        toast.error(await readApiErrorMessage(res, "Couldn't change who can see this post"));
-        return;
-      }
-      setIsPrivate(next);
-      void queryClient.invalidateQueries({ queryKey: ["post-activity", post.id] });
-      toast.success(next ? "Only your team can see this post now" : "This post is on your public portal now");
-    } catch {
-      toast.error("Couldn't change who can see this post");
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const visibilityLabel = (
     <>

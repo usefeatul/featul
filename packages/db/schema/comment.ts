@@ -62,6 +62,8 @@ export const comment = pgTable(
       editHistory?: { content: string; editedAt: string }[];
       fingerprint?: string;
       importSourceId?: string;
+      /** "markdown" when written in the team's rich text editor; absent means plain text. */
+      format?: "markdown";
     }>(),
   },
   (table) =>

@@ -1,0 +1,129 @@
+/*
+ * Request descriptions, Notion style: 16px text, tight blocks, quiet headings,
+ * a plain left rule for quotes and a flat code surface. Used by the editor and
+ * by rendered markdown descriptions.
+ */
+.ProseMirror.description-rich {
+	font-size: 16px;
+	line-height: 26px;
+	color: inherit;
+	outline: none;
+}
+
+.ProseMirror.description-rich :is(p, ul, ol) {
+	margin: 0 0 2px;
+}
+
+.ProseMirror.description-rich > :last-child {
+	margin-bottom: 0;
+}
+
+.ProseMirror.description-rich :is(h2, h3) {
+	color: inherit;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	text-wrap: pretty;
+}
+
+.ProseMirror.description-rich h2 {
+	margin: 18px 0 4px;
+	font-size: 20px;
+	line-height: 28px;
+}
+
+.ProseMirror.description-rich h3 {
+	margin: 14px 0 2px;
+	font-size: 17px;
+	line-height: 24px;
+}
+
+.ProseMirror.description-rich > :is(h2, h3):first-child {
+	margin-top: 0;
+}
+
+.ProseMirror.description-rich strong {
+	color: inherit;
+}
+
+.ProseMirror.description-rich :is(ul, ol) {
+	padding-left: 1.5em;
+}
+
+.ProseMirror.description-rich li {
+	margin: 1px 0;
+	padding-left: 0.15em;
+}
+
+.ProseMirror.description-rich li::marker {
+	color: inherit;
+}
+
+.ProseMirror.description-rich blockquote {
+	margin: 6px 0;
+	padding: 0 0 0 14px;
+	border: 0;
+	border-left: 3px solid currentColor;
+	border-radius: 0;
+	background: none;
+	color: inherit;
+}
+
+.ProseMirror.description-rich pre {
+	margin: 6px 0;
+	padding: 12px 16px;
+	border: 0;
+	border-radius: 4px;
+	background: #f7f6f3;
+	font-size: 13px;
+	line-height: 20px;
+}
+
+.dark .ProseMirror.description-rich pre {
+	background: rgba(255, 255, 255, 0.035);
+}
+
+.ProseMirror.description-rich :not(pre) > code {
+	padding: 0.15em 0.35em;
+	border: 0;
+	border-radius: 4px;
+	background: rgba(135, 131, 120, 0.15);
+	color: #eb5757;
+	font-size: 0.85em;
+	font-weight: 400;
+}
+
+.ProseMirror.description-rich hr {
+	margin: 12px 0;
+	border-top: 1px solid #e9e9e7;
+}
+
+.dark .ProseMirror.description-rich hr {
+	border-top-color: rgba(255, 255, 255, 0.09);
+}
+
+.ProseMirror.description-rich a {
+	color: inherit;
+	font-weight: inherit;
+	text-decoration-color: #d3d1cb;
+}
+
+.ProseMirror.description-rich hr.ProseMirror-selectednode {
+	border-top-color: #2383e2;
+}
+
+/* Placeholder: the empty description, and the empty line holding the caret while editing. */
+.ProseMirror.description-rich .is-empty::before {
+	color: #c7c6c4;
+	content: attr(data-placeholder);
+	float: left;
+	height: 0;
+	pointer-events: none;
+}
+
+.dark .ProseMirror.description-rich .is-empty::before {
+	color: #5a5a5a;
+}
+
+.ProseMirror.description-rich:not(.ProseMirror-focused) .is-empty:not(.is-editor-empty)::before {
+	content: none;
+}

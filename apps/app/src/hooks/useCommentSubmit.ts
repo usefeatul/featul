@@ -64,7 +64,8 @@ export function useCommentSubmit({
     e: React.FormEvent,
     content: string,
     uploadedImage: UploadedImage | null,
-    isInternal: boolean
+    isInternal: boolean,
+    format?: "markdown"
   ) => {
     e.preventDefault()
     if ((!content.trim() && !uploadedImage) || isPending) return
@@ -73,15 +74,20 @@ export function useCommentSubmit({
       try {
         const fingerprint = await getBrowserFingerprint()
 
-        const metadata = uploadedImage
+        const metadata = uploadedImage || format
           ? {
-            attachments: [
-              {
-                name: uploadedImage.name,
-                url: uploadedImage.url,
-                type: uploadedImage.type,
-              },
-            ],
+            ...(uploadedImage
+              ? {
+                attachments: [
+                  {
+                    name: uploadedImage.name,
+                    url: uploadedImage.url,
+                    type: uploadedImage.type,
+                  },
+                ],
+              }
+              : {}),
+            ...(format ? { format } : {}),
           }
           : undefined
 

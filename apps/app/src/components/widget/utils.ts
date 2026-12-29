@@ -1,14 +1,11 @@
 import { client } from "@featul/api/client";
 import type { IdentifiedUser, WidgetApiBase } from "./types";
 import { workspaceHost } from "@/config/domain";
+import { previewText } from "@/lib/post/plain";
 
 /** Strip HTML tags. Collapse whitespace. Empty in → empty out. */
 export function toPlain(value?: string | null): string {
-  if (!value) return "";
-  return value
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return previewText(value);
 }
 
 /** First N sentences after HTML strip. Hard-cap at 180 chars with ellipsis. */
