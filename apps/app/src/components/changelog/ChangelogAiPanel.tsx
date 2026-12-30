@@ -11,6 +11,7 @@ import {
 } from "react";
 import {
   ArrowLeft,
+  CaretDownIcon,
   History as HistoryIcon,
   Plus,
   PanelIcon,
@@ -48,10 +49,20 @@ import {
   assistantCopy,
   getAtQuery,
   nextId,
+  QUIET_STARTERS,
   STARTERS,
   type AtQuery,
 } from "./assistant/config";
 import { Attachments, Sources, type SourceItem } from "./assistant/sources";
+import { PromptBox } from "./assistant/prompt-box";
+import { RequestMenu } from "./assistant/request-menu";
+import { Starters } from "./assistant/starters";
+import {
+  findMentions,
+  isSettled,
+  WEEK_MENTION,
+  writeMention,
+} from "@/lib/changelog/mentions";
 import { getTagDecision, getTagRemovalDecision } from "./assistant/decisions";
 import { extractGithubUrls, isWithinPastWeek } from "./ai/intent";
 import {
@@ -136,8 +147,8 @@ interface ChangelogAiPanelProps {
   pendingPrompt?: PendingPrompt | null;
   onPendingPromptHandled?: () => void;
   composerFocusRequest?: number;
-  /** Buttons in the conversation to answer a tag suggestion or undo the last edit. */
-  inlineActions?: boolean;
+  /** The classic dashboard keeps the panel as it was before the redesign. */
+  classic?: boolean;
 }
 
 export function ChangelogAiPanel({
@@ -160,7 +171,7 @@ export function ChangelogAiPanel({
   pendingPrompt,
   onPendingPromptHandled,
   composerFocusRequest = 0,
-  inlineActions = false,
+  classic = false,
 }: ChangelogAiPanelProps) {
   const resize = usePanelResize(open, "assistant", initialWidth);
   const [historyReady, setHistoryReady] = useState(false);
@@ -180,6 +191,7 @@ export function ChangelogAiPanel({
   const [mention, setMention] = useState<AtQuery | null>(null);
   const [mentionIndex, setMentionIndex] = useState(0);
   const [undoSnapshot, setUndoSnapshot] = useState<EditorSnapshot | null>(null);
+  const [busyLabel, setBusyLabel] = useState("");
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const mentionRef = useRef<AtQuery | null>(null);
@@ -380,6 +392,35 @@ export function ChangelogAiPanel({
     });
   }, [mention, sourcePosts]);
 
+  // Requests are written into the message itself in the new design.
+  const mentionNames = useMemo(
+    () =>
+      classic
+        ? []
+        : [
+            ...(completedThisWeek.length > 0 ? [WEEK_MENTION] : []),
+            ...sourcePosts.map((post) => post.title),
+          ],
+    [classic, completedThisWeek, sourcePosts],
+  );
+
+  /** The requests a message names, in the order it names them. */
+  const mentionedPostIds = (text: string) => {
+    const ids = findMentions(text, mentionNames).flatMap(({ name }) => {
+      if (name === WEEK_MENTION) {
+        return completedThisWeek.map((post) => post.id);
+      }
+      const matches = sourcePosts.filter(
+        (post) => post.title.toLowerCase() === name.toLowerCase(),
+      );
+      const chosen =
+        matches.find((post) => selectedPostIds.includes(post.id)) ?? matches[0];
+      return chosen ? [chosen.id] : [];
+    });
+    // The server reads at most twenty.
+    return Array.from(new Set(ids)).slice(0, 20);
+  };
+
   const completedPosts = filteredPosts.filter(
     (post) => (post.roadmapStatus || "").toLowerCase() === "completed",
   );
@@ -464,9 +505,15 @@ export function ChangelogAiPanel({
       }
 
       if (event.key !== "Escape") return;
+      // An open menu has already taken this one.
+      if (!classic && event.defaultPrevented) return;
       event.preventDefault();
       if (mentionRef.current) {
         setMention(null);
+        return;
+      }
+      if (!classic && abortRef.current) {
+        abortRef.current.abort();
         return;
       }
       onOpenChange(false);
@@ -474,7 +521,7 @@ export function ChangelogAiPanel({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onOpenChange, restoreSnapshot, undoSnapshot]);
+  }, [open, onOpenChange, restoreSnapshot, undoSnapshot, classic]);
 
   useEffect(() => {
     if (!open) return;
@@ -482,7 +529,10 @@ export function ChangelogAiPanel({
   }, [messages, isLoading, open]);
 
   const updateMention = (value: string, caret: number) => {
-    setMention(getAtQuery(value, caret));
+    const next = getAtQuery(value, caret);
+    setMention(
+      next && !isSettled(value, next.start, caret, mentionNames) ? next : null,
+    );
   };
 
   const resolveWorkspaceTags = (names?: string[]) => {
@@ -514,6 +564,14 @@ export function ChangelogAiPanel({
     const active = mention ?? getAtQuery(prompt, caret);
     if (!active) return;
 
+    if (!classic) {
+      placeMention(active.start, caret, post.title);
+      setSelectedPostIds((current) =>
+        current.includes(post.id) ? current : [...current, post.id],
+      );
+      return;
+    }
+
     const nextValue = `${prompt.slice(0, active.start)}${prompt.slice(caret).replace(/^\s*/, " ")}`;
     setPrompt(nextValue.trimStart());
     setSelectedPostIds((current) =>
@@ -528,7 +586,23 @@ export function ChangelogAiPanel({
     });
   };
 
+  const placeMention = (start: number, end: number, name: string) => {
+    const next = writeMention(prompt, start, end, name);
+    setPrompt(next.text);
+    setMention(null);
+    window.requestAnimationFrame(() => {
+      inputRef.current?.focus();
+      inputRef.current?.setSelectionRange(next.caret, next.caret);
+    });
+  };
+
   const attachWeekPosts = () => {
+    if (!classic) {
+      const caret = inputRef.current?.selectionStart ?? prompt.length;
+      const active = mention ?? getAtQuery(prompt, caret);
+      if (active) placeMention(active.start, caret, WEEK_MENTION);
+      return;
+    }
     const ids = completedThisWeek.map((post) => post.id);
     setSelectedPostIds((current) => Array.from(new Set([...current, ...ids])));
     setMention(null);
@@ -539,9 +613,10 @@ export function ChangelogAiPanel({
     }
   };
 
-  const sendMessage = async (rawText: string, postIds = selectedPostIds) => {
+  const sendMessage = async (rawText: string) => {
     const text = rawText.trim();
     if (!text || isLoading) return;
+    const postIds = classic ? selectedPostIds : mentionedPostIds(text);
 
     if (mention) setMention(null);
 
@@ -738,6 +813,15 @@ export function ChangelogAiPanel({
       },
     ]);
     setPrompt("");
+    if (!classic && postIds.length > 0) setSelectedPostIds(postIds);
+    setBusyLabel(
+      textSelection
+        ? "Rewriting the selection…"
+        : postIds.length > 0
+          ? "Writing from your requests…"
+          : (QUIET_STARTERS.find((starter) => starter.prompt === text)?.busy ??
+            "Working on it…"),
+    );
     setIsLoading(true);
     onGeneratingChange?.(true);
 
@@ -1009,6 +1093,10 @@ export function ChangelogAiPanel({
     onPendingPromptHandled?.();
 
     if (pendingPrompt.attachThisWeek) {
+      if (!classic) {
+        setPrompt(`Draft this week's changelog from @${WEEK_MENTION} `);
+        return;
+      }
       pendingActionsRef.current.attachWeekPosts();
       setPrompt(pendingPrompt.text);
       return;
@@ -1033,7 +1121,7 @@ export function ChangelogAiPanel({
     }
 
     void pendingActionsRef.current.sendMessage(pendingPrompt.text);
-  }, [open, historyReady, pendingPrompt, onPendingPromptHandled]);
+  }, [open, historyReady, pendingPrompt, onPendingPromptHandled, classic]);
 
   const handleInputKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (mention) {
@@ -1077,6 +1165,22 @@ export function ChangelogAiPanel({
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       void sendMessage(prompt);
+      return;
+    }
+
+    if (event.key === "Backspace" && !event.metaKey && !event.altKey) {
+      const { selectionStart, selectionEnd } = event.currentTarget;
+      if (selectionStart !== selectionEnd) return;
+      const named = findMentions(prompt, mentionNames).find(
+        (item) => item.end === selectionStart,
+      );
+      if (!named) return;
+      event.preventDefault();
+      setPrompt(prompt.slice(0, named.start) + prompt.slice(named.end));
+      setMention(null);
+      window.requestAnimationFrame(() =>
+        inputRef.current?.setSelectionRange(named.start, named.start),
+      );
     }
   };
 
@@ -1123,7 +1227,7 @@ export function ChangelogAiPanel({
       closeAttachment();
       return;
     }
-    const next = prompt.trim() ? `${prompt} @` : "@";
+    const next = prompt.trim() ? `${prompt.trimEnd()} @` : "@";
     setPrompt(next);
     setMention({ start: next.lastIndexOf("@"), query: "" });
     window.requestAnimationFrame(() => {
@@ -1260,16 +1364,37 @@ export function ChangelogAiPanel({
               <ArrowLeft className="size-[18px]" />
             </Button>
           ) : null}
-          <h2 className="text-sm font-semibold">
-            {historyOpen ? "History" : "Assistant"}
-          </h2>
+          {classic || historyOpen ? (
+            <h2 className="text-sm font-semibold">
+              {historyOpen ? "History" : "Assistant"}
+            </h2>
+          ) : (
+            <h2 className="min-w-0 text-sm font-semibold">
+              <button
+                type="button"
+                disabled={isLoading}
+                onClick={() => setHistoryOpen(true)}
+                className="flex h-8 max-w-full cursor-pointer items-center gap-1 rounded-[8px]! px-1 transition-colors hover:bg-black/5 disabled:cursor-default dark:hover:bg-white/[0.05]"
+                title="Conversation history"
+              >
+                <span className="truncate">
+                  {conversations.find((item) => item.id === conversationId)
+                    ?.title ??
+                    (messages.length > 0
+                      ? conversationTitle(messages)
+                      : "New chat")}
+                </span>
+                <CaretDownIcon className="size-3 shrink-0 text-muted-foreground" />
+              </button>
+            </h2>
+          )}
           {historyOpen ? (
             <span className="shrink-0 rounded-lg bg-muted px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-muted-foreground">
               {conversations.length}
             </span>
           ) : null}
-          <div className="ml-auto flex items-center gap-1">
-            {!historyOpen ? (
+          <div className="ml-auto flex shrink-0 items-center gap-1">
+            {classic && !historyOpen ? (
               <Button
                 type="button"
                 variant="plain"
@@ -1350,6 +1475,10 @@ export function ChangelogAiPanel({
                     <div className="h-3 w-3/4 rounded-lg bg-muted/50" />
                   </div>
                 </div>
+              ) : messages.length === 0 && !classic ? (
+                mention || selectionContext ? null : (
+                  <Starters actions={QUIET_STARTERS} onSelect={runStarter} />
+                )
               ) : messages.length === 0 ? (
                 <div className="px-4 py-3">
                   <h3 className="text-sm font-medium">How can I help?</h3>
@@ -1362,9 +1491,12 @@ export function ChangelogAiPanel({
                 <Messages
                   messages={messages}
                   bottomRef={bottomRef}
-                  onUndo={inlineActions && undoSnapshot ? restoreSnapshot : undefined}
+                  mentionNames={classic ? undefined : mentionNames}
+                  onUndo={
+                    !classic && undoSnapshot ? restoreSnapshot : undefined
+                  }
                   onAnswerTags={
-                    inlineActions && pendingTagNames.length > 0 && !isLoading
+                    !classic && pendingTagNames.length > 0 && !isLoading
                       ? (reply) => void sendMessage(reply)
                       : undefined
                   }
@@ -1376,56 +1508,115 @@ export function ChangelogAiPanel({
               )}
             </div>
 
-            <div className="shrink-0 p-3 pt-1">
-              <Attachments
-                posts={selectedPosts}
-                onRemove={(id) =>
-                  setSelectedPostIds((current) =>
-                    current.filter((postId) => postId !== id),
-                  )
-                }
-              />
+            {classic ? (
+              <div className="shrink-0 p-3 pt-1">
+                <Attachments
+                  posts={selectedPosts}
+                  onRemove={(id) =>
+                    setSelectedPostIds((current) =>
+                      current.filter((postId) => postId !== id),
+                    )
+                  }
+                />
 
-              {historyReady &&
-              messages.length === 0 &&
-              !selectionContext &&
-              !mention &&
-              !prompt.trim() ? (
-                <div className="mb-2">
-                  <p className="mb-2 text-[11px] font-light leading-relaxed text-muted-foreground/70">
-                    Tip: Select text in the editor, then tell me how to change
-                    it.
-                  </p>
-                  <Actions
-                    actions={STARTERS}
-                    disabled={isLoading}
-                    onSelect={runStarter}
+                {historyReady &&
+                messages.length === 0 &&
+                !selectionContext &&
+                !mention &&
+                !prompt.trim() ? (
+                  <div className="mb-2">
+                    <p className="mb-2 text-[11px] font-light leading-relaxed text-muted-foreground/70">
+                      Tip: Select text in the editor, then tell me how to change
+                      it.
+                    </p>
+                    <Actions
+                      actions={STARTERS}
+                      disabled={isLoading}
+                      onSelect={runStarter}
+                    />
+                  </div>
+                ) : null}
+
+                <div className="relative z-20">
+                  {mention ? (
+                    <Sources
+                      query={mention.query}
+                      isLoading={isLoadingPosts}
+                      items={mentionItems}
+                      selectedIndex={mentionIndex}
+                      completedThisWeekCount={completedThisWeek.length}
+                      completedPosts={completedPosts}
+                      progressPosts={progressPosts}
+                      onSelectWeek={attachWeekPosts}
+                      onSelectPost={insertPostMention}
+                      onHighlight={setMentionIndex}
+                    />
+                  ) : null}
+                  <Composer
+                    inputRef={inputRef}
+                    value={prompt}
+                    selectionText={selectionContext?.text}
+                    attachmentOpen={Boolean(mention)}
+                    isLoading={isLoading}
+                    canUndo={Boolean(undoSnapshot)}
+                    onChange={(value, caret) => {
+                      setPrompt(value);
+                      updateMention(value, caret);
+                    }}
+                    onClick={(event) => {
+                      const field = event.currentTarget;
+                      updateMention(
+                        field.value,
+                        field.selectionStart ?? field.value.length,
+                      );
+                    }}
+                    onKeyUp={(event) => {
+                      const field = event.currentTarget;
+                      updateMention(
+                        field.value,
+                        field.selectionStart ?? field.value.length,
+                      );
+                    }}
+                    onKeyDown={handleInputKeyDown}
+                    onAttach={startAttachment}
+                    onUndo={restoreSnapshot}
+                    onSend={() => void sendMessage(prompt)}
+                    onStop={() => abortRef.current?.abort()}
                   />
                 </div>
-              ) : null}
-
-              <div className="relative z-20">
+              </div>
+            ) : (
+              <div className="relative z-20 shrink-0 p-3 pt-1">
                 {mention ? (
-                  <Sources
-                    query={mention.query}
-                    isLoading={isLoadingPosts}
-                    items={mentionItems}
-                    selectedIndex={mentionIndex}
-                    completedThisWeekCount={completedThisWeek.length}
-                    completedPosts={completedPosts}
-                    progressPosts={progressPosts}
-                    onSelectWeek={attachWeekPosts}
-                    onSelectPost={insertPostMention}
-                    onHighlight={setMentionIndex}
-                  />
+                  <div className="absolute inset-x-3 top-1">
+                    <RequestMenu
+                      query={mention.query}
+                      isLoading={isLoadingPosts}
+                      items={mentionItems}
+                      selectedIndex={mentionIndex}
+                      weekCount={completedThisWeek.length}
+                      onSelectWeek={attachWeekPosts}
+                      onSelectPost={insertPostMention}
+                      onHighlight={setMentionIndex}
+                    />
+                  </div>
                 ) : null}
-                <Composer
+                <PromptBox
                   inputRef={inputRef}
                   value={prompt}
+                  names={mentionNames}
                   selectionText={selectionContext?.text}
-                  attachmentOpen={Boolean(mention)}
-                  isLoading={isLoading}
-                  canUndo={Boolean(undoSnapshot)}
+                  placeholder={
+                    selectionContext
+                      ? "How should this change?"
+                      : messages.length > 0
+                        ? "Ask for another change"
+                        : "How can I help with this entry?"
+                  }
+                  menuOpen={Boolean(mention)}
+                  busy={isLoading ? busyLabel : undefined}
+                  actions={QUIET_STARTERS}
+                  onAction={runStarter}
                   onChange={(value, caret) => {
                     setPrompt(value);
                     updateMention(value, caret);
@@ -1445,13 +1636,18 @@ export function ChangelogAiPanel({
                     );
                   }}
                   onKeyDown={handleInputKeyDown}
+                  // Shows the selection that will be sent along.
+                  onFocus={() =>
+                    setSelectionContext(
+                      editorRef.current?.getTextSelection() ?? null,
+                    )
+                  }
                   onAttach={startAttachment}
-                  onUndo={restoreSnapshot}
                   onSend={() => void sendMessage(prompt)}
                   onStop={() => abortRef.current?.abort()}
                 />
               </div>
-            </div>
+            )}
           </>
         )}
       </div>

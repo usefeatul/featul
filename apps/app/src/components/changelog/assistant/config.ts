@@ -1,10 +1,16 @@
 import {
+  AlignFilledIcon,
   AlignLeft,
+  ArticleIcon,
   ClipboardCheck,
+  ClipboardDoneIcon,
   ListChecks,
   Sparkles,
+  SparklesIcon,
+  TagIcon,
   Tags,
   Wand2,
+  WandFilledIcon,
 } from "@/components/global/icons";
 import type { AssistantAction } from "./actions";
 
@@ -50,6 +56,40 @@ export const STARTERS: AssistantAction[] = [
       "Could you review this changelog and tell me what I should improve before publishing it?",
     publishCheck: true,
     icon: ClipboardCheck,
+  },
+];
+
+const [improve, format, tags, summary, draft, check] = STARTERS as [
+  AssistantAction,
+  AssistantAction,
+  AssistantAction,
+  AssistantAction,
+  AssistantAction,
+  AssistantAction,
+];
+
+/** The same starters as the new design words them, with what to say while each runs. */
+export const QUIET_STARTERS: AssistantAction[] = [
+  { ...improve, icon: WandFilledIcon, busy: "Improving the writing…" },
+  { ...format, icon: AlignFilledIcon, busy: "Fixing the formatting…" },
+  { ...tags, icon: TagIcon, busy: "Finding tags…" },
+  {
+    ...summary,
+    label: "Add a summary",
+    icon: ArticleIcon,
+    busy: "Writing your summary…",
+  },
+  {
+    ...draft,
+    label: "Draft from requests",
+    prompt: "Draft this from",
+    icon: SparklesIcon,
+  },
+  {
+    ...check,
+    label: "Check before publishing",
+    icon: ClipboardDoneIcon,
+    busy: "Checking the entry…",
   },
 ];
 

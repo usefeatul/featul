@@ -213,3 +213,41 @@ export function ExpandFilledIcon({ size = 18, ...props }: IconProps) {
     </svg>
   );
 }
+
+/** A wand with a spark at its tip, filled to sit beside the other solid icons. */
+export function WandFilledIcon({
+  size = 18,
+  ...props
+}: SVGProps<SVGSVGElement> & { size?: number | string }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      aria-hidden={props["aria-label"] ? undefined : true}
+      {...props}
+    >
+      <path d="M2.3 12.3 10 4.6 11.4 6 3.7 13.7a1 1 0 0 1-1.4-1.4ZM12 .8l.8 2.4 2.4.8-2.4.8L12 7.2l-.8-2.4L8.8 4l2.4-.8Z" />
+    </svg>
+  );
+}
+
+/** Three solid lines of text, ranged left. */
+export function AlignFilledIcon({
+  size = 18,
+  ...props
+}: SVGProps<SVGSVGElement> & { size?: number | string }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      aria-hidden={props["aria-label"] ? undefined : true}
+      {...props}
+    >
+      <path d="M2 3h12v2H2zm0 4h8v2H2zm0 4h11v2H2z" />
+    </svg>
+  );
+}

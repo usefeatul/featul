@@ -64,6 +64,9 @@ import {
   IconSquareRoundedArrowRightFilled,
   IconCaretRightFilled,
   IconLinkFilled,
+  IconCalendarEventFilled,
+  IconCaretDownFilled,
+  IconClipboardCheckFilled,
   type Icon as TablerIcon,
   type IconProps as TablerIconProps,
 } from "@tabler/icons-react";
@@ -78,6 +81,8 @@ import {
   SolidPanelIcon,
   ExpandFilledIcon,
   BrokenLinkFilledIcon,
+  WandFilledIcon,
+  AlignFilledIcon,
 } from "./artwork";
 export {
   LogoutIcon,
@@ -88,6 +93,8 @@ export {
   FilterIcon,
   NoCollectionIcon,
   OpenExternalIcon,
+  WandFilledIcon,
+  AlignFilledIcon,
 };
 export { HomeIcon } from "@featul/ui/icons/home";
 import {
@@ -397,6 +404,9 @@ export { SlackIcon } from "@featul/ui/icons/slack";
 export const DangerDeleteIcon = TrashIcon;
 export const MoreIcon = MenuIcon;
 export const ArrowBackIcon = solid(IconSquareRoundedArrowLeftFilled);
+export const CalendarEventIcon = solid(IconCalendarEventFilled);
+export const CaretDownIcon = solid(IconCaretDownFilled);
+export const ClipboardDoneIcon = solid(IconClipboardCheckFilled);
 export { WorkspaceSwitcherIcon } from "@featul/ui/icons/workspace";
 export { SelectBoxIcon } from "@featul/ui/icons/select-box";
 

@@ -339,7 +339,7 @@ export function ChangelogEditor({
       pendingPrompt={pendingPrompt}
       onPendingPromptHandled={() => setPendingPrompt(null)}
       composerFocusRequest={aiComposerFocusRequest}
-      inlineActions={!classic}
+      classic={classic}
     />
   ) : null;
 

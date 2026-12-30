@@ -9,6 +9,8 @@ export type AssistantAction = {
   attachFeedback?: boolean;
   attachThisWeek?: boolean;
   publishCheck?: boolean;
+  /** Shown in the message box while this one is being worked on. */
+  busy?: string;
 };
 
 export function Actions({
