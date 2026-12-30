@@ -11,6 +11,7 @@ import {
 } from "@/components/global/icons";
 import { notion } from "@/components/requests/page/notion";
 import { BarTip } from "@/components/requests/page/RequestBar";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import {
   sidebarActionRowClassName,
   sidebarChipActiveClassName,
@@ -327,29 +328,34 @@ function InboxDoor({ viewer }: { viewer?: InboxViewer }) {
 
         {/* Same padding and row as the sidebar's bottom block, so the last rows line up. */}
         <div className="shrink-0 px-3 pb-2.5 pt-1">
-          <button
-            type="button"
-            aria-pressed={archived}
-            onClick={() =>
-              inbox.setFilter({
-                ...inbox.filter,
-                show: archived ? "all" : "archived",
-              })
-            }
-            className={cn(
-              sidebarActionRowClassName,
-              archived && sidebarChipActiveClassName,
-            )}
+          <ActionTooltip
+            label={archived ? "Back to all notifications" : "Show archived notifications"}
+            side="top"
           >
-            {archived ? (
-              <Bell aria-hidden className={sidebarRowIconClassName} />
-            ) : (
-              <ArchiveIcon aria-hidden className={sidebarRowIconClassName} />
-            )}
-            <span className="min-w-0 flex-1 truncate">
-              {archived ? "Back to inbox" : "Archived"}
-            </span>
-          </button>
+            <button
+              type="button"
+              aria-pressed={archived}
+              onClick={() =>
+                inbox.setFilter({
+                  ...inbox.filter,
+                  show: archived ? "all" : "archived",
+                })
+              }
+              className={cn(
+                sidebarActionRowClassName,
+                archived && sidebarChipActiveClassName,
+              )}
+            >
+              {archived ? (
+                <Bell aria-hidden className={sidebarRowIconClassName} />
+              ) : (
+                <ArchiveIcon aria-hidden className={sidebarRowIconClassName} />
+              )}
+              <span className="min-w-0 flex-1 truncate">
+                {archived ? "Back to inbox" : "Archived"}
+              </span>
+            </button>
+          </ActionTooltip>
         </div>
       </div>
     </section>
