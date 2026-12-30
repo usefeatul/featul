@@ -264,7 +264,7 @@ export default function WorkspaceTopBar({
         <WorkspaceNotificationsAction
           side="bottom"
           sideOffset={8}
-          className="size-8 rounded-[10px]! border-0 bg-white p-0 shadow-[0_0_0_0.5px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.1)] ring-0 before:hidden hover:bg-white dark:bg-white/[0.08] dark:hover:bg-white/[0.12]"
+          className="size-8 rounded-[10px]! border-0 bg-transparent p-0 shadow-none ring-0 before:hidden hover:bg-black/[0.05] dark:bg-transparent dark:hover:bg-white/[0.06]"
         />
         <UserDropdown
           className="w-auto"
