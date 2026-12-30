@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { and, eq, getTableColumns, inArray, isNull, sql, type AnyColumn } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql, type AnyColumn } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { helpArticle, helpCenter, helpCollection, workspace } from "@featul/db";
 import { j, publicProcedure, privateProcedure } from "../jstack";
@@ -14,6 +14,7 @@ import { bySlugSchema } from "../validators/changelog";
 import {
   helpArticleCreateSchema,
   helpArticleIdSchema,
+  helpArticleMoveSchema,
   helpArticleUpdateSchema,
   helpArticlesDeleteSchema,
   helpArticlesStatusSchema,
@@ -28,6 +29,10 @@ import {
   helpAnalyticsSchema,
   helpImportApplySchema,
 } from "../validators/help";
+import { articleColumns, requireArticle } from "../help/article";
+import { ensureBaseline, recordVersion, sameText } from "../help/history";
+import { HELP_ORIGINAL_LOCALE } from "../help/locales";
+import { helpWritingProcedures, markTranslationsOutdated, originalSnapshot } from "./help-writing";
 import { markdownToTiptapDoc } from "../notra/content";
 import { getHelpImportUsage } from "../help/import/usage";
 import { createTitleIndex } from "../help/import/dedupe";
@@ -110,22 +115,16 @@ async function publishOverLimit(ctx: any, workspaceId: string) {
   return max !== null && (await countPublishedHelpArticles(ctx.db, workspaceId)) > max ? max : null;
 }
 
-// Search fields are internal and can be as long as the article; keep them out of responses.
-const {
-  searchText: _searchText,
-  headingVector: _headingVector,
-  searchVector: _searchVector,
-  ...articleColumns
-} = getTableColumns(helpArticle);
-
-async function requireArticle(ctx: any, workspaceId: string, id: string) {
-  const [row] = await ctx.db
-    .select(articleColumns)
-    .from(helpArticle)
-    .where(and(eq(helpArticle.id, id), eq(helpArticle.workspaceId, workspaceId)))
-    .limit(1);
-  if (!row) throw new HTTPException(404, { message: "Article not found" });
-  return row as Omit<typeof helpArticle.$inferSelect, "searchText" | "headingVector" | "searchVector">;
+/** Numbers the workspace's articles in the order given. Moving isn't editing, so "Updated" stays. */
+async function setArticleOrder(ctx: any, workspaceId: string, ids: string[]) {
+  await Promise.all(
+    ids.map((id, position) =>
+      ctx.db
+        .update(helpArticle)
+        .set({ position, updatedAt: sql`${helpArticle.updatedAt}` })
+        .where(and(eq(helpArticle.id, id), eq(helpArticle.workspaceId, workspaceId))),
+    ),
+  );
 }
 
 /** Published article on a public help center, for anonymous view and vote counters. */
@@ -149,6 +148,8 @@ async function requirePublicArticle(ctx: any, slug: string, articleId: string) {
 
 export function createHelpRouter() {
   return j.router({
+    ...helpWritingProcedures,
+
     visible: publicProcedure
       .input(bySlugSchema)
       .get(async ({ ctx, input, c }) => {
@@ -561,14 +562,21 @@ export function createHelpRouter() {
       .input(helpReorderSchema)
       .post(async ({ ctx, input, c }) => {
         const ws = await requireBoardManagerBySlug(ctx, input.slug);
-        await Promise.all(
-          input.ids.map((id, position) =>
-            ctx.db
-              .update(helpArticle)
-              .set({ position, updatedAt: sql`${helpArticle.updatedAt}` })
-              .where(and(eq(helpArticle.id, id), eq(helpArticle.workspaceId, ws.id))),
-          ),
-        );
+        await setArticleOrder(ctx, ws.id, input.ids);
+        return c.superjson({ ok: true });
+      }),
+
+    articlesMove: privateProcedure
+      .input(helpArticleMoveSchema)
+      .post(async ({ ctx, input, c }) => {
+        const ws = await requireBoardManagerBySlug(ctx, input.slug);
+        await requireArticle(ctx, ws.id, input.articleId);
+        if (input.collectionId) await requireCollection(ctx, ws.id, input.collectionId);
+        await ctx.db
+          .update(helpArticle)
+          .set({ collectionId: input.collectionId, updatedAt: sql`${helpArticle.updatedAt}` })
+          .where(and(eq(helpArticle.id, input.articleId), eq(helpArticle.workspaceId, ws.id)));
+        await setArticleOrder(ctx, ws.id, input.ids);
         return c.superjson({ ok: true });
       }),
 
@@ -620,6 +628,11 @@ export function createHelpRouter() {
           await ctx.db.delete(helpArticle).where(eq(helpArticle.id, article.id));
           throw publishLimitError(over);
         }
+        await recordVersion(
+          ctx.db,
+          { articleId: article.id, locale: HELP_ORIGINAL_LOCALE },
+          { ...article, kind: "created", editorId: ctx.session.user.id },
+        );
         return c.superjson({ ok: true, article });
       }),
 
@@ -669,6 +682,15 @@ export function createHelpRouter() {
           }
         }
 
+        const textChanged = !sameText(existing, {
+          title: patch.title ?? existing.title,
+          summary: patch.summary !== undefined ? patch.summary : existing.summary,
+          content: patch.content ?? existing.content,
+        });
+        const target = { articleId: existing.id, locale: HELP_ORIGINAL_LOCALE };
+        // Keep the old text before writing over it.
+        if (textChanged) await ensureBaseline(ctx.db, target, originalSnapshot(existing));
+
         const [article] = Object.keys(patch).length
           ? await ctx.db
               .update(helpArticle)
@@ -676,6 +698,10 @@ export function createHelpRouter() {
               .where(eq(helpArticle.id, existing.id))
               .returning(articleColumns)
           : [existing];
+        if (textChanged) {
+          await recordVersion(ctx.db, target, { ...article, kind: "edited", editorId: ctx.session.user.id });
+          await markTranslationsOutdated(ctx.db, existing.id);
+        }
         if (blockedAt !== null) throw publishLimitError(blockedAt);
         const over = publishing ? await publishOverLimit(ctx, ws.id) : null;
         if (over !== null) {
@@ -684,6 +710,9 @@ export function createHelpRouter() {
             .set({ status: existing.status, publishedAt: existing.publishedAt })
             .where(eq(helpArticle.id, existing.id));
           throw publishLimitError(over);
+        }
+        if (publishing) {
+          await recordVersion(ctx.db, target, { ...article, kind: "published", editorId: ctx.session.user.id });
         }
         return c.superjson({ ok: true, article });
       }),
@@ -740,6 +769,17 @@ export function createHelpRouter() {
               .where(eq(helpArticle.id, article.id));
           }
           throw publishLimitError(over);
+        }
+        const published: (typeof helpArticle.$inferSelect)[] = await ctx.db
+          .select(articleColumns)
+          .from(helpArticle)
+          .where(inArray(helpArticle.id, ids));
+        for (const article of published) {
+          await recordVersion(
+            ctx.db,
+            { articleId: article.id, locale: HELP_ORIGINAL_LOCALE },
+            { ...article, kind: "published", editorId: ctx.session.user.id },
+          );
         }
         return c.superjson({ ok: true, updated: batch.length, skipped, limit: max });
       }),

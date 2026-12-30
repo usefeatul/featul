@@ -129,8 +129,8 @@ function resolveTrail(
       !child
         ? "Articles"
         : child === "new"
-          ? "New article"
-          : (HELP_PAGES[child] ?? "Edit article");
+          ? (page?.label ?? "New article")
+          : (HELP_PAGES[child] ?? page?.label ?? "Edit article");
     return { icon: BookIcon, tone: TONES.red, crumbs: [root, { label: current }] };
   }
 
@@ -159,7 +159,8 @@ function useHistoryEdges() {
   React.useEffect(() => {
     const navigation = (window as unknown as { navigation?: BrowserNavigation }).navigation;
     if (!navigation) return;
-    const read = () => setEdges({ back: navigation.canGoBack, forward: navigation.canGoForward });
+    // Next rewrites the address while React is committing, where state can't be set.
+    const read = () => queueMicrotask(() => setEdges({ back: navigation.canGoBack, forward: navigation.canGoForward }));
     read();
     navigation.addEventListener("currententrychange", read);
     return () => navigation.removeEventListener("currententrychange", read);

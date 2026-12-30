@@ -277,7 +277,7 @@ export function DropLine() {
 }
 
 /** While lifted, the row's own place stays marked as an empty slot. */
-const SLOT = cn(
+export const dragSlotClass = cn(
   "[&_[data-row-body]]:rounded-[7px] [&_[data-row-body]]:border [&_[data-row-body]]:border-dashed",
   "[&_[data-row-body]]:border-[#C7C6C4] [&_[data-row-body]]:bg-[#37352F]/[0.03] [&_[data-row-body]>*]:invisible",
   "dark:[&_[data-row-body]]:border-[#4A4A4A] dark:[&_[data-row-body]]:bg-white/[0.02]",
@@ -297,7 +297,7 @@ export function DraggableRow({
       liProps={{
         ref: setNodeRef,
         "data-row": props.item.id,
-        className: cn(isDragging && SLOT),
+        className: cn(isDragging && dragSlotClass),
         // The browser would drag the row's link itself and take the pointer away.
         onDragStart: (event) => event.preventDefault(),
         onContextMenuCapture: onContextMenu,
@@ -311,7 +311,7 @@ export function DraggableRow({
 }
 
 /** What follows the pointer: the row itself, lifted off the table. */
-export function LiftedRow({ lifted }: { lifted: Lifted }) {
+export function LiftedRow({ lifted, className }: { lifted: Lifted; /** The row's height, if not the roadmap's. */ className?: string }) {
   const fill = useCallback(
     (element: HTMLDivElement | null) => element?.replaceChildren(lifted.row.cloneNode(true)),
     [lifted],
@@ -319,7 +319,7 @@ export function LiftedRow({ lifted }: { lifted: Lifted }) {
   return (
     <div style={{ paddingLeft: lifted.left, paddingRight: lifted.right }}>
       {/* Left square, so the landing can measure from it. */}
-      <div data-lifted-row className="h-10">
+      <div data-lifted-row className={cn("h-10", className)}>
         <div
           ref={fill}
           data-row-card
@@ -330,6 +330,7 @@ export function LiftedRow({ lifted }: { lifted: Lifted }) {
             "[&>[data-row-body]]:border-0! [&>[data-row-body]]:bg-transparent!",
             notion.font,
             notion.text,
+            className,
           )}
         />
       </div>

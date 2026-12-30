@@ -67,5 +67,7 @@ export function formatHelpDate(value: string | Date | null | undefined) {
   });
 }
 
-export const helpArticleHref = (slug: string) => `/help/articles/${encodeURIComponent(slug)}`;
+/** English is the article's own address; each translation sits under it. */
+export const helpArticleHref = (slug: string, locale = "en") =>
+  `/help/articles/${encodeURIComponent(slug)}${locale === "en" ? "" : `/${locale}`}`;
 export const helpCollectionHref = (slug: string) => `/help/collections/${encodeURIComponent(slug)}`;

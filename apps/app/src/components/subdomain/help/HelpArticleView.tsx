@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { JSONContent } from "@tiptap/core";
-import type { HelpArticlePageData } from "@featul/api/help/queries";
+import type { HelpArticleAuthor, HelpArticlePageData } from "@featul/api/help/queries";
+import { helpLocale } from "@featul/api/help/locales";
 import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avatar";
 import { DitherGradient } from "@featul/ui/components/gradient";
 import { modalCardInnerClass } from "@featul/ui/lib/overlay";
@@ -16,6 +17,7 @@ import { PoweredBy } from "../PoweredBy";
 import { HelpArticleBody } from "./HelpArticleBody";
 import { HelpAskButton } from "./HelpAskButton";
 import { HelpFeedback } from "./HelpFeedback";
+import { HelpLanguageMenu } from "./HelpLanguageMenu";
 import { HelpSearch } from "./HelpSearch";
 import { HelpBreadcrumbs, HelpMobileArticleNav } from "./HelpSidebar";
 import { HelpNavTree } from "./HelpNavTree";
@@ -26,7 +28,8 @@ export function HelpArticleView({ data, slug }: { data: HelpArticlePageData; slu
   const { article, collection, siblings, tree, previous, next } = data;
   const content = article.content as JSONContent;
   const headings = extractHeadings(content);
-  const author = article.author.name || "Team";
+  // Only the article's own words take its language; the page around it stays in English.
+  const language = { lang: article.locale, dir: helpLocale(article.locale)?.rtl ? ("rtl" as const) : undefined };
   const updated = formatHelpDate(article.updatedAt);
 
   return (
@@ -47,27 +50,21 @@ export function HelpArticleView({ data, slug }: { data: HelpArticlePageData; slu
               { label: article.title },
             ]}
           />
-          <h1 className="mt-5 text-[1.75rem] font-semibold leading-tight tracking-tight text-foreground sm:mt-6 sm:text-[2.125rem]">
-            {article.title}
-          </h1>
-          {article.summary ? (
-            <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">{article.summary}</p>
-          ) : null}
+          <div {...language}>
+            <h1 className="mt-5 text-[1.75rem] font-semibold leading-tight tracking-tight text-foreground sm:mt-6 sm:text-[2.125rem]">
+              {article.title}
+            </h1>
+            {article.summary ? (
+              <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">{article.summary}</p>
+            ) : null}
+          </div>
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
-            <span className="inline-flex items-center gap-2">
-              <Avatar className="relative size-6 overflow-visible">
-                <AvatarImage src={article.author.image || undefined} alt={author} />
-                <AvatarFallback className="bg-muted text-[9px]">{getInitials(author)}</AvatarFallback>
-                <RoleBadge
-                  role={article.author.role}
-                  isOwner={article.author.isOwner}
-                  isFeatul={article.author.isFeatul}
-                />
-              </Avatar>
-              <span className="font-medium text-foreground">{author}</span>
-            </span>
+            <Authors authors={article.authors} />
             {updated ? <span>Updated {updated}</span> : null}
             <span>{readingMinutes(content)} min read</span>
+            {article.locales.length > 1 ? (
+              <HelpLanguageMenu articleSlug={article.slug} locale={article.locale} locales={article.locales} />
+            ) : null}
           </div>
 
           <HelpMobileArticleNav
@@ -78,7 +75,9 @@ export function HelpArticleView({ data, slug }: { data: HelpArticlePageData; slu
           />
 
           <div className="mb-8 mt-6 border-t border-border/60 dark:border-white/[0.07]" />
-          <HelpArticleBody content={content} headings={headings} />
+          <div {...language}>
+            <HelpArticleBody content={content} headings={headings} />
+          </div>
 
           <div className="mt-12">
             <HelpFeedback slug={slug} articleId={article.id} />
@@ -132,6 +131,35 @@ export function HelpArticleView({ data, slug }: { data: HelpArticlePageData; slu
       </div>
       <PoweredBy className="mt-auto pt-12 lg:hidden" />
     </section>
+  );
+}
+
+/** Everyone who wrote it: up to three faces, then their names. */
+function Authors({ authors }: { authors: HelpArticleAuthor[] }) {
+  const names = authors.map((author) => author.name || "Team");
+  const listed =
+    names.length > 3
+      ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} others`
+      : names.length > 1
+        ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
+        : (names[0] ?? "Team");
+
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span className="flex -space-x-1.5">
+        {authors.slice(0, 3).map((author) => (
+          <Avatar key={author.id} className="relative size-6 overflow-visible rounded-[999px] ring-2 ring-background">
+            <AvatarImage src={author.image || undefined} alt="" />
+            <AvatarFallback className="bg-muted text-[9px]">{getInitials(author.name || "Team")}</AvatarFallback>
+            {/* A badge on overlapping faces would cover the next one. */}
+            {authors.length === 1 ? (
+              <RoleBadge role={author.role} isOwner={author.isOwner} isFeatul={author.isFeatul} />
+            ) : null}
+          </Avatar>
+        ))}
+      </span>
+      <span className="font-medium text-foreground">{listed}</span>
+    </span>
   );
 }
 

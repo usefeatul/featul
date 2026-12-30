@@ -4,7 +4,7 @@ import type { JSONContent } from "@featul/editor";
 import { getHelpAdminTree } from "@featul/api/help/queries";
 import { helpAnalyticsAccess, type HelpAnalyticsAccess } from "@featul/api/help/analytics";
 import { getWorkspaceAccessPlan } from "@featul/api/shared/access";
-import type { HelpAdminTree } from "@/components/help/types";
+import type { HelpAdminTree, HelpArticleRecord } from "@/components/help/types";
 import type { HelpArticleFormData } from "@/hooks/useHelpArticle";
 
 async function workspaceIdBySlug(slug: string) {
@@ -55,4 +55,27 @@ export async function getHelpArticleForEdit(
     },
     tree: tree as HelpAdminTree,
   };
+}
+
+/** One article in full, loaded with the page so a refresh of the side peek shows it at once. */
+export async function getHelpArticleRecord(slug: string, articleId: string): Promise<HelpArticleRecord | null> {
+  const workspaceId = await workspaceIdBySlug(slug);
+  if (!workspaceId) return null;
+  const [row] = await db
+    .select({
+      id: helpArticle.id,
+      title: helpArticle.title,
+      slug: helpArticle.slug,
+      summary: helpArticle.summary,
+      content: helpArticle.content,
+      collectionId: helpArticle.collectionId,
+      status: helpArticle.status,
+      authorId: helpArticle.authorId,
+      createdAt: helpArticle.createdAt,
+      updatedAt: helpArticle.updatedAt,
+    })
+    .from(helpArticle)
+    .where(and(eq(helpArticle.id, articleId), eq(helpArticle.workspaceId, workspaceId)))
+    .limit(1);
+  return (row as HelpArticleRecord | undefined) ?? null;
 }

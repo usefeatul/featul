@@ -19,6 +19,9 @@ import {
 } from "@/config/seo";
 import { buildSoftwareApplicationSchema } from "@/lib/structured/data";
 
+// The floating feedback widget inside the app is off for now.
+const IN_APP_WIDGET_ENABLED: boolean = false;
+
 const geist = Geist({
   subsets: ["latin"],
   display: "swap",
@@ -138,8 +141,9 @@ export default async function RootLayout({
             </ConditionalThemeProvider>
           </DashboardDesignProvider>
         </Providers>
-        {process.env.NEXT_PUBLIC_WIDGET_TEST_PROJECT_ID ||
-        process.env.NEXT_PUBLIC_FEATUL_WORKSPACE_ID ? (
+        {IN_APP_WIDGET_ENABLED &&
+        (process.env.NEXT_PUBLIC_WIDGET_TEST_PROJECT_ID ||
+          process.env.NEXT_PUBLIC_FEATUL_WORKSPACE_ID) ? (
           <WidgetTestEmbed />
         ) : null}
       </body>

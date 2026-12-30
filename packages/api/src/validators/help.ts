@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { bySlugSchema, entryContentSchema } from "./changelog";
+import { HELP_ORIGINAL_LOCALE, HELP_TRANSLATION_LOCALE_CODES } from "../help/locales";
 
 export const HELP_COLLECTION_ICONS = [
   "book",
@@ -34,6 +35,14 @@ export const helpCollectionUpdateSchema = z.object({
 
 export const helpReorderSchema = z.object({
   slug,
+  ids: z.array(z.string().min(1)).min(1).max(500),
+});
+
+/** Drops an article into a collection (or none) at a spot: `ids` is that group's new order. */
+export const helpArticleMoveSchema = z.object({
+  slug,
+  articleId: z.string().min(1),
+  collectionId: z.string().min(1).nullable(),
   ids: z.array(z.string().min(1)).min(1).max(500),
 });
 
@@ -131,3 +140,33 @@ export const helpImportApplySchema = z.object({
     .min(1)
     .max(30),
 });
+
+const articleId = z.string().min(1);
+const translationLocale = z.enum(HELP_TRANSLATION_LOCALE_CODES);
+const anyLocale = z.enum([HELP_ORIGINAL_LOCALE, ...HELP_TRANSLATION_LOCALE_CODES]);
+
+export const helpAuthorsSchema = z.object({
+  slug,
+  articleId,
+  userIds: z.array(z.string().min(1)).min(1).max(20),
+});
+
+export const helpTranslationSchema = z.object({ slug, articleId, locale: translationLocale });
+
+export const helpTranslationCreateSchema = helpTranslationSchema.extend({
+  /** `ai` starts from a machine translation to be checked; `blank` from nothing. */
+  from: z.enum(["blank", "ai"]),
+});
+
+export const helpTranslationUpdateSchema = helpTranslationSchema.extend({
+  title: z.string().trim().max(200).optional(),
+  summary: z.string().trim().max(300).nullable().optional(),
+  content: entryContentSchema.optional(),
+  status: z.enum(["draft", "published"]).optional(),
+  /** Checked against the original as it is now. */
+  upToDate: z.literal(true).optional(),
+});
+
+export const helpVersionsSchema = z.object({ slug, articleId, locale: anyLocale });
+
+export const helpVersionSchema = z.object({ slug, articleId, versionId: z.string().min(1) });

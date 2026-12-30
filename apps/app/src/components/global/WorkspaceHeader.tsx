@@ -14,6 +14,7 @@ import FilterDynamicIsland from "@/components/requests/FilterDynamicIsland";
 import RequestsPageHead from "@/components/requests/RequestsPageHead";
 import ChangelogPageHead from "@/components/changelog/notion/ChangelogPageHead";
 import MembersPageHead, { InviteButton } from "@/components/members/MembersPageHead";
+import ArticlesPageHead from "@/components/help/notion/ArticlesPageHead";
 import { useIsClassicDashboard } from "@/components/providers/DashboardDesign";
 import RoadmapHeaderActions from "@/components/roadmap/RoadmapHeaderActions";
 import RoadmapPageHead from "@/components/roadmap/RoadmapPageHead";
@@ -268,6 +269,21 @@ export default function WorkspaceHeader({
             <InviteButton workspaceSlug={workspaceSlug} />
           </div>
           <MembersPageHead />
+        </header>
+      );
+    }
+    if (isHelpList && !helpPage && !isClassic) {
+      return (
+        <header className="relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
+          <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3 lg:hidden">
+            <h1 className="min-w-0 shrink-0 truncate text-sm font-medium">{title}</h1>
+            <Button asChild variant="plain" size="icon-sm" className={compactActionButtonClass}>
+              <Link href={`/workspaces/${workspaceSlug}/help/new`} aria-label="New article" title="New article">
+                <Plus className="size-4" />
+              </Link>
+            </Button>
+          </div>
+          <ArticlesPageHead />
         </header>
       );
     }

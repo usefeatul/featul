@@ -204,3 +204,83 @@ export const helpSearchDaily = pgTable(
       }),
     }) as const,
 );
+
+/** People credited on an article. No rows means whoever created it. */
+export const helpArticleAuthor = pgTable(
+  "help_article_author",
+  {
+    articleId: text("article_id")
+      .notNull()
+      .references(() => helpArticle.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    position: integer("position").notNull().default(0),
+  },
+  (table) =>
+    ({
+      pk: primaryKey({ columns: [table.articleId, table.userId] }),
+    }) as const,
+);
+
+/** An article written in a second language. The `help_article` row holds the English original. */
+export const helpArticleTranslation = pgTable(
+  "help_article_translation",
+  {
+    articleId: text("article_id")
+      .notNull()
+      .references(() => helpArticle.id, { onDelete: "cascade" }),
+    locale: text("locale").notNull(),
+    title: text("title").notNull(),
+    summary: text("summary"),
+    content: json("content").$type<Record<string, unknown>>().notNull(),
+    /** Published on its own; readers see it only while the original is published too. */
+    status: text("status", { enum: ["draft", "published"] })
+      .notNull()
+      .default("draft"),
+    /** The original's text changed since this was last checked against it. */
+    outdated: boolean("outdated").notNull().default(false),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) =>
+    ({
+      pk: primaryKey({ columns: [table.articleId, table.locale] }),
+    }) as const,
+);
+
+export type HelpArticleTranslation = typeof helpArticleTranslation.$inferSelect;
+
+export const helpVersionKind = ["created", "edited", "published", "restored"] as const;
+export type HelpVersionKind = (typeof helpVersionKind)[number];
+
+/** The text of an article in one language as it was after a change, so it can be read and restored. */
+export const helpArticleVersion = pgTable(
+  "help_article_version",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => createId()),
+    articleId: text("article_id")
+      .notNull()
+      .references(() => helpArticle.id, { onDelete: "cascade" }),
+    locale: text("locale").notNull(),
+    kind: text("kind", { enum: helpVersionKind }).notNull(),
+    title: text("title").notNull(),
+    summary: text("summary"),
+    content: json("content").$type<Record<string, unknown>>().notNull(),
+    editorId: text("editor_id").references(() => user.id, { onDelete: "set null" }),
+    /** For a restore, when the text being brought back was written. */
+    restoredFrom: timestamp("restored_from"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) =>
+    ({
+      helpArticleVersionIdx: index("help_article_version_idx").on(
+        table.articleId,
+        table.locale,
+        table.createdAt,
+      ),
+    }) as const,
+);

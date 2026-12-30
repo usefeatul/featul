@@ -1,6 +1,8 @@
-import { and, asc, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import {
   helpArticle,
+  helpArticleAuthor,
+  helpArticleTranslation,
   helpCenter,
   helpCollection,
   user,
@@ -9,6 +11,8 @@ import {
 } from "@featul/db";
 import { getWorkspaceAccessPlan } from "../shared/access";
 import { getPlanLimits } from "../shared/plan";
+import { getHelpWritingSummary } from "./summary";
+import { HELP_ORIGINAL_LOCALE, sortByLocale } from "./locales";
 
 type Db = any;
 
@@ -31,6 +35,7 @@ export type HelpArticleLink = {
 };
 
 export type HelpArticleAuthor = {
+  id: string;
   name: string | null;
   image: string | null;
   role: "admin" | "member" | "viewer" | null;
@@ -42,7 +47,10 @@ export type PublicHelpArticle = HelpArticleLink & {
   content: Record<string, unknown>;
   updatedAt: Date;
   publishedAt: Date | null;
-  author: HelpArticleAuthor;
+  authors: HelpArticleAuthor[];
+  /** The language of this page, and every language it can be read in. */
+  locale: string;
+  locales: string[];
 };
 
 export type PublicHelpWorkspace = { id: string; name: string; slug: string };
@@ -243,10 +251,47 @@ export async function getHelpCollectionPageData(
   return { workspace: ws, collection: toSummary(match), articles: match.articles, tree };
 }
 
+/** Who is credited, in the order picked; whoever created it when nobody was. */
+async function loadAuthors(db: Db, article: { id: string; workspaceId: string; authorId: string }) {
+  const picked: { userId: string }[] = await db
+    .select({ userId: helpArticleAuthor.userId })
+    .from(helpArticleAuthor)
+    .where(eq(helpArticleAuthor.articleId, article.id))
+    .orderBy(asc(helpArticleAuthor.position));
+  const ids = picked.length ? picked.map((row) => row.userId) : [article.authorId];
+  const rows: Array<{
+    id: string;
+    name: string | null;
+    image: string | null;
+    role: HelpArticleAuthor["role"];
+    ownerId: string | null;
+  }> = await db
+    .select({
+      id: user.id,
+      name: user.name,
+      image: user.image,
+      role: workspaceMember.role,
+      ownerId: workspace.ownerId,
+    })
+    .from(user)
+    .leftJoin(workspace, eq(workspace.id, article.workspaceId))
+    .leftJoin(workspaceMember, and(eq(workspaceMember.workspaceId, article.workspaceId), eq(workspaceMember.userId, user.id)))
+    .where(inArray(user.id, ids));
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return ids.flatMap((id): HelpArticleAuthor[] => {
+    const row = byId.get(id);
+    if (!row) return [];
+    const { ownerId, ...person } = row;
+    return [{ ...person, isOwner: id === ownerId, isFeatul: id === "featul-founder" }];
+  });
+}
+
+/** Null when the article, or the asked-for translation of it, isn't published. */
 export async function getHelpArticlePageData(
   db: Db,
   slug: string,
   articleSlug: string,
+  locale: string = HELP_ORIGINAL_LOCALE,
 ): Promise<HelpArticlePageData | null> {
   const ws = await findHelpPageWorkspace(db, slug);
   if (!ws) return null;
@@ -258,21 +303,8 @@ export async function getHelpArticlePageData(
       updatedAt: helpArticle.updatedAt,
       publishedAt: helpArticle.publishedAt,
       authorId: helpArticle.authorId,
-      authorName: user.name,
-      authorImage: user.image,
-      authorRole: workspaceMember.role,
-      ownerId: workspace.ownerId,
     })
     .from(helpArticle)
-    .leftJoin(user, eq(helpArticle.authorId, user.id))
-    .leftJoin(workspace, eq(helpArticle.workspaceId, workspace.id))
-    .leftJoin(
-      workspaceMember,
-      and(
-        eq(workspaceMember.workspaceId, helpArticle.workspaceId),
-        eq(workspaceMember.userId, helpArticle.authorId),
-      ),
-    )
     .where(
       and(
         eq(helpArticle.workspaceId, ws.id),
@@ -283,16 +315,47 @@ export async function getHelpArticlePageData(
     .limit(1);
   if (!row) return null;
 
-  const { authorId, authorName, authorImage, authorRole, ownerId, ...rest } = row;
+  const [authors, translations] = await Promise.all([
+    loadAuthors(db, { id: row.id, workspaceId: ws.id, authorId: row.authorId }),
+    db
+      .select({ locale: helpArticleTranslation.locale })
+      .from(helpArticleTranslation)
+      .where(and(eq(helpArticleTranslation.articleId, row.id), eq(helpArticleTranslation.status, "published"))),
+  ]);
+
+  let translated: { title: string; summary: string | null; content: Record<string, unknown>; updatedAt: Date } | null =
+    null;
+  if (locale !== HELP_ORIGINAL_LOCALE) {
+    const [found] = await db
+      .select({
+        title: helpArticleTranslation.title,
+        summary: helpArticleTranslation.summary,
+        content: helpArticleTranslation.content,
+        updatedAt: helpArticleTranslation.updatedAt,
+      })
+      .from(helpArticleTranslation)
+      .where(
+        and(
+          eq(helpArticleTranslation.articleId, row.id),
+          eq(helpArticleTranslation.locale, locale),
+          eq(helpArticleTranslation.status, "published"),
+        ),
+      )
+      .limit(1);
+    if (!found) return null;
+    translated = found;
+  }
+
+  const { authorId: _, ...rest } = row;
   const article: PublicHelpArticle = {
     ...rest,
-    author: {
-      name: authorName ?? null,
-      image: authorImage ?? null,
-      role: authorRole ?? null,
-      isOwner: Boolean(authorId) && authorId === ownerId,
-      isFeatul: authorId === "featul-founder",
-    },
+    ...translated,
+    authors,
+    locale,
+    locales: [
+      HELP_ORIGINAL_LOCALE,
+      ...sortByLocale(translations as { locale: string }[]).map((t) => t.locale),
+    ],
   };
 
   const tree = await loadHelpTree(db, ws.id);
@@ -379,7 +442,7 @@ export async function uniqueHelpSlug(
 
 /** Every collection and article for the dashboard, drafts included. */
 export async function getHelpAdminTree(db: Db, workspaceId: string) {
-  const [collections, articles] = await Promise.all([
+  const [collections, articles, writing] = await Promise.all([
     db
       .select({
         id: helpCollection.id,
@@ -409,9 +472,33 @@ export async function getHelpAdminTree(db: Db, workspaceId: string) {
       .leftJoin(user, eq(helpArticle.authorId, user.id))
       .where(eq(helpArticle.workspaceId, workspaceId))
       .orderBy(...articleOrder),
+    getHelpWritingSummary(db, workspaceId),
   ]);
-  return { collections, articles };
+
+  const authorsOf = new Map<string, HelpAdminPerson[]>();
+  for (const { articleId, ...person } of writing.authors) {
+    authorsOf.set(articleId, [...(authorsOf.get(articleId) ?? []), person]);
+  }
+  const languagesOf = new Map<string, HelpAdminLanguage[]>();
+  for (const { articleId, ...language } of writing.languages) {
+    languagesOf.set(articleId, [...(languagesOf.get(articleId) ?? []), language]);
+  }
+
+  return {
+    collections,
+    articles: articles.map((article: { id: string; authorId: string; authorName: string | null; authorImage: string | null }) => ({
+      ...article,
+      // Until someone picks authors, it is whoever created it.
+      authors: authorsOf.get(article.id) ?? [
+        { id: article.authorId, name: article.authorName, image: article.authorImage },
+      ],
+      languages: sortByLocale(languagesOf.get(article.id) ?? []),
+    })),
+  };
 }
+
+export type HelpAdminPerson = { id: string; name: string | null; image: string | null };
+export type HelpAdminLanguage = { locale: string; status: "draft" | "published"; outdated: boolean };
 
 export async function nextHelpPosition(
   db: Db,

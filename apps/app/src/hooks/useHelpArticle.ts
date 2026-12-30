@@ -28,6 +28,34 @@ type Props = {
   initialCollectionId?: string | null;
 };
 
+/** Uploads a picture for an article's text and returns its address. */
+export function useHelpImageUpload(workspaceSlug: string) {
+  return useCallback(
+    async (file: File): Promise<string> => {
+      if (!IMAGE_UPLOAD_CONTENT_TYPES.includes(file.type as (typeof IMAGE_UPLOAD_CONTENT_TYPES)[number])) {
+        throw new Error("Unsupported file type");
+      }
+      if (file.size > CHANGELOG_IMAGE_UPLOAD_MAX_BYTES) {
+        throw new Error("Image too large. Maximum size is 5MB.");
+      }
+      const res = await client.storage.getUploadUrl.$post({
+        slug: workspaceSlug,
+        fileName: file.name,
+        contentType: file.type,
+        fileSize: file.size,
+        folder: "help/content",
+      });
+      const data = await res.json();
+      if ("uploadUrl" in data && "publicUrl" in data) {
+        await uploadFileToSignedUrl(data.uploadUrl, file);
+        return data.publicUrl;
+      }
+      throw new Error("Failed to upload image");
+    },
+    [workspaceSlug],
+  );
+}
+
 /** Help article form state, image upload, save, and 5s dirty autosave once the article exists. */
 export function useHelpArticle({
   workspaceSlug,
@@ -55,30 +83,7 @@ export function useHelpArticle({
     if (dirty) setAutosavePaused(false);
   }, []);
 
-  const handleImageUpload = useCallback(
-    async (file: File): Promise<string> => {
-      if (!IMAGE_UPLOAD_CONTENT_TYPES.includes(file.type as (typeof IMAGE_UPLOAD_CONTENT_TYPES)[number])) {
-        throw new Error("Unsupported file type");
-      }
-      if (file.size > CHANGELOG_IMAGE_UPLOAD_MAX_BYTES) {
-        throw new Error("Image too large. Maximum size is 5MB.");
-      }
-      const res = await client.storage.getUploadUrl.$post({
-        slug: workspaceSlug,
-        fileName: file.name,
-        contentType: file.type,
-        fileSize: file.size,
-        folder: "help/content",
-      });
-      const data = await res.json();
-      if ("uploadUrl" in data && "publicUrl" in data) {
-        await uploadFileToSignedUrl(data.uploadUrl, file);
-        return data.publicUrl;
-      }
-      throw new Error("Failed to upload image");
-    },
-    [workspaceSlug],
-  );
+  const handleImageUpload = useHelpImageUpload(workspaceSlug);
 
   const handleSave = useCallback(
     async ({ silent = false }: { silent?: boolean } = {}) => {

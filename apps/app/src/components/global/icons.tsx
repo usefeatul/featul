@@ -84,8 +84,10 @@ import {
   BrokenLinkFilledIcon,
   WandFilledIcon,
   AlignFilledIcon,
+  LanguagesIcon,
 } from "./artwork";
 export {
+  LanguagesIcon,
   LogoutIcon,
   RoadmapIcon,
   ChangelogIcon,

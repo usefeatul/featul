@@ -181,13 +181,19 @@ export async function createWorkspaceSectionMetadata(slug: string, section: 'fee
 /** Public help center page on the workspace's own domain; `label` is the collection or article title. */
 export async function createHelpMetadata(
   slug: string,
-  opts: { path: string; label?: string; description?: string | null },
+  opts: {
+    path: string;
+    label?: string;
+    description?: string | null;
+    /** The same page in other languages: language code to path. */
+    languages?: Record<string, string>;
+  },
 ): Promise<Metadata> {
   const ws = await getWorkspaceBySlug(slug)
   const name = ws?.name || slug
   const baseUrl = ws?.customDomain ? `https://${ws.customDomain}` : `https://${slug}.featul.com`
   const title = opts.label ? `${opts.label} - ${name} Help Center` : `Help Center - ${name}`
-  return createPageMetadata({
+  const meta = createPageMetadata({
     title,
     description: opts.description || `Guides and answers from the ${name} team.`,
     path: opts.path,
@@ -197,4 +203,9 @@ export async function createHelpMetadata(
     includeBrand: false,
     indexable: true,
   })
+  if (!opts.languages) return meta
+  const languages = Object.fromEntries(
+    Object.entries(opts.languages).map(([code, path]) => [code, `${baseUrl}${path}`]),
+  )
+  return { ...meta, alternates: { ...meta.alternates, languages } }
 }

@@ -5,7 +5,7 @@ import { TrashIcon, XMarkIcon } from "@/components/global/icons";
 import { BulkStatusPicker } from "@/components/selection/BulkStatusPicker";
 import { notion } from "./page/notion";
 
-const barButton = cn(
+export const bulkBarButton = cn(
   "h-7 cursor-pointer gap-1.5 rounded-[5px] border-0 bg-transparent px-2 text-[13px] font-normal shadow-none dark:bg-transparent",
   notion.text,
   notion.hover,
@@ -63,14 +63,14 @@ export function BulkBar({
           <>
             <span aria-hidden className="mx-1 h-5 w-px bg-[#EDECE9] dark:bg-white/10" />
             {onStatus ? (
-              <BulkStatusPicker isPending={isStatusPending} onSelect={onStatus} className={barButton} />
+              <BulkStatusPicker isPending={isStatusPending} onSelect={onStatus} className={bulkBarButton} />
             ) : null}
             {children}
             <button
               type="button"
               onClick={onDelete}
               disabled={isPending}
-              className={cn(barButton, "flex items-center text-[#C4554D] dark:text-[#E16F64]")}
+              className={cn(bulkBarButton, "flex items-center text-[#C4554D] dark:text-[#E16F64]")}
             >
               <TrashIcon aria-hidden className="size-3.5" />
               {isPending ? pendingLabel : deleteLabel}
