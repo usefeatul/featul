@@ -214,6 +214,12 @@ body .drag-handle::after {
   --sidebar-accent: #dedede;
 }
 
+/* The side peek is the sidebar's shade. Set as its page colour, so the bars and boxes in it that
+   paint themselves with that colour follow. Menus open outside the panel and keep their own. */
+[data-peek-door] {
+  --background: var(--sidebar);
+}
+
 /* The side peek slides in and out (components/global/PeekDoor). Where there is room for both, the
    page makes way for it and drops the columns there is no room for. That happens in one step, on
    purpose: gliding a whole table relays it out every frame. Unlayered, so these win over utilities. */
