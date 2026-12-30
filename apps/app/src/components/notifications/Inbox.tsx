@@ -56,6 +56,11 @@ function useInboxContext() {
   return context;
 }
 
+/** Whether the inbox is open, for controls other than its trigger (the mobile bar). */
+export function useInboxDoor() {
+  return useInboxContext();
+}
+
 const PANEL_ID = "workspace-inbox";
 
 // The side peek's motion, mirrored: opening eases in, closing is shorter (components/global/PeekDoor).
@@ -366,8 +371,9 @@ function InboxDoor({ viewer }: { viewer?: InboxViewer }) {
  * The side peek's twin on the left: a step lighter than the sidebar, with the peek's faded line
  * on both sides, brighter against the sidebar. Over the page on narrow screens, beside it on wide ones.
  */
+// On phones it covers the page above the bottom bar, which stays in reach to close it.
 const inboxDoorClass =
-  "fixed bottom-0 left-(--inbox-left) z-40 m-0 h-(--workspace-frame-height) w-(--inbox-width) max-w-[calc(100vw-var(--inbox-left))] [clip-path:inset(0_-64px_0_0)]";
+  "fixed bottom-(--workspace-mobile-nav-height) left-0 z-40 m-0 h-[calc(100dvh-var(--workspace-mobile-nav-height))] w-screen [clip-path:inset(0_-64px_0_0)] lg:bottom-0 lg:left-(--inbox-left) lg:h-(--workspace-frame-height) lg:w-(--inbox-width) lg:max-w-[calc(100vw-var(--inbox-left))]";
 
 const inboxPanelClass = cn(
   "relative flex h-full w-full flex-col",

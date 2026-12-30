@@ -39,6 +39,8 @@ export default function MobileDrawerContent({
   primaryNav,
   statusCounts,
   secondaryNav,
+  workspaceNav = [],
+  barActions = false,
   helpNav,
   initialTimezone,
   initialServerNow,
@@ -53,6 +55,10 @@ export default function MobileDrawerContent({
   primaryNav: NavItem[];
   statusCounts?: Record<string, number>;
   secondaryNav: NavItem[];
+  /** Roadmap, Changelog, Members: the new bar has no tabs for them, so they live here. */
+  workspaceNav?: NavItem[];
+  /** The bottom bar already has search, create and the inbox, so the drawer leaves them out. */
+  barActions?: boolean;
   helpNav: NavItem[];
   initialTimezone?: string | null;
   initialServerNow?: number;
@@ -102,7 +108,7 @@ export default function MobileDrawerContent({
             initialWorkspace={initialWorkspace}
             initialWorkspaces={initialWorkspaces}
           />
-          {pathname.split("/")[3] === "roadmap" ? (
+          {barActions ? null : pathname.split("/")[3] === "roadmap" ? (
             <RoadmapSearchAction
               className={sidebarSearchClassName}
               onNavigate={onLinkClick}
@@ -113,6 +119,7 @@ export default function MobileDrawerContent({
               onNavigate={onLinkClick}
             />
           )}
+          {barActions ? null : (
           <button
             type="button"
             className={cn(
@@ -129,12 +136,13 @@ export default function MobileDrawerContent({
               Create Posts
             </span>
           </button>
+          )}
           {boardItem ? (
             <SidebarItem
               item={boardItem}
               pathname={pathname}
               mutedIcon
-              className="mt-1.5"
+              className={barActions ? "mt-4" : "mt-1.5"}
               onClick={onLinkClick}
             />
           ) : null}
@@ -183,6 +191,19 @@ export default function MobileDrawerContent({
                 />
               ))}
             </SidebarSection>
+            {workspaceNav.length > 0 ? (
+              <SidebarSection title="WORKSPACE">
+                {workspaceNav.map((item) => (
+                  <SidebarItem
+                    key={item.label}
+                    item={item}
+                    pathname={pathname}
+                    mutedIcon
+                    onClick={onLinkClick}
+                  />
+                ))}
+              </SidebarSection>
+            ) : null}
             {helpNav.length > 0 ? (
               <SidebarSection title="HELP CENTER">
                 {helpNav.map((item) => (
@@ -199,12 +220,14 @@ export default function MobileDrawerContent({
           </LayoutGroup>
         )}
       </ScrollArea>
-      <CreatePostModal
-        open={createPostOpen}
-        onOpenChange={setCreatePostOpen}
-        workspaceSlug={slug}
-        user={initialUser}
-      />
+      {barActions ? null : (
+        <CreatePostModal
+          open={createPostOpen}
+          onOpenChange={setCreatePostOpen}
+          workspaceSlug={slug}
+          user={initialUser}
+        />
+      )}
       <div className="shrink-0 space-y-1.5 px-3 pb-3 pt-1">
         {secondaryNav.map((item) => (
           <SidebarItem
@@ -222,7 +245,9 @@ export default function MobileDrawerContent({
             initialUser={initialUser}
             initialDeviceAccounts={initialDeviceAccounts}
           />
-          <WorkspaceNotificationsAction className="size-8 shrink-0 rounded-lg border-0 bg-transparent p-0 text-accent shadow-none ring-0 before:hidden hover:bg-black/[0.06] dark:bg-transparent dark:hover:bg-white/[0.05]" />
+          {barActions ? null : (
+            <WorkspaceNotificationsAction className="size-8 shrink-0 rounded-lg border-0 bg-transparent p-0 text-accent shadow-none ring-0 before:hidden hover:bg-black/[0.06] dark:bg-transparent dark:hover:bg-white/[0.05]" />
+          )}
         </div>
       </div>
     </DrawerContent>

@@ -1,102 +1,77 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@featul/ui/lib/utils";
 import { DrawerTrigger } from "@featul/ui/components/drawer";
-import type { NavItem } from "../../types/nav";
-import { MoreIcon } from "@/components/global/icons";
+import { Bell, EditIcon, HomeIcon } from "@/components/global/icons";
+import { notion } from "@/components/requests/page/notion";
+import SearchAction from "@/components/requests/actions/SearchAction";
+import RoadmapSearchAction from "@/components/roadmap/actions/RoadmapSearchAction";
+import { InboxTrigger, useInboxDoor } from "@/components/notifications/Inbox";
 
-/** Active nav item via exact href or prefix match. External items never match. */
-function isItemActive(pathname: string, item: NavItem) {
-  if (item.external) return false;
-  const activePrefix = item.match || item.href;
-  return (
-    pathname === activePrefix ||
-    (!item.exact && activePrefix !== "/" && pathname.startsWith(activePrefix))
-  );
-}
+const tabClassName = cn(
+  "relative flex h-11 w-14 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 outline-none",
+  "transition-transform active:scale-90 focus-visible:ring-2 focus-visible:ring-ring/50",
+);
 
-export default function MobileBottomBar({ items }: { items: NavItem[] }) {
+/** Notion's mobile bar: four icons, no labels. Home opens the drawer, which holds every page. */
+export default function MobileBottomBar({ onCreate }: { onCreate: () => void }) {
   const pathname = usePathname() || "";
-  const visibleItems = items.slice(0, 4);
-  const moreActive = !visibleItems.some((item) => isItemActive(pathname, item));
+  const inbox = useInboxDoor();
+  const Search = pathname.split("/")[3] === "roadmap" ? RoadmapSearchAction : SearchAction;
 
   return (
     <nav
       aria-label="Primary navigation"
-      className="fixed inset-x-0 bottom-0 z-50 isolate border-t border-border/60 bg-background/90 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/80 dark:border-white/10 dark:shadow-[0_-10px_30px_rgba(0,0,0,0.24)]"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-[#E9E9E7] bg-sidebar pb-[env(safe-area-inset-bottom)] dark:border-white/[0.07]"
     >
-      <div
-        className="grid h-14 items-stretch px-2"
-        style={{
-          gridTemplateColumns: `repeat(${visibleItems.length + 1}, minmax(0, 1fr))`,
-        }}
-      >
-        {visibleItems.map((item) => {
-          const Icon = item.icon;
-          const active = isItemActive(pathname, item);
-          return (
-            <Link
-              key={item.label}
-              href={item.href}
-              replace={item.replace}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "group relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50",
-                active ? "text-primary" : "text-accent",
-              )}
-            >
-              <span className="flex h-7 min-w-11 items-center justify-center px-3">
-                <Icon
-                  className={cn(
-                    "size-[18px] transition-[color,opacity,transform] duration-200 group-active:scale-90",
-                    active
-                      ? "text-primary opacity-100"
-                      : "text-neutral-600 opacity-100 group-hover:text-primary dark:text-neutral-300",
-                  )}
-                />
-              </span>
-              <span
-                className={cn(
-                  "w-full truncate text-center text-[10px] leading-none tracking-[-0.01em] transition-colors",
-                  "font-medium text-accent",
-                )}
-              >
-                {item.label}
-              </span>
-            </Link>
-          );
-        })}
+      <div className="flex h-14 items-center justify-around px-3">
         <DrawerTrigger asChild>
           <button
             type="button"
-            aria-label="Open navigation menu"
-            className={cn(
-              "group relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-accent outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50",
-              moreActive && "text-primary",
-            )}
+            aria-label="Open menu"
+            onClick={() => inbox.setOpen(false)}
+            className={cn(tabClassName, inbox.open ? notion.icon : notion.text)}
           >
-            <span className="flex h-7 min-w-11 items-center justify-center px-3">
-              <MoreIcon
-                className={cn(
-                  "size-[18px] transition-[color,opacity,transform] duration-200 group-active:scale-90",
-                  moreActive
-                    ? "text-primary opacity-100"
-                    : "text-neutral-600 opacity-100 group-hover:text-primary dark:text-neutral-300",
-                )}
-              />
-            </span>
-            <span
-              className={cn(
-                "w-full truncate text-center text-[10px] leading-none tracking-[-0.01em] transition-colors",
-                "font-medium text-accent",
-              )}
-            >
-              More
-            </span>
+            <HomeIcon size={22} />
           </button>
         </DrawerTrigger>
+        <Search
+          compact
+          bare
+          className={cn(
+            tabClassName,
+            notion.icon,
+            "bg-transparent hover:bg-transparent hover:text-current dark:bg-transparent dark:hover:bg-transparent dark:hover:text-current [&_svg]:size-6",
+          )}
+        />
+        <InboxTrigger>
+          {(unread, open) => (
+            <button
+              type="button"
+              suppressHydrationWarning
+              aria-label={unread > 0 ? `Inbox, ${unread} unread` : "Inbox"}
+              className={cn(tabClassName, open ? notion.text : notion.icon)}
+            >
+              <Bell aria-hidden className="size-6" />
+              {unread > 0 ? (
+                <span
+                  aria-hidden
+                  className="absolute right-[15px] top-[9px] size-2.5 rounded-full bg-primary ring-2 ring-sidebar"
+                />
+              ) : null}
+            </button>
+          )}
+        </InboxTrigger>
+        <button
+          type="button"
+          aria-label="Create post"
+          aria-haspopup="dialog"
+          onClick={onCreate}
+          className={cn(tabClassName, notion.icon)}
+        >
+          <EditIcon aria-hidden className="size-6" />
+        </button>
       </div>
     </nav>
   );

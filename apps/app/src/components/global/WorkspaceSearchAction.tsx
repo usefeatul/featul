@@ -59,7 +59,7 @@ type WorkspaceSearchActionProps = {
   workspaceSlug: string;
   currentSearch: string;
   className?: string;
-  buttonVariant: "card" | "nav";
+  buttonVariant: "card" | "nav" | "ghost";
   placeholder?: string;
   showLabel?: boolean;
   showShortcut?: boolean;

@@ -14,11 +14,14 @@ export default function RoadmapSearchAction({
   className = "",
   compact = false,
   row = false,
+  bare = false,
   onNavigate,
 }: {
   className?: string;
   compact?: boolean;
   row?: boolean;
+  /** No raised tile behind the icon, for bars that style the button themselves. */
+  bare?: boolean;
   onNavigate?: () => void;
 }) {
   const router = useRouter();
@@ -44,7 +47,7 @@ export default function RoadmapSearchAction({
       workspaceSlug={slug}
       currentSearch={currentSearch}
       className={className}
-      buttonVariant="card"
+      buttonVariant={bare ? "ghost" : "card"}
       placeholder="Search roadmap…"
       showShortcut={!compact}
       showLabel={!compact}

@@ -16,11 +16,15 @@ import {
   isWorkspaceSettingsPath,
 } from "../../config/nav";
 import MobileBottomBar from "./MobileBottomBar";
+import ClassicMobileBottomBar from "@/components/classic/sidebar/MobileBottomBar";
 import MobileDrawerContent from "./MobileDrawerContent";
+import { InboxPanel, InboxRoot } from "@/components/notifications/Inbox";
+import { CreatePostModal } from "../post/CreatePostModal";
 import type { DeviceAccount, UserIdentity } from "@/components/account/types";
 
 export default function MobileSidebar({
   className = "",
+  classic = false,
   initialCounts,
   initialHelp,
   initialTimezone,
@@ -32,6 +36,8 @@ export default function MobileSidebar({
   initialDeviceAccounts,
 }: {
   className?: string;
+  /** The classic dashboard keeps its labelled bar with More. */
+  classic?: boolean;
   initialCounts?: Record<string, number>;
   initialHelp?: HelpSettings;
   initialTimezone?: string | null;
@@ -71,17 +77,29 @@ export default function MobileSidebar({
   const help = useHelpSettings(slug, initialHelp);
   const workspaceNav = middleNav.filter((item) => item.label !== "My Board");
   if (help.isVisible) workspaceNav.splice(2, 0, buildHelpTab(slug));
-  const secondaryNav = [...workspaceNav.slice(4), ...buildBottomNav()];
+  // Classic shows four of these as tabs and the rest in the drawer; the new bar has none of them.
+  const secondaryNav = classic
+    ? [...workspaceNav.slice(4), ...buildBottomNav()]
+    : buildBottomNav();
+  const drawerWorkspaceNav = classic
+    ? []
+    : workspaceNav.filter((item) => item.label !== "Help Center");
   const settingsNav = React.useMemo(() => buildSettingsNav(slug), [slug]);
   const isSettings = isWorkspaceSettingsPath(pathname);
   const [open, setOpen] = React.useState(false);
+  const [createPostOpen, setCreatePostOpen] = React.useState(false);
 
   return (
+    <InboxRoot>
     <div className={cn("lg:hidden", className)}>
       <Drawer direction="right" open={open} onOpenChange={setOpen}>
-        <MobileBottomBar
-          items={isSettings ? settingsNav : workspaceNav}
-        />
+        {classic ? (
+          <ClassicMobileBottomBar
+            items={isSettings ? settingsNav : workspaceNav}
+          />
+        ) : (
+          <MobileBottomBar onCreate={() => setCreatePostOpen(true)} />
+        )}
         <MobileDrawerContent
           boardItem={middleNav.find((item) => item.label === "My Board")}
           pathname={pathname}
@@ -90,6 +108,8 @@ export default function MobileSidebar({
           initialTimezone={initialTimezone}
           initialServerNow={initialServerNow}
           secondaryNav={secondaryNav}
+          workspaceNav={drawerWorkspaceNav}
+          barActions={!classic}
           helpNav={help.isVisible ? buildHelpNav(slug) : []}
           initialWorkspace={initialWorkspace}
           initialWorkspaces={initialWorkspaces}
@@ -99,5 +119,17 @@ export default function MobileSidebar({
         />
       </Drawer>
     </div>
+    {classic ? null : (
+      <>
+        <InboxPanel viewer={initialUser} />
+        <CreatePostModal
+          open={createPostOpen}
+          onOpenChange={setCreatePostOpen}
+          workspaceSlug={slug}
+          user={initialUser}
+        />
+      </>
+    )}
+    </InboxRoot>
   );
 }

@@ -168,6 +168,7 @@ export default async function WorkspaceLayout({
           </>
         )}
         <MobileSidebar
+          classic={classic}
           initialCounts={counts}
           initialHelp={helpSettings}
           initialTimezone={timezone}
