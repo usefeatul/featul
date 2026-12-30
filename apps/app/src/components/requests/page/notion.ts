@@ -66,6 +66,18 @@ export function tagColor(key: string): NotionColor {
   return TAG_COLORS[hash % TAG_COLORS.length] ?? "gray";
 }
 
+/**
+ * The side peek, docked to the right. Its divider is drawn as its own line so
+ * that it can fade out at both ends, and on wide screens start under the frame's
+ * top line rather than on it.
+ */
+export const peekPanelClass = [
+  "fixed bottom-0 right-0 z-40 m-0 flex h-(--workspace-frame-height) w-[min(620px,calc(100vw-22rem))] flex-col bg-background max-lg:w-full lg:h-[calc(var(--workspace-frame-height)-1px)]",
+  "before:pointer-events-none before:absolute before:bottom-0 before:left-0 before:top-0 before:z-50 before:w-px lg:before:top-px",
+  "[--peek-line:#E0E0DD] dark:[--peek-line:rgba(255,255,255,0.12)] before:bg-[linear-gradient(to_bottom,transparent,var(--peek-line)_48px,var(--peek-line)_calc(100%-48px),transparent)]",
+  "shadow-[-12px_0_32px_rgba(15,15,15,0.06)] dark:shadow-[-12px_0_32px_rgba(0,0,0,0.35)]",
+].join(" ");
+
 /** "December 17, 2026", in UTC so the server and the browser agree. */
 export const longDate = new Intl.DateTimeFormat("en-US", {
   month: "long",

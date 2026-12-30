@@ -10,7 +10,7 @@ import type {
   ChangelogEntryWithTags,
   WorkspaceTag,
 } from "@/app/workspaces/[slug]/changelog/data";
-import { notion } from "@/components/requests/page/notion";
+import { notion, peekPanelClass } from "@/components/requests/page/notion";
 import { waitForPendingSave } from "@/hooks/useChangelogEntry";
 import type { ChangelogDeletedEventDetail } from "@/types/events";
 import { ChangelogEditor } from "../ChangelogEditor";
@@ -123,7 +123,7 @@ export default function EntryPeek({
     <aside
       aria-label="Changelog entry"
       // No margins: the page spaces its blocks, which would push this panel up over the top bar.
-      className="fixed bottom-0 right-0 z-40 m-0 flex h-(--workspace-frame-height) w-[min(620px,calc(100vw-22rem))] flex-col border-l border-[#E9E9E7] bg-background shadow-[-12px_0_32px_rgba(15,15,15,0.06)] max-lg:w-full dark:border-white/[0.09] dark:shadow-[-12px_0_32px_rgba(0,0,0,0.35)]"
+      className={peekPanelClass}
     >
       {entry ? (
         <ChangelogEditor
