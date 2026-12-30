@@ -124,12 +124,10 @@ export const quietToolClass = cn(
 /** The title and toolbar of one of the help center's lists, as on a Notion database. */
 export function InsightHead({
   title,
-  Icon,
   action,
   tools,
 }: {
   title: string;
-  Icon: ComponentType<{ className?: string }>;
   action?: ReactNode;
   tools?: ReactNode;
 }) {
@@ -139,9 +137,6 @@ export function InsightHead({
       {action ? <div className={cn("flex shrink-0 justify-end px-4 pb-2 sm:px-6 lg:hidden", notion.font)}>{action}</div> : null}
       <div className={cn("peek-inset hidden shrink-0 px-4 pb-2 sm:px-6 lg:block lg:px-10", notion.font)}>
         <div className="flex items-center gap-2.5 pt-1 pb-4">
-          <span className="flex size-7 shrink-0 items-center justify-center [border-radius:6px] bg-[#2383E2] text-white">
-            <Icon className="size-4" />
-          </span>
           <h1 className={cn("m-0 truncate text-[28px] leading-10 font-bold tracking-[-0.02em]", notion.text)}>{title}</h1>
         </div>
         <div className="flex items-center justify-between gap-4 pb-2.5">
@@ -295,7 +290,6 @@ function Row({
  */
 export function InsightTable({
   title,
-  Icon,
   action,
   column,
   columns,
@@ -306,7 +300,6 @@ export function InsightTable({
   prefetch,
 }: {
   title: string;
-  Icon: ComponentType<{ className?: string }>;
   action?: ReactNode;
   /** The first column, which takes the room the others leave. */
   column: Pick<InsightColumn, "label" | "Icon">;
@@ -361,7 +354,6 @@ export function InsightTable({
     <>
       <InsightHead
         title={title}
-        Icon={Icon}
         action={action}
         tools={
           <>

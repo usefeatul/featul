@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { client } from "@featul/api/client";
 import type { HelpFeedbackDetail, HelpReaderFeedback } from "@featul/api/help/insights";
 import { cn } from "@featul/ui/lib/utils";
-import { AlertCircle, AnalyticsIcon, Copy, DomainIcon, EditIcon, EmojiIcon, ExternalLink, LikeIcon } from "@/components/global/icons";
+import { AlertCircle, AnalyticsIcon, Copy, DomainIcon, EditIcon, ExternalLink, LikeIcon } from "@/components/global/icons";
 import {
   Callout,
   Heading,
@@ -185,7 +185,7 @@ export default function Feedback({ workspaceSlug }: { workspaceSlug: string }) {
   if (!query.data || items.length === 0) {
     return (
       <>
-        <InsightHead title="Feedback" Icon={EmojiIcon} action={action} />
+        <InsightHead title="Feedback" action={action} />
         {query.data ? (
           <Empty
             illustration="feedback"
@@ -229,7 +229,6 @@ export default function Feedback({ workspaceSlug }: { workspaceSlug: string }) {
   return (
     <InsightTable
       title="Feedback"
-      Icon={EmojiIcon}
       action={action}
       column={{ label: "Article", Icon: DocPropIcon }}
       columns={[

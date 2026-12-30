@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "@featul/auth/client";
 import { cn } from "@featul/ui/lib/utils";
-import { RoadmapIcon, XMarkIcon } from "@/components/global/icons";
+import { XMarkIcon } from "@/components/global/icons";
 import { CreatePostModal } from "@/components/post/CreatePostModal";
 import { NewButton, ViewTab, toolButton } from "@/components/requests/RequestsPageHead";
 import PageMenu from "@/components/global/PageMenu";
@@ -44,9 +44,6 @@ export default function RoadmapPageHead() {
   return (
     <div className={cn("hidden lg:block", notion.font)}>
       <div className="flex items-center gap-2.5 pt-1 pb-4">
-        <span className="flex size-7 shrink-0 items-center justify-center [border-radius:6px] bg-[#2383E2] text-white">
-          <RoadmapIcon aria-hidden className="size-4" />
-        </span>
         <h1 className={cn("m-0 truncate text-[28px] leading-10 font-bold tracking-[-0.02em]", notion.text)}>Roadmap</h1>
       </div>
       <div className="flex items-center justify-between gap-4 pb-2.5">

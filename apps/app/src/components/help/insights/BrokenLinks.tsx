@@ -5,7 +5,7 @@ import Link from "next/link";
 import { client } from "@featul/api/client";
 import type { BrokenLink, BrokenLinkReport } from "@featul/api/help/links";
 import { cn } from "@featul/ui/lib/utils";
-import { AlertCircle, BrokenLinkIcon, Copy, ExternalLink, FixIcon } from "@/components/global/icons";
+import { AlertCircle, Copy, ExternalLink, FixIcon } from "@/components/global/icons";
 import {
   Callout,
   Heading,
@@ -163,7 +163,7 @@ export default function BrokenLinks({ workspaceSlug }: { workspaceSlug: string }
   if (!query.data || (links.length === 0 && !query.data.partial)) {
     return (
       <>
-        <InsightHead title="Broken links" Icon={BrokenLinkIcon} action={action} />
+        <InsightHead title="Broken links" action={action} />
         {query.data ? (
           <Empty
             illustration="brokenLink"
@@ -201,7 +201,6 @@ export default function BrokenLinks({ workspaceSlug }: { workspaceSlug: string }
   return (
     <InsightTable
       title="Broken links"
-      Icon={BrokenLinkIcon}
       action={action}
       column={{ label: "Link", Icon: LinkPropIcon }}
       columns={[{ label: "Problem", Icon: AlertCircle, className: "flex w-1/2 max-w-[300px] shrink-0 sm:w-2/5" }]}

@@ -7,7 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "@featul/auth/client";
 import { cn } from "@featul/ui/lib/utils";
-import { Clock, FilterIcon, RequestsIcon } from "@/components/global/icons";
+import { Clock, FilterIcon } from "@/components/global/icons";
 import { CreatePostModal } from "@/components/post/CreatePostModal";
 import { getSlugFromPath } from "@/config/nav";
 import { buildRequestsUrl } from "@/utils/request";
@@ -184,13 +184,6 @@ export default function RequestsPageHead() {
   return (
     <div className={cn("hidden lg:block", notion.font)}>
       <div className="flex items-center gap-2.5 pt-1 pb-4">
-        {onlyStatus ? (
-          <StatusIcon status={onlyStatus} className="size-7 shrink-0" />
-        ) : (
-          <span className="flex size-7 shrink-0 items-center justify-center [border-radius:6px] bg-[#2383E2] text-white">
-            <RequestsIcon aria-hidden className="size-4" />
-          </span>
-        )}
         <h1 className={cn("m-0 truncate text-[28px] leading-10 font-bold tracking-[-0.02em]", notion.text)}>{title}</h1>
       </div>
       <div className="flex items-center justify-between gap-4 pb-2.5">

@@ -6,7 +6,7 @@ import { client } from "@featul/api/client";
 import type { HelpSearchGap } from "@featul/api/help/insights";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
-import { AnalyticsIcon, Copy, InfoIcon, SearchGapIcon, SearchIcon, WriteIcon } from "@/components/global/icons";
+import { AnalyticsIcon, Copy, InfoIcon, SearchIcon, WriteIcon } from "@/components/global/icons";
 import {
   Callout,
   InlineTable,
@@ -127,7 +127,7 @@ export default function SearchGaps({ workspaceSlug }: { workspaceSlug: string })
   if (!query.data || !query.data.allowed || items.length === 0) {
     return (
       <>
-        <InsightHead title="Search gaps" Icon={SearchGapIcon} action={action} />
+        <InsightHead title="Search gaps" action={action} />
         {!query.data ? (
           failed(query, "searchGaps")
         ) : !query.data.allowed ? (
@@ -171,7 +171,6 @@ export default function SearchGaps({ workspaceSlug }: { workspaceSlug: string })
   return (
     <InsightTable
       title="Search gaps"
-      Icon={SearchGapIcon}
       action={action}
       column={{ label: "Search", Icon: SearchIcon }}
       columns={[

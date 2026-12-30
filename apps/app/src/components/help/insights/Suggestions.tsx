@@ -5,7 +5,7 @@ import Link from "next/link";
 import { client } from "@featul/api/client";
 import type { HelpSuggestion } from "@featul/api/help/insights";
 import { cn } from "@featul/ui/lib/utils";
-import { AlertCircle, BulbIcon, ChangelogIcon, Copy, ExternalLink, WriteIcon } from "@/components/global/icons";
+import { AlertCircle, ChangelogIcon, Copy, ExternalLink, WriteIcon } from "@/components/global/icons";
 import {
   Callout,
   InlineTable,
@@ -126,7 +126,7 @@ export default function Suggestions({ workspaceSlug }: { workspaceSlug: string }
   if (!query.data || items.length === 0) {
     return (
       <>
-        <InsightHead title="Suggestions" Icon={BulbIcon} action={action} />
+        <InsightHead title="Suggestions" action={action} />
         {query.data ? (
           <Empty
             illustration="book"
@@ -165,7 +165,6 @@ export default function Suggestions({ workspaceSlug }: { workspaceSlug: string }
   return (
     <InsightTable
       title="Suggestions"
-      Icon={BulbIcon}
       action={action}
       column={{ label: "Suggestion", Icon: DocPropIcon }}
       columns={[

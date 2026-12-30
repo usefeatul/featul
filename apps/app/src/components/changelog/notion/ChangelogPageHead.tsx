@@ -7,7 +7,6 @@ import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
 import {
   ArrowUpDownIcon,
-  ChangelogIcon,
   FilterIcon,
   DomainIcon,
   NotraIcon,
@@ -130,9 +129,6 @@ export default function ChangelogPageHead() {
   return (
     <div className={cn("hidden lg:block", notion.font)}>
       <div className="flex items-center gap-2.5 pt-1 pb-4">
-        <span className="flex size-7 shrink-0 items-center justify-center [border-radius:6px] bg-[#2383E2] text-white">
-          <ChangelogIcon aria-hidden className="size-4" />
-        </span>
         <h1 className={cn("m-0 truncate text-[28px] leading-10 font-bold tracking-[-0.02em]", notion.text)}>
           Changelog
         </h1>

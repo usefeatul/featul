@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { cn } from "@featul/ui/lib/utils";
 import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
-import { ArrowUpDownIcon, FilterIcon, MemberIcon } from "@/components/global/icons";
+import { ArrowUpDownIcon, FilterIcon } from "@/components/global/icons";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 import PageMenu from "@/components/global/PageMenu";
 import { notion } from "@/components/requests/page/notion";
@@ -116,9 +116,6 @@ export default function MembersPageHead() {
   return (
     <div className={cn("hidden lg:block", notion.font)}>
       <div className="flex items-center gap-2.5 pt-1 pb-4">
-        <span className="flex size-7 shrink-0 items-center justify-center [border-radius:6px] bg-[#2383E2] text-white">
-          <MemberIcon aria-hidden className="size-4" />
-        </span>
         <h1 className={cn("m-0 truncate text-[28px] leading-10 font-bold tracking-[-0.02em]", notion.text)}>Members</h1>
       </div>
       <div className="flex items-center justify-between gap-4 pb-2.5">
