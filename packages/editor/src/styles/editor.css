@@ -432,7 +432,7 @@ mark[style] > strong {
 	overflow: hidden;
 	border-color: rgba(0, 0, 0, 0.08);
 	border-radius: 1rem;
-	background: linear-gradient(to bottom, var(--sidebar), color-mix(in oklab, var(--sidebar), var(--foreground) 3%));
+	background: linear-gradient(to bottom, var(--shell, var(--sidebar)), color-mix(in oklab, var(--shell, var(--sidebar)), var(--foreground) 3%));
 	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(0, 0, 0, 0.04);
 }
 
@@ -529,7 +529,7 @@ mark[style] > strong {
 
 .dark .ProseMirror[contenteditable="false"] pre {
 	border-color: rgba(255, 255, 255, 0.08);
-	background: linear-gradient(to bottom, color-mix(in oklab, var(--sidebar), white 2%), var(--sidebar));
+	background: linear-gradient(to bottom, color-mix(in oklab, var(--shell, var(--sidebar)), white 2%), var(--shell, var(--sidebar)));
 	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
 }
 

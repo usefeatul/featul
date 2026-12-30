@@ -416,7 +416,7 @@ export function WorkspaceSearchAction({
         footer={
           <div
             className={cn(
-              "flex items-center justify-between border-t border-foreground/10 bg-sidebar py-2.5 text-sm text-muted-foreground",
+              "flex items-center justify-between border-t border-foreground/10 bg-shell py-2.5 text-sm text-muted-foreground",
               commands ? "px-5" : "px-4",
             )}
           >

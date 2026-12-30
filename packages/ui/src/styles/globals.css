@@ -169,6 +169,8 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
   --color-sidebar: var(--sidebar);
+  /* The outer layer of two-tone modals and cards. The sidebar's colour unless an app sets `--shell`. */
+  --color-shell: var(--shell, var(--sidebar));
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);

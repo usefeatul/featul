@@ -14,7 +14,7 @@ export const menuHighlightClass =
   "pointer-events-none absolute inset-0 -z-10 rounded-[inherit] border border-black/[0.08] bg-popover bg-linear-to-b from-popover to-[color-mix(in_oklab,var(--popover),var(--foreground)_6%)] shadow-[inset_0_1px_0_rgba(255,255,255,1),0_1px_2px_rgba(0,0,0,0.08)] dark:border-white/[0.08] dark:from-[color-mix(in_oklab,var(--popover),white_10%)] dark:to-[color-mix(in_oklab,var(--popover),white_6%)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_1px_2px_rgba(0,0,0,0.45)]"
 
 export const overlayShellClass =
-  "overflow-hidden rounded-xl border border-border/60 bg-sidebar text-foreground dark:border-white/[0.07]"
+  "overflow-hidden rounded-xl border border-border/60 bg-shell text-foreground dark:border-white/[0.07]"
 
 export const overlayInnerClass =
   "overflow-hidden rounded-lg bg-card ring-1 ring-border/35 dark:bg-background dark:ring-white/[0.055]"
@@ -25,7 +25,7 @@ export const overlayDialogInnerClass =
 
 /** Modal shell (dialog, alert dialog, sheet): menu-surface depth on the nested `p-1` frame. */
 export const modalShellClass =
-  "overflow-hidden rounded-xl border border-black/[0.08] bg-sidebar bg-linear-to-b from-sidebar to-[color-mix(in_oklab,var(--sidebar),var(--foreground)_3%)] p-1 text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,1),inset_0_-1px_0_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06),0_8px_20px_-8px_rgba(0,0,0,0.14)] dark:border-white/[0.08] dark:from-[color-mix(in_oklab,var(--sidebar),white_2%)] dark:to-sidebar dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-1px_0_rgba(0,0,0,0.35),0_1px_2px_rgba(0,0,0,0.4),0_10px_24px_-8px_rgba(0,0,0,0.55)]"
+  "overflow-hidden rounded-xl border border-black/[0.08] bg-shell bg-linear-to-b from-shell to-[color-mix(in_oklab,var(--shell,var(--sidebar)),var(--foreground)_3%)] p-1 text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,1),inset_0_-1px_0_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06),0_8px_20px_-8px_rgba(0,0,0,0.14)] dark:border-white/[0.08] dark:from-[color-mix(in_oklab,var(--shell,var(--sidebar)),white_2%)] dark:to-shell dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-1px_0_rgba(0,0,0,0.35),0_1px_2px_rgba(0,0,0,0.4),0_10px_24px_-8px_rgba(0,0,0,0.55)]"
 
 /** Modal content surface inside `modalShellClass`. */
 export const modalInnerClass =
@@ -33,7 +33,7 @@ export const modalInnerClass =
 
 /** Card frame with the modal's design (gradient `p-1` shell, lit edge) and only a hairline drop shadow. */
 export const modalCardShellClass =
-  "overflow-hidden rounded-2xl [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[calc(var(--radius)*4)] border border-black/[0.08] bg-sidebar bg-linear-to-b from-sidebar to-[color-mix(in_oklab,var(--sidebar),var(--foreground)_3%)] p-1 text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,1),inset_0_-1px_0_rgba(0,0,0,0.04),0_1px_1px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:from-[color-mix(in_oklab,var(--sidebar),white_2%)] dark:to-sidebar dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-1px_0_rgba(0,0,0,0.35),0_1px_1px_rgba(0,0,0,0.12)]"
+  "overflow-hidden rounded-2xl [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[calc(var(--radius)*4)] border border-black/[0.08] bg-shell bg-linear-to-b from-shell to-[color-mix(in_oklab,var(--shell,var(--sidebar)),var(--foreground)_3%)] p-1 text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,1),inset_0_-1px_0_rgba(0,0,0,0.04),0_1px_1px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:from-[color-mix(in_oklab,var(--shell,var(--sidebar)),white_2%)] dark:to-shell dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-1px_0_rgba(0,0,0,0.35),0_1px_1px_rgba(0,0,0,0.12)]"
 
 /** Card content surface inside `modalCardShellClass`; matches `modalInnerClass` without a drop shadow. */
 export const modalCardInnerClass =

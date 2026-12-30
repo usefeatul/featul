@@ -219,6 +219,7 @@ body .drag-handle::after {
   --sidebar: #f9f8f7;
   --sidebar-accent: #eeedec;
   --sidebar-border: #f0efed;
+  --shell: #f4f3f3;
 }
 
 :root.dark:not([data-dashboard="classic"]) {
@@ -232,6 +233,8 @@ body .drag-handle::after {
   --sidebar: #202020;
   --sidebar-accent: #2c2c2c;
   --sidebar-border: #2c2c2c;
+  /* Modals and cards are two-tone: this frame sits under the lighter `--card` panel. */
+  --shell: #141414;
 }
 
 /* The side peek is the sidebar's shade. Set as its page colour, so the bars and boxes in it that
