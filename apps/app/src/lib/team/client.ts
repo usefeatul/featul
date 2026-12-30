@@ -1,7 +1,8 @@
 import { client } from "@featul/api/client";
+import type { MemberActivitySlot } from "@featul/api/member/load";
 import { safeJson } from "@/lib/api/response";
 import type { PaginatedActivity } from "@/types/activity";
-import type { Member } from "@/types/team";
+import type { Invite, Member } from "@/types/team";
 import {
   EMPTY_MEMBER_STATS,
   type MemberActivityCategory,
@@ -41,6 +42,24 @@ export async function fetchWorkspaceMembers(slug: string): Promise<Member[]> {
   return Array.isArray(data?.members) ? data.members : [];
 }
 
+export type TeamDirectory = { members: Member[]; invites: Invite[]; meId: string | null };
+
+/** Members and open invites. Throws, so a failed refresh keeps what is shown. */
+export async function fetchTeamDirectory(slug: string): Promise<TeamDirectory> {
+  const res = await client.team.membersByWorkspaceSlug.$get({ slug });
+  if (!res.ok) throw new Error("Could not load the members");
+  const data = await safeJson<Partial<TeamDirectory>>(res);
+  return { members: data?.members ?? [], invites: data?.invites ?? [], meId: data?.meId ?? null };
+}
+
+/** Requests, comments and upvotes of every member. */
+export async function fetchMemberCounts(slug: string): Promise<Record<string, MemberStats>> {
+  const res = await client.member.countsByWorkspaceSlug.$get({ slug });
+  if (!res.ok) throw new Error("Could not load the counts");
+  const data = await safeJson<{ counts?: Record<string, MemberStats> }>(res);
+  return data?.counts ?? {};
+}
+
 /** Current user's role and owner flag in the workspace. */
 export async function fetchWorkspaceViewer(
   slug: string
@@ -69,6 +88,15 @@ export async function fetchMemberStats(
     stats: data?.stats ?? EMPTY_MEMBER_STATS,
     topPosts: Array.isArray(data?.topPosts) ? data.topPosts : [],
   };
+}
+
+/** When a member acted, for the heatmap. */
+export async function fetchMemberActivitySlots(slug: string, userId: string): Promise<MemberActivitySlot[]> {
+  if (!slug || !userId) return [];
+  const res = await client.member.activitySlotsByWorkspaceSlug.$get({ slug, userId });
+  if (!res.ok) throw new Error("Could not load the activity");
+  const data = await safeJson<{ slots?: MemberActivitySlot[] }>(res);
+  return data?.slots ?? [];
 }
 
 /** Paginated member activity, optionally filtered by category/status. */

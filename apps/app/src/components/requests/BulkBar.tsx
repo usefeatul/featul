@@ -20,6 +20,9 @@ export function BulkBar({
   onDelete,
   onExit,
   aside = false,
+  deleteLabel = "Delete",
+  pendingLabel = "Deleting…",
+  children,
 }: {
   selectedCount: number;
   isPending: boolean;
@@ -30,6 +33,10 @@ export function BulkBar({
   onExit: () => void;
   /** The side peek covers the right of the table, so the bar centres on what is left. */
   aside?: boolean;
+  deleteLabel?: string;
+  pendingLabel?: string;
+  /** Actions of the list's own, before Delete. */
+  children?: React.ReactNode;
 }) {
   const none = selectedCount === 0;
   return (
@@ -58,6 +65,7 @@ export function BulkBar({
             {onStatus ? (
               <BulkStatusPicker isPending={isStatusPending} onSelect={onStatus} className={barButton} />
             ) : null}
+            {children}
             <button
               type="button"
               onClick={onDelete}
@@ -65,7 +73,7 @@ export function BulkBar({
               className={cn(barButton, "flex items-center text-[#C4554D] dark:text-[#E16F64]")}
             >
               <TrashIcon aria-hidden className="size-3.5" />
-              {isPending ? "Deleting…" : "Delete"}
+              {isPending ? pendingLabel : deleteLabel}
             </button>
           </>
         )}

@@ -13,6 +13,7 @@ import HeaderActions from "@/components/requests/HeaderActions";
 import FilterDynamicIsland from "@/components/requests/FilterDynamicIsland";
 import RequestsPageHead from "@/components/requests/RequestsPageHead";
 import ChangelogPageHead from "@/components/changelog/notion/ChangelogPageHead";
+import MembersPageHead, { InviteButton } from "@/components/members/MembersPageHead";
 import { useIsClassicDashboard } from "@/components/providers/DashboardDesign";
 import RoadmapHeaderActions from "@/components/roadmap/RoadmapHeaderActions";
 
@@ -255,6 +256,17 @@ export default function WorkspaceHeader({
             {pageActions}
           </div>
           <ChangelogPageHead />
+        </header>
+      );
+    }
+    if (isMembersSection && !isClassic) {
+      return (
+        <header className="relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
+          <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3 lg:hidden">
+            <h1 className="min-w-0 shrink-0 truncate text-sm font-medium">{title}</h1>
+            <InviteButton workspaceSlug={workspaceSlug} />
+          </div>
+          <MembersPageHead />
         </header>
       );
     }

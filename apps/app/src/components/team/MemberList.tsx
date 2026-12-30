@@ -77,7 +77,7 @@ export default function MemberList({ slug, initialMembers = [] }: Props) {
                       {member.isOwner ? "owner" : member.role}
                     </span>
                     <span className="hidden w-12 text-right tabular-nums sm:inline">
-                      {member.joinedAt ? relativeTime(member.joinedAt) : "—"}
+                      {member.joinedAt ? relativeTime(new Date(member.joinedAt).toISOString()) : "—"}
                     </span>
                   </div>
                 </div>

@@ -20,6 +20,7 @@ import { mapPermissions } from "../shared/permissions"
 import type { AuthenticatedRouterContext as TeamRouterContext } from "../types/router"
 import { activateMembership } from "../team/membership"
 import { getWorkspaceAccessPlan } from "../shared/access"
+import { loadTeamDirectory } from "../member/directory"
 
 async function getWorkspaceMemberEmails(
   ctx: TeamRouterContext,
@@ -246,76 +247,11 @@ export function createTeamRouter() {
         const allowed = me || ws.ownerId === meId
         if (!allowed) throw new HTTPException(403, { message: "Forbidden" })
 
-        const rawMembers = await ctx.db
-          .select({
-            userId: workspaceMember.userId,
-            role: workspaceMember.role,
-            joinedAt: workspaceMember.joinedAt,
-            isActive: workspaceMember.isActive,
-            name: user.name,
-            email: user.email,
-            image: user.image,
-          })
-          .from(workspaceMember)
-          .innerJoin(user, eq(workspaceMember.userId, user.id))
-          .where(and(eq(workspaceMember.workspaceId, ws.id), eq(workspaceMember.isActive, true)))
+        const { members, invites } = await loadTeamDirectory(ctx.db, ws)
 
-        const members = rawMembers.map((m: typeof rawMembers[number]) => ({ ...m, isOwner: m.userId === ws.ownerId }))
-
-        if (!members.some((m: { userId: string }) => m.userId === ws.ownerId)) {
-          const [owner] = await ctx.db
-            .select({ id: user.id, name: user.name, email: user.email, image: user.image })
-            .from(user)
-            .where(eq(user.id, ws.ownerId))
-            .limit(1)
-          if (owner) {
-            members.unshift({
-              userId: ws.ownerId,
-              role: "admin",
-              joinedAt: null,
-              isActive: true,
-              name: owner.name,
-              email: owner.email,
-              image: owner.image,
-              isOwner: true,
-            } as {
-              userId: string
-              role: "admin" | "member" | "viewer"
-              joinedAt: Date | null
-              isActive: boolean
-              name: string | null
-              email: string | null
-              image: string | null
-              isOwner: boolean
-            })
-          }
-        }
-
-        const now = new Date()
-        const memberEmails = await getWorkspaceMemberEmails(ctx, ws.id, ws.ownerId)
-
-        const invites = await ctx.db
-          .select({
-            id: workspaceInvite.id,
-            email: workspaceInvite.email,
-            role: workspaceInvite.role,
-            invitedBy: workspaceInvite.invitedBy,
-            expiresAt: workspaceInvite.expiresAt,
-            acceptedAt: workspaceInvite.acceptedAt,
-            createdAt: workspaceInvite.createdAt,
-          })
-          .from(workspaceInvite)
-          .where(and(
-            eq(workspaceInvite.workspaceId, ws.id),
-            gt(workspaceInvite.expiresAt, now),
-            isNull(workspaceInvite.acceptedAt)
-          ))
-
-        // Filter out invites for emails that are already members
-        const filteredInvites = invites.filter((inv: { email: string }) => !memberEmails.has(inv.email.toLowerCase()))
-
-        c.header("Cache-Control", "private, max-age=120, stale-while-revalidate=600")
-        return c.superjson({ members, invites: filteredInvites, meId })
+        // Asked again after every role change and removal, so the browser must not answer from its cache.
+        c.header("Cache-Control", "private, no-cache")
+        return c.superjson({ members, invites, meId })
       }),
 
     invite: privateProcedure

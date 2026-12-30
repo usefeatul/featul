@@ -1,5 +1,6 @@
 import type { PostActivityPage } from "@featul/api/activity/post";
 import type { ActivityAction } from "@featul/api/activity/actions";
+import type { MemberActivityPost } from "@featul/api/member/load";
 
 export interface TagSummary {
     id?: string;
@@ -34,6 +35,10 @@ export interface ActivityItem {
     status?: string;
     metadata?: ActivityMetadata;
     createdAt: string | Date;
+    /** Member activity only: the start of the comment written. */
+    excerpt?: string;
+    /** Member activity only: the request concerned, as it stands now. */
+    post?: MemberActivityPost;
 }
 
 /** Activity page plus nextCursor for infinite scroll. */

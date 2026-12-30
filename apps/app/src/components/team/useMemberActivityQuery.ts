@@ -10,7 +10,8 @@ import type { MemberActivityCategory } from "@/lib/team"
 interface UseMemberActivityQueryInput {
   slug: string
   userId: string
-  initialActivity: PaginatedActivity
+  /** What the server already loaded, when it did. */
+  initialActivity?: PaginatedActivity
 }
 
 /** Infinite member activity. Seeded from SSR data only on all/all filters. */
@@ -45,7 +46,7 @@ export function useMemberActivityQuery({
       (lastPage?.nextCursor ?? undefined) as string | undefined,
     initialPageParam: "",
     initialData:
-      categoryFilter === "all" && statusFilter === "all"
+      initialActivity && categoryFilter === "all" && statusFilter === "all"
         ? { pages: [initialActivity], pageParams: [""] }
         : undefined,
     staleTime: 30_000,
@@ -53,9 +54,9 @@ export function useMemberActivityQuery({
   })
 
   const items = React.useMemo((): ActivityItem[] => {
-    const pages = activityQuery.data?.pages || [initialActivity]
+    const pages = activityQuery.data?.pages || []
     return pages.flatMap((page) => page?.items || [])
-  }, [activityQuery.data?.pages, initialActivity])
+  }, [activityQuery.data?.pages])
 
   return {
     items,

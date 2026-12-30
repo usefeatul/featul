@@ -35,6 +35,8 @@ interface InviteMemberModalProps {
   onInvited: () => void;
   plan?: string;
   currentMemberCount?: number;
+  /** The role picked when it was opened. */
+  initialRole?: Role;
 }
 
 export default function InviteMemberModal({
@@ -44,11 +46,15 @@ export default function InviteMemberModal({
   onInvited,
   plan,
   currentMemberCount,
+  initialRole = "member",
 }: InviteMemberModalProps) {
   const [email, setEmail] = React.useState("");
-  const [role, setRole] = React.useState<Role>("member");
+  const [role, setRole] = React.useState<Role>(initialRole);
   const [loading, setLoading] = React.useState(false);
   const [roleOpen, setRoleOpen] = React.useState(false);
+  React.useEffect(() => {
+    if (open) setRole(initialRole);
+  }, [open, initialRole]);
   const limits = React.useMemo(
     () => getPlanLimits(normalizePlan(plan || "free")),
     [plan],

@@ -6,6 +6,7 @@ import { RoadmapIcon, ChangelogIcon } from "@featul/ui/icons/product";
  */
 import {
   IconUserFilled,
+  IconMailFilled,
   IconLayoutBoardFilled,
   IconMessageFilled,
   IconMessageCircleFilled,
@@ -220,6 +221,7 @@ function TileSearchIcon({ size = 18, ...props }: SVGProps<SVGSVGElement> & { siz
 }
 
 export const AccountIcon = solid(IconUserFilled);
+export const MailIcon = solid(IconMailFilled);
 export const BoardIcon = solid(IconLayoutBoardFilled);
 export const CollectIcon = solid(IconMessageFilled);
 export const DomainIcon = solid(IconWorldFilled);

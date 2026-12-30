@@ -215,6 +215,18 @@ const ART = {
       <Lines d="M7 22H21M7 27H16" />
     </Slab>
   ),
+  tags: (
+    <Slab
+      d="M2 0H20Q23 0 25 2L40 17Q43 20 40 23L23 40Q20 43 17 40L2 25Q0 23 0 20V2Q0 0 2 0Z"
+      at={leftWall(14, 4)}
+      depth={[6, -3]}
+    >
+      <path d={circle(10, 10, 4)} {...LINE} style={{ fill: SIDE }} />
+      {/* The string is what makes it read as a tag. */}
+      <Lines d="M10 10Q0 9 -5 -1" />
+      <Lines d="M14 26L26 14M20 31L29 22" />
+    </Slab>
+  ),
   locked: (
     <g transform="translate(-1 -8)">
       {/* The shackle sits halfway into the body's depth */}

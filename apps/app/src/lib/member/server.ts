@@ -7,9 +7,11 @@ import {
   workspace,
   workspaceMember,
 } from "@featul/db";
-import { loadMemberActivityPage } from "@featul/api/member/load";
+import { loadMemberActivityPage, loadMemberActivitySlots } from "@featul/api/member/load";
+import { loadMemberCounts, loadTeamDirectory } from "@featul/api/member/directory";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import type { ActivityMetadata, PaginatedActivity } from "@/types/activity";
+import { teamQueryKeys } from "@/lib/team/keys";
 
 /** Owner or active member; otherwise no access. */
 async function getWorkspaceForMemberAccess(slug: string, viewerId: string) {
@@ -186,4 +188,38 @@ export async function loadMemberActivity(
     })),
     nextCursor: activityPage.nextCursor,
   };
+}
+
+/** When a member acted, for the heatmap; empty when the viewer cannot access. */
+export async function loadMemberHeatmap(slug: string, memberUserId: string, viewerUserId: string) {
+  const workspaceRow = await getWorkspaceForMemberAccess(slug, viewerUserId);
+  return workspaceRow ? loadMemberActivitySlots(db, workspaceRow.id, memberUserId) : [];
+}
+
+/** What the members table starts from; null when the viewer cannot access. */
+export async function loadMemberTable(slug: string, viewerUserId: string) {
+  const workspaceRow = await getWorkspaceForMemberAccess(slug, viewerUserId);
+  if (!workspaceRow) return null;
+  const [directory, counts] = await Promise.all([
+    loadTeamDirectory(db, workspaceRow),
+    loadMemberCounts(db, workspaceRow.id),
+  ]);
+  return { directory: { ...directory, meId: viewerUserId }, counts };
+}
+
+/** Query cache entries for one member, so their side peek is drawn with the page. */
+export async function seedMember(slug: string, memberUserId: string, viewerUserId: string) {
+  const [stats, activity, slots] = await Promise.all([
+    loadMemberStats(slug, memberUserId, viewerUserId),
+    loadMemberActivity(slug, memberUserId, viewerUserId),
+    loadMemberHeatmap(slug, memberUserId, viewerUserId),
+  ]);
+  return [
+    { queryKey: teamQueryKeys.memberStats(slug, memberUserId), data: stats },
+    { queryKey: teamQueryKeys.memberActivitySlots(slug, memberUserId), data: slots },
+    {
+      queryKey: teamQueryKeys.memberActivity(slug, memberUserId, "all", "all"),
+      data: { pages: [activity], pageParams: [""] },
+    },
+  ];
 }

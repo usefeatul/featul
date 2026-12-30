@@ -6,7 +6,7 @@ export interface Member {
   userId: string;
   role: Role;
   isOwner?: boolean;
-  joinedAt?: string;
+  joinedAt?: DateValue | null;
   isActive?: boolean;
   name?: string;
   email?: string;

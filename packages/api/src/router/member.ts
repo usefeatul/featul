@@ -1,7 +1,9 @@
 import { j, privateProcedure } from "../jstack"
 import { HTTPException } from "hono/http-exception"
 import { and, eq, sql, isNull } from "drizzle-orm"
-import { loadMemberActivityPage } from "../member/load"
+import { loadMemberActivityPage, loadMemberActivitySlots } from "../member/load"
+import { loadMemberCounts } from "../member/directory"
+import { byWorkspaceInputSchema } from "../validators/team"
 import {
   workspace,
   workspaceMember,
@@ -37,6 +39,26 @@ async function requireIsMember(ctx: MemberRouterContext, wsId: string) {
 
 export function createMemberRouter() {
   return j.router({
+    countsByWorkspaceSlug: privateProcedure
+      .input(byWorkspaceInputSchema)
+      .get(async ({ ctx, input, c }) => {
+        const ws = await getWorkspaceBySlugOrThrow(ctx, input.slug)
+        await requireIsMember(ctx, ws.id)
+
+        c.header("Cache-Control", "private, max-age=120, stale-while-revalidate=600")
+        return c.superjson({ counts: await loadMemberCounts(ctx.db, ws.id) })
+      }),
+
+    activitySlotsByWorkspaceSlug: privateProcedure
+      .input(memberByWorkspaceInputSchema)
+      .get(async ({ ctx, input, c }) => {
+        const ws = await getWorkspaceBySlugOrThrow(ctx, input.slug)
+        await requireIsMember(ctx, ws.id)
+
+        c.header("Cache-Control", "private, max-age=60, stale-while-revalidate=300")
+        return c.superjson({ slots: await loadMemberActivitySlots(ctx.db, ws.id, input.userId) })
+      }),
+
     statsByWorkspaceSlug: privateProcedure
       .input(memberByWorkspaceInputSchema)
       .get(async ({ ctx, input, c }) => {
