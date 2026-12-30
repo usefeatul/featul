@@ -114,7 +114,6 @@ export default function ArticlePeek({
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
               <ArticleDocument
                 key={item.id}
-                size="peek"
                 workspaceSlug={workspaceSlug}
                 title={item.title}
                 summary={item.summary ?? ""}

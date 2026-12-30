@@ -328,6 +328,9 @@ export function GlowWave({
   );
 }
 
+/** Server and browser differ in the last digits of a sine, which hydration reads as a change. */
+const at = (value: number) => Math.round(value * 100) / 100;
+
 /**
  * Radial LED gauge: a ring of rounded ticks lit up to `value`, the last lit tick glowing.
  * Children render in the centre.
@@ -390,10 +393,10 @@ export function RingGauge({
           return (
             <line
               key={i}
-              x1={c + Math.cos(a) * inner}
-              y1={c + Math.sin(a) * inner}
-              x2={c + Math.cos(a) * outer}
-              y2={c + Math.sin(a) * outer}
+              x1={at(c + Math.cos(a) * inner)}
+              y1={at(c + Math.sin(a) * inner)}
+              x2={at(c + Math.cos(a) * outer)}
+              y2={at(c + Math.sin(a) * outer)}
               strokeWidth={size * 0.035}
               strokeLinecap="round"
               stroke={on ? color : "currentColor"}

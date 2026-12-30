@@ -4,9 +4,9 @@ import React from "react";
 import Link from "next/link";
 import { cn } from "@featul/ui/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avatar";
-import { CalendarDays, CrumbSeparatorIcon, MailIcon, MemberIcon, Plus, ShieldIcon } from "@/components/global/icons";
+import { CalendarDays, CrumbSeparatorIcon, MailIcon, MemberIcon, Plus, ShieldIcon, Trash2 } from "@/components/global/icons";
 import { SidePeekIcon } from "@/components/requests/page/icons";
-import { longDate, notion, notionChip, type NotionColor, peekedRowClass } from "@/components/requests/page/notion";
+import { longDate, notion, notionChip, type NotionColor, peekedRowClass, rowButtonClass } from "@/components/requests/page/notion";
 import { COLUMNS, TableCheckbox, gridLine, tableInset } from "@/components/requests/table";
 import type { SelectionToggleMeta } from "@/components/selection/Row";
 import { useInBrowser } from "@/hooks/useInBrowser";
@@ -188,7 +188,8 @@ export function MemberRow({ member, counts, href, isMe, selection, isPeeked, isF
               tabIndex={-1}
               aria-hidden
               className={cn(
-                "relative z-10 ml-auto hidden h-[22px] shrink-0 items-center gap-1 rounded-[5px] border border-[#E3E2E0] bg-white px-1.5 text-[11px] font-semibold tracking-[0.04em] shadow-[0_1px_2px_rgba(15,15,15,0.06)] group-hover/member:flex hover:bg-[#F7F7F5] dark:border-white/10 dark:bg-[#252525] dark:hover:bg-[#2c2c2c]",
+                rowButtonClass,
+                "group-hover/member:flex",
                 notion.label,
               )}
             >
@@ -257,10 +258,9 @@ export function InviteRow({
                 type="button"
                 disabled={isPending}
                 onClick={onRevoke}
-                className={cn(
-                  "ml-auto hidden h-[22px] shrink-0 cursor-pointer items-center rounded-[5px] border border-[#E3E2E0] bg-white px-1.5 text-[11px] font-semibold tracking-[0.04em] text-[#C4554D] group-hover/member:flex focus-visible:flex dark:border-white/10 dark:bg-[#252525] dark:text-[#E16F64]",
-                )}
+                className={cn(rowButtonClass, "text-[#C4554D] group-hover/member:flex dark:text-[#E16F64]")}
               >
+                <Trash2 aria-hidden className="size-3" />
                 REVOKE
               </button>
             ) : null}

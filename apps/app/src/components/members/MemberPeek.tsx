@@ -1,24 +1,16 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { cn } from "@featul/ui/lib/utils";
-import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
-import { CaretDownIcon } from "@/components/global/icons";
 import { BarTip, barButtonClass } from "@/components/requests/page/RequestBar";
 import { ClosePeekIcon, DownIcon, ExpandIcon, UpIcon } from "@/components/requests/page/icons";
 import { notion, peekBodyClass } from "@/components/requests/page/notion";
-import { CATEGORY_FILTERS } from "@/components/team/activity/utils";
-import { useMemberActivityQuery } from "@/components/team/useMemberActivityQuery";
-import { ActivityEmpty } from "./ActivityEmpty";
-import ActivityFeed from "./ActivityFeed";
-import { ActivityHeatmap, useActivityDays } from "./ActivityHeatmap";
+import { peekColumn } from "@/components/global/peek/blocks";
+import { MemberActivity } from "./MemberActivity";
 import { MemberMenu } from "./MemberMenu";
-import MemberProfile, { sectionTitle, useMemberStats } from "./MemberProfile";
+import MemberProfile, { useMemberStats } from "./MemberProfile";
 import { canChange, useDirectory, useMemberActions } from "./use-members";
-
-/** How much of the activity the peek shows before sending you to the page. */
-const PEEK_ROWS = 10;
 
 function isTyping() {
   const el = document.activeElement as HTMLElement | null;
@@ -31,69 +23,6 @@ function isTyping() {
 function hasOpenLayer() {
   return Boolean(
     document.querySelector('[data-radix-popper-content-wrapper], [role="dialog"][data-state="open"], [role="alertdialog"]'),
-  );
-}
-
-function RecentActivity({ workspaceSlug, userId, fullHref }: { workspaceSlug: string; userId: string; fullHref: string }) {
-  const [open, setOpen] = useState(false);
-  const { items, categoryFilter, setCategoryFilter, hasNextPage, isPending } = useMemberActivityQuery({
-    slug: workspaceSlug,
-    userId,
-  });
-  const dayTotals = useActivityDays(workspaceSlug, userId);
-  const current = CATEGORY_FILTERS.find((filter) => filter.id === categoryFilter)?.label ?? "All";
-  const more = hasNextPage || items.length > PEEK_ROWS;
-
-  return (
-    <section className="pt-6">
-      <ActivityHeatmap workspaceSlug={workspaceSlug} userId={userId} />
-      <div className="flex h-7 items-center">
-        <h2 className={sectionTitle}>Recent</h2>
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              aria-label={`Showing ${current}. Change`}
-              className={cn("ml-auto flex h-6 cursor-pointer items-center gap-1.5 rounded-[5px] px-1.5 text-[13px]", notion.label, notion.hover)}
-            >
-              {current}
-              <CaretDownIcon aria-hidden className="size-2.5" size={10} />
-            </button>
-          </PopoverTrigger>
-          <PopoverContent list align="end" className="min-w-0 w-fit">
-            <PopoverList>
-              {CATEGORY_FILTERS.map((filter) => (
-                <PopoverListItem
-                  key={filter.id}
-                  role="menuitemradio"
-                  aria-checked={filter.id === categoryFilter}
-                  onClick={() => {
-                    setCategoryFilter(filter.id);
-                    setOpen(false);
-                  }}
-                >
-                  <span className="text-sm">{filter.label}</span>
-                  {filter.id === categoryFilter ? <span className="ml-auto text-xs">✓</span> : null}
-                </PopoverListItem>
-              ))}
-            </PopoverList>
-          </PopoverContent>
-        </Popover>
-      </div>
-      <ActivityFeed
-        items={items.slice(0, PEEK_ROWS)}
-        workspaceSlug={workspaceSlug}
-        dayTotals={categoryFilter === "all" ? dayTotals : null}
-        hasMore={more}
-        compact
-      />
-      {!isPending && items.length === 0 ? <ActivityEmpty category={categoryFilter} className="py-10" /> : null}
-      {more ? (
-        <Link href={fullHref} className="mt-4 inline-block text-sm text-[#2383E2] dark:text-[#6FB2F5]">
-          See all activity
-        </Link>
-      ) : null}
-    </section>
   );
 }
 
@@ -174,7 +103,8 @@ export default function MemberPeek({ workspaceSlug, userId, position, prevId, ne
           />
         ) : null}
       </div>
-      <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-4 pb-10 sm:px-14", notion.font)}>
+      <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain", notion.font)}>
+        <div className={cn(peekColumn, "pt-3 pb-20")}>
         {member ? (
           <React.Fragment key={member.userId}>
             <MemberProfile
@@ -185,11 +115,12 @@ export default function MemberPeek({ workspaceSlug, userId, position, prevId, ne
               statsLoaded={loaded}
               onRoleChange={editable ? (role) => void actions.changeRole([member.userId], role) : undefined}
             />
-            <RecentActivity workspaceSlug={workspaceSlug} userId={member.userId} fullHref={fullHref} />
+            <MemberActivity workspaceSlug={workspaceSlug} userId={member.userId} fullHref={fullHref} />
           </React.Fragment>
         ) : isPending ? null : (
           <p className={cn("m-0 pt-12 text-sm", notion.label)}>This person is no longer a member of the workspace.</p>
         )}
+        </div>
       </div>
     </aside>
   );

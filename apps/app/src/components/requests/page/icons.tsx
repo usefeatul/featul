@@ -110,20 +110,6 @@ export const EmptyDocIcon = (props: IconProps) => (
   </Svg>
 );
 
-export const EmptyVotesIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <circle cx="12" cy="12" r="9" {...dashed} />
-    <path d="m8.5 13.5 3.5-3.5 3.5 3.5" {...line} strokeWidth={1.9} />
-  </Svg>
-);
-
-export const EmptyActivityIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <circle cx="12" cy="12" r="9" {...dashed} />
-    <path d="M12 7.5V12l3 2" {...line} strokeWidth={1.9} />
-  </Svg>
-);
-
 export const EmptyCommentsIcon = (props: IconProps) => (
   <Svg {...props}>
     <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" {...dashed} />

@@ -2,11 +2,13 @@
 
 import { useRef, type ReactNode } from "react";
 import { cn } from "@featul/ui/lib/utils";
-import { ChangelogIcon, ImageIcon, LoaderIcon } from "@/components/global/icons";
+import { ImageIcon, LoaderIcon } from "@/components/global/icons";
 import { EditableTitle } from "@/components/requests/page/editable";
 import { notion } from "@/components/requests/page/notion";
 import { IMAGE_UPLOAD_CONTENT_TYPES } from "@featul/api/upload/policy";
 import { useCoverUpload } from "../CoverImageUploader";
+import { peekColumn, peekTitleClass } from "@/components/global/peek/blocks";
+import { LinkedRequests } from "./LinkedRequests";
 import { EntryProperties, type EntryPropertiesProps } from "./EntryProperties";
 
 const coverButton = cn(
@@ -26,7 +28,7 @@ type EntryDocumentProps = EntryPropertiesProps & {
   children: ReactNode;
 };
 
-/** The entry as a Notion page: cover, icon, title, properties, then the text. */
+/** The entry as a Notion page, the same in the side peek and on its own: cover, icon, title, properties, then the text. */
 export function EntryDocument({
   title,
   onTitleChange,
@@ -37,7 +39,7 @@ export function EntryDocument({
   children,
   ...properties
 }: EntryDocumentProps) {
-  const { size, workspaceSlug } = properties;
+  const { workspaceSlug } = properties;
   const inputRef = useRef<HTMLInputElement>(null);
   const { isUploading, handleUpload } = useCoverUpload(workspaceSlug, onCoverChange);
   const pick = () => inputRef.current?.click();
@@ -69,7 +71,7 @@ export function EntryDocument({
         }}
       />
       {coverImage ? (
-        <div className={cn("group/cover relative w-full shrink-0", size === "page" ? "h-[140px]" : "h-28")}>
+        <div className="group/cover relative h-28 w-full shrink-0">
           <img src={coverImage} alt="Cover" className="size-full object-cover" />
           <div className="absolute right-3 bottom-3 flex gap-1.5 opacity-0 transition-opacity group-focus-within/cover:opacity-100 group-hover/cover:opacity-100">
             <button type="button" onClick={pick} disabled={isUploading} className={coverButton}>
@@ -81,10 +83,11 @@ export function EntryDocument({
           </div>
         </div>
       ) : null}
-      <div className={cn("mx-auto flex w-full flex-1 flex-col", size === "page" ? "max-w-[688px] px-6" : "px-6 sm:px-14")}>
-        <div className={cn("group/top", coverImage ? "pt-6" : "pt-4")}>
+      <div className={cn(peekColumn, "flex flex-1 flex-col")}>
+        <div className={cn("group/top", coverImage && "pt-6")}>
+          {/* As tall as the space above any page's title, so this one lines up with the others. */}
           {coverImage ? null : (
-            <div className="flex h-8 items-center">
+            <div className="flex h-[26px] items-center">
               <button
                 type="button"
                 onClick={pick}
@@ -101,25 +104,28 @@ export function EntryDocument({
               </button>
             </div>
           )}
-          <ChangelogIcon aria-hidden className="size-10 text-[#2383E2]" />
           <EditableTitle
             value={title}
             onChange={onTitleChange}
             onEnter={onTitleEnter}
             onFocusChange={() => undefined}
             autoFocus={autoFocusTitle}
-            className={cn(
-              // Sizes to a long title before the script that would resize it has run.
-              "mt-3 font-bold tracking-[-0.02em] [field-sizing:content]",
-              size === "page" ? "text-4xl leading-[44px]" : "text-[32px] leading-10",
-              notion.text,
-            )}
+            // Sizes to a long title before the script that would resize it has run.
+            className={cn(peekTitleClass, "[field-sizing:content]", coverImage && "mt-3", notion.text)}
           />
         </div>
         <div className="pt-4 pb-3">
           <EntryProperties {...properties} />
         </div>
         <hr className={cn("m-0 border-0 border-t", notion.divider)} />
+        <div className="pt-4 pb-1">
+          <LinkedRequests
+            key={properties.entryId}
+            workspaceSlug={workspaceSlug}
+            ids={properties.relatedPostIds}
+            onChange={properties.onRelatedChange}
+          />
+        </div>
         <div className="flex-1 pt-4 [&_.ProseMirror]:border-none [&_.ProseMirror]:outline-none [&_.ProseMirror:focus]:ring-0">
           {children}
         </div>

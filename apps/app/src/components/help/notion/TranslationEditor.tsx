@@ -17,6 +17,7 @@ import { notion } from "@/components/requests/page/notion";
 import { waitForArticleSave } from "@/hooks/useArticleEditor";
 import { helpTranslationKey, useTranslationEditor, type HelpTranslationRecord } from "@/hooks/useTranslationEditor";
 import { ArticleBar } from "./ArticleBar";
+import { peekColumn, peekTitleClass, textActionClass } from "@/components/global/peek/blocks";
 import { shortDay } from "./bits";
 import { LanguageFlag } from "./flags";
 
@@ -81,11 +82,9 @@ export function TranslationEditor(props: Props) {
     <>
       {children({
         bar: <ArticleBar compact={size === "peek"} leading={leading} controls={controls} status="draft" save="idle" url={url} />,
-        page: (
-          <p className={cn("m-0 px-6 pt-10 text-sm sm:px-14", notion.font, notion.faint)}>
-            {isError ? "This translation couldn't load." : "Loading…"}
-          </p>
-        ),
+        page: isError ? (
+          <p className={cn("m-0 px-6 pt-10 text-sm sm:px-14", notion.font, notion.faint)}>This translation couldn&apos;t load.</p>
+        ) : null,
       })}
     </>
   );
@@ -155,7 +154,7 @@ function Translation({
           <button
             type="button"
             onClick={() => translation.setStatus("published")}
-            className="ml-1 flex h-7 shrink-0 cursor-pointer items-center rounded-[6px] bg-[#2383E2] px-3 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-[#1B74CC] focus-visible:outline-2 focus-visible:outline-ring"
+            className={cn(textActionClass, "whitespace-nowrap")}
           >
             Publish
             {wide ? <span className="whitespace-pre @max-[520px]/bar:hidden"> {language.english}</span> : null}
@@ -184,9 +183,10 @@ function Translation({
       <span>{text}</span>
     </div>
   );
-  const heading = "m-0 text-[32px] font-bold leading-10 tracking-[-0.015em] wrap-break-word";
-  const column = cn("min-w-0", wide ? "px-6 pt-8 lg:px-12" : "px-6 pt-6 sm:px-14");
+  const heading = peekTitleClass;
   const side = showOriginal && wide;
+  // Beside the original they split the page; otherwise each takes the usual column.
+  const column = cn("min-w-0 pt-6", side ? "px-6 lg:px-12" : peekColumn);
 
   const page = (
     <div className={cn("pb-16", notion.font, notion.text)}>
@@ -218,7 +218,7 @@ function Translation({
         </div>
       ) : null}
 
-      <div className={cn("mx-auto grid w-full", side ? "max-w-[1280px] lg:grid-cols-2" : "max-w-[768px]")}>
+      <div className={cn("mx-auto grid w-full", side && "max-w-[1280px] lg:grid-cols-2")}>
         {showOriginal ? (
           <section
             aria-label="English original"

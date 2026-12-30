@@ -67,7 +67,6 @@ export function EntryPreview({
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div inert className="flex min-h-full flex-col">
           <EntryDocument
-            size="peek"
             workspaceSlug={workspaceSlug}
             title={item.title}
             onTitleChange={noop}

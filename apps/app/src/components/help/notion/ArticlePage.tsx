@@ -52,11 +52,9 @@ function Reread({ articleId, ...props }: ComponentProps<typeof Article> & { arti
     retry: 1,
   });
   if (data && isFetchedAfterMount && !isError) return <Article {...props} record={data} />;
-  return (
-    <p className={cn("m-0 px-6 pt-10 text-sm sm:px-14", notion.font, notion.faint)}>
-      {isError ? "This article couldn't load." : "Loading…"}
-    </p>
-  );
+  return isError ? (
+    <p className={cn("m-0 px-6 pt-10 text-sm sm:px-14", notion.font, notion.faint)}>This article couldn&apos;t load.</p>
+  ) : null;
 }
 
 function Article({

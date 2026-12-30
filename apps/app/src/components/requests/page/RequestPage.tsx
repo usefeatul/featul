@@ -17,13 +17,12 @@ import { PostImageGallery } from "@/components/post/PostImageGallery";
 import { Linkify } from "@/components/post/linkify";
 import { isMarkdownDescription, RichDescriptionBody } from "@/components/post/RichDescription";
 import CommentList from "@/components/comments/CommentList";
-import StatusIcon from "../StatusIcon";
 import { OnboardingPostContent } from "../OnboardingPostContent";
-import { PageProperties, RequestLink } from "./PageProperties";
-import PageVoters from "./PageVoters";
+import { PageProperties, RequestLink, type VoteChange } from "./PageProperties";
 import PageActivity from "./PageActivity";
+import { Heading, InlineTable, PeekDivider, peekColumn, peekTitleClass } from "@/components/global/peek/blocks";
 import { notion } from "./notion";
-import { DocPropIcon, EmptyDocIcon } from "./icons";
+import { EmptyDocIcon } from "./icons";
 import { EmptyNote } from "./empty";
 import { usePostAutosave } from "./autosave";
 import { usePageImages } from "./images";
@@ -43,21 +42,15 @@ export type RequestPageProps = {
   initialComments?: CommentData[];
   initialCollapsedIds?: string[];
   initialActivity?: InitialActivity;
-  /** `peek` is the copy beside the list: properties, comments and the description only. */
-  size?: "page" | "peek";
   requestHref: (slug: string) => string;
   /** Opens another request in place, as the side peek does. */
   onOpenRequest?: (slug: string) => void;
   onStatusChange?: (status: RoadmapStatus) => void;
+  onVoteChange?: VoteChange;
   renderBar: (state: RequestBarState) => React.ReactNode;
 };
 
-const titleClass =
-  "min-w-0 text-[32px] font-bold leading-10 tracking-[-0.015em] wrap-break-word sm:text-[40px] sm:leading-[48px]";
-
-const sectionHeading = cn("pb-2 text-xl font-semibold leading-7 tracking-[-0.01em]", notion.text);
-
-/** A request laid out like a Notion page, as in the Paper mock. */
+/** A request laid out like a Notion page: the same in the side peek and on a page of its own. */
 export default function RequestPage({
   post,
   workspaceSlug,
@@ -65,10 +58,10 @@ export default function RequestPage({
   initialComments,
   initialCollapsedIds,
   initialActivity,
-  size = "page",
   requestHref,
   onOpenRequest,
   onStatusChange,
+  onVoteChange,
   renderBar,
 }: RequestPageProps) {
   const queryClient = useQueryClient();
@@ -78,7 +71,6 @@ export default function RequestPage({
     isLocked: !!post.isLocked,
     isFeatured: !!post.isFeatured,
   });
-  const [votes, setVotes] = useState(post.upvotes);
   const commentsRef = useRef<HTMLDivElement>(null);
   const canEdit = (post.role === "admin" || post.isOwner) && !readonly;
   const markdown = isMarkdownDescription(post.metadata);
@@ -105,7 +97,6 @@ export default function RequestPage({
   );
   const onboarding = isOnboardingPost(post.metadata);
   const content = onboarding ? post.content : post.content?.replace(/\n{2,}/g, "\n");
-  const peek = size === "peek";
   const mergedSources = post.mergedSources ?? [];
 
   const changeStatus = (next: RoadmapStatus) => {
@@ -135,17 +126,89 @@ export default function RequestPage({
     commentsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const description = (
+    <div className="flex flex-col gap-1 pt-5 pb-6">
+      {canEdit && !onboarding ? (
+        <>
+          <EditableDescription
+            initialContent={initialDoc}
+            editorRef={descriptionRef}
+            onChange={(next) => autosave.queue({ content: next })}
+            onFocusChange={focusChange("description")}
+            onAddImage={gallery.full ? undefined : gallery.pick}
+          />
+          <div className="pt-2.5">
+            <EditFooter
+              status={autosave.status}
+              problem={autosave.problem}
+              editing={focus !== null}
+              editingTitle={focus === "title"}
+              onRetry={() => void autosave.flush()}
+            />
+          </div>
+          <input {...gallery.inputProps} />
+          <div className="pt-1 empty:hidden">
+            <PostImageGallery
+              items={gallery.images}
+              alt={title}
+              onRemove={gallery.remove}
+              removeDisabled={gallery.uploading}
+              removeOnHover
+            />
+          </div>
+        </>
+      ) : (
+        <>
+          {content ? (
+            onboarding ? (
+              <OnboardingPostContent content={content} />
+            ) : markdown ? (
+              <RichDescriptionBody content={post.content ?? ""} className={cn("py-[3px]", notion.text)} />
+            ) : (
+              <div className={cn("min-w-0 wrap-break-word whitespace-pre-wrap py-[3px] text-base leading-[26px]", notion.text)}>
+                <Linkify content={content} />
+              </div>
+            )
+          ) : (
+            <EmptyNote icon={EmptyDocIcon} className="py-[7px]">
+              No description
+            </EmptyNote>
+          )}
+          <div className="pt-3 empty:hidden">
+            <PostImageGallery image={post.image} metadata={post.metadata} alt={post.title} />
+          </div>
+        </>
+      )}
+    </div>
+  );
+
+  const comments = (
+    <div
+      ref={commentsRef}
+      aria-label="Comments"
+      role="region"
+      className="scroll-mt-4 py-4"
+    >
+      <CommentList
+        inlineComposer
+        plain
+        hideHeading
+        postId={post.id}
+        initialCount={post.commentCount}
+        workspaceSlug={workspaceSlug}
+        surface="workspace"
+        allowComments={post.allowComments}
+        initialComments={initialComments}
+        initialCollapsedIds={initialCollapsedIds}
+      />
+    </div>
+  );
+
   return (
     <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", notion.font)}>
       {renderBar({ featured: Boolean(flags.isFeatured), toggleFeatured, showComments })}
       <div className="scrollbar-hide min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <article
-          className={cn(
-            "mx-auto flex w-full min-w-0 flex-col",
-            peek ? "px-6 pb-20 pt-5 sm:px-14" : "max-w-[808px] px-6 pb-28 pt-8 lg:pt-12",
-          )}
-        >
-          <StatusIcon status={status} className="size-10" />
+        <article className={cn(peekColumn, "flex min-w-0 flex-col pt-3 pb-20")}>
           <div className="pb-2.5 pt-3.5">
             {canEdit ? (
               <EditableTitle
@@ -156,10 +219,10 @@ export default function RequestPage({
                 }}
                 onEnter={() => descriptionRef.current?.commands.focus("start")}
                 onFocusChange={focusChange("title")}
-                className={cn(titleClass, notion.text)}
+                className={cn(peekTitleClass, notion.text)}
               />
             ) : (
-              <h1 className={cn(titleClass, notion.text)}>{post.title}</h1>
+              <h1 className={cn(peekTitleClass, notion.text)}>{post.title}</h1>
             )}
           </div>
 
@@ -171,144 +234,48 @@ export default function RequestPage({
             onStatusChange={changeStatus}
             flags={flags}
             onFlagsChange={setFlags}
-            votes={votes}
             authorName={author.name}
             requestHref={requestHref}
             onOpenRequest={onOpenRequest}
-            expanded={!peek}
+            onVoteChange={onVoteChange}
           />
 
-          <div className={cn("flex flex-col gap-1 border-t pt-5 pb-6", notion.divider)}>
-            {canEdit && !onboarding ? (
-              <>
-                <EditableDescription
-                  initialContent={initialDoc}
-                  editorRef={descriptionRef}
-                  onChange={(next) => autosave.queue({ content: next })}
-                  onFocusChange={focusChange("description")}
-                  onAddImage={gallery.full ? undefined : gallery.pick}
-                />
-                <div className="pt-2.5">
-                  <EditFooter
-                    status={autosave.status}
-                    problem={autosave.problem}
-                    editing={focus !== null}
-                    editingTitle={focus === "title"}
-                    onRetry={() => void autosave.flush()}
-                  />
-                </div>
-                <input {...gallery.inputProps} />
-                <div className="pt-1 empty:hidden">
-                  <PostImageGallery
-                    items={gallery.images}
-                    alt={title}
-                    onRemove={gallery.remove}
-                    removeDisabled={gallery.uploading}
-                    removeOnHover
-                  />
-                </div>
-              </>
-            ) : (
-              <>
-                {content ? (
-                  onboarding ? (
-                    <OnboardingPostContent content={content} />
-                  ) : markdown ? (
-                    <RichDescriptionBody content={post.content ?? ""} className={cn("py-[3px]", notion.text)} />
-                  ) : (
-                    <div className={cn("min-w-0 wrap-break-word whitespace-pre-wrap py-[3px] text-base leading-[26px]", notion.text)}>
-                      <Linkify content={content} />
-                    </div>
-                  )
-                ) : (
-                  <EmptyNote icon={EmptyDocIcon} className="py-[7px]">
-                    No description
-                  </EmptyNote>
-                )}
-                <div className="pt-3 empty:hidden">
-                  <PostImageGallery image={post.image} metadata={post.metadata} alt={post.title} />
-                </div>
-              </>
-            )}
-          </div>
+          <PeekDivider />
+          {comments}
+          <PeekDivider />
+          {description}
 
-          <div
-            ref={commentsRef}
-            aria-label="Comments"
-            role="region"
-            className={cn("scroll-mt-4 border-t pt-6", notion.divider)}
-          >
-            <h2 className={sectionHeading}>Comments</h2>
-            <CommentList
-              inlineComposer
-              plain
-              hideHeading
-              postId={post.id}
-              initialCount={post.commentCount}
-              workspaceSlug={workspaceSlug}
-              surface="workspace"
-              allowComments={post.allowComments}
-              initialComments={initialComments}
-              initialCollapsedIds={initialCollapsedIds}
-            />
-          </div>
-
-          {!peek && mergedSources.length > 0 ? (
-            <section id="merged-requests" aria-labelledby="merged-requests-heading" className="scroll-mt-4 pt-9">
-              <h2 id="merged-requests-heading" className={sectionHeading}>
-                Merged requests
-              </h2>
-              <ul className="flex flex-col">
-                {mergedSources.map((source) => {
+          {mergedSources.length > 0 ? (
+            <section id="merged-requests" aria-label="Merged requests" className="flex scroll-mt-4 flex-col gap-1.5 pb-6">
+              <Heading count={post.mergedCount ?? mergedSources.length}>Merged requests</Heading>
+              <InlineTable
+                columns={[{ label: "Request" }, { label: "Votes", width: 72 }, { label: "Merged", width: 110 }]}
+                rows={mergedSources.map((source) => {
                   const date = source.mergedAt || source.publishedAt || source.createdAt;
-                  return (
-                    <li key={source.id} className="flex h-9 items-center gap-[18px]">
-                      <DocPropIcon className={cn("size-4 shrink-0", notion.icon)} />
+                  return {
+                    key: source.id,
+                    cells: [
                       <RequestLink
+                        key="title"
                         slug={source.slug}
                         title={source.title || "Merged request"}
                         requestHref={requestHref}
                         onOpenRequest={onOpenRequest}
-                        className="flex-1 text-[15px] leading-5"
-                      />
-                      {typeof source.upvotes === "number" ? (
-                        <span className={cn("hidden w-[90px] shrink-0 text-right text-[13px] tabular-nums sm:block", notion.faint)}>
-                          {source.upvotes} {source.upvotes === 1 ? "vote" : "votes"}
-                        </span>
-                      ) : null}
-                      {date ? (
-                        <span className={cn("w-[110px] shrink-0 text-right text-[13px]", notion.faint)} suppressHydrationWarning>
+                      />,
+                      <span key="votes" className="tabular-nums">{source.upvotes ?? ""}</span>,
+                      date ? (
+                        <span key="date" className={cn("truncate", notion.faint)} suppressHydrationWarning>
                           {relativeTime(date)}
                         </span>
-                      ) : null}
-                    </li>
-                  );
+                      ) : null,
+                    ],
+                  };
                 })}
-              </ul>
+              />
             </section>
           ) : null}
 
-          {!peek ? (
-            <>
-              <PageVoters
-                postId={post.id}
-                workspaceSlug={workspaceSlug}
-                upvotes={post.upvotes}
-                hasVoted={post.hasVoted}
-                initialVoters={post.voters}
-                readonly={readonly}
-                onUpvotesChange={setVotes}
-              />
-              <div className="pt-9">
-                <PageActivity
-                  postId={post.id}
-                  workspaceSlug={workspaceSlug}
-                  initialActivity={initialActivity}
-                  mergedSources={post.mergedSources}
-                />
-              </div>
-            </>
-          ) : null}
+          <PageActivity postId={post.id} initialActivity={initialActivity} mergedSources={post.mergedSources} />
         </article>
       </div>
     </div>

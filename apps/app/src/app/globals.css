@@ -252,11 +252,11 @@ body .drag-handle::after {
 
 /* Below this the table would be squeezed out, so the panel covers it instead. */
 @media (min-width: 68.75rem) {
-  /* The panel takes 60% of what is beside the sidebar and the page keeps 40%, except that the
+  /* The panel takes 55% of what is beside the sidebar and the page keeps 45%, except that the
      page never drops under 26rem, which the table needs to stay usable. */
   :root {
     --peek-container: calc(100vw - 256px);
-    --peek-width: min(var(--peek-container) * 0.6, var(--peek-container) - 26rem);
+    --peek-width: min(var(--peek-container) * 0.55, var(--peek-container) - 26rem);
   }
   :root:has(.workspace-shell aside[data-collapsed="true"]) {
     --peek-container: calc(100vw - 52px);

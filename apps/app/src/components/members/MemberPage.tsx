@@ -1,118 +1,22 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@featul/ui/lib/utils";
 import { BackButton } from "@/components/global/BackButton";
-import { CollectIcon, ChangelogIcon, RequestsIcon, TagIcon } from "@/components/global/icons";
 import { BarTip, barButtonClass } from "@/components/requests/page/RequestBar";
 import { DownIcon, SidePeekIcon, UpIcon } from "@/components/requests/page/icons";
 import { notion } from "@/components/requests/page/notion";
-import { CATEGORY_FILTERS, type ActivityCategory } from "@/components/team/activity/utils";
-import { useMemberActivityQuery } from "@/components/team/useMemberActivityQuery";
 import { REQUEST_PEEK_PARAM } from "@/hooks/useRequestPeek";
 import { memberName, orderMembers, parseMemberView } from "@/lib/member/view";
 import type { MemberStats, MemberTopPost } from "@/lib/team";
 import type { PaginatedActivity } from "@/types/activity";
-import { ActivityEmpty } from "./ActivityEmpty";
-import ActivityFeed from "./ActivityFeed";
-import { ActivityHeatmap, useActivityDays } from "./ActivityHeatmap";
+import { peekColumn } from "@/components/global/peek/blocks";
+import { MemberActivity } from "./MemberActivity";
 import { MemberMenu } from "./MemberMenu";
 import MemberProfile, { useMemberStats } from "./MemberProfile";
 import { canChange, useDirectory, useMemberActions, useMemberCounts } from "./use-members";
-
-const AllIcon = () => (
-  <svg viewBox="0 0 16 16" aria-hidden className="size-3.5">
-    <path fill="currentColor" d="M2 3h2.4v2.4H2zm4 .2h8v2H6zM2 6.8h2.4v2.4H2zm4 .2h8v2H6zm-4 3.6h2.4V13H2zm4 .2h8v2H6z" />
-  </svg>
-);
-
-const CATEGORY_ICON: Record<ActivityCategory, React.ReactNode> = {
-  all: <AllIcon />,
-  posts: <RequestsIcon aria-hidden className="size-3.5" size={14} />,
-  comments: <CollectIcon aria-hidden className="size-3.5" size={14} />,
-  changelog: <ChangelogIcon aria-hidden className="size-3.5" />,
-  tags: <TagIcon aria-hidden className="size-3.5" size={14} />,
-};
-
-function ActivitySection({
-  workspaceSlug,
-  userId,
-  initialActivity,
-}: {
-  workspaceSlug: string;
-  userId: string;
-  initialActivity: PaginatedActivity;
-}) {
-  const {
-    items,
-    categoryFilter,
-    setCategoryFilter,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isPending,
-  } = useMemberActivityQuery({ slug: workspaceSlug, userId, initialActivity });
-  const dayTotals = useActivityDays(workspaceSlug, userId);
-
-  // The next page loads as its end comes into view.
-  const end = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const node = end.current;
-    if (!node || !hasNextPage || isFetchingNextPage) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) void fetchNextPage();
-      },
-      { rootMargin: "240px" },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
-
-  return (
-    <section className="pt-8">
-      <ActivityHeatmap workspaceSlug={workspaceSlug} userId={userId} />
-      {/* The same soft band as the table's column names. */}
-      <div className="flex min-h-9 items-center gap-1 rounded-[8px] bg-[#37352F]/[0.035] p-1 dark:bg-white/[0.035]">
-        <div role="tablist" aria-label="Kind of activity" className="scrollbar-hide flex min-w-0 items-center gap-0.5 overflow-x-auto sm:gap-1">
-          {CATEGORY_FILTERS.map((filter) => {
-            const active = filter.id === categoryFilter;
-            return (
-              <button
-                key={filter.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setCategoryFilter(filter.id)}
-                className={cn(
-                  "flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[8px] px-1.5 text-sm sm:px-2.5",
-                  active
-                    ? cn("bg-[#37352F]/[0.07] dark:bg-white/[0.08]", notion.text)
-                    : cn(notion.label, notion.hover, "hover:text-[#37352F] dark:hover:text-[#D4D4D4]"),
-                )}
-              >
-                {/* Words alone on a phone, so the kinds fit one line. */}
-                <span className="hidden sm:contents">{CATEGORY_ICON[filter.id]}</span>
-                {filter.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-      <ActivityFeed
-        items={items}
-        workspaceSlug={workspaceSlug}
-        dayTotals={categoryFilter === "all" ? dayTotals : null}
-        hasMore={hasNextPage}
-      />
-      {!isPending && items.length === 0 ? <ActivityEmpty category={categoryFilter} className="py-12" /> : null}
-      <div ref={end} className="h-px" />
-      {isFetchingNextPage ? <p className={cn("m-0 py-3 text-sm", notion.faint)}>Loading more…</p> : null}
-    </section>
-  );
-}
 
 type MemberPageProps = {
   workspaceSlug: string;
@@ -121,7 +25,7 @@ type MemberPageProps = {
   initialActivity: PaginatedActivity;
 };
 
-/** A member as a page of their own: who they are, then everything they have done. */
+/** A member as a page of their own, laid out as in the side peek, with everything they have done. */
 export default function MemberPage({ workspaceSlug, userId, initialStats, initialActivity }: MemberPageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -202,8 +106,8 @@ export default function MemberPage({ workspaceSlug, userId, initialStats, initia
           />
         ) : null}
       </div>
-      <div data-workspace-scroll className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6", notion.font)}>
-        <div className="mx-auto w-full max-w-[760px] pt-6 pb-16 sm:pt-10">
+      <div data-workspace-scroll className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain", notion.font)}>
+        <div className={cn(peekColumn, "pt-3 pb-20")}>
           {member && name ? (
             <React.Fragment key={member.userId}>
               <MemberProfile
@@ -212,10 +116,9 @@ export default function MemberPage({ workspaceSlug, userId, initialStats, initia
                 stats={stats}
                 topPosts={topPosts}
                 statsLoaded={loaded}
-                large
                 onRoleChange={editable ? (role) => void actions.changeRole([member.userId], role) : undefined}
               />
-              <ActivitySection workspaceSlug={workspaceSlug} userId={member.userId} initialActivity={initialActivity} />
+              <MemberActivity workspaceSlug={workspaceSlug} userId={member.userId} initialActivity={initialActivity} />
             </React.Fragment>
           ) : isPending ? null : (
             <p className={cn("m-0 text-sm", notion.label)}>This person is no longer a member of the workspace.</p>

@@ -53,7 +53,12 @@ import {
   uniqueHelpSlug,
 } from "../help/queries";
 import { getHelpAnalytics, helpAnalyticsAccess } from "../help/analytics";
-import { getHelpReaderFeedback, getHelpSearchGaps, getHelpSuggestions } from "../help/insights";
+import {
+  getHelpFeedbackDetail,
+  getHelpReaderFeedback,
+  getHelpSearchGaps,
+  getHelpSuggestions,
+} from "../help/insights";
 import { findBrokenHelpLinks } from "../help/links";
 import { searchHelpCenter } from "../help/rank";
 import { bumpHelpArticleDaily, normalizeHelpQuery, recordHelpSearch } from "../help/stats";
@@ -256,6 +261,16 @@ export function createHelpRouter() {
       .get(async ({ ctx, input, c }) => {
         const ws = await requireActiveWorkspaceMemberBySlug(ctx, input.slug);
         return c.superjson({ items: await getHelpReaderFeedback(ctx.db, ws.id) });
+      }),
+
+    feedbackDetail: privateProcedure
+      .input(z.object({ slug: bySlugSchema.shape.slug, articleId: z.string().min(1).max(64) }))
+      .get(async ({ ctx, input, c }) => {
+        const ws = await requireActiveWorkspaceMemberBySlug(ctx, input.slug);
+        const { trends } = helpAnalyticsAccess(await getWorkspaceAccessPlan(ws.id));
+        const detail = await getHelpFeedbackDetail(ctx.db, ws.id, input.articleId, trends);
+        if (!detail) throw new HTTPException(404, { message: "Article not found" });
+        return c.superjson(detail);
       }),
 
     searchGaps: privateProcedure

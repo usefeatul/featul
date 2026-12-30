@@ -66,6 +66,10 @@ export function tagColor(key: string): NotionColor {
   return TAG_COLORS[hash % TAG_COLORS.length] ?? "gray";
 }
 
+/** A list row's button, shown on hover. In the sidebar's shade so it stands clear of the row. */
+export const rowButtonClass =
+  "relative z-10 ml-auto hidden h-[22px] shrink-0 cursor-pointer items-center gap-1 rounded-[5px] border border-[#D9D8D5] bg-sidebar px-1.5 text-[11px] font-semibold tracking-[0.04em] uppercase shadow-[0_1px_2px_rgba(15,15,15,0.06)] focus-visible:flex hover:bg-sidebar-accent dark:border-white/10";
+
 /**
  * The side peek, docked to the right. Its divider is drawn as its own line so
  * that it can fade out at both ends.

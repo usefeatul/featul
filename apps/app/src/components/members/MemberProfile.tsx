@@ -6,8 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { cn } from "@featul/ui/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avatar";
 import { AnalyticsIcon, CalendarDays, MailIcon, ShieldIcon } from "@/components/global/icons";
-import StatusIcon from "@/components/requests/StatusIcon";
-import { VotesPropIcon } from "@/components/requests/page/icons";
+import { Heading, InlineTable, StatusTag, peekTitleClass } from "@/components/global/peek/blocks";
 import { longDate, notion } from "@/components/requests/page/notion";
 import { memberName } from "@/lib/member/view";
 import { EMPTY_MEMBER_STATS, type MemberStats, type MemberTopPost } from "@/lib/team";
@@ -51,7 +50,6 @@ export default function MemberProfile({
   stats,
   topPosts,
   statsLoaded,
-  large = false,
   onRoleChange,
 }: {
   workspaceSlug: string;
@@ -59,31 +57,23 @@ export default function MemberProfile({
   stats: MemberStats;
   topPosts: MemberTopPost[];
   statsLoaded: boolean;
-  /** The full page's larger heading. */
-  large?: boolean;
   /** Left out when the role can't be changed here. */
   onRoleChange?: (role: Role) => void;
 }) {
   const name = memberName(member);
+
   return (
     <>
-      <div className="flex items-center gap-4">
-        <Avatar className={cn("shrink-0 bg-muted", large ? "size-16" : "size-[52px]")}>
+      {/* The name under a large avatar, as a Notion page stacks its icon. */}
+      <div className="flex flex-col items-start gap-3.5">
+        <Avatar className="size-[72px] shrink-0 bg-muted">
           <AvatarImage src={member.image || randomAvatarUrl(member.userId)} alt="" />
-          <AvatarFallback className="text-lg">{getInitials(name)}</AvatarFallback>
+          <AvatarFallback className="text-2xl">{getInitials(name)}</AvatarFallback>
         </Avatar>
-        <h1
-          className={cn(
-            "m-0 min-w-0 font-bold tracking-[-0.015em] wrap-break-word",
-            large ? "text-[32px] leading-10 sm:text-[38px] sm:leading-[46px]" : "text-[28px] leading-9",
-            notion.text,
-          )}
-        >
-          {name}
-        </h1>
+        <h1 className={cn(peekTitleClass, notion.text)}>{name}</h1>
       </div>
 
-      <dl className={cn("m-0 mt-5 border-b pb-4 text-sm", notion.divider, notion.text)}>
+      <dl className={cn("m-0 mt-2.5 border-b pb-4 text-sm [&>div]:min-h-8", notion.divider, notion.text)}>
         <Property label="Role" icon={<ShieldIcon className="size-3.5" size={14} />}>
           {onRoleChange ? <RoleMenu role={member.role} onChange={onRoleChange} /> : <RoleChip role={member.role} isOwner={member.isOwner} />}
         </Property>
@@ -105,30 +95,24 @@ export default function MemberProfile({
       </dl>
 
       {topPosts.length > 0 ? (
-        <section className="pt-6">
-          <div className="flex h-7 items-center gap-2">
-            <h2 className={sectionTitle}>Top requests</h2>
-            <span className={cn("text-[13px] tabular-nums", notion.faint)}>{stats.posts}</span>
-          </div>
-          <ul className="m-0 list-none p-0">
-            {topPosts.map((post) => (
-              <li key={post.id}>
-                <Link
-                  href={`/workspaces/${workspaceSlug}/requests/${post.slug}`}
-                  className={cn("-mx-2.5 flex h-9 items-center gap-2.5 rounded-[8px] px-2.5 text-sm", notion.text, notion.hover)}
-                >
-                  <StatusIcon status={post.status ?? "pending"} className="size-3.5 shrink-0" />
-                  <span className="min-w-0 truncate">{post.title}</span>
-                  <span className={cn("ml-auto flex shrink-0 items-center gap-1 text-[13px] tabular-nums", notion.label)}>
-                    <VotesPropIcon aria-hidden className="size-3" size={12} />
-                    {post.upvotes}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <section className="flex flex-col gap-1.5 pt-4">
+          <Heading count={stats.posts}>Top requests</Heading>
+          <InlineTable
+            columns={[{ label: "Request" }, { label: "Status", width: 130 }, { label: "Votes", width: 72 }]}
+            rows={topPosts.map((post) => ({
+              key: post.id,
+              cells: [
+                <Link key="title" href={`/workspaces/${workspaceSlug}/requests/${post.slug}`} className="truncate hover:underline">
+                  {post.title}
+                </Link>,
+                <StatusTag key="status" status={post.status} />,
+                <span key="votes" className="tabular-nums">{post.upvotes}</span>,
+              ],
+            }))}
+          />
         </section>
       ) : null}
+
     </>
   );
 }

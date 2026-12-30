@@ -136,7 +136,8 @@ const toggled = {
   private: ["made this request private", "made this request public"],
 } as const;
 
-function sentence(item: PostActivityItem, change?: ActivityChange): ReactNode {
+/** What happened, in words that follow the person's name. */
+export function sentence(item: PostActivityItem, change?: ActivityChange): ReactNode {
   if (!change) {
     if (item.kind === "created") return "created this request";
     if (item.kind === "merge") return "merged a request into this one";
@@ -211,7 +212,7 @@ function sentence(item: PostActivityItem, change?: ActivityChange): ReactNode {
   }
 }
 
-function TextDiff({ before, after }: { before: string; after: string }) {
+export function TextDiff({ before, after }: { before: string; after: string }) {
   return (
     <div className="mt-2 space-y-3 rounded-[14px]! border border-border/60 bg-card px-3.5 py-2.5 text-xs leading-6">
       {[

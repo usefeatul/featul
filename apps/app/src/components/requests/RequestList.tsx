@@ -114,6 +114,11 @@ function RequestListBase(props: RequestListProps) {
       ),
     [setListItems],
   );
+  const handlePeekVote = useCallback(
+    (postId: string, upvotes: number, hasVoted: boolean) =>
+      setListItems((current) => current.map((item) => (item.id === postId ? { ...item, upvotes, hasVoted } : item))),
+    [setListItems],
+  );
   const [newPostStatus, setNewPostStatus] = useState<RequestGroupStatus | null>(null);
   const [collapsed, setCollapsed] = useState<ReadonlySet<RequestGroupStatus>>(() => new Set());
   const toggleGroup = useCallback(
@@ -294,6 +299,7 @@ function RequestListBase(props: RequestListProps) {
           onOpen={openPeek}
           onClose={closePeek}
           onStatusChange={handlePeekStatus}
+          onVoteChange={handlePeekVote}
           initialPeek={initialPeek}
           item={peekItem}
         />

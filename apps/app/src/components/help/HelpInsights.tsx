@@ -88,24 +88,18 @@ const newArticleHref = (slug: string, title: string) =>
   `/workspaces/${slug}/help/new?title=${encodeURIComponent(title)}`;
 const editHref = (slug: string, id: string) => `/workspaces/${slug}/help/${id}/edit`;
 
-/** Loading and error states, drawn with the page's own illustration. */
-function pending(
-  query: { isPending: boolean; error: Error | null },
-  illustration: IllustrationName,
-  loading = "Loading…",
-) {
-  if (query.error) {
-    return <Empty illustration={illustration} title="Couldn’t load this page" description={query.error.message} />;
-  }
-  if (query.isPending) return <Empty illustration={illustration} title={loading} />;
-  return null;
+/** Said only when the page's data couldn't be read; it otherwise arrives with the page. */
+function failed(query: { error: Error | null }, illustration: IllustrationName) {
+  return query.error ? (
+    <Empty illustration={illustration} title="Couldn’t load this page" description={query.error.message} />
+  ) : null;
 }
 
 export function HelpSuggestions({ workspaceSlug }: { workspaceSlug: string }) {
   const query = useInsight<{ items: HelpSuggestion[] }>(workspaceSlug, "suggestions", () =>
     client.help.suggestions.$get({ slug: workspaceSlug }),
   );
-  if (!query.data) return pending(query, "book");
+  if (!query.data) return failed(query, "book");
   if (query.data.items.length === 0) {
     return (
       <Empty
@@ -138,7 +132,7 @@ export function HelpReaderVotes({ workspaceSlug }: { workspaceSlug: string }) {
   const query = useInsight<{ items: HelpReaderFeedback[] }>(workspaceSlug, "feedback", () =>
     client.help.readerFeedback.$get({ slug: workspaceSlug }),
   );
-  if (!query.data) return pending(query, "feedback");
+  if (!query.data) return failed(query, "feedback");
   const analytics = (
     <Link
       href={`/workspaces/${workspaceSlug}/help/analytics`}
@@ -180,7 +174,7 @@ export function HelpSearchGaps({ workspaceSlug }: { workspaceSlug: string }) {
   const query = useInsight<{ allowed: boolean; items: HelpSearchGap[] }>(workspaceSlug, "gaps", () =>
     client.help.searchGaps.$get({ slug: workspaceSlug }),
   );
-  if (!query.data) return pending(query, "searchGaps");
+  if (!query.data) return failed(query, "searchGaps");
   if (!query.data.allowed) {
     return (
       <Empty
@@ -221,12 +215,14 @@ export function HelpBrokenLinks({ workspaceSlug }: { workspaceSlug: string }) {
   const query = useInsight<BrokenLinkReport>(workspaceSlug, "links", () =>
     client.help.brokenLinks.$get({ slug: workspaceSlug }),
   );
-  if (!query.data) return pending(query, "brokenLink", "Checking your links…");
+  if (!query.data) return failed(query, "brokenLink");
   const { links, checked, skipped } = query.data;
   const summary = `Checked ${checked} ${checked === 1 ? "link" : "links"}${
     skipped > 0 ? `, ${skipped} more not checked` : ""
   }.`;
   if (links.length === 0) {
+    // Other sites are still being asked.
+    if (query.data.partial) return null;
     return (
       <Empty
         illustration="brokenLink"

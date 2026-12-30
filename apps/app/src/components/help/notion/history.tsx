@@ -14,6 +14,7 @@ import { HelpArticleBody } from "@/components/subdomain/help/HelpArticleBody";
 import { BarTip, barButtonClass } from "@/components/requests/page/RequestBar";
 import { ClosePeekIcon, DownIcon, SidePeekIcon, UpIcon } from "@/components/requests/page/icons";
 import { notion, notionChip } from "@/components/requests/page/notion";
+import { PeekDivider, peekColumn, peekTitleClass, textActionClass } from "@/components/global/peek/blocks";
 import { ArrowBackIcon, CaretDownIcon } from "@/components/global/icons";
 import { helpVersionsKey, useHelpVersion, useHelpVersions, type HelpVersionSummary } from "@/hooks/useHelpVersions";
 import { randomAvatarUrl } from "@/utils/avatar";
@@ -22,7 +23,7 @@ import type { HelpArticleLanguage, HelpArticleRecord } from "../types";
 import { LanguageFlag } from "./flags";
 import { LanguageMenu, type TranslateFrom } from "./languages";
 
-const clock = new Intl.DateTimeFormat("en-US", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const clock = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
 const monthDay = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric" });
 const monthDayYear = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" });
 const shortMonthDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
@@ -42,6 +43,13 @@ function stamp(value: string | Date) {
   const date = new Date(value);
   const day = date.toDateString() === new Date().toDateString() ? "Today" : shortMonthDay.format(date);
   return `${day}, ${clock.format(date)}`;
+}
+
+/** "today at 2:14 PM" or "Dec 18 at 9:40 AM". */
+function changedAt(value: string | Date) {
+  const day = dayLabel(value);
+  const name = day === "Today" || day === "Yesterday" ? day.toLowerCase() : shortMonthDay.format(new Date(value));
+  return `${name} at ${clock.format(new Date(value))}`;
 }
 
 function did(version: HelpVersionSummary) {
@@ -79,7 +87,7 @@ const live = cn("inline-flex h-5 shrink-0 items-center rounded-[5px] px-1.5 text
 
 /** Shows on hover or focus; touch screens always see it. */
 const openButton = cn(
-  "inline-flex h-6 items-center gap-1 rounded-[5px] border px-1.5 text-xs opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 max-md:opacity-100",
+  "inline-flex h-[22px] items-center gap-1 rounded-[5px] border bg-sidebar px-1.5 text-[11px] font-semibold tracking-[0.04em] uppercase opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 max-md:opacity-100",
   notion.divider,
   notion.text,
 );
@@ -140,11 +148,11 @@ export function HistorySection({
           </span>
           {index === 0 && published ? <span className={live}>Live</span> : null}
           <span className={cn(openButton, "ml-auto")}>
-            <SidePeekIcon className="size-3.5" />
+            <SidePeekIcon className="size-3" />
             Open
           </span>
           {/* A shared width, so the dates end on the page's right edge and the buttons stack. */}
-          <span className={cn("min-w-24 shrink-0 text-right text-[13px] tabular-nums", notion.faint)}>
+          <span className={cn("min-w-32 shrink-0 text-right text-[13px] tabular-nums", notion.faint)}>
             {stamp(version.updatedAt)}
           </span>
         </button>
@@ -187,6 +195,27 @@ function Changes({ lines }: { lines: DiffLine[] }) {
         </div>
       ))}
     </div>
+  );
+}
+
+/** How many changed lines the list shows before the version has to be opened. */
+const EXCERPT = 6;
+
+/** Only what changed, for under the list of versions. */
+function Excerpt({ lines }: { lines: DiffLine[] }) {
+  const changed = lines.filter((line) => line.change !== "same");
+  if (changed.length === 0) return <p className="m-0 text-sm opacity-60">Nothing changed in the text.</p>;
+  return (
+    <>
+      {changed.slice(0, EXCERPT).map((line, index) => (
+        <p key={index} className={cn("m-0 my-0.5 max-w-full rounded-[4px] px-1 text-base leading-[26px] wrap-break-word", lineTone[line.change])}>
+          <span className="sr-only">{line.change === "added" ? "Added: " : "Removed: "}</span>
+          {line.marker ? <span className="pr-1.5 tabular-nums">{line.marker}</span> : null}
+          {line.text}
+        </p>
+      ))}
+      {changed.length > EXCERPT ? <p className="m-0 px-1 text-sm opacity-60">and {changed.length - EXCERPT} more</p> : null}
+    </>
   );
 }
 
@@ -251,7 +280,15 @@ export function HistoryPanel({
   const latest = versions?.[0];
   const before =
     since === null ? undefined : (versions?.find((v) => new Date(v.updatedAt).getTime() <= since) ?? versions?.at(-1));
-  const shownId = view.kind === "version" ? view.id : since !== null ? latest?.id : undefined;
+  // In the list, one version is picked and its changes are written under the list; the newest to start.
+  const [pickedId, setPickedId] = useState<string>();
+  const picked = view.kind === "list" ? (versions?.find((v) => v.id === pickedId) ?? latest) : undefined;
+  const preview = useRef<HTMLDivElement>(null);
+  const pick = (id: string) => {
+    setPickedId(id);
+    requestAnimationFrame(() => preview.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+  };
+  const shownId = view.kind === "version" ? view.id : since !== null ? latest?.id : picked?.id;
   const { data: shown, isError: shownError } = useHelpVersion(workspaceSlug, articleId, shownId);
   const { data: base } = useHelpVersion(workspaceSlug, articleId, before && before.id !== latest?.id ? before.id : undefined);
 
@@ -315,7 +352,7 @@ export function HistoryPanel({
   }
 
   const lines =
-    view.kind === "version" && shown
+    view.kind !== "since" && shown
       ? diffVersions(shown.previous, shown.version)
       : view.kind === "since" && shown
         ? diffVersions(base?.version ?? shown.previous, shown.version)
@@ -338,10 +375,8 @@ export function HistoryPanel({
                 <ClosePeekIcon />
               </button>
             </BarTip>
-            <span aria-hidden className="mx-1 h-4 w-px bg-[#E9E9E7] dark:bg-white/[0.09]" />
-            <span className={cn("min-w-0 truncate pl-1 text-sm", notion.label)}>{articleTitle || "Untitled"}</span>
-            <span aria-hidden className={cn("px-1.5 text-sm", notion.faint)}>/</span>
-            <span className={cn("shrink-0 text-sm", notion.text)}>Version history</span>
+            <span className={cn("shrink-0 pl-1.5 text-sm", notion.text)}>Version history</span>
+            <span className={cn("min-w-0 truncate pl-3 text-[13px]", notion.faint)}>{articleTitle || "Untitled"}</span>
             <div className="flex-1" />
             <LanguageMenu
               languages={languages}
@@ -392,7 +427,7 @@ export function HistoryPanel({
                   // The newest version is the text as it stands.
                   disabled={index <= 0 || restoring}
                   onClick={() => void restore(view.id)}
-                  className="flex h-7 shrink-0 cursor-pointer items-center rounded-[6px] bg-[#2383E2] px-3 text-sm font-medium text-white transition-colors hover:bg-[#1B74CC] focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-40"
+                  className={textActionClass}
                 >
                   {restoring ? "Restoring…" : "Restore"}
                 </button>
@@ -407,42 +442,69 @@ export function HistoryPanel({
         {isError || shownError ? (
           <p className={cn("m-0 px-11 pt-8 text-sm", notion.label)}>History couldn&apos;t load. Close it and try again.</p>
         ) : view.kind === "list" ? (
-          <div className="px-5 pb-16 pt-5 sm:px-8">
-            <h2 className={cn("m-0 px-3 text-2xl font-bold leading-8 tracking-[-0.01em]", notion.text)}>Version history</h2>
-            <p className={cn("m-0 px-3 pt-1 text-sm", notion.faint)}>
+          <div className={cn("pb-16 pt-3", peekColumn)}>
+            <h2 className={cn(peekTitleClass, "pt-3.5", notion.text)}>Version history</h2>
+            <p className={cn("m-0 min-h-10 pt-1 pb-4 text-sm", notion.label)}>
               {!versions
-                ? "Loading…"
+                ? null
                 : versions.length
-                  ? `${versions.length} ${versions.length === 1 ? "version" : "versions"} of the ${language.english} ${locale === HELP_ORIGINAL_LOCALE ? "article" : "translation"}. Open one to see what changed.`
+                  ? "Open a version to see what changed, or bring it back."
                   : `Nothing has been written in ${language.english} yet.`}
             </p>
+            <PeekDivider />
             {days.map((day) => (
-              <section key={day.label} aria-label={day.label} className="pt-5">
-                <h3 className={cn("m-0 px-3 pb-1 text-xs font-normal", notion.faint)}>{day.label}</h3>
+              <section key={day.label} aria-label={day.label} className="pt-4">
+                <h3 className={cn("m-0 pb-1 text-xs font-medium", notion.faint)}>{day.label}</h3>
                 {day.rows.map((version) => (
-                  <button key={version.id} type="button" onClick={() => open(version)} className={cn(rowClass, "h-[52px]")}>
-                    <Editor version={version} className="size-6" />
-                    <span className="flex min-w-0 flex-col">
-                      <span className={cn("text-sm tabular-nums", notion.text)}>{clock.format(new Date(version.updatedAt))}</span>
-                      <span className={cn("truncate text-[13px]", notion.faint)}>
-                        {version.editorName || "Someone"} {did(version)}
-                      </span>
+                  <button
+                    key={version.id}
+                    type="button"
+                    aria-pressed={version.id === picked?.id}
+                    onClick={() => pick(version.id)}
+                    className={cn(
+                      rowClass,
+                      "-mx-2.5 h-9 w-[calc(100%+20px)] gap-2.5 px-2.5",
+                      version.id === picked?.id && "bg-[#37352F]/[0.055] dark:bg-white/[0.055]",
+                    )}
+                  >
+                    <Editor version={version} />
+                    <span className={cn("shrink-0 text-sm font-medium tabular-nums", notion.text)}>
+                      {clock.format(new Date(version.updatedAt))}
+                    </span>
+                    <span className={cn("min-w-0 truncate text-sm", notion.label)}>
+                      {version.editorName || "Someone"} {did(version)}
                     </span>
                     <span className="ml-auto flex shrink-0 items-center gap-3">
-                      {published && version.id === latest?.id ? <span className={live}>Live</span> : null}
                       <Counts added={version.added} removed={version.removed} />
-                      <span className={openButton}>
-                        <SidePeekIcon className="size-3.5" />
-                        Open
-                      </span>
+                      {published && version.id === latest?.id ? <span className={live}>Live</span> : null}
                     </span>
                   </button>
                 ))}
               </section>
             ))}
+            {picked ? (
+              <div ref={preview} className="pt-4">
+                <PeekDivider />
+                <h3 className={cn("m-0 pt-4 pb-1.5 text-base font-semibold", notion.text)}>Changed {changedAt(picked.updatedAt)}</h3>
+                <div {...direction} className={cn("flex flex-col items-start", notion.text)}>
+                  {lines ? <Excerpt lines={lines} /> : null}
+                </div>
+                <div className="-mx-2 flex items-center gap-1 pt-2">
+                  <button type="button" onClick={() => open(picked)} className={textActionClass}>
+                    Open this version
+                  </button>
+                  {/* The newest version is the text as it stands. */}
+                  {picked.id !== latest?.id ? (
+                    <button type="button" disabled={restoring} onClick={() => void restore(picked.id)} className={textButton}>
+                      {restoring ? "Restoring…" : "Restore"}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
           </div>
         ) : shown ? (
-          <article className="px-6 pb-16 pt-6 sm:px-14">
+          <article className={cn("pb-16 pt-6", peekColumn)}>
             {view.kind === "since" ? (
               <p className={cn("m-0 pb-3 text-[13px]", notion.faint)}>
                 {base ? `What changed in ${language.english} since ${stamp(view.date)}` : `The latest change in ${language.english}`}
@@ -474,9 +536,7 @@ export function HistoryPanel({
               <p className={cn("m-0 pt-6 text-xs", notion.faint)}>Restoring keeps your current text in history.</p>
             ) : null}
           </article>
-        ) : (
-          <p className={cn("m-0 px-14 pt-8 text-sm", notion.faint)}>Loading…</p>
-        )}
+        ) : null}
       </div>
     </div>
   );

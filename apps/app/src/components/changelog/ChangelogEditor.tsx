@@ -38,7 +38,6 @@ import { cn } from "@featul/ui/lib/utils";
 import { EntryBar } from "./notion/EntryBar";
 import { EntryDocument } from "./notion/EntryDocument";
 import { activeMembers, memberName } from "./notion/EntryProperties";
-import { EntryStatusChip } from "./notion/ChangelogRow";
 import { PeekLeading, type PeekControls } from "./notion/PeekLeading";
 
 const ENABLE_CHANGELOG_AI = true;
@@ -386,9 +385,6 @@ export function ChangelogEditor({
                   </button>
                 </BarTip>
               ) : null}
-              <span className="ml-1.5 inline-flex max-sm:hidden">
-                <EntryStatusChip group={group} />
-              </span>
             </>
           )
         }
@@ -439,7 +435,6 @@ export function ChangelogEditor({
 
     const page = (
       <EntryDocument
-        size={peek ? "peek" : "page"}
         workspaceSlug={workspaceSlug}
         title={title}
         onTitleChange={(next) => {

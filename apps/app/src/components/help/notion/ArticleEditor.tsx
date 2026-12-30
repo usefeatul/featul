@@ -268,7 +268,7 @@ export function ArticleEditor({
           className={barTextButton}
         >
           <LanguageFlag locale={locale} />
-          <span className={cn("@max-[380px]/bar:hidden", compact ? "hidden" : "hidden sm:inline")}>{helpLocale(locale).name}</span>
+          <span className="hidden @max-[380px]/bar:hidden sm:inline">{helpLocale(locale).name}</span>
           <CaretDownIcon className="size-3" />
         </button>
       </LanguageMenu>
@@ -376,7 +376,6 @@ export function ArticleEditor({
 
   const page = (
     <ArticleDocument
-      size={size}
       workspaceSlug={workspaceSlug}
       title={article.title}
       summary={article.summary}

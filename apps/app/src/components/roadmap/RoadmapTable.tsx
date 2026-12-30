@@ -140,6 +140,12 @@ export default function RoadmapTable({
     [discard],
   );
 
+  const handlePeekVote = useCallback(
+    (postId: string, upvotes: number, hasVoted: boolean) =>
+      setListItems((current) => current.map((item) => (item.id === postId ? { ...item, upvotes, hasVoted } : item))),
+    [setListItems],
+  );
+
   const [newPostStatus, setNewPostStatus] = useState<RequestGroupStatus | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const startSelecting = useCallback(() => setSelecting(listKey, true), [listKey]);
@@ -318,6 +324,7 @@ export default function RoadmapTable({
           onOpen={openRequest}
           onClose={closePeek}
           onStatusChange={handlePeekStatus}
+          onVoteChange={handlePeekVote}
           initialPeek={initialPeek}
           item={peekItem}
           listPath="roadmap"

@@ -311,9 +311,8 @@ export default function WorkspaceHeader({
         </header>
       );
     }
-    // The help pages without a table head of their own name themselves here.
-    const TitleIcon =
-      !isClassic && (helpPage || isHelpAnalytics) ? HELP_PAGE_ICONS[rest[1] ?? ""] : undefined;
+    // Analytics has no table head of its own, so it names itself here.
+    const TitleIcon = !isClassic && isHelpAnalytics ? HELP_PAGE_ICONS[rest[1] ?? ""] : undefined;
     // On desktop the row is only needed if it holds a control.
     const hasDesktopControls =
       Boolean(pageActions) || isHelpAnalytics || (embeddedInEditor && showEditorActions);

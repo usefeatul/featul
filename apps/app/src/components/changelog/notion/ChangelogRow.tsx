@@ -8,7 +8,7 @@ import type { ChangelogEntryWithTags } from "@/app/workspaces/[slug]/changelog/d
 import { Clock, CrumbSeparatorIcon, Plus } from "@/components/global/icons";
 import StatusIcon from "@/components/requests/StatusIcon";
 import { SidePeekIcon } from "@/components/requests/page/icons";
-import { notion, notionChip, tagColor, peekedRowClass } from "@/components/requests/page/notion";
+import { notion, notionChip, tagColor, peekedRowClass, rowButtonClass } from "@/components/requests/page/notion";
 import { COLUMNS, TableCheckbox, TableChip, gridLine, tableInset } from "@/components/requests/table";
 import type { SelectionToggleMeta } from "@/components/selection/Row";
 import { useInBrowser } from "@/hooks/useInBrowser";
@@ -175,7 +175,8 @@ function ChangelogRowBase({
               tabIndex={-1}
               aria-hidden
               className={cn(
-                "relative z-10 ml-auto hidden h-[22px] shrink-0 items-center gap-1 rounded-[5px] border border-[#E3E2E0] bg-white px-1.5 text-[11px] font-semibold tracking-[0.04em] shadow-[0_1px_2px_rgba(15,15,15,0.06)] group-hover/entry:flex hover:bg-[#F7F7F5] dark:border-white/10 dark:bg-[#252525] dark:hover:bg-[#2c2c2c]",
+                rowButtonClass,
+                "group-hover/entry:flex",
                 notion.label,
               )}
             >

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverSeparator, PopoverTrigger } from "@featul/ui/components/popover";
 import { cn } from "@featul/ui/lib/utils";
 import { CalendarDays, Copy, ChangelogDraftIcon, ChangelogPublishedIcon, SparklesIcon, TrashIcon } from "@/components/global/icons";
+import { textActionClass } from "@/components/global/peek/blocks";
 import { barButtonClass } from "@/components/requests/page/RequestBar";
 import { DotsIcon } from "@/components/requests/page/icons";
 import { notion } from "@/components/requests/page/notion";
@@ -42,10 +43,7 @@ function PublishButton({
       }}
     >
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          className="ml-1 flex h-7 shrink-0 cursor-pointer items-center rounded-[6px] bg-[#2383E2] px-3 text-sm font-medium text-white transition-colors hover:bg-[#0077D4] focus-visible:outline-2 focus-visible:outline-ring"
-        >
+        <button type="button" className={textActionClass}>
           Publish
         </button>
       </PopoverTrigger>
@@ -81,7 +79,7 @@ function PublishButton({
 }
 
 type EntryBarProps = {
-  /** Close and step buttons in the peek; the status on the full page. */
+  /** Close and step buttons in the peek; the way back on the full page. */
   leading: ReactNode;
   workspaceSlug: string;
   /** Unset until a new entry is first saved. */
@@ -179,7 +177,9 @@ export function EntryBar({
           View page
         </a>
       ) : null}
-      {isDraft ? <PublishButton scheduledAt={scheduledAt} onPublish={onPublish} onSchedule={onSchedule} /> : null}
+      {isDraft ? (
+        <PublishButton scheduledAt={scheduledAt} onPublish={onPublish} onSchedule={onSchedule} />
+      ) : null}
       {entryId ? (
         <Popover open={menuOpen} onOpenChange={setMenuOpen}>
           <PopoverTrigger asChild>

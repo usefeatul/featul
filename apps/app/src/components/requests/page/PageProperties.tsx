@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "@featul/ui/lib/utils";
 import BoardPicker from "../meta/BoardPicker";
@@ -13,9 +13,15 @@ import type { RequestDetailData, RequestFlags } from "@/types/request";
 import type { RoadmapStatus } from "@/lib/roadmap";
 import { getActiveRequestFlags } from "@/components/global/flag-visuals";
 import WorkspaceMark from "@/components/global/WorkspaceMark";
+import BoardDot from "@/components/global/BoardDot";
+import { UpvoteButton } from "@/components/upvote/UpvoteButton";
+import { Popover, PopoverContent, PopoverTrigger } from "@featul/ui/components/popover";
+import { MemberList } from "@/components/global/MemberList";
+import { useVoters } from "../voters";
+import { StatusTag } from "@/components/global/peek/blocks";
 import { PersonAvatar } from "@/components/global/PersonAvatar";
 import { relativeTime } from "@/lib/time";
-import { FLAG_COLOR, STATUS_COLOR, longDate, notion, notionChip, tagColor } from "./notion";
+import { FLAG_COLOR, longDate, notion, notionChip, tagColor } from "./notion";
 import {
   BoardPropIcon,
   CalendarPropIcon,
@@ -27,6 +33,7 @@ import {
   LinkPropIcon,
   MergePropIcon,
   PersonPropIcon,
+  PlusPropIcon,
   StatusPropIcon,
   TagsPropIcon,
   VotesPropIcon,
@@ -41,13 +48,13 @@ type PagePropertiesProps = {
   onStatusChange: (status: RoadmapStatus) => void;
   flags: RequestFlags;
   onFlagsChange: (flags: RequestFlags) => void;
-  votes: number;
   authorName: string;
   requestHref: (slug: string) => string;
   onOpenRequest?: (slug: string) => void;
-  /** Show Visibility and Flags without the "more properties" toggle. */
-  expanded?: boolean;
+  onVoteChange?: VoteChange;
 };
+
+export type VoteChange = (upvotes: number, hasVoted: boolean) => void;
 
 const textClass = cn("text-sm leading-[18px]", notion.text);
 /** The value cell lights up on hover, like a Notion property. */
@@ -82,20 +89,100 @@ function Empty({ icon }: { icon: React.ComponentType<{ className?: string }> }) 
   return <EmptyNote icon={icon}>Empty</EmptyNote>;
 }
 
-export function StatusChip({ status }: { status: RoadmapStatus }) {
-  const color = notionChip[STATUS_COLOR[status]];
-  return (
-    <span className={cn("inline-flex h-[22px] items-center gap-1.5 rounded-full px-2 text-sm leading-[18px] capitalize", color.chip)}>
-      <span aria-hidden className={cn("size-2 shrink-0 rounded-full", color.dot)} />
-      {status}
-    </span>
-  );
-}
-
 function Chip({ className, children }: { className: string; children: React.ReactNode }) {
   return (
     <span className={cn("inline-flex h-[22px] max-w-48 items-center rounded-[4px] px-[7px] text-sm leading-[18px]", className)}>
       <span className="truncate">{children}</span>
+    </span>
+  );
+}
+
+/** Your own vote, who else has voted, and the team's way to add a member's. */
+function VotesValue({
+  post,
+  workspaceSlug,
+  readonly,
+  onChange,
+}: {
+  post: RequestDetailData;
+  workspaceSlug: string;
+  readonly?: boolean;
+  /** Told about a vote cast here, so the list behind can show the new count. */
+  onChange?: VoteChange;
+}) {
+  const [open, setOpen] = useState(false);
+  const { tally, onVote, voters, votedIds, members, meId, canActForOthers, toggleMember, saving } = useVoters({
+    postId: post.id,
+    workspaceSlug,
+    upvotes: post.upvotes,
+    hasVoted: post.hasVoted,
+    initialVoters: post.voters,
+    readonly,
+  });
+  // Only changes: what the request arrived with is already known.
+  const reported = useRef({ upvotes: post.upvotes, hasVoted: Boolean(post.hasVoted) });
+  const notify = useRef(onChange);
+  notify.current = onChange;
+  useEffect(() => {
+    const last = reported.current;
+    if (last.upvotes === tally.upvotes && last.hasVoted === tally.hasVoted) return;
+    reported.current = { upvotes: tally.upvotes, hasVoted: tally.hasVoted };
+    notify.current?.(tally.upvotes, tally.hasVoted);
+  }, [tally.upvotes, tally.hasVoted]);
+  const others = Math.max(tally.upvotes, voters.length) - voters.length;
+  const names = voters.map((voter) => voter.name).join(", ") + (others > 0 ? ` and ${others} more` : "");
+
+  return (
+    <span className="flex min-w-0 flex-wrap items-center gap-2.5">
+      <UpvoteButton
+        key={tally.revision}
+        postId={post.id}
+        upvotes={tally.upvotes}
+        hasVoted={tally.hasVoted}
+        className="h-6 px-2 tabular-nums"
+        onChange={onVote}
+      />
+      {voters.length > 0 ? (
+        <span className="flex -space-x-1.5" title={names}>
+          <span className="sr-only">Upvoted by {names}</span>
+          {voters.slice(0, 5).map((voter) => (
+            <PersonAvatar
+              key={voter.id}
+              name={voter.name}
+              image={voter.image}
+              seed={voter.seed}
+              className="size-5 rounded-[50%] ring-2 ring-background after:hidden"
+            />
+          ))}
+        </span>
+      ) : null}
+      {canActForOthers && !readonly ? (
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              aria-label="Add a voter"
+              title="Add a voter"
+              className={cn(
+                "flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[50%] border border-dashed border-muted-foreground/40 transition-colors hover:border-muted-foreground focus-visible:outline-2 focus-visible:outline-ring",
+                notion.faint,
+              )}
+            >
+              <PlusPropIcon className="size-3" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="start" list>
+            <MemberList
+              members={members}
+              meId={meId}
+              role="menuitemcheckbox"
+              isSelected={(userId) => votedIds.has(userId)}
+              onSelect={toggleMember}
+              disabled={saving}
+            />
+          </PopoverContent>
+        </Popover>
+      ) : null}
     </span>
   );
 }
@@ -115,14 +202,13 @@ export function PageProperties({
   onStatusChange,
   flags,
   onFlagsChange,
-  votes,
   authorName,
   requestHref,
   onOpenRequest,
-  expanded = false,
+  onVoteChange,
 }: PagePropertiesProps) {
   const canEdit = !readonly;
-  const [showMore, setShowMore] = useState(expanded);
+  const [showMore, setShowMore] = useState(false);
   const [board, setBoard] = useState({
     name: post.boardName,
     slug: post.boardSlug,
@@ -141,7 +227,14 @@ export function PageProperties({
   const mergedVotes = mergedSources.reduce((sum, source) => sum + (source.upvotes ?? 0), 0);
   const mergedCount = post.mergedCount ?? mergedSources.length;
 
-  const boardValue = <Chip className={notionChip.gray.chip}>{board.name}</Chip>;
+  const boardValue = (
+    <span className="inline-flex min-w-0 items-center gap-2">
+      <BoardDot boardSlug={board.slug} className="size-2" />
+      <span className="truncate">{board.name}</span>
+    </span>
+  );
+  // Flags stay folded away until one is set or asked for.
+  const showFlags = showMore || activeFlags.length > 0;
   const tagsValue =
     tags.length > 0 ? (
       <span className="flex min-w-0 flex-wrap gap-1.5 py-1">
@@ -174,7 +267,7 @@ export function PageProperties({
     );
 
   return (
-    <dl aria-label="Request properties" className="flex flex-col gap-0.5 pb-3.5">
+    <dl aria-label="Request properties" className="flex flex-col pb-3.5 [&>div]:min-h-8">
       <Row icon={StatusPropIcon} label="Status">
         {canEdit ? (
           <StatusPicker
@@ -183,16 +276,16 @@ export function PageProperties({
             onChange={onStatusChange}
             trigger={
               <button type="button" aria-label={`Status: ${status}`} className={valueClass}>
-                <StatusChip status={status} />
+                <StatusTag status={status} />
               </button>
             }
           />
         ) : (
-          <StatusChip status={status} />
+          <StatusTag status={status} />
         )}
       </Row>
       <Row icon={VotesPropIcon} label="Votes">
-        <span className={cn(staticValueClass, "tabular-nums")}>{votes}</span>
+        <VotesValue post={post} workspaceSlug={workspaceSlug} readonly={readonly} onChange={onVoteChange} />
       </Row>
       <Row icon={BoardPropIcon} label="Board">
         {canEdit ? (
@@ -276,30 +369,29 @@ export function PageProperties({
           </a>
         </Row>
       ) : null}
-      {showMore ? (
-        <>
-          <Row icon={EyePropIcon} label="Visibility">
-            {canEdit ? (
-              <VisibilityPicker
-                workspaceSlug={workspaceSlug}
-                isPrivate={isPrivate}
-                boardPublic={boardPublic}
-                onSelect={setVisibility}
-                trigger={
-                  <button
-                    type="button"
-                    aria-label={`Visibility: ${everyone ? "Everyone" : "Only your team"}`}
-                    disabled={saving}
-                    className={valueClass}
-                  >
-                    {visibilityValue}
-                  </button>
-                }
-              />
-            ) : (
-              <span className={staticValueClass}>{visibilityValue}</span>
-            )}
-          </Row>
+      <Row icon={EyePropIcon} label="Visibility">
+        {canEdit ? (
+          <VisibilityPicker
+            workspaceSlug={workspaceSlug}
+            isPrivate={isPrivate}
+            boardPublic={boardPublic}
+            onSelect={setVisibility}
+            trigger={
+              <button
+                type="button"
+                aria-label={`Visibility: ${everyone ? "Everyone" : "Only your team"}`}
+                disabled={saving}
+                className={valueClass}
+              >
+                {visibilityValue}
+              </button>
+            }
+          />
+        ) : (
+          <span className={staticValueClass}>{visibilityValue}</span>
+        )}
+      </Row>
+      {showFlags ? (
           <Row icon={FlagPropIcon} label="Flags">
             {canEdit ? (
               <FlagsPicker
@@ -316,8 +408,8 @@ export function PageProperties({
               flagsValue
             )}
           </Row>
-        </>
       ) : null}
+      {activeFlags.length > 0 ? null : (
       <button
         type="button"
         aria-expanded={showMore}
@@ -329,8 +421,9 @@ export function PageProperties({
         )}
       >
         <ChevronPropIcon className={cn("size-4 shrink-0 transition-transform", showMore && "rotate-90")} />
-        {showMore ? "Hide 2 properties" : "2 more properties"}
+        {showMore ? "Hide Flags" : "1 more property"}
       </button>
+      )}
     </dl>
   );
 }

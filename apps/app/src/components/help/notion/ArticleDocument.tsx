@@ -7,7 +7,6 @@ import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger }
 import { cn } from "@featul/ui/lib/utils";
 import {
   ArticleIcon,
-  BookIcon,
   DislikeIcon,
   DocsIcon,
   DomainIcon,
@@ -25,13 +24,13 @@ import {
   StatusPropIcon,
 } from "@/components/requests/page/icons";
 import { longDate, notion, notionChip } from "@/components/requests/page/notion";
+import { Tag, peekColumn, peekTitleClass } from "@/components/global/peek/blocks";
 import { HelpCollectionIcon } from "../icons";
 import { helpfulRatio, type HelpAdminArticle, type HelpAdminCollection } from "../types";
-import { ArticleStatusChip, Meter, ShortDay, articleUrl, helpfulColor } from "./bits";
+import { ArticleStatusChip, Meter, ShortDay, articleUrl } from "./bits";
 import { ARTICLE_STATUS_LABELS, type ArticleStatus } from "./view";
 
 export type ArticleDocumentProps = {
-  size: "page" | "peek";
   workspaceSlug: string;
   title: string;
   summary: string;
@@ -71,17 +70,15 @@ const staticClass = cn("inline-flex min-w-0 items-center gap-1.5", textClass);
 function Row({
   icon: Icon,
   label,
-  wide,
   children,
 }: {
   icon: ComponentType<{ className?: string }>;
   label: string;
-  wide: boolean;
   children: ReactNode;
 }) {
   return (
     <div className="flex min-h-[34px] items-center">
-      <dt className={cn("flex shrink-0 items-center gap-2 text-sm leading-[18px]", wide ? "w-32 sm:w-40" : "w-32 sm:w-[150px]", notion.label)}>
+      <dt className={cn("flex w-32 shrink-0 items-center gap-2 text-sm leading-[18px] sm:w-[150px]", notion.label)}>
         <Icon className={cn("size-4 shrink-0", notion.icon)} />
         <span className="truncate">{label}</span>
       </dt>
@@ -96,12 +93,15 @@ function Check({ on }: { on: boolean }) {
 
 function StatusValue({ status, onChange }: { status: ArticleStatus; onChange?: (status: ArticleStatus) => void }) {
   const [open, setOpen] = useState(false);
-  if (!onChange) return <ArticleStatusChip status={status} large />;
+  const shown = (
+    <Tag className={notionChip[status === "published" ? "green" : "gray"].chip}>{ARTICLE_STATUS_LABELS[status]}</Tag>
+  );
+  if (!onChange) return shown;
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button" aria-label={`Status: ${ARTICLE_STATUS_LABELS[status]}`} className={valueClass}>
-          <ArticleStatusChip status={status} large />
+          {shown}
         </button>
       </PopoverTrigger>
       <PopoverContent list align="start" className="w-fit min-w-0">
@@ -129,22 +129,15 @@ function StatusValue({ status, onChange }: { status: ArticleStatus; onChange?: (
 function CollectionValue({
   collections,
   value,
-  wide,
   onChange,
 }: {
   collections: HelpAdminCollection[];
   value: string | null;
-  wide: boolean;
   onChange?: (collectionId: string | null) => void;
 }) {
   const [open, setOpen] = useState(false);
   const selected = collections.find((collection) => collection.id === value);
-  // The page shows it as a chip; the narrower peek shows its icon.
-  const shown = wide ? (
-    <span className={cn("inline-flex h-[22px] max-w-56 items-center rounded-[4px] px-[7px]", notionChip.gray.chip)}>
-      <span className="truncate">{selected?.name ?? "No collection"}</span>
-    </span>
-  ) : (
+  const shown = (
     <>
       {selected ? (
         <HelpCollectionIcon icon={selected.icon} className="size-3.5 shrink-0 text-[#4A9BEA]" />
@@ -186,9 +179,8 @@ function CollectionValue({
   );
 }
 
-/** An article laid out like the request page: icon, title, properties, then the text. */
+/** An article laid out like a request, the same in the side peek and on its own: icon, title, properties, then the text. */
 export function ArticleDocument({
-  size,
   workspaceSlug,
   title,
   summary,
@@ -210,25 +202,13 @@ export function ArticleDocument({
   children,
   after,
 }: ArticleDocumentProps) {
-  const wide = size === "page";
-  const titleClass = cn(
-    "min-w-0 font-bold tracking-[-0.015em] wrap-break-word [field-sizing:content]",
-    wide ? "text-[32px] leading-10 sm:text-[40px] sm:leading-[48px]" : "text-[32px] leading-10",
-    notion.text,
-  );
+  const titleClass = cn(peekTitleClass, "[field-sizing:content]", notion.text);
   const ratio = helpfulRatio(stats);
   const url = slug ? articleUrl(workspaceSlug, slug) : null;
   const address = url?.replace(/^https?:\/\//, "");
 
   return (
-    <article
-      className={cn(
-        "mx-auto flex w-full min-w-0 flex-col",
-        notion.font,
-        wide ? "max-w-[768px] px-6 pb-16 pt-8 lg:pt-12" : "px-6 pb-20 pt-5 sm:px-14",
-      )}
-    >
-      <BookIcon aria-hidden className="size-10 text-[#2383E2]" />
+    <article className={cn(peekColumn, "flex min-w-0 flex-col pt-3 pb-20", notion.font)}>
       <div className="pt-3.5 pb-2.5">
         {onTitleChange ? (
           <EditableTitle
@@ -249,14 +229,14 @@ export function ArticleDocument({
         )}
       </div>
 
-      <dl aria-label="Article properties" className="flex flex-col gap-0.5 pb-3.5">
-        <Row icon={StatusPropIcon} label="Status" wide={wide}>
+      <dl aria-label="Article properties" className="flex flex-col pb-3.5 [&>div]:min-h-8">
+        <Row icon={StatusPropIcon} label="Status">
           <StatusValue status={status} onChange={onStatusChange} />
         </Row>
-        <Row icon={DocsIcon} label="Collection" wide={wide}>
-          <CollectionValue collections={collections} value={collectionId} wide={wide} onChange={onCollectionChange} />
+        <Row icon={DocsIcon} label="Collection">
+          <CollectionValue collections={collections} value={collectionId} onChange={onCollectionChange} />
         </Row>
-        <Row icon={ArticleIcon} label="Summary" wide={wide}>
+        <Row icon={ArticleIcon} label="Summary">
           {onSummaryChange ? (
             <TextareaAutosize
               value={summary}
@@ -280,38 +260,32 @@ export function ArticleDocument({
             <span className={cn(staticClass, "truncate", !summary && notion.placeholder)}>{summary || "Empty"}</span>
           )}
         </Row>
-        <Row icon={PersonPropIcon} label="Authors" wide={wide}>
+        <Row icon={PersonPropIcon} label="Authors">
           {authors}
         </Row>
         {languages ? (
-          <Row icon={LanguagesIcon} label="Languages" wide={wide}>
+          <Row icon={LanguagesIcon} label="Languages">
             {languages}
           </Row>
         ) : null}
-        <Row icon={CalendarPropIcon} label="Created" wide={wide}>
+        <Row icon={CalendarPropIcon} label="Created">
           <span className={staticClass} suppressHydrationWarning>
             {createdAt ? longDate.format(new Date(createdAt)) : <span className={notion.placeholder}>Not saved yet</span>}
           </span>
         </Row>
-        <Row icon={EyePropIcon} label="Views" wide={wide}>
+        <Row icon={EyePropIcon} label="Views">
           <span className={cn(staticClass, "tabular-nums")}>{stats.viewCount.toLocaleString("en-US")}</span>
         </Row>
-        {wide ? null : (
-          <Row icon={LikeIcon} label="Helpful" wide={wide}>
-            {ratio === null ? (
-              <span className={cn(staticClass, notion.placeholder)}>No votes</span>
-            ) : (
-              <span className={cn(staticClass, "gap-2 tabular-nums")}>
-                <Meter value={ratio} color={helpfulColor(ratio)} className="w-20" />
-                {ratio}%
-                <span className={notion.faint}>
-                  {stats.helpfulCount} yes · {stats.notHelpfulCount} no
-                </span>
-              </span>
-            )}
-          </Row>
-        )}
-        <Row icon={DomainIcon} label="Address" wide={wide}>
+        <Row icon={LikeIcon} label="Helpful">
+          {ratio === null ? (
+            <span className={cn(staticClass, notion.placeholder)}>No votes</span>
+          ) : (
+            <span className={cn(staticClass, "tabular-nums")}>
+              {ratio}% · {stats.helpfulCount} of {stats.helpfulCount + stats.notHelpfulCount}
+            </span>
+          )}
+        </Row>
+        <Row icon={DomainIcon} label="Address">
           {!address ? (
             <span className={cn(staticClass, notion.placeholder)}>Set once saved</span>
           ) : status === "published" ? (

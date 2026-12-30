@@ -14,7 +14,6 @@ import { DomainIcon } from "@/components/global/icons";
 import { TagDot } from "@/components/global/tag";
 import {
   CalendarPropIcon,
-  LinkPropIcon,
   PersonPropIcon,
   StatusPropIcon,
   TagsPropIcon,
@@ -29,10 +28,7 @@ import { getInitials } from "@/utils/user";
 import { EntryUrlRow } from "../EntryUrlRow";
 import { formatSchedule } from "../ScheduleForm";
 import { EntryStatusChip } from "./ChangelogRow";
-import { LinkedRequests } from "./LinkedRequests";
 import { SchedulePicker } from "./SchedulePicker";
-
-export type EntrySize = "peek" | "page";
 
 const valueClass = cn(
   "-mx-1.5 flex min-h-[30px] min-w-0 max-w-full cursor-pointer flex-wrap items-center gap-1.5 rounded-[4px] px-1.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring",
@@ -43,12 +39,10 @@ const valueClass = cn(
 function Row({
   icon: Icon,
   label,
-  size,
   children,
 }: {
   icon: ComponentType<{ className?: string }>;
   label: string;
-  size: EntrySize;
   children: ReactNode;
 }) {
   return (
@@ -56,8 +50,7 @@ function Row({
       <dt
         className={cn(
           // One line tall, so a value that runs to several lines lines up with its label.
-          "flex h-[34px] w-36 shrink-0 items-center gap-2 text-sm",
-          size === "page" ? "sm:w-40" : "sm:w-[150px]",
+          "flex h-[34px] w-36 shrink-0 items-center gap-2 text-sm sm:w-[150px]",
           notion.label,
         )}
       >
@@ -249,7 +242,6 @@ function AuthorsValue({
 
 export type EntryPropertiesProps = {
   workspaceSlug: string;
-  size: EntrySize;
   group: ChangelogGroup;
   isDraft: boolean;
   scheduledAt: Date | null;
@@ -270,16 +262,13 @@ export type EntryPropertiesProps = {
 
 /** What an entry is filed under, one line each, as on a Notion page. */
 export function EntryProperties(props: EntryPropertiesProps) {
-  const { size, workspaceSlug } = props;
+  const { workspaceSlug } = props;
   return (
     <dl className="m-0 flex flex-col">
-      {/* The full page says the status in its top bar. */}
-      {size === "peek" ? (
-        <Row size={size} icon={StatusPropIcon} label="Status">
-          <EntryStatusChip group={props.group} />
-        </Row>
-      ) : null}
-      <Row size={size} icon={CalendarPropIcon} label="Publish on">
+      <Row icon={StatusPropIcon} label="Status">
+        <EntryStatusChip group={props.group} />
+      </Row>
+      <Row icon={CalendarPropIcon} label="Publish on">
         <ScheduleValue
           isDraft={props.isDraft}
           scheduledAt={props.scheduledAt}
@@ -287,16 +276,13 @@ export function EntryProperties(props: EntryPropertiesProps) {
           onSchedule={props.onSchedule}
         />
       </Row>
-      <Row size={size} icon={TagsPropIcon} label="Tags">
+      <Row icon={TagsPropIcon} label="Tags">
         <TagsValue tags={props.tags} selected={props.selectedTags} onChange={props.onTagsChange} />
       </Row>
-      <Row size={size} icon={PersonPropIcon} label="Author">
+      <Row icon={PersonPropIcon} label="Author">
         <AuthorsValue members={props.members} authorIds={props.authorIds} onChange={props.onAuthorsChange} />
       </Row>
-      <Row size={size} icon={LinkPropIcon} label="Linked requests">
-        <LinkedRequests key={props.entryId} workspaceSlug={workspaceSlug} ids={props.relatedPostIds} onChange={props.onRelatedChange} />
-      </Row>
-      <Row size={size} icon={DomainIcon} label="Page address">
+      <Row icon={DomainIcon} label="Page address">
         <span className={cn("flex min-w-0 flex-1 flex-wrap items-center", notion.text)}>
           <EntryUrlRow
             // A new address from the first save starts the field over.

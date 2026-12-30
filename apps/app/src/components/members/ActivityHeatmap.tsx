@@ -27,7 +27,7 @@ const LABELS = 26;
 const MAX_WEEKS = 41;
 
 /** When a member acted, by calendar day; null until it has loaded in the browser. */
-export function useActivityDays(slug: string, userId: string) {
+function useActivityDays(slug: string, userId: string) {
   // Days are the reader's own, which only the browser knows.
   const inBrowser = useInBrowser();
   const { data } = useQuery({

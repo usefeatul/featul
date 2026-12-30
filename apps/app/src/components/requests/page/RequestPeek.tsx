@@ -9,6 +9,7 @@ import {
   REQUEST_PAGE_FRESH_MS,
   cachedRequestPage,
   markRequestPageStale,
+  requestPageKey,
   prefetchRequestPage,
   requestPageQuery,
   requestPreviewFromItem,
@@ -18,6 +19,7 @@ import { REQUEST_PEEK_PARAM } from "@/hooks/useRequestPeek";
 import type { RoadmapStatus } from "@/lib/roadmap";
 import type { RequestItemData } from "@/types/request";
 import RequestPage from "./RequestPage";
+import { peekColumn } from "@/components/global/peek/blocks";
 import RequestBar, { BarTip, barButtonClass } from "./RequestBar";
 import { ClosePeekIcon, ExpandIcon } from "./icons";
 import { notion, peekBodyClass } from "./notion";
@@ -32,6 +34,7 @@ type RequestPeekProps = {
   onOpen: (slug: string) => void;
   onClose: () => void;
   onStatusChange?: (postId: string, status: RoadmapStatus) => void;
+  onVoteChange?: (postId: string, upvotes: number, hasVoted: boolean) => void;
   /** Loaded with the list when the page opened on `?peek=`, so a refresh shows it at once. */
   initialPeek?: { slug: string; data: RequestPageData };
   /** The list row, shown as the page until the full data arrives. */
@@ -64,6 +67,7 @@ export default function RequestPeek({
   onOpen,
   onClose,
   onStatusChange,
+  onVoteChange,
   initialPeek,
   item,
   listPath = "requests",
@@ -141,8 +145,7 @@ export default function RequestPeek({
         <RequestPage
           // The full data mounts fresh, so nothing the preview lacked (featured, voters) sticks.
           key={data ? post.id : `${post.id}:preview`}
-          size="peek"
-          post={post}
+            post={post}
           workspaceSlug={workspaceSlug}
           initialComments={data?.initialComments}
           initialCollapsedIds={data?.initialCollapsedIds}
@@ -150,7 +153,15 @@ export default function RequestPeek({
           requestHref={requestHref}
           onOpenRequest={onOpen}
           onStatusChange={(status) => onStatusChange?.(post.id, status)}
-          renderBar={({ featured, toggleFeatured }) => (
+          onVoteChange={(upvotes, hasVoted) => {
+            // Reopening or expanding the request starts from the new count.
+            queryClient.setQueriesData<RequestPageData | null>(
+              { queryKey: requestPageKey(workspaceSlug, slug).slice(0, 3) },
+              (held) => held && { ...held, post: { ...held.post, upvotes, hasVoted } },
+            );
+            onVoteChange?.(post.id, upvotes, hasVoted);
+          }}
+          renderBar={({ featured, toggleFeatured, showComments }) => (
             <RequestBar
               leading={leading}
               prev={prev}
@@ -160,6 +171,7 @@ export default function RequestPeek({
               workspaceSlug={workspaceSlug}
               backHref={backHref}
               onToggleFeatured={toggleFeatured}
+              onShowComments={showComments}
             />
           )}
         />
@@ -185,10 +197,9 @@ export default function RequestPeek({
 function PeekSkeleton() {
   const bar = "rounded-[4px] bg-[#37352F]/[0.06] dark:bg-white/[0.06]";
   return (
-    <div aria-busy className="flex animate-pulse flex-col px-6 pt-5 sm:px-14">
+    <div aria-busy className={cn(peekColumn, "flex animate-pulse flex-col pt-3")}>
       <span className="sr-only">Loading request</span>
-      <div className={cn(bar, "size-10 rounded-full")} />
-      <div className={cn(bar, "mt-5 h-9 w-3/4")} />
+      <div className={cn(bar, "mt-3.5 h-9 w-3/4")} />
       <div className="mt-6 flex flex-col gap-4">
         {[40, 16, 28, 36, 24, 32].map((width) => (
           <div key={width} className="flex items-center gap-2">
