@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "@featul/ui/lib/utils";
-import { notion, peekPanelClass } from "@/components/requests/page/notion";
+import { notion, peekBodyClass } from "@/components/requests/page/notion";
 import { fetchArticleRecord } from "@/hooks/useArticleEditor";
 import { usePeekKeys } from "@/hooks/usePeekKeys";
 import type { HelpAdminArticle, HelpAdminCollection, HelpArticleRecord } from "../types";
@@ -73,7 +73,7 @@ export default function ArticlePeek({
   }, [gone]);
 
   return (
-    <aside aria-label="Article" className={peekPanelClass}>
+    <aside aria-label="Article" className={peekBodyClass}>
       {record ? (
         <ArticleEditor
           key={record.id}

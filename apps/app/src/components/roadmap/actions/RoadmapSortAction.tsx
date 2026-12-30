@@ -59,7 +59,7 @@ export default function RoadmapSortAction({
           className={filterToolbarButtonClass(currentOrder !== "newest", className)}
         >
           <ArrowUpDownIcon className="size-4" />
-          {label ? <span>{label}</span> : null}
+          {label ? <span className="peek-label">{label}</span> : null}
         </Button>
       </PopoverTrigger>
       <PopoverContent list className="min-w-0 w-fit">

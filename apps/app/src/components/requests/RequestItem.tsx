@@ -2,7 +2,6 @@
 
 import React from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import StatusIcon from "./StatusIcon";
 import WorkspaceMark from "@/components/global/WorkspaceMark";
 import { Avatar, AvatarImage, AvatarFallback } from "@featul/ui/components/avatar";
@@ -23,14 +22,17 @@ import { canPeek } from "@/hooks/useRequestPeek";
 import { useUpvote } from "@/hooks/useUpvote";
 import { Clock, CommentsIcon, FlagIcon, UpvoteIcon } from "@/components/global/icons";
 import { SidePeekIcon } from "./page/icons";
-import { STATUS_COLOR, notion, notionChip, tagColor } from "./page/notion";
+import { STATUS_COLOR, notion, notionChip, tagColor, peekedRowClass } from "./page/notion";
 import { Cell, TableCheckbox, TableChip, gridLine, tableInset, COLUMNS } from "./table";
 
-interface RequestItemProps {
+export interface RequestItemProps {
   item: RequestItemData;
   selectionIndex?: number;
   workspaceSlug: string;
   linkBase?: string;
+  /** The list's filters, carried to the request's page. Passed in so that rows don't watch the
+   *  address themselves and re-render each time the side peek changes it. */
+  listQuery?: string;
   isSelecting?: boolean;
   isSelected?: boolean;
   onToggle?: (checked: boolean, meta?: SelectionToggleMeta) => void;
@@ -139,6 +141,7 @@ function RequestItemBase({
   selectionIndex,
   workspaceSlug,
   linkBase,
+  listQuery,
   isSelecting,
   isSelected,
   onToggle,
@@ -151,8 +154,7 @@ function RequestItemBase({
   showUpdated = false,
   liProps,
 }: RequestItemProps) {
-  const searchParams = useSearchParams();
-  const queryString = searchParams.toString() ? `?${searchParams.toString()}` : "";
+  const queryString = listQuery ? `?${listQuery}` : "";
   const base = linkBase || `/workspaces/${workspaceSlug}`;
   const href = `${base}/requests/${item.slug}${queryString}`;
   const title = item.title ?? "";
@@ -257,7 +259,7 @@ function RequestItemBase({
             isSelectedMode
               ? "bg-[#2383E2]/[0.07] dark:bg-[#2383E2]/[0.14]"
               : isPeeked
-                ? "bg-[#37352F]/[0.04] dark:bg-white/[0.04]"
+                ? peekedRowClass
                 : "group-hover/request:bg-[#37352F]/[0.025] dark:group-hover/request:bg-white/[0.025]",
           )}
         >

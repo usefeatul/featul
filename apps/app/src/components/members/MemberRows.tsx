@@ -6,7 +6,7 @@ import { cn } from "@featul/ui/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avatar";
 import { CalendarDays, CrumbSeparatorIcon, MailIcon, MemberIcon, Plus, ShieldIcon } from "@/components/global/icons";
 import { SidePeekIcon } from "@/components/requests/page/icons";
-import { longDate, notion, notionChip, type NotionColor } from "@/components/requests/page/notion";
+import { longDate, notion, notionChip, type NotionColor, peekedRowClass } from "@/components/requests/page/notion";
 import { COLUMNS, TableCheckbox, gridLine, tableInset } from "@/components/requests/table";
 import type { SelectionToggleMeta } from "@/components/selection/Row";
 import { useInBrowser } from "@/hooks/useInBrowser";
@@ -21,12 +21,12 @@ import { RoleChip } from "./RoleMenu";
 
 const MEMBER_COLUMNS = {
   name: "min-w-0 flex-1",
-  role: "flex w-[100px] shrink-0 sm:w-[120px]",
-  email: "hidden w-[230px] shrink-0 lg:flex",
-  requests: "hidden w-[92px] shrink-0 justify-end md:flex",
-  comments: "hidden w-[100px] shrink-0 justify-end xl:flex",
-  upvotes: "hidden w-[88px] shrink-0 justify-end xl:flex",
-  joined: "hidden w-[154px] shrink-0 sm:flex",
+  role: "peek-end flex w-[100px] shrink-0 sm:w-[120px]",
+  email: "peek-fold hidden w-[230px] shrink-0 lg:flex",
+  requests: "peek-fold hidden w-[92px] shrink-0 justify-end md:flex",
+  comments: "peek-fold hidden w-[100px] shrink-0 justify-end xl:flex",
+  upvotes: "peek-fold hidden w-[88px] shrink-0 justify-end xl:flex",
+  joined: "peek-fold hidden w-[154px] shrink-0 sm:flex",
 } as const;
 
 function Cell({
@@ -164,7 +164,7 @@ export function MemberRow({ member, counts, href, isMe, selection, isPeeked, isF
             isSelected
               ? "bg-[#2383E2]/[0.07] dark:bg-[#2383E2]/[0.14]"
               : isPeeked
-                ? "bg-[#37352F]/[0.04] dark:bg-white/[0.04]"
+                ? peekedRowClass
                 : rowHover,
           )}
         >

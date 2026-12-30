@@ -149,14 +149,27 @@ export function useSelectableList({
     [itemIds, listKey],
   );
 
+  // Each row gets the same handler every render, so memoised rows can skip re-rendering.
+  const togglers = useMemo(() => {
+    const made = new Map<string, NonNullable<SelectionItemProps["onToggle"]>>();
+    return (id: string, index: number) => {
+      const key = `${index}:${id}`;
+      let toggle = made.get(key);
+      if (!toggle) {
+        toggle = (checked, meta) => toggleAtIndex(id, index, { checked, shiftKey: meta?.shiftKey });
+        made.set(key, toggle);
+      }
+      return toggle;
+    };
+  }, [toggleAtIndex]);
+
   const getItemSelectionProps = useCallback(
     (id: string, index: number): SelectionItemProps => ({
       isSelecting: isSelectingForRender,
       isSelected: selectedIdsSet.has(id),
-      onToggle: (checked, meta) =>
-        toggleAtIndex(id, index, { checked, shiftKey: meta?.shiftKey }),
+      onToggle: togglers(id, index),
     }),
-    [isSelectingForRender, selectedIdsSet, toggleAtIndex],
+    [isSelectingForRender, selectedIdsSet, togglers],
   );
 
   return {

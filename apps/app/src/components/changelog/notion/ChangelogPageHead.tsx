@@ -45,7 +45,7 @@ function SortMenu() {
           )}
         >
           <ArrowUpDownIcon aria-hidden className="size-4" />
-          Sort
+          <span className="peek-label">Sort</span>
         </button>
       </PopoverTrigger>
       <PopoverContent list align="end" className="min-w-0 w-fit">
@@ -139,7 +139,7 @@ export default function ChangelogPageHead() {
             Table
           </ViewTab>
           <ViewTab active={false} external icon={<DomainIcon className="size-3.5" />} href={`https://${workspaceHost(slug)}/changelog`}>
-            Public page
+            <span className="peek-label">Public page</span>
           </ViewTab>
         </nav>
         <div className="flex items-center gap-1">
@@ -160,7 +160,7 @@ export default function ChangelogPageHead() {
             )}
           >
             <FilterIcon aria-hidden className="size-4" size={16} />
-            Filter
+            <span className="peek-label">Filter</span>
           </button>
           <SortMenu />
           <NewEntryButton workspaceSlug={slug} />

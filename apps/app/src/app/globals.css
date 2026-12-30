@@ -213,3 +213,64 @@ body .drag-handle::after {
   --sidebar: #e9e9e9;
   --sidebar-accent: #dedede;
 }
+
+/* The side peek slides in and out (components/global/PeekDoor). Where there is room for both, the
+   page makes way for it and drops the columns there is no room for. That happens in one step, on
+   purpose: gliding a whole table relays it out every frame. Unlayered, so these win over utilities. */
+:root {
+  --peek-width: min(620px, calc(100vw - 22rem));
+}
+
+/* Below this the table would be squeezed out, so the panel covers it instead. */
+@media (min-width: 68.75rem) {
+  /* The panel takes 60% of what is beside the sidebar and the page keeps 40%, except that the
+     page never drops under 26rem, which the table needs to stay usable. */
+  :root {
+    --peek-container: calc(100vw - 256px);
+    --peek-width: min(var(--peek-container) * 0.6, var(--peek-container) - 26rem);
+  }
+  :root:has(.workspace-shell aside[data-collapsed="true"]) {
+    --peek-container: calc(100vw - 52px);
+  }
+
+  [data-peek-door] {
+    box-shadow: none;
+  }
+
+  [data-peek-frame]:has([data-peek-door="open"]) {
+    padding-right: var(--peek-width);
+
+    /* Positioned against the frame's edge, which padding doesn't move. */
+    & [data-dock] {
+      right: var(--peek-width);
+    }
+
+    & :is(.peek-fold, [data-roadmap-table] .peek-fold-roadmap, .peek-away) {
+      display: none;
+    }
+    /* The last column left has nothing to be divided from. */
+    & .peek-end {
+      border-right-width: 0;
+    }
+    & .peek-inset {
+      padding-right: 1.25rem;
+    }
+    /* A search box in use takes the view tabs' room. They keep their place, so the tools stay right. */
+    & header:has(.peek-search) nav[aria-label="Views"] {
+      width: 0;
+      overflow: hidden;
+    }
+    & .peek-search {
+      width: 7rem;
+    }
+    /* A folded label stays readable to screen readers. */
+    & .peek-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}

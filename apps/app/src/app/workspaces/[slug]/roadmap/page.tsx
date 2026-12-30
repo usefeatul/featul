@@ -59,7 +59,7 @@ export default async function RoadmapPage({ params, searchParams }: Props) {
 
   if (!classic) {
     return (
-      <section className="-mx-4 space-y-3 sm:-mx-8 lg:-mx-12 xl:-mx-16">
+      <section data-roadmap-table className="-mx-4 space-y-3 sm:-mx-8 lg:-mx-12 xl:-mx-16">
         <RoadmapTable
           workspaceSlug={slug}
           items={items}

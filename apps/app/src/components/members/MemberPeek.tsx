@@ -7,7 +7,7 @@ import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger }
 import { CaretDownIcon } from "@/components/global/icons";
 import { BarTip, barButtonClass } from "@/components/requests/page/RequestBar";
 import { ClosePeekIcon, DownIcon, ExpandIcon, UpIcon } from "@/components/requests/page/icons";
-import { notion, peekPanelClass } from "@/components/requests/page/notion";
+import { notion, peekBodyClass } from "@/components/requests/page/notion";
 import { CATEGORY_FILTERS } from "@/components/team/activity/utils";
 import { useMemberActivityQuery } from "@/components/team/useMemberActivityQuery";
 import { ActivityEmpty } from "./ActivityEmpty";
@@ -133,7 +133,7 @@ export default function MemberPeek({ workspaceSlug, userId, position, prevId, ne
   }, []);
 
   return (
-    <aside aria-label="Member" className={peekPanelClass}>
+    <aside aria-label="Member" className={peekBodyClass}>
       <div className={cn("flex h-12 shrink-0 items-center gap-0.5 px-3 sm:px-4", notion.font)}>
         <BarTip label="Close" shortcut="Esc">
           <button type="button" aria-label="Close" onClick={onClose} className={barButtonClass}>

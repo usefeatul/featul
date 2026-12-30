@@ -25,10 +25,10 @@ import { useChangelogViewState } from "./view-state";
 
 export const ENTRY_COLUMNS = {
   entry: "min-w-0 flex-1",
-  status: "hidden w-[124px] shrink-0 md:flex",
-  tags: "hidden w-[200px] shrink-0 xl:flex",
-  linked: "hidden w-[96px] shrink-0 justify-end sm:flex",
-  author: "hidden w-[150px] shrink-0 lg:flex",
+  status: "peek-fold hidden w-[124px] shrink-0 md:flex",
+  tags: "peek-fold hidden w-[200px] shrink-0 xl:flex",
+  linked: "peek-fold hidden w-[96px] shrink-0 justify-end sm:flex",
+  author: "peek-fold hidden w-[150px] shrink-0 lg:flex",
   date: "flex w-[104px] shrink-0 sm:w-[130px]",
 } as const;
 

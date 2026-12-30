@@ -171,7 +171,7 @@ export default function RoadmapFiltersAction({
           {label ? (
             <>
               <FilterIcon className="size-4" size={16} />
-              <span>{label}</span>
+              <span className="peek-label">{label}</span>
             </>
           ) : (
             <ListFilterIcon className="size-4" size={16} />

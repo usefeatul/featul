@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@featul/ui/lib/utils";
+import Docked from "@/components/global/Docked";
 import { TrashIcon, XMarkIcon } from "@/components/global/icons";
 import { BulkStatusPicker } from "@/components/selection/BulkStatusPicker";
 import { notion } from "./page/notion";
@@ -11,7 +12,7 @@ export const bulkBarButton = cn(
   notion.hover,
 );
 
-/** Notion's selection bar: floats under the table while rows are picked. */
+/** Notion's selection bar: floats at the bottom of the page while rows are picked. */
 export function BulkBar({
   selectedCount,
   isPending,
@@ -19,7 +20,6 @@ export function BulkBar({
   onStatus,
   onDelete,
   onExit,
-  aside = false,
   deleteLabel = "Delete",
   pendingLabel = "Deleting…",
   children,
@@ -31,8 +31,6 @@ export function BulkBar({
   onStatus?: (status: string) => void;
   onDelete: () => void;
   onExit: () => void;
-  /** The side peek covers the right of the table, so the bar centres on what is left. */
-  aside?: boolean;
   deleteLabel?: string;
   pendingLabel?: string;
   /** Actions of the list's own, before Delete. */
@@ -40,14 +38,7 @@ export function BulkBar({
 }) {
   const none = selectedCount === 0;
   return (
-    <div
-      className={cn(
-        "pointer-events-none sticky bottom-6 z-30 mt-6 flex justify-center px-4",
-        // Slides to the middle of what the peek leaves showing; the width matches RequestPeek's.
-        "transition-[padding] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
-        aside && "lg:pr-[min(620px,calc(100vw-22rem))]",
-      )}
-    >
+    <Docked>
       <div
         role="toolbar"
         aria-label="Bulk selection actions"
@@ -87,6 +78,6 @@ export function BulkBar({
           <XMarkIcon className="size-3.5" />
         </button>
       </div>
-    </div>
+    </Docked>
   );
 }

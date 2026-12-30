@@ -23,14 +23,14 @@ import ColumnFilter, { useColumnMenu, type FilterColumn } from "./ColumnFilters"
 export const COLUMNS = {
   gutter: "w-3 shrink-0 sm:w-9",
   request: "min-w-0 flex-1",
-  status: "hidden w-[124px] shrink-0 md:flex",
-  board: "hidden w-[124px] shrink-0 lg:flex",
-  tags: "hidden w-[180px] shrink-0 xl:flex",
-  votes: "w-[76px] shrink-0 justify-end",
-  replies: "hidden w-[86px] shrink-0 justify-end sm:flex",
-  author: "hidden w-[150px] shrink-0 lg:flex",
-  created: "hidden w-[104px] shrink-0 2xl:flex",
-  updated: "hidden w-[104px] shrink-0 lg:flex",
+  status: "peek-fold-roadmap hidden w-[124px] shrink-0 md:flex",
+  board: "peek-fold hidden w-[124px] shrink-0 lg:flex",
+  tags: "peek-fold hidden w-[180px] shrink-0 xl:flex",
+  votes: "peek-end w-[76px] shrink-0 justify-end",
+  replies: "peek-fold hidden w-[86px] shrink-0 justify-end sm:flex",
+  author: "peek-fold hidden w-[150px] shrink-0 lg:flex",
+  created: "peek-fold hidden w-[104px] shrink-0 2xl:flex",
+  updated: "peek-fold hidden w-[104px] shrink-0 lg:flex",
 } as const;
 
 export type ColumnKey = keyof typeof COLUMNS;
@@ -39,7 +39,7 @@ export type ColumnKey = keyof typeof COLUMNS;
 export const gridLine = "border-[#EDECE9] dark:border-white/[0.07]";
 
 /** Rows hang their checkbox in a gutter left of the table, so the table starts where the title does. */
-export const tableInset = "pl-1 pr-4 sm:pr-6 lg:pr-10";
+export const tableInset = "peek-inset pl-1 pr-4 sm:pr-6 lg:pr-10";
 
 /** One cell: a flex box with the column's width and a line on its right. */
 export function Cell({

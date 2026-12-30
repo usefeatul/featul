@@ -1,5 +1,6 @@
 "use client";
 
+import PeekDoor from "@/components/global/PeekDoor";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -279,6 +280,7 @@ export default function RoadmapTable({
                             dragDisabled={isSelectingForRender || isBusy}
                             selectionIndex={selectionIndex}
                             workspaceSlug={workspaceSlug}
+                            listQuery={listQuery}
                             onOpen={openRequest}
                             onIntent={prefetchRequest}
                             onContextMenu={drag.pending?.id === item.id ? () => void commit() : undefined}
@@ -303,8 +305,9 @@ export default function RoadmapTable({
         </DragOverlay>
       </DndContext>
       {drag.pending && !isSelectingForRender ? (
-        <UndoToast move={drag.pending} aside={Boolean(peekSlug)} onUndo={drag.undo} />
+        <UndoToast move={drag.pending} onUndo={drag.undo} />
       ) : null}
+      <PeekDoor>
       {peekSlug ? (
         <RequestPeek
           workspaceSlug={workspaceSlug}
@@ -320,6 +323,7 @@ export default function RoadmapTable({
           listPath="roadmap"
         />
       ) : null}
+      </PeekDoor>
       {isSelectingForRender ? (
         <BulkBar
           selectedCount={selectedCount}
@@ -328,7 +332,6 @@ export default function RoadmapTable({
           onStatus={handleBulkStatus}
           onDelete={() => setConfirmOpen(true)}
           onExit={exitSelection}
-          aside={Boolean(peekSlug)}
         />
       ) : null}
       {createModal}

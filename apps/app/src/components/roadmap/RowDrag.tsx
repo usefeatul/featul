@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import React, { useCallback, useEffect, useMemo, memo, useRef, useState, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 import { client } from "@featul/api/client";
 import { cn } from "@featul/ui/lib/utils";
+import Docked from "@/components/global/Docked";
 import RequestItem from "@/components/requests/RequestItem";
 import { notion } from "@/components/requests/page/notion";
 import type { RequestGroupStatus } from "@/lib/request/statuses";
@@ -48,6 +49,9 @@ export const mostlyVertical: Modifier = ({ transform }) => ({
   x: Math.max(-8, Math.min(8, transform.x * 0.1)),
 });
 
+// Kept outside the hook: a new object each render gives every row new drag listeners.
+const DRAG_START = { activationConstraint: { distance: 6 } };
+
 /**
  * Dragging a row onto another status group moves the request there. The move
  * shows at once but is held for a few seconds, so Undo means it never happened:
@@ -57,6 +61,7 @@ export const mostlyVertical: Modifier = ({ transform }) => ({
  * Mouse only: on touch a long press already opens the row's menu, which holds
  * the status.
  */
+
 export function useRowDrag({
   workspaceSlug,
   items,
@@ -71,7 +76,7 @@ export function useRowDrag({
   const router = useRouter();
   const queryClient = useQueryClient();
   const capture = useRowMotion(listRef);
-  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }));
+  const sensors = useSensors(useSensor(MouseSensor, DRAG_START));
 
   const [pending, setPending] = useState<Move | null>(null);
   // Read from listeners that outlive the render they were made in.
@@ -284,19 +289,20 @@ export const dragSlotClass = cn(
 );
 
 /** A table row that can be picked up and carried to another status. */
-export function DraggableRow({
+export const DraggableRow = memo(function DraggableRow({
   dragDisabled,
   onContextMenu,
   ...props
 }: React.ComponentProps<typeof RequestItem> & { dragDisabled: boolean; onContextMenu?: () => void }) {
   const { setNodeRef, listeners, isDragging } = useDraggable({ id: props.item.id, disabled: dragDisabled });
   const onMouseDown = listeners?.onMouseDown as React.MouseEventHandler<HTMLLIElement> | undefined;
-  return (
-    <RequestItem
-      {...props}
-      liProps={{
+  const id = props.item.id;
+  // One object for as long as nothing about the drag changes, so the row can skip re-rendering.
+  const liProps = useMemo(
+    () =>
+      ({
         ref: setNodeRef,
-        "data-row": props.item.id,
+        "data-row": id,
         className: cn(isDragging && dragSlotClass),
         // The browser would drag the row's link itself and take the pointer away.
         onDragStart: (event) => event.preventDefault(),
@@ -305,10 +311,11 @@ export function DraggableRow({
         onMouseDown: (event) => {
           if (event.currentTarget.contains(event.target as Node)) onMouseDown?.(event);
         },
-      } as React.ComponentProps<"li">}
-    />
+      }) as React.ComponentProps<"li">,
+    [setNodeRef, id, isDragging, onContextMenu, onMouseDown],
   );
-}
+  return <RequestItem {...props} liProps={liProps} />;
+});
 
 /** What follows the pointer: the row itself, lifted off the table. */
 export function LiftedRow({ lifted, className }: { lifted: Lifted; /** The row's height, if not the roadmap's. */ className?: string }) {
@@ -338,18 +345,13 @@ export function LiftedRow({ lifted, className }: { lifted: Lifted; /** The row's
   );
 }
 
-/** The bar under the table while a move can still be taken back. */
-export function UndoToast({ move, aside, onUndo }: { move: Move; aside: boolean; onUndo: () => void }) {
+/** The bar at the bottom of the page while a move can still be taken back. */
+export function UndoToast({ move, onUndo }: { move: Move; onUndo: () => void }) {
   const countDown = useCallback((element: HTMLSpanElement | null) => {
     element?.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: HOLD_MS, fill: "forwards" });
   }, []);
   return (
-    <div
-      className={cn(
-        "pointer-events-none sticky bottom-6 z-30 mt-6 flex justify-center px-4",
-        aside && "lg:pr-[min(620px,calc(100vw-22rem))]",
-      )}
-    >
+    <Docked>
       <div
         role="status"
         className={cn(
@@ -371,6 +373,6 @@ export function UndoToast({ move, aside, onUndo }: { move: Move; aside: boolean;
         {/* Restarts with each move. */}
         <span key={move.key} ref={countDown} aria-hidden className="absolute bottom-0 left-0 h-0.5 w-full origin-left bg-[#2383E2]" />
       </div>
-    </div>
+    </Docked>
   );
 }

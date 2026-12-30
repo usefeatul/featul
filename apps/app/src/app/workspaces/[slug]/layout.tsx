@@ -58,6 +58,14 @@ const classicWorkspacePanelClass = [
   "dark:lg:border-white/[0.07] dark:lg:shadow-[0_0_0_0.5px_rgba(0,0,0,0.5),0_0_3px_rgba(0,0,0,0.35)] dark:lg:before:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]",
 ].join(" ");
 
+/** Where floating bars go (components/global/Docked). Above the bottom bar on phones. */
+const dock = (
+  <div
+    data-dock
+    className="pointer-events-none absolute inset-x-0 bottom-[calc(var(--workspace-mobile-nav-height)+0.75rem)] z-30 flex justify-center px-4 lg:bottom-6"
+  />
+);
+
 export default async function WorkspaceLayout({
   children,
   params,
@@ -151,11 +159,12 @@ export default async function WorkspaceLayout({
         {classic ? (
           <>
             <ClassicSidebar {...sidebarProps} />
-            <main className={classicWorkspacePanelClass}>
+            <main data-peek-frame className={classicWorkspacePanelClass}>
               <EditorHeaderProvider>
                 <ClassicWorkspaceHeader />
                 {scrollArea}
               </EditorHeaderProvider>
+              {dock}
             </main>
           </>
         ) : (
@@ -167,11 +176,12 @@ export default async function WorkspaceLayout({
                 initialUser={session?.user}
                 initialDeviceAccounts={deviceAccounts}
               />
-              <main className={workspacePanelClass}>
+              <main data-peek-frame className={workspacePanelClass}>
                 <EditorHeaderProvider>
                   <WorkspaceHeader />
                   {scrollArea}
                 </EditorHeaderProvider>
+                {dock}
               </main>
             </div>
           </>

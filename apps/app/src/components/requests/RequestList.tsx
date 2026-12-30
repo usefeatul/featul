@@ -1,5 +1,6 @@
 "use client";
 
+import PeekDoor from "@/components/global/PeekDoor";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGroupCounts } from "@/hooks/useGroupCounts";
 import { LoaderIcon } from "@/components/global/icons";
@@ -240,6 +241,7 @@ function RequestListBase(props: RequestListProps) {
                   selectionIndex={index}
                   workspaceSlug={workspaceSlug}
                   linkBase={linkBase}
+                  listQuery={listQuery}
                   onOpen={openPeek}
                   onIntent={prefetchRequest}
                   isPeeked={item.slug === peekSlug}
@@ -281,6 +283,7 @@ function RequestListBase(props: RequestListProps) {
           </span>
         ) : null}
       </div>
+      <PeekDoor>
       {peekSlug ? (
         <RequestPeek
           workspaceSlug={workspaceSlug}
@@ -295,6 +298,7 @@ function RequestListBase(props: RequestListProps) {
           item={peekItem}
         />
       ) : null}
+      </PeekDoor>
       {selection.isSelectingForRender ? (
         <BulkBar
           selectedCount={selection.selectedCount}
@@ -303,7 +307,6 @@ function RequestListBase(props: RequestListProps) {
           onStatus={handleBulkStatus}
           onDelete={() => setConfirmOpen(true)}
           onExit={selection.exitSelection}
-          aside={Boolean(peekSlug)}
         />
       ) : null}
       {newPostStatus ? (

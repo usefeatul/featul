@@ -44,7 +44,7 @@ function SortMenu() {
           className={cn(toolButton, "flex cursor-pointer items-center", view.sort !== "order" && toolOn)}
         >
           <ArrowUpDownIcon aria-hidden className="size-4" />
-          Sort
+          <span className="peek-label">Sort</span>
         </button>
       </PopoverTrigger>
       <PopoverContent list align="end" className="min-w-0 w-fit">
@@ -121,7 +121,7 @@ function ArticleSearch() {
             close();
           }}
           className={cn(
-            "h-7 w-44 border-0 bg-transparent px-1.5 text-sm outline-none [&::-webkit-search-cancel-button]:hidden",
+            "peek-search h-7 w-44 border-0 bg-transparent px-1.5 text-sm outline-none [&::-webkit-search-cancel-button]:hidden",
             "placeholder:text-[#9B9A97] dark:placeholder:text-[#5F5F5F]",
             notion.text,
           )}
@@ -200,7 +200,7 @@ export default function ArticlesPageHead() {
             Table
           </ViewTab>
           <ViewTab active={false} external icon={<DomainIcon className="size-3.5" />} href={`https://${workspaceHost(slug)}/help`}>
-            Public page
+            <span className="peek-label">Public page</span>
           </ViewTab>
         </nav>
         <div className="flex items-center gap-1">
@@ -217,7 +217,7 @@ export default function ArticlesPageHead() {
             className={cn(toolButton, "flex cursor-pointer items-center", filterOn && toolOn)}
           >
             <FilterIcon aria-hidden className="size-4" size={16} />
-            Filter
+            <span className="peek-label">Filter</span>
           </button>
           <SortMenu />
           <ArticleSearch />

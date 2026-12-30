@@ -20,7 +20,7 @@ import type { RequestItemData } from "@/types/request";
 import RequestPage from "./RequestPage";
 import RequestBar, { BarTip, barButtonClass } from "./RequestBar";
 import { ClosePeekIcon, ExpandIcon } from "./icons";
-import { notion, peekPanelClass } from "./notion";
+import { notion, peekBodyClass } from "./notion";
 
 type RequestPeekProps = {
   workspaceSlug: string;
@@ -135,7 +135,7 @@ export default function RequestPeek({
   return (
     <aside
       aria-label="Request"
-      className={peekPanelClass}
+      className={peekBodyClass}
     >
       {post ? (
         <RequestPage

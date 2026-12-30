@@ -8,7 +8,7 @@ import type { ChangelogEntryWithTags } from "@/app/workspaces/[slug]/changelog/d
 import { Clock, CrumbSeparatorIcon, Plus } from "@/components/global/icons";
 import StatusIcon from "@/components/requests/StatusIcon";
 import { SidePeekIcon } from "@/components/requests/page/icons";
-import { notion, notionChip, tagColor } from "@/components/requests/page/notion";
+import { notion, notionChip, tagColor, peekedRowClass } from "@/components/requests/page/notion";
 import { COLUMNS, TableCheckbox, TableChip, gridLine, tableInset } from "@/components/requests/table";
 import type { SelectionToggleMeta } from "@/components/selection/Row";
 import { useInBrowser } from "@/hooks/useInBrowser";
@@ -148,7 +148,7 @@ function ChangelogRowBase({
             isSelectedMode
               ? "bg-[#2383E2]/[0.07] dark:bg-[#2383E2]/[0.14]"
               : isPeeked
-                ? "bg-[#37352F]/[0.04] dark:bg-white/[0.04]"
+                ? peekedRowClass
                 : "group-hover/entry:bg-[#37352F]/[0.025] dark:group-hover/entry:bg-white/[0.025]",
           )}
         >

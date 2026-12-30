@@ -1,5 +1,6 @@
 "use client";
 
+import PeekDoor from "@/components/global/PeekDoor";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -10,7 +11,7 @@ import type { MentionSuggestionItem } from "@featul/editor";
 import { FeedEditor } from "@/components/editor/editor";
 import { CaretDownIcon, Clock } from "@/components/global/icons";
 import { EditFooter } from "@/components/requests/page/editable";
-import { notion, peekPanelClass } from "@/components/requests/page/notion";
+import { notion, peekBodyClass } from "@/components/requests/page/notion";
 import { useArticleEditor } from "@/hooks/useArticleEditor";
 import { useHelpImageUpload } from "@/hooks/useHelpArticle";
 import { expectOk, helpTreeKey, useRefreshHelpTree } from "@/hooks/useHelpTree";
@@ -291,8 +292,9 @@ export function ArticleEditor({
     </>
   ) : null;
 
-  const historyPanel =
-    history && id ? (
+  const historyPanel = (
+    <PeekDoor>
+    {history && id ? (
       <HistoryPanel
         key={history.locale}
         workspaceSlug={workspaceSlug}
@@ -308,14 +310,16 @@ export function ArticleEditor({
         view={history.view}
         // Ignored once the panel is closed, so a restore finishing late can't reopen it.
         onViewChange={(view) => setHistory((current) => current && { ...current, view })}
-        className={peekPanelClass}
+        className={peekBodyClass}
         flush={flushAll}
         onLocaleChange={(next) => setHistory({ locale: next, view: { kind: "list" } })}
         onCreateLanguage={createLanguage}
         onRestored={restored}
         onClose={() => setHistory(null)}
       />
-    ) : null;
+    ) : null}
+    </PeekDoor>
+  );
 
   if (id && locale !== HELP_ORIGINAL_LOCALE) {
     const published = status === "published" && languages.some((l) => l.locale === locale && l.status === "published");

@@ -21,7 +21,7 @@ import {
   TrashIcon,
 } from "@/components/global/icons";
 import { DotsIcon, ExpandIcon, SidePeekIcon } from "@/components/requests/page/icons";
-import { notion } from "@/components/requests/page/notion";
+import { notion, peekedRowClass } from "@/components/requests/page/notion";
 import { COLUMNS, TableCheckbox, gridLine, tableInset } from "@/components/requests/table";
 import type { SelectionToggleMeta } from "@/components/selection/Row";
 import { dragSlotClass } from "@/components/roadmap/RowDrag";
@@ -198,7 +198,7 @@ export function ArticleRow({
             isSelected
               ? "bg-[#2383E2]/[0.07] dark:bg-[#2383E2]/[0.14]"
               : isPeeked
-                ? "bg-[#37352F]/[0.04] dark:bg-white/[0.04]"
+                ? peekedRowClass
                 : "group-hover/article:bg-[#37352F]/[0.025] dark:group-hover/article:bg-white/[0.025]",
           )}
         >

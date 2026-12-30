@@ -1,5 +1,6 @@
 "use client";
 
+import PeekDoor from "@/components/global/PeekDoor";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChangelogEntryWithTags } from "@/app/workspaces/[slug]/changelog/data";
 import { BulkBar } from "@/components/requests/BulkBar";
@@ -143,9 +144,10 @@ export default function ChangelogTable({
     setRangeSelected: selection.setRangeSelected,
   });
 
-  const peek = peekId ? (
+  const peek = (
+    <PeekDoor key="peek">
+    {peekId ? (
     <EntryPeek
-      key="peek"
       workspaceSlug={workspaceSlug}
       entryId={peekId}
       item={peekItem}
@@ -161,7 +163,9 @@ export default function ChangelogTable({
         setListItems((current) => current.map((item) => (item.id === entryId ? { ...item, ...changes } : item)));
       }}
     />
-  ) : null;
+    ) : null}
+    </PeekDoor>
+  );
 
   if (listItems.length === 0) {
     if (isRefetching) return peek;
@@ -271,7 +275,6 @@ export default function ChangelogTable({
           isPending={isPending}
           onDelete={() => setConfirmOpen(true)}
           onExit={selection.exitSelection}
-          aside={Boolean(peekId)}
         />
       ) : null}
       {peek}

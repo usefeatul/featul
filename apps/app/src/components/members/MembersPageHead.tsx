@@ -43,7 +43,7 @@ function ToolMenu({
       <PopoverTrigger asChild>
         <button type="button" aria-pressed={active} className={cn(toolButton, "flex cursor-pointer items-center", active && pressed)}>
           {icon}
-          {label}
+          <span className="peek-label">{label}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent list align="end" className="min-w-0 w-fit">

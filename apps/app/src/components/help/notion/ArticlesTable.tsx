@@ -1,5 +1,6 @@
 "use client";
 
+import PeekDoor from "@/components/global/PeekDoor";
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -354,9 +355,10 @@ export default function ArticlesTable({
 
   const dndId = useId();
 
-  const peek = peekId ? (
+  const peek = (
+    <PeekDoor key="peek">
+    {peekId ? (
     <ArticlePeek
-      key="peek"
       workspaceSlug={workspaceSlug}
       articleId={peekId}
       item={peekItem}
@@ -368,7 +370,9 @@ export default function ArticlesTable({
       onOpen={openPeek}
       onClose={closePeek}
     />
-  ) : null;
+    ) : null}
+    </PeekDoor>
+  );
 
   if (tree.collections.length === 0 && tree.articles.length === 0) {
     return (
@@ -510,7 +514,6 @@ export default function ArticlesTable({
           isPending={bulkAction === "delete"}
           onDelete={() => setConfirmOpen(true)}
           onExit={exitSelection}
-          aside={Boolean(peekId)}
         >
           {/* Only the moves that apply to the selection are offered. */}
           {selected.some((a) => a.status === "draft") ? (

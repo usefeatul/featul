@@ -20,11 +20,11 @@ import { ARTICLE_STATUS_LABELS, useArticleViewState } from "./view";
 
 export const ARTICLE_COLUMNS = {
   article: "min-w-0 flex-1",
-  status: "hidden w-[124px] shrink-0 md:flex",
-  views: "hidden w-[96px] shrink-0 justify-end sm:flex",
-  helpful: "hidden w-[150px] shrink-0 lg:flex",
-  author: "hidden w-[170px] shrink-0 xl:flex",
-  languages: "hidden w-[132px] shrink-0 min-[1400px]:flex",
+  status: "peek-fold hidden w-[124px] shrink-0 md:flex",
+  views: "peek-fold hidden w-[96px] shrink-0 justify-end sm:flex",
+  helpful: "peek-fold hidden w-[150px] shrink-0 lg:flex",
+  author: "peek-fold hidden w-[170px] shrink-0 xl:flex",
+  languages: "peek-fold hidden w-[132px] shrink-0 min-[1400px]:flex",
   updated: "flex w-[90px] shrink-0 sm:w-[110px]",
 } as const;
 

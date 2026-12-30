@@ -51,7 +51,7 @@ export default function SortAction({ className = "", label }: SortActionProps) {
           className={filterToolbarButtonClass(isActive, className)}
         >
           <ArrowUpDownIcon className="size-4" />
-          {label ? <span>{label}</span> : null}
+          {label ? <span className="peek-label">{label}</span> : null}
         </Button>
       </PopoverTrigger>
       <PopoverContent list className="min-w-0 w-fit">

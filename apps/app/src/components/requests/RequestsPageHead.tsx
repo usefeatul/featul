@@ -206,7 +206,7 @@ export default function RequestsPageHead() {
           ) : null}
         </nav>
         <div className="flex items-center gap-1">
-          <TeamFilter workspaceSlug={slug} className="mr-2 flex" />
+          <TeamFilter workspaceSlug={slug} className="peek-away mr-2 flex" />
           {columnFilters.isFiltering ? (
             <button type="button" onClick={columnFilters.clearAll} className={cn(toolButton, "flex cursor-pointer items-center")}>
               Clear
@@ -224,7 +224,7 @@ export default function RequestsPageHead() {
             )}
           >
             <FilterIcon aria-hidden className="size-4" size={16} />
-            Filter
+            <span className="peek-label">Filter</span>
           </button>
           <SortAction label="Sort" className={toolButton} />
           <NewButton disabled={isPending || !session?.user} onCreate={setCreateStatus} />

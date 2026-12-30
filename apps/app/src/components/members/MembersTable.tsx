@@ -1,5 +1,6 @@
 "use client";
 
+import PeekDoor from "@/components/global/PeekDoor";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@featul/ui/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@featul/ui/components/popover";
@@ -170,7 +171,6 @@ export default function MembersTable({ workspaceSlug }: { workspaceSlug: string 
           onExit={exitSelection}
           deleteLabel="Remove"
           pendingLabel="Removing…"
-          aside={Boolean(peekId)}
         >
           <Popover open={roleOpen} onOpenChange={setRoleOpen}>
             <PopoverTrigger asChild>
@@ -220,6 +220,7 @@ export default function MembersTable({ workspaceSlug }: { workspaceSlug: string 
         onOpenChange={(open) => setInvite((current) => ({ ...current, open }))}
       />
 
+      <PeekDoor>
       {peekId ? (
         <MemberPeek
           workspaceSlug={workspaceSlug}
@@ -232,6 +233,7 @@ export default function MembersTable({ workspaceSlug }: { workspaceSlug: string 
           onClose={closePeek}
         />
       ) : null}
+      </PeekDoor>
     </>
   );
 }

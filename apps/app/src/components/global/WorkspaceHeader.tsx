@@ -240,7 +240,7 @@ export default function WorkspaceHeader({
     if (isRequestList) {
       // Desktop names the page in the top bar, so this row is the filters alone.
       return (
-        <header className="relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
+        <header className="peek-inset relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
           <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3 lg:hidden">
             <h1 className="min-w-0 shrink-0 truncate text-sm font-medium">{title}</h1>
             <FilterDynamicIsland />
@@ -252,7 +252,7 @@ export default function WorkspaceHeader({
     }
     if (showChangelogActions && !isClassic) {
       return (
-        <header className="relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
+        <header className="peek-inset relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
           <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3 lg:hidden">
             <h1 className="min-w-0 shrink-0 truncate text-sm font-medium">{title}</h1>
             {pageActions}
@@ -263,7 +263,7 @@ export default function WorkspaceHeader({
     }
     if (isMembersSection && !isClassic) {
       return (
-        <header className="relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
+        <header className="peek-inset relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
           <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3 lg:hidden">
             <h1 className="min-w-0 shrink-0 truncate text-sm font-medium">{title}</h1>
             <InviteButton workspaceSlug={workspaceSlug} />
@@ -274,7 +274,7 @@ export default function WorkspaceHeader({
     }
     if (isHelpList && !helpPage && !isClassic) {
       return (
-        <header className="relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
+        <header className="peek-inset relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
           <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3 lg:hidden">
             <h1 className="min-w-0 shrink-0 truncate text-sm font-medium">{title}</h1>
             <Button asChild variant="plain" size="icon-sm" className={compactActionButtonClass}>
@@ -289,7 +289,7 @@ export default function WorkspaceHeader({
     }
     if (showRoadmapActions && !isClassic) {
       return (
-        <header className="relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
+        <header className="peek-inset relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
           <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3 lg:hidden">
             <h1 className="min-w-0 shrink-0 truncate text-sm font-medium">{title}</h1>
             <FilterDynamicIsland />
