@@ -10,7 +10,7 @@ import PageMenu from "@/components/global/PageMenu";
 import PeekDoor from "@/components/global/PeekDoor";
 import { notion, notionChip, peekedRowClass, rowButtonClass, type NotionColor } from "@/components/requests/page/notion";
 import { ViewTab, toolButton } from "@/components/requests/RequestsPageHead";
-import { COLUMNS, gridLine, tableInset } from "@/components/requests/table";
+import { gridLine, tableInset } from "@/components/requests/table";
 import { canPeek, useRequestPeek } from "@/hooks/useRequestPeek";
 
 export type InsightColumn = {
@@ -246,7 +246,6 @@ function Row({
   return (
     <li className="list-none" onPointerEnter={() => onIntent?.(row.key)}>
       <div className={cn("group/insight relative flex h-9 text-sm", tableInset, notion.font, notion.text)}>
-        <div className={COLUMNS.gutter} />
         <div
           className={cn(
             "relative flex min-w-0 flex-1 border-b",
@@ -398,7 +397,6 @@ export function InsightTable({
 
       <ul className="m-0 min-w-0 list-none p-0 pb-6">
         <li className={cn("sticky top-0 z-20 flex h-[34px] list-none bg-background text-[13px]", tableInset, notion.font, notion.label)}>
-          <div className={COLUMNS.gutter} />
           <div className="flex min-w-0 flex-1 rounded-[7px] bg-[#37352F]/[0.035] dark:bg-white/[0.035]">
             <Cell last className="border-r-0">
               <column.Icon className={cn("size-3.5 shrink-0", notion.icon)} size={14} />
@@ -419,7 +417,6 @@ export function InsightTable({
           return (
             <React.Fragment key={group.key}>
               <li className={cn("flex h-11 list-none items-end pb-1.5", tableInset, notion.font)}>
-                <div className={COLUMNS.gutter} />
                 <div className="flex min-w-0 flex-1 items-center gap-1.5">
                   <button
                     type="button"
@@ -457,7 +454,6 @@ export function InsightTable({
         })}
 
         <li className={cn("flex h-9 list-none", tableInset, notion.font)}>
-          <div className={COLUMNS.gutter} />
           <div className={cn("flex min-w-0 flex-1 items-center gap-4 overflow-hidden px-2 text-[11px] whitespace-nowrap uppercase", notion.faint)}>
             {ordered.length === 0 && (filter || needle) ? <span className="text-sm normal-case">Nothing matches.</span> : footer}
           </div>

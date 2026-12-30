@@ -87,8 +87,7 @@ const live = cn("inline-flex h-5 shrink-0 items-center rounded-[5px] px-1.5 text
 
 /** Shows on hover or focus; touch screens always see it. */
 const openButton = cn(
-  "inline-flex h-[22px] items-center gap-1 rounded-[5px] border bg-sidebar px-1.5 text-[11px] font-semibold tracking-[0.04em] uppercase opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 max-md:opacity-100",
-  notion.divider,
+  "inline-flex h-[22px] items-center gap-1 rounded-[5px] border border-(--button-edge) bg-(--button-fill) shadow-(--button-light) px-1.5 text-[11px] font-semibold tracking-[0.04em] uppercase opacity-0 hover:bg-(--button-hover) group-hover:opacity-100 group-focus-visible:opacity-100 max-md:opacity-100",
   notion.text,
 );
 

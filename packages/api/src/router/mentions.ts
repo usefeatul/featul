@@ -1,16 +1,19 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { HTTPException } from "hono/http-exception";
 import { privateProcedure } from "../jstack";
 import {
   board,
   changelogEntry,
   changelogMention,
   comment,
+  commentEmojiReaction,
   commentMention,
   post,
   user,
   workspace,
 } from "@featul/db";
 import {
+  mentionsArchiveInputSchema,
   mentionsListInputSchema,
   mentionsMarkReadInputSchema,
 } from "../validators/comment";
@@ -22,23 +25,42 @@ export function createCommentMentionProcedures() {
       .get(async ({ ctx, input, c }) => {
         const userId = ctx.session.user.id;
         const limit = Math.min(Math.max(Number(input?.limit || 50), 1), 100);
+        const archived = input?.view === "archived";
 
         const commentRows: Array<{
           id: string;
-          isRead: boolean;
+          isRead: boolean | null;
+          archivedAt: Date | null;
           createdAt: Date;
+          commentId: string;
+          commentContent: string;
+          commentMetadata: { mentions?: string[]; format?: "markdown" } | null;
+          commentStatus: string | null;
+          postId: string;
           postSlug: string;
           postTitle: string;
+          postStatus: string | null;
+          postLocked: boolean | null;
+          allowComments: boolean;
           workspaceSlug: string;
-          authorName: string;
+          authorName: string | null;
           authorImage: string | null;
         }> = await ctx.db
           .select({
             id: commentMention.id,
             isRead: commentMention.isRead,
+            archivedAt: commentMention.archivedAt,
             createdAt: commentMention.createdAt,
+            commentId: comment.id,
+            commentContent: comment.content,
+            commentMetadata: comment.metadata,
+            commentStatus: comment.status,
+            postId: post.id,
             postSlug: post.slug,
             postTitle: post.title,
+            postStatus: post.roadmapStatus,
+            postLocked: post.isLocked,
+            allowComments: board.allowComments,
             workspaceSlug: workspace.slug,
             authorName: comment.authorName,
             authorImage: user.image,
@@ -49,17 +71,25 @@ export function createCommentMentionProcedures() {
           .innerJoin(post, eq(comment.postId, post.id))
           .innerJoin(board, eq(post.boardId, board.id))
           .innerJoin(workspace, eq(board.workspaceId, workspace.id))
-          .where(eq(commentMention.mentionedUserId, userId))
+          .where(
+            and(
+              eq(commentMention.mentionedUserId, userId),
+              archived
+                ? isNotNull(commentMention.archivedAt)
+                : isNull(commentMention.archivedAt),
+            ),
+          )
           .orderBy(desc(commentMention.createdAt))
           .limit(limit);
 
         const changelogRows: Array<{
           id: string;
-          isRead: boolean;
+          isRead: boolean | null;
           createdAt: Date;
           entryId: string;
           entrySlug: string;
           entryTitle: string;
+          entryStatus: "draft" | "published";
           workspaceSlug: string;
           authorName: string;
           authorImage: string | null;
@@ -71,6 +101,7 @@ export function createCommentMentionProcedures() {
             entryId: changelogEntry.id,
             entrySlug: changelogEntry.slug,
             entryTitle: changelogEntry.title,
+            entryStatus: changelogEntry.status,
             workspaceSlug: workspace.slug,
             authorName: user.name,
             authorImage: user.image,
@@ -80,33 +111,76 @@ export function createCommentMentionProcedures() {
           .innerJoin(board, eq(changelogEntry.boardId, board.id))
           .innerJoin(workspace, eq(board.workspaceId, workspace.id))
           .innerJoin(user, eq(changelogMention.mentionedBy, user.id))
-          .where(eq(changelogMention.mentionedUserId, userId))
+          .where(
+            and(
+              eq(changelogMention.mentionedUserId, userId),
+              archived
+                ? isNotNull(changelogMention.archivedAt)
+                : isNull(changelogMention.archivedAt),
+            ),
+          )
           .orderBy(desc(changelogMention.createdAt))
           .limit(limit);
 
+        // The 👍 on each mentioning comment, so it can be given from the inbox.
+        const commentIds = commentRows.map((row) => row.commentId);
+        const likes: Array<{ commentId: string; count: number; mine: boolean | null }> = commentIds.length
+          ? await ctx.db
+              .select({
+                commentId: commentEmojiReaction.commentId,
+                count: sql<number>`count(*)`,
+                mine: sql<boolean>`bool_or(${commentEmojiReaction.userId} = ${userId})`,
+              })
+              .from(commentEmojiReaction)
+              .where(
+                and(
+                  inArray(commentEmojiReaction.commentId, commentIds),
+                  eq(commentEmojiReaction.emoji, "👍"),
+                ),
+              )
+              .groupBy(commentEmojiReaction.commentId)
+          : [];
+        const likesByComment = new Map(likes.map((like) => [like.commentId, like]));
+
         const notifications = [
-          ...commentRows.map((row) => ({
-            id: `comment:${row.id}`,
-            type: "feedback" as const,
-            isRead: row.isRead,
-            createdAt: row.createdAt,
-            path: `/board/p/${row.postSlug}`,
-            workspaceSlug: row.workspaceSlug,
-            postSlug: row.postSlug,
-            postTitle: row.postTitle,
-            authorName: row.authorName,
-            authorImage: row.authorImage,
-          })),
+          ...commentRows.map((row) => {
+            const like = likesByComment.get(row.commentId);
+            const visible = row.commentStatus === "published";
+            return {
+              id: `comment:${row.id}`,
+              type: "feedback" as const,
+              isRead: row.isRead,
+              isArchived: Boolean(row.archivedAt),
+              createdAt: row.createdAt,
+              path: `/board/p/${row.postSlug}`,
+              workspaceSlug: row.workspaceSlug,
+              postId: row.postId,
+              postSlug: row.postSlug,
+              postTitle: row.postTitle,
+              postStatus: row.postStatus,
+              commentId: row.commentId,
+              excerpt: visible ? row.commentContent.slice(0, 600) : null,
+              format: row.commentMetadata?.format ?? null,
+              mentionNames: row.commentMetadata?.mentions ?? [],
+              likes: Number(like?.count ?? 0),
+              liked: Boolean(like?.mine),
+              canReply: visible && !row.postLocked && row.allowComments,
+              authorName: row.authorName,
+              authorImage: row.authorImage,
+            };
+          }),
           ...changelogRows.map((row) => ({
             id: `changelog:${row.id}`,
             type: "changelog" as const,
             isRead: row.isRead,
+            isArchived: archived,
             createdAt: row.createdAt,
             path: `/changelog/p/${row.entrySlug}`,
             workspaceSlug: row.workspaceSlug,
             entryId: row.entryId,
             entrySlug: row.entrySlug,
             entryTitle: row.entryTitle,
+            entryStatus: row.entryStatus,
             authorName: row.authorName,
             authorImage: row.authorImage,
           })),
@@ -118,6 +192,44 @@ export function createCommentMentionProcedures() {
           .slice(0, limit);
 
         return c.superjson({ notifications });
+      }),
+
+    mentionsArchive: privateProcedure
+      .input(mentionsArchiveInputSchema)
+      .post(async ({ ctx, input, c }) => {
+        const userId = ctx.session.user.id;
+        const [kind, mentionId] = input.id.split(":", 2);
+        if (!mentionId || (kind !== "comment" && kind !== "changelog")) {
+          throw new HTTPException(400, { message: "Unknown notification" });
+        }
+        // Archiving reads it too; bringing it back leaves it read.
+        const values = input.archived
+          ? { archivedAt: new Date(), isRead: true }
+          : { archivedAt: null };
+
+        if (kind === "changelog") {
+          await ctx.db
+            .update(changelogMention)
+            .set(values)
+            .where(
+              and(
+                eq(changelogMention.id, mentionId),
+                eq(changelogMention.mentionedUserId, userId),
+              ),
+            );
+        } else {
+          await ctx.db
+            .update(commentMention)
+            .set(values)
+            .where(
+              and(
+                eq(commentMention.id, mentionId),
+                eq(commentMention.mentionedUserId, userId),
+              ),
+            );
+        }
+
+        return c.superjson({ success: true });
       }),
 
     mentionsCount: privateProcedure.get(async ({ ctx, c }) => {

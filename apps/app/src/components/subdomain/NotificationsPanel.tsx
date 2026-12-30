@@ -22,7 +22,19 @@ export interface NotificationItem {
   authorImage?: string | null
   authorName?: string | null
   isRead?: boolean
+  isArchived?: boolean
   createdAt: string | Date
+  /** Request mentions: the comment that names you, for replying and liking in place. */
+  postId?: string
+  postStatus?: string | null
+  commentId?: string
+  excerpt?: string | null
+  format?: "markdown" | null
+  mentionNames?: string[]
+  likes?: number
+  liked?: boolean
+  canReply?: boolean
+  entryStatus?: "draft" | "published"
 }
 
 export type NotificationLinkMode = "public" | "workspace"

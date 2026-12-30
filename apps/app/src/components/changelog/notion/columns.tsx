@@ -16,7 +16,7 @@ import {
   TagsPropIcon,
 } from "@/components/requests/page/icons";
 import { notion, notionChip, type NotionColor } from "@/components/requests/page/notion";
-import { COLUMNS, TableCheckbox, gridLine, tableInset } from "@/components/requests/table";
+import { RowLead, TableCheckbox, gridLine, tableInset } from "@/components/requests/table";
 import { useTeamMembers } from "@/hooks/useTeamMembers";
 import { CHANGELOG_GROUPS, CHANGELOG_GROUP_LABELS, type ChangelogGroup } from "@/lib/changelog/view";
 import { useFilterPopover } from "@/lib/filter/store";
@@ -210,20 +210,12 @@ export function EntryTableHeader({
   return (
     <li
       className={cn(
-        "group/head sticky top-0 z-20 flex h-[34px] list-none bg-background text-[13px]",
+        "group/head group/row sticky top-0 z-20 flex h-[34px] list-none bg-background text-[13px]",
         tableInset,
         notion.font,
         notion.label,
       )}
     >
-      <div className={cn(COLUMNS.gutter, "flex items-center justify-end pr-2")}>
-        <TableCheckbox
-          checked={allSelected}
-          label={allSelected ? "Clear selection" : "Select all loaded entries"}
-          onCheckedChange={onToggleAll}
-          className={cn(!isSelecting && "opacity-0 group-hover/head:opacity-100 focus-visible:opacity-100")}
-        />
-      </div>
       <div className="flex min-w-0 flex-1 rounded-[7px] bg-[#37352F]/[0.035] dark:bg-white/[0.035]">
         {HEADINGS.map(({ column, label, Icon }) => {
           const menu =
@@ -238,7 +230,22 @@ export function EntryTableHeader({
             <EntryCell key={column} column={column} last className={cn(column === "linked" && "justify-end")}>
               {menu ?? (
                 <>
-                  <Icon className={cn("size-3.5 shrink-0", notion.icon)} />
+                  {column === "entry" ? (
+                    <RowLead
+                      selecting={isSelecting}
+                      icon={<Icon className={cn("size-3.5 shrink-0", notion.icon)} />}
+                      checkbox={
+                        <TableCheckbox
+                          checked={allSelected}
+                          label={allSelected ? "Clear selection" : "Select all loaded entries"}
+                          onCheckedChange={onToggleAll}
+                          className={cn(!isSelecting && "opacity-0 group-hover/head:opacity-100 focus-visible:opacity-100")}
+                        />
+                      }
+                    />
+                  ) : (
+                    <Icon className={cn("size-3.5 shrink-0", notion.icon)} />
+                  )}
                   <span className="truncate">{label}</span>
                 </>
               )}

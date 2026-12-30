@@ -5,7 +5,7 @@ import { statusLabel } from "@/lib/roadmap";
 import type { RequestGroupStatus } from "@/lib/request/statuses";
 import { CrumbSeparatorIcon, Plus } from "@/components/global/icons";
 import { STATUS_COLOR, notion, notionChip } from "./page/notion";
-import { COLUMNS, gridLine, tableInset } from "./table";
+import { gridLine, tableInset } from "./table";
 
 /** Opens one status group of the table: a toggle, the status as a Notion pill, and its count. */
 export default function RequestGroupHeader({
@@ -25,7 +25,6 @@ export default function RequestGroupHeader({
   const color = notionChip[STATUS_COLOR[status]];
   return (
     <li className={cn("group/group flex h-11 list-none items-end pb-1.5", tableInset, notion.font)}>
-      <div className={cn(COLUMNS.gutter)} />
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
         <button
           type="button"
@@ -67,7 +66,6 @@ export default function RequestGroupHeader({
 export function NewRequestRow({ status, onAdd }: { status: RequestGroupStatus; onAdd: () => void }) {
   return (
     <li className={cn("flex h-[34px] list-none", tableInset, notion.font)}>
-      <div className={COLUMNS.gutter} />
       <button
         type="button"
         onClick={onAdd}

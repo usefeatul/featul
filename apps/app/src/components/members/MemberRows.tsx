@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avata
 import { CalendarDays, CrumbSeparatorIcon, MailIcon, MemberIcon, Plus, ShieldIcon, Trash2 } from "@/components/global/icons";
 import { SidePeekIcon } from "@/components/requests/page/icons";
 import { longDate, notion, notionChip, type NotionColor, peekedRowClass, rowButtonClass } from "@/components/requests/page/notion";
-import { COLUMNS, TableCheckbox, gridLine, tableInset } from "@/components/requests/table";
+import { RowLead, TableCheckbox, gridLine, tableInset } from "@/components/requests/table";
 import type { SelectionToggleMeta } from "@/components/selection/Row";
 import { useInBrowser } from "@/hooks/useInBrowser";
 import { canPeek } from "@/hooks/useRequestPeek";
@@ -69,17 +69,7 @@ export function MemberTableHeader({
   onToggleAll: () => void;
 }) {
   return (
-    <li className={cn("group/head sticky top-0 z-20 flex h-[34px] list-none bg-background text-[13px]", tableInset, notion.font, notion.label)}>
-      <div className={cn(COLUMNS.gutter, "flex items-center justify-end pr-2")}>
-        {selectable ? (
-          <TableCheckbox
-            checked={allSelected}
-            label={allSelected ? "Clear selection" : "Select all members"}
-            onCheckedChange={onToggleAll}
-            className={cn(!isSelecting && "opacity-0 group-hover/head:opacity-100 focus-visible:opacity-100")}
-          />
-        ) : null}
-      </div>
+    <li className={cn("group/head group/row sticky top-0 z-20 flex h-[34px] list-none bg-background text-[13px]", tableInset, notion.font, notion.label)}>
       <div className="flex min-w-0 flex-1 rounded-[7px] bg-[#37352F]/[0.035] dark:bg-white/[0.035]">
         {HEADINGS.map((heading) => (
           <Cell
@@ -88,7 +78,22 @@ export function MemberTableHeader({
             last
             className={cn(["requests", "comments", "upvotes"].includes(heading.column) && "justify-end")}
           >
-            {"Icon" in heading ? <heading.Icon aria-hidden className={cn("size-3.5 shrink-0", notion.icon)} size={14} /> : null}
+            {"Icon" in heading ? (
+              <RowLead
+                selecting={isSelecting}
+                icon={<heading.Icon aria-hidden className={cn("size-3.5 shrink-0", notion.icon)} size={14} />}
+                checkbox={
+                  heading.column === "name" && selectable ? (
+                    <TableCheckbox
+                      checked={allSelected}
+                      label={allSelected ? "Clear selection" : "Select all members"}
+                      onCheckedChange={onToggleAll}
+                      className={cn(!isSelecting && "opacity-0 group-hover/head:opacity-100 focus-visible:opacity-100")}
+                    />
+                  ) : undefined
+                }
+              />
+            ) : null}
             <span className="truncate">{heading.label}</span>
           </Cell>
         ))}
@@ -142,20 +147,7 @@ export function MemberRow({ member, counts, href, isMe, selection, isPeeked, isF
 
   return (
     <li className="list-none" data-request-select-index={isSelecting ? selection?.index : undefined}>
-      <div className={cn("group/member relative", rowClass, isSelecting && "select-none")}>
-        <div className={cn(COLUMNS.gutter, "flex items-center justify-end pr-2")}>
-          {selection ? (
-            <TableCheckbox
-              checked={isSelected}
-              label={isSelected ? `Deselect ${name}` : `Select ${name}`}
-              onCheckedChange={(checked, meta) => {
-                if (!isSelecting) selection.onStartSelecting();
-                selection.onToggle?.(checked, meta);
-              }}
-              className={cn(!isSelecting && "opacity-0 group-hover/member:opacity-100 focus-visible:opacity-100")}
-            />
-          ) : null}
-        </div>
+      <div className={cn("group/member group/row relative", rowClass, isSelecting && "select-none")}>
         <div
           className={cn(
             "relative flex min-w-0 flex-1 border-b",
@@ -176,10 +168,28 @@ export function MemberRow({ member, counts, href, isMe, selection, isPeeked, isF
             className="absolute inset-0 z-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#2383E2]"
           />
           <Cell column="name" className="gap-2">
-            <Avatar className="size-[22px] shrink-0 bg-muted">
-              <AvatarImage src={member.image || randomAvatarUrl(member.userId)} alt="" />
-              <AvatarFallback className="text-[9px]">{getInitials(name)}</AvatarFallback>
-            </Avatar>
+            <RowLead
+              selecting={isSelecting}
+              icon={
+                <Avatar className="size-[22px] shrink-0 bg-muted">
+                  <AvatarImage src={member.image || randomAvatarUrl(member.userId)} alt="" />
+                  <AvatarFallback className="text-[9px]">{getInitials(name)}</AvatarFallback>
+                </Avatar>
+              }
+              checkbox={
+                selection ? (
+                  <TableCheckbox
+                    checked={isSelected}
+                    label={isSelected ? `Deselect ${name}` : `Select ${name}`}
+                    onCheckedChange={(checked, meta) => {
+                      if (!isSelecting) selection.onStartSelecting();
+                      selection.onToggle?.(checked, meta);
+                    }}
+                    className={cn(!isSelecting && "opacity-0 group-hover/member:opacity-100 focus-visible:opacity-100")}
+                  />
+                ) : undefined
+              }
+            />
             <span className="min-w-0 truncate font-medium">{name}</span>
             {isMe ? <span className={cn("shrink-0 text-xs", notion.faint)}>You</span> : null}
             <Link
@@ -246,7 +256,6 @@ export function InviteRow({
   return (
     <li className="list-none">
       <div className={cn("group/member", rowClass)}>
-        <div className={COLUMNS.gutter} />
         <div className={cn("relative flex min-w-0 flex-1 border-b", isFirst && "border-t", gridLine, rowHover)}>
           <Cell column="name" className="gap-2">
             <span aria-hidden className={cn("flex size-[22px] shrink-0 items-center justify-center rounded-[11px]! border border-dashed border-current text-[10px]", notion.faint)}>
@@ -311,7 +320,6 @@ export function MemberGroupHeader({
   const color = notionChip[GROUP_COLOR[group]];
   return (
     <li className={cn("flex h-11 list-none items-end pb-1.5", tableInset, notion.font)}>
-      <div className={COLUMNS.gutter} />
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
         <button
           type="button"
@@ -337,7 +345,6 @@ export function MemberGroupHeader({
 export function InviteByEmailRow({ onClick }: { onClick: () => void }) {
   return (
     <li className={cn("flex h-[34px] list-none", tableInset, notion.font)}>
-      <div className={COLUMNS.gutter} />
       <button
         type="button"
         onClick={onClick}

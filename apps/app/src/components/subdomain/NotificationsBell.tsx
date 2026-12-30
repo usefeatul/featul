@@ -60,7 +60,7 @@ export default function NotificationsBell({
 
   const { data: notifications = [], refetch: refetchList } = useQuery({
     queryKey: mentionsQueryKeys.list,
-    queryFn: fetchMentionsList,
+    queryFn: () => fetchMentionsList(),
     enabled: open,
     staleTime: 0,
   });

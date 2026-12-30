@@ -237,6 +237,42 @@ body .drag-handle::after {
   --shell: #141414;
 }
 
+/* Bordered buttons (`framed-button` comes with the shared raised surfaces): lighter than a hovered
+   row in light mode and darker than it in dark, so they stay clear of it, with a thin edge and a
+   faint shadow. Pointed at, they take the page's colour in dark, and a light grey in light, where
+   the page is as white as the button. Buttons filled with the primary colour keep theirs. These are
+   set on the root so that the side peek, which recolours `--background`, doesn't recolour them.
+   Unlayered, so the rule below wins over utilities. */
+:root {
+  --button-fill: #ffffff;
+  --button-hover: #f4f3f3;
+  --button-edge: rgb(0 0 0 / 0.11);
+  --button-light: 0 1px 2px rgb(15 15 15 / 0.1);
+}
+
+:root.dark {
+  --button-fill: #141414;
+  --button-hover: var(--background);
+  --button-edge: rgb(255 255 255 / 0.11);
+  --button-light: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+:root:not([data-dashboard="classic"]) :is(button, a).framed-button:not([class*="bg-primary"]) {
+  background-color: var(--button-fill);
+  background-image: none;
+  border-color: var(--button-edge);
+
+  /* The focus ring is a shadow too, so it has to be left alone. */
+  &:not(:focus-visible, :disabled) {
+    box-shadow: var(--button-light);
+  }
+
+  &:is(:hover, [aria-expanded="true"]):not(:disabled) {
+    background-color: var(--button-hover);
+    filter: none;
+  }
+}
+
 /* The side peek is the sidebar's shade. Set as its page colour, so the bars and boxes in it that
    paint themselves with that colour follow. Menus open outside the panel and keep their own. */
 [data-peek-door] {
@@ -281,8 +317,9 @@ body .drag-handle::after {
     & .peek-end {
       border-right-width: 0;
     }
+    /* Both sides tighten together, so what is left stays centred. */
     & .peek-inset {
-      padding-right: 1.25rem;
+      padding-inline: 1.5rem;
     }
     /* A search box in use takes the view tabs' room. They keep their place, so the tools stay right. */
     & header:has(.peek-search) nav[aria-label="Views"] {
@@ -301,5 +338,62 @@ body .drag-handle::after {
       clip-path: inset(50%);
       white-space: nowrap;
     }
+  }
+}
+
+/* The inbox (components/notifications/Inbox) is the side peek's twin on the left: it slides out of
+   the sidebar's edge, and where there is room the page makes way for it in one step and folds the
+   same columns the peek does. */
+:root {
+  --inbox-width: 400px;
+  --inbox-left: 256px;
+}
+:root:has(.workspace-shell aside[data-collapsed="true"]) {
+  --inbox-left: 52px;
+}
+
+@media (min-width: 68.75rem) {
+  /* Beside the page, like the side peek, it casts no shadow. Unlayered, so this wins in both themes. */
+  [data-inbox-door] > * {
+    box-shadow: none;
+  }
+
+  .workspace-shell:has([data-inbox-door="open"]) [data-peek-frame] {
+    padding-left: var(--inbox-width);
+
+    & [data-dock] {
+      left: var(--inbox-width);
+    }
+    & :is(.peek-fold, [data-roadmap-table] .peek-fold-roadmap, .peek-away) {
+      display: none;
+    }
+    & .peek-end {
+      border-right-width: 0;
+    }
+    & .peek-inset {
+      padding-inline: 1.5rem;
+    }
+    & header:has(.peek-search) nav[aria-label="Views"] {
+      width: 0;
+      overflow: hidden;
+    }
+    & .peek-search {
+      width: 7rem;
+    }
+    & .peek-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  /* With a request peek open as well, the peek shares what the inbox leaves. `:root` is doubled
+     to win over the collapsed-sidebar rule above. */
+  :root:root:has(.workspace-shell [data-inbox-door="open"]) {
+    --peek-container: calc(100vw - var(--inbox-left) - var(--inbox-width));
+    --peek-width: max(22rem, min(var(--peek-container) * 0.55, var(--peek-container) - 26rem));
   }
 }

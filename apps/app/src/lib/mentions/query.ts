@@ -6,7 +6,11 @@ export const mentionsQueryKeys = {
   all: ["mentions"] as const,
   count: ["mentions", "count"] as const,
   list: ["mentions", "list"] as const,
+  view: (view: MentionsView) => ["mentions", "list", view] as const,
 }
+
+/** The inbox, or what was archived from it. */
+export type MentionsView = "inbox" | "archived"
 
 /** Unwraps jstack `{ json }` envelopes from mention APIs. */
 function unwrapPayload<T extends Record<string, unknown>>(raw: unknown): T | null {
@@ -26,8 +30,8 @@ export async function fetchMentionsUnreadCount(): Promise<number> {
 }
 
 /** Mention notification list for the current user. */
-export async function fetchMentionsList(): Promise<NotificationItem[]> {
-  const res = await client.comment.mentionsList.$get()
+export async function fetchMentionsList(view: MentionsView = "inbox"): Promise<NotificationItem[]> {
+  const res = await client.comment.mentionsList.$get(view === "inbox" ? undefined : { view })
   const raw = await res.json().catch(() => null)
   const payload = unwrapPayload<{ notifications?: NotificationItem[] }>(raw)
   return Array.isArray(payload?.notifications) ? payload.notifications : []

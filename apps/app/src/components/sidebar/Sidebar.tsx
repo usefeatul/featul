@@ -39,7 +39,7 @@ import SidebarSection from "./SidebarSection";
 import Timezone from "./Timezone";
 import Upgrade, { UpgradeRow } from "./upgrade";
 import SidebarToggle from "./toggle";
-import NotificationsBell from "@/components/subdomain/NotificationsBell";
+import { InboxPanel, InboxRoot, InboxTrigger } from "@/components/notifications/Inbox";
 import UserDropdown from "@/components/account/UserDropdown";
 import {
   Tooltip,
@@ -48,6 +48,7 @@ import {
 } from "@featul/ui/components/tooltip";
 import {
   sidebarActionRowClassName,
+  sidebarChipActiveClassName,
   sidebarHeaderActionClassName,
   sidebarRailRowClassName,
   sidebarRowIconClassName,
@@ -192,6 +193,7 @@ export default function Sidebar({
 
   return (
     <SidebarChipContext.Provider value>
+    <InboxRoot>
     <aside
       aria-label="Workspace sidebar"
       data-collapsed={collapsed ? "true" : "false"}
@@ -241,18 +243,14 @@ export default function Sidebar({
                 : ""
             }
           />
-          <NotificationsBell
-            linkMode="workspace"
-            side="right"
-            align="start"
-            sideOffset={collapsed ? 12 : 8}
-            renderTrigger={(unread) => (
+          <InboxTrigger>
+            {(unread, open) => (
               <button
                 type="button"
                 suppressHydrationWarning
                 aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
                 title={collapsed ? "Notifications" : undefined}
-                className={cn(sidebarActionRowClassName, collapsed && sidebarRailRowClassName)}
+                className={cn(sidebarActionRowClassName, collapsed && sidebarRailRowClassName, open && sidebarChipActiveClassName)}
               >
                 <Bell aria-hidden className={sidebarRowIconClassName} />
                 {!collapsed ? <span className="min-w-0 flex-1 truncate">Notifications</span> : null}
@@ -269,7 +267,7 @@ export default function Sidebar({
                 ) : null}
               </button>
             )}
-          />
+          </InboxTrigger>
         </div>
         <div
           className={cn(
@@ -501,6 +499,8 @@ export default function Sidebar({
         user={initialUser}
       />
     </aside>
+    <InboxPanel viewer={initialUser} />
+    </InboxRoot>
     </SidebarChipContext.Provider>
   );
 }

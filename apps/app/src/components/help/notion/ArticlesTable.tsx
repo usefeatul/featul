@@ -13,7 +13,7 @@ import { DestructiveConfirmDialog } from "@/components/global/DestructiveConfirm
 import { ChangelogDraftIcon, ChangelogPublishedIcon, Plus } from "@/components/global/icons";
 import { BulkBar, bulkBarButton } from "@/components/requests/BulkBar";
 import { notion } from "@/components/requests/page/notion";
-import { COLUMNS, tableInset } from "@/components/requests/table";
+import { tableInset } from "@/components/requests/table";
 import { DropLine, LiftedRow, mostlyVertical } from "@/components/roadmap/RowDrag";
 import { useRowMotion } from "@/components/roadmap/rowMotion";
 import { SelectableListShell } from "@/components/selection/SelectableListShell";
@@ -490,7 +490,6 @@ export default function ArticlesTable({
             })}
             {isFiltering ? null : (
               <li className={cn("mt-2 flex h-10 list-none", tableInset, notion.font)}>
-                <div className={COLUMNS.gutter} />
                 <button
                   type="button"
                   onClick={() => setCreating(true)}

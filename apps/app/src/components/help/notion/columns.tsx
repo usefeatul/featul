@@ -13,7 +13,7 @@ import {
   StatusPropIcon,
 } from "@/components/requests/page/icons";
 import { notion } from "@/components/requests/page/notion";
-import { COLUMNS, TableCheckbox, gridLine, tableInset } from "@/components/requests/table";
+import { RowLead, TableCheckbox, gridLine, tableInset } from "@/components/requests/table";
 import type { HelpAdminArticle } from "../types";
 import { ArticleAuthor, ArticleStatusChip } from "./bits";
 import { ARTICLE_STATUS_LABELS, useArticleViewState } from "./view";
@@ -149,20 +149,12 @@ export function ArticleTableHeader({
   return (
     <li
       className={cn(
-        "group/head sticky top-0 z-20 flex h-[34px] list-none bg-background text-[13px]",
+        "group/head group/row sticky top-0 z-20 flex h-[34px] list-none bg-background text-[13px]",
         tableInset,
         notion.font,
         notion.label,
       )}
     >
-      <div className={cn(COLUMNS.gutter, "flex items-center justify-end pr-2")}>
-        <TableCheckbox
-          checked={allSelected}
-          label={allSelected ? "Clear selection" : "Select all articles"}
-          onCheckedChange={onToggleAll}
-          className={cn(!isSelecting && "opacity-0 group-hover/head:opacity-100 focus-visible:opacity-100")}
-        />
-      </div>
       <div className="flex min-w-0 flex-1 rounded-[7px] bg-[#37352F]/[0.035] dark:bg-white/[0.035]">
         {HEADINGS.map(({ column, label, Icon }) => (
           <ArticleCell key={column} column={column} last className={cn(column === "views" && "justify-end")}>
@@ -172,7 +164,22 @@ export function ArticleTableHeader({
               <AuthorFilter articles={articles} />
             ) : (
               <>
-                <Icon className={cn("size-3.5 shrink-0", notion.icon)} />
+                {column === "article" ? (
+                  <RowLead
+                    selecting={isSelecting}
+                    icon={<Icon className={cn("size-3.5 shrink-0", notion.icon)} />}
+                    checkbox={
+                      <TableCheckbox
+                        checked={allSelected}
+                        label={allSelected ? "Clear selection" : "Select all articles"}
+                        onCheckedChange={onToggleAll}
+                        className={cn(!isSelecting && "opacity-0 group-hover/head:opacity-100 focus-visible:opacity-100")}
+                      />
+                    }
+                  />
+                ) : (
+                  <Icon className={cn("size-3.5 shrink-0", notion.icon)} />
+                )}
                 <span className="truncate">{label}</span>
               </>
             )}

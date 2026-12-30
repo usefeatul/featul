@@ -141,6 +141,8 @@ export const commentMention = pgTable("comment_mention", {
     .references(() => user.id, { onDelete: "cascade" }),
 
   isRead: boolean("is_read").default(false),
+  /** Set when the mentioned person archives it from their inbox. */
+  archivedAt: timestamp("archived_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

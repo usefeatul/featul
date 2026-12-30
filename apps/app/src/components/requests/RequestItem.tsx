@@ -23,7 +23,7 @@ import { useUpvote } from "@/hooks/useUpvote";
 import { Clock, CommentsIcon, FlagIcon, UpvoteIcon } from "@/components/global/icons";
 import { SidePeekIcon } from "./page/icons";
 import { STATUS_COLOR, notion, notionChip, tagColor, peekedRowClass, rowButtonClass } from "./page/notion";
-import { Cell, TableCheckbox, TableChip, gridLine, tableInset, COLUMNS } from "./table";
+import { Cell, RowLead, TableCheckbox, TableChip, gridLine, tableInset } from "./table";
 
 export interface RequestItemProps {
   item: RequestItemData;
@@ -233,23 +233,13 @@ function RequestItemBase({
         isSelected={isSelectedMode}
         onToggle={onToggle}
         className={cn(
-          "group/request relative flex h-9 text-sm",
+          "group/request group/row relative flex h-9 text-sm",
           tableInset,
           notion.font,
           notion.text,
           isSelectingMode && "select-none",
         )}
       >
-        <div className={cn(COLUMNS.gutter, "flex items-center justify-end pr-2")}>
-          <TableCheckbox
-            checked={isSelectedMode}
-            label={isSelectedMode ? "Deselect request" : "Select request"}
-            onCheckedChange={handleCheck}
-            className={cn(
-              !isSelectingMode && "opacity-0 group-hover/request:opacity-100 focus-visible:opacity-100",
-            )}
-          />
-        </div>
         <div
           data-row-body
           className={cn(
@@ -273,7 +263,20 @@ function RequestItemBase({
             />
           )}
           <Cell column="request" className="gap-2">
-            <StatusIcon status={status} className="size-3.5 shrink-0" />
+            <RowLead
+              selecting={isSelectingMode}
+              icon={<StatusIcon status={status} className="size-3.5 shrink-0" />}
+              checkbox={
+                <TableCheckbox
+                  checked={isSelectedMode}
+                  label={isSelectedMode ? "Deselect request" : "Select request"}
+                  onCheckedChange={handleCheck}
+                  className={cn(
+                    !isSelectingMode && "opacity-0 group-hover/request:opacity-100 focus-visible:opacity-100",
+                  )}
+                />
+              }
+            />
             <span
               className={cn(
                 "min-w-0 shrink truncate font-medium",

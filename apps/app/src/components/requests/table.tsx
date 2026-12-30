@@ -21,7 +21,6 @@ import ColumnFilter, { useColumnMenu, type FilterColumn } from "./ColumnFilters"
  * Header, rows and the count row share these widths, so the columns line up.
  */
 export const COLUMNS = {
-  gutter: "w-3 shrink-0 sm:w-9",
   request: "min-w-0 flex-1",
   status: "peek-fold-roadmap hidden w-[124px] shrink-0 md:flex",
   board: "peek-fold hidden w-[124px] shrink-0 lg:flex",
@@ -38,8 +37,45 @@ export type ColumnKey = keyof typeof COLUMNS;
 /** The table's own lines: lighter than the page divider, like Notion's grid. */
 export const gridLine = "border-[#EDECE9] dark:border-white/[0.07]";
 
-/** Rows hang their checkbox in a gutter left of the table, so the table starts where the title does. */
-export const tableInset = "peek-inset pl-1 pr-4 sm:pr-6 lg:pr-10";
+/**
+ * The same room on both sides, so the table sits centred. Rows keep their checkbox in the place
+ * of their own icon (RowLead), so there is no gutter for it on the left. Narrowed by a side peek
+ * or the inbox, both sides tighten together (globals.css, `peek-inset`).
+ */
+export const tableInset = "peek-inset px-4 sm:px-6 lg:px-10";
+
+/**
+ * A row's icon with its checkbox in the same spot (Paper "Centered content" B, like Linear):
+ * the box takes the icon's place on hover, on focus and while selecting. The row needs the
+ * `group/row` class. Phones have no checkbox (TableCheckbox), so the icon stays there.
+ */
+export function RowLead({
+  icon,
+  checkbox,
+  selecting,
+}: {
+  icon: ReactNode;
+  checkbox?: ReactNode;
+  /** Every row shows its box while selecting. */
+  selecting: boolean;
+}) {
+  if (!checkbox) return <>{icon}</>;
+  return (
+    <span className="group/lead relative z-10 grid shrink-0 place-items-center *:col-start-1 *:row-start-1">
+      <span
+        className={cn(
+          "inline-flex",
+          selecting
+            ? "sm:invisible"
+            : "sm:group-hover/row:invisible sm:group-has-[[role=checkbox]:focus-visible]/lead:invisible",
+        )}
+      >
+        {icon}
+      </span>
+      {checkbox}
+    </span>
+  );
+}
 
 /** One cell: a flex box with the column's width and a line on its right. */
 export function Cell({
@@ -148,7 +184,7 @@ function NarrowTagsFilter() {
   );
 }
 
-/** The row of column names, with the select-all box in the gutter. */
+/** The row of column names, with the select-all box in place of the first one's icon. */
 export function TableHeader({
   isSelecting,
   allSelected,
@@ -164,20 +200,12 @@ export function TableHeader({
   return (
     <li
       className={cn(
-        "group/head sticky top-0 z-20 flex h-[34px] list-none bg-background text-[13px]",
+        "group/head group/row sticky top-0 z-20 flex h-[34px] list-none bg-background text-[13px]",
         tableInset,
         notion.font,
         notion.label,
       )}
     >
-      <div className={cn(COLUMNS.gutter, "flex items-center justify-end pr-2")}>
-        <TableCheckbox
-          checked={allSelected}
-          label={allSelected ? "Clear selection" : "Select all loaded requests"}
-          onCheckedChange={onToggleAll}
-          className={cn(!isSelecting && "opacity-0 group-hover/head:opacity-100 focus-visible:opacity-100")}
-        />
-      </div>
       {/* Option C: the column names sit on a soft band, with no lines above the rows. */}
       <div className="flex min-w-0 flex-1 rounded-[7px] bg-[#37352F]/[0.035] dark:bg-white/[0.035]">
         {(roadmap ? ROADMAP_HEADINGS : HEADINGS).map(({ column, label, Icon }) => (
@@ -187,7 +215,25 @@ export function TableHeader({
             last
             className={cn(column === "votes" || column === "replies" ? "justify-end" : undefined)}
           >
-            <HeadingLabel column={roadmap ? undefined : FILTERABLE[column]} label={label} Icon={Icon} />
+            {column === "request" ? (
+              <>
+                <RowLead
+                  selecting={isSelecting}
+                  icon={<Icon className={cn("size-3.5 shrink-0", notion.icon)} />}
+                  checkbox={
+                    <TableCheckbox
+                      checked={allSelected}
+                      label={allSelected ? "Clear selection" : "Select all loaded requests"}
+                      onCheckedChange={onToggleAll}
+                      className={cn(!isSelecting && "opacity-0 group-hover/head:opacity-100 focus-visible:opacity-100")}
+                    />
+                  }
+                />
+                <span className="truncate">{label}</span>
+              </>
+            ) : (
+              <HeadingLabel column={roadmap ? undefined : FILTERABLE[column]} label={label} Icon={Icon} />
+            )}
             {column === "request" && !roadmap ? <NarrowTagsFilter /> : null}
           </Cell>
         ))}

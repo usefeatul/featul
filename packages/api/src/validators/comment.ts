@@ -89,6 +89,13 @@ export const setCommentVisibilityInputSchema = z.object({
 
 export const mentionsListInputSchema = z.object({
   limit: z.coerce.number().min(1).max(100).optional(),
+  /** The inbox, or what was archived from it. */
+  view: z.enum(["inbox", "archived"]).optional(),
+})
+
+export const mentionsArchiveInputSchema = z.object({
+  id: z.string().min(1),
+  archived: z.boolean(),
 })
 
 export const mentionsMarkReadInputSchema = z.object({

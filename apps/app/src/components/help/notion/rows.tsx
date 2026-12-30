@@ -22,7 +22,7 @@ import {
 } from "@/components/global/icons";
 import { DotsIcon, ExpandIcon, SidePeekIcon } from "@/components/requests/page/icons";
 import { notion, peekedRowClass, rowButtonClass } from "@/components/requests/page/notion";
-import { COLUMNS, TableCheckbox, gridLine, tableInset } from "@/components/requests/table";
+import { RowLead, TableCheckbox, gridLine, tableInset } from "@/components/requests/table";
 import type { SelectionToggleMeta } from "@/components/selection/Row";
 import { dragSlotClass } from "@/components/roadmap/RowDrag";
 import { useContextMenuPosition } from "@/hooks/useContextMenuPosition";
@@ -146,7 +146,7 @@ export function ArticleRow({
         onOpenChange={menu.handleOpenChange}
         position={menu.position}
         onContextMenu={menu.openAt}
-        className={cn("group/article relative flex h-9 text-sm", tableInset, notion.font, notion.text, isSelecting && "select-none")}
+        className={cn("group/article group/row relative flex h-9 text-sm", tableInset, notion.font, notion.text, isSelecting && "select-none")}
         menu={
           // Every action in view: the usual list height would hide Delete.
           <PopoverList className={fullMenu}>
@@ -173,22 +173,6 @@ export function ArticleRow({
           </PopoverList>
         }
       >
-        <div className={cn(COLUMNS.gutter, "flex items-center justify-end gap-1 pr-1.5")}>
-          {draggable ? (
-            <span aria-hidden className={cn("hidden cursor-grab opacity-0 group-hover/article:opacity-100 sm:block", notion.icon)}>
-              <GripIcon />
-            </span>
-          ) : null}
-          <TableCheckbox
-            checked={isSelected}
-            label={isSelected ? "Deselect article" : "Select article"}
-            onCheckedChange={(checked, meta) => {
-              if (!isSelecting) onStartSelecting();
-              onToggle?.(checked, meta);
-            }}
-            className={cn(!isSelecting && "opacity-0 group-hover/article:opacity-100 focus-visible:opacity-100")}
-          />
-        </div>
         <div
           data-row-body
           className={cn(
@@ -210,10 +194,38 @@ export function ArticleRow({
             aria-label={title}
             className="absolute inset-0 z-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#2383E2]"
           />
-          <ArticleCell column="article" className="gap-2">
-            <span title={ARTICLE_STATUS_LABELS[article.status]} className="inline-flex shrink-0">
-              <ArticleStatusIcon status={article.status} className="size-3.5" />
+          {draggable ? (
+            // Drag the row anywhere; the grip only says so, in the margin left of the table.
+            <span
+              aria-hidden
+              className={cn(
+                "pointer-events-none absolute right-full top-1/2 mr-1 hidden -translate-y-1/2 cursor-grab opacity-0 group-hover/article:opacity-100 sm:block",
+                notion.icon,
+              )}
+            >
+              <GripIcon />
             </span>
+          ) : null}
+          <ArticleCell column="article" className="gap-2">
+            <RowLead
+              selecting={isSelecting}
+              icon={
+                <span title={ARTICLE_STATUS_LABELS[article.status]} className="inline-flex shrink-0">
+                  <ArticleStatusIcon status={article.status} className="size-3.5" />
+                </span>
+              }
+              checkbox={
+                <TableCheckbox
+                  checked={isSelected}
+                  label={isSelected ? "Deselect article" : "Select article"}
+                  onCheckedChange={(checked, meta) => {
+                    if (!isSelecting) onStartSelecting();
+                    onToggle?.(checked, meta);
+                  }}
+                  className={cn(!isSelecting && "opacity-0 group-hover/article:opacity-100 focus-visible:opacity-100")}
+                />
+              }
+            />
             <span className="min-w-0 shrink truncate font-medium">{title}</span>
             <Link
               href={href}
@@ -326,7 +338,6 @@ export function CollectionHeader({
   };
   return (
     <li className={cn("group/collection flex h-11 list-none items-end pb-1.5", tableInset, notion.font)}>
-      <div className={COLUMNS.gutter} />
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
         <button
           type="button"
@@ -388,7 +399,6 @@ export function CollectionHeader({
 export function NewArticleRow({ href }: { href: string }) {
   return (
     <li className={cn("flex h-[34px] list-none", tableInset, notion.font)}>
-      <div className={COLUMNS.gutter} />
       <Link
         href={href}
         className={cn(

@@ -66,6 +66,7 @@ import {
   IconSquareRoundedChevronDownFilled,
   IconSquareRoundedChevronLeftFilled,
   IconSquareRoundedChevronsRightFilled,
+  IconSquareRoundedChevronsLeftFilled,
   IconSquareRoundedArrowRightFilled,
   IconCaretRightFilled,
   IconLinkFilled,
@@ -431,6 +432,8 @@ export const BackIcon = solid(IconSquareRoundedChevronLeftFilled);
 export const StepUpIcon = UpvoteIcon;
 export const StepDownIcon = solid(IconSquareRoundedChevronDownFilled);
 export const CloseSideIcon = solid(IconSquareRoundedChevronsRightFilled);
+/** Closes a panel that slides out on the left, such as the inbox. */
+export const CloseSideLeftIcon = solid(IconSquareRoundedChevronsLeftFilled);
 export const ExpandIcon = ExpandFilledIcon;
 /* Top bar history arrows and breadcrumb separators. */
 export const HistoryBackIcon = ArrowBackIcon;

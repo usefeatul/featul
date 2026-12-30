@@ -9,7 +9,7 @@ import { Clock, CrumbSeparatorIcon, Plus } from "@/components/global/icons";
 import StatusIcon from "@/components/requests/StatusIcon";
 import { SidePeekIcon } from "@/components/requests/page/icons";
 import { notion, notionChip, tagColor, peekedRowClass, rowButtonClass } from "@/components/requests/page/notion";
-import { COLUMNS, TableCheckbox, TableChip, gridLine, tableInset } from "@/components/requests/table";
+import { RowLead, TableCheckbox, TableChip, gridLine, tableInset } from "@/components/requests/table";
 import type { SelectionToggleMeta } from "@/components/selection/Row";
 import { useInBrowser } from "@/hooks/useInBrowser";
 import { canPeek } from "@/hooks/useRequestPeek";
@@ -130,16 +130,8 @@ function ChangelogRowBase({
       <ChangelogItemContextMenu
         item={item}
         workspaceSlug={workspaceSlug}
-        className={cn("group/entry relative flex h-9 text-sm", tableInset, notion.font, notion.text, isSelectingMode && "select-none")}
+        className={cn("group/entry group/row relative flex h-9 text-sm", tableInset, notion.font, notion.text, isSelectingMode && "select-none")}
       >
-        <div className={cn(COLUMNS.gutter, "flex items-center justify-end pr-2")}>
-          <TableCheckbox
-            checked={isSelectedMode}
-            label={isSelectedMode ? "Deselect entry" : "Select entry"}
-            onCheckedChange={check}
-            className={cn(!isSelectingMode && "opacity-0 group-hover/entry:opacity-100 focus-visible:opacity-100")}
-          />
-        </div>
         <div
           className={cn(
             "relative flex min-w-0 flex-1 border-b",
@@ -160,9 +152,22 @@ function ChangelogRowBase({
             className="absolute inset-0 z-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#2383E2]"
           />
           <EntryCell column="entry" className="gap-2">
-            <span title={CHANGELOG_GROUP_LABELS[group]} className="inline-flex shrink-0">
-              <EntryStatusIcon group={group} className="size-3.5" />
-            </span>
+            <RowLead
+              selecting={isSelectingMode}
+              icon={
+                <span title={CHANGELOG_GROUP_LABELS[group]} className="inline-flex shrink-0">
+                  <EntryStatusIcon group={group} className="size-3.5" />
+                </span>
+              }
+              checkbox={
+                <TableCheckbox
+                  checked={isSelectedMode}
+                  label={isSelectedMode ? "Deselect entry" : "Select entry"}
+                  onCheckedChange={check}
+                  className={cn(!isSelectingMode && "opacity-0 group-hover/entry:opacity-100 focus-visible:opacity-100")}
+                />
+              }
+            />
             <span className="min-w-0 shrink truncate font-medium">{title}</span>
             {item.sourceProvider ? (
               <TableChip className={cn(notionChip.gray.chip, "shrink-0 capitalize")} title={`Imported from ${item.sourceProvider}`}>
@@ -238,7 +243,6 @@ export function EntryGroupHeader({
   const color = notionChip[GROUP_COLOR[group]];
   return (
     <li className={cn("flex h-11 list-none items-end pb-1.5", tableInset, notion.font)}>
-      <div className={COLUMNS.gutter} />
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
         <button
           type="button"
@@ -265,7 +269,6 @@ export function EntryGroupHeader({
 export function NewEntryRow({ workspaceSlug }: { workspaceSlug: string }) {
   return (
     <li className={cn("flex h-[34px] list-none", tableInset, notion.font)}>
-      <div className={COLUMNS.gutter} />
       <Link
         href={`/workspaces/${workspaceSlug}/changelog/new`}
         className={cn(

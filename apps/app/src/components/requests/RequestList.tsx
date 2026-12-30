@@ -9,7 +9,7 @@ import { useInfiniteRequests } from "@/hooks/useInfiniteRequests";
 import { useSession } from "@featul/auth/client";
 import RequestItem from "./RequestItem";
 import RequestGroupHeader, { NewRequestRow } from "./RequestGroupHeader";
-import { TableHeader, COLUMNS, tableInset } from "./table";
+import { TableHeader, tableInset } from "./table";
 import { BulkBar } from "./BulkBar";
 import { useColumnFilterState } from "./ColumnFilters";
 import { notion } from "./page/notion";
@@ -263,7 +263,6 @@ function RequestListBase(props: RequestListProps) {
         })}
         {hasMore ? null : (
           <li className={cn("flex h-9 list-none", tableInset, notion.font)}>
-            <div className={COLUMNS.gutter} />
             <div className={cn("flex items-center px-2 text-xs uppercase tracking-[0.04em]", notion.faint)}>
               Count
               <span className={cn("ml-1.5 normal-case tracking-normal tabular-nums text-[13px]", notion.label)}>{totalShown}</span>

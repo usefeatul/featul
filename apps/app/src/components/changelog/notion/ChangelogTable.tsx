@@ -5,7 +5,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { ChangelogEntryWithTags } from "@/app/workspaces/[slug]/changelog/data";
 import { BulkBar } from "@/components/requests/BulkBar";
 import { notion } from "@/components/requests/page/notion";
-import { COLUMNS, tableInset } from "@/components/requests/table";
+import { tableInset } from "@/components/requests/table";
 import { SelectableListShell } from "@/components/selection/SelectableListShell";
 import { useBulkDeleteChangelog } from "@/hooks/useBulkDeleteList";
 import { useGroupCounts } from "@/hooks/useGroupCounts";
@@ -259,7 +259,6 @@ export default function ChangelogTable({
             );
           })}
           <li className={cn("flex h-9 list-none", tableInset, notion.font)}>
-            <div className={COLUMNS.gutter} />
             <div className={cn("flex items-center px-2 text-xs uppercase tracking-[0.04em]", notion.faint)}>
               Count
               <span className={cn("ml-1.5 text-[13px] normal-case tracking-normal tabular-nums", notion.label)}>

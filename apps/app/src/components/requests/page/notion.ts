@@ -66,14 +66,14 @@ export function tagColor(key: string): NotionColor {
   return TAG_COLORS[hash % TAG_COLORS.length] ?? "gray";
 }
 
-/** A list row's button, shown on hover. In the sidebar's shade so it stands clear of the row. */
-export const rowButtonClass =
-  "relative z-10 ml-auto hidden h-[22px] shrink-0 cursor-pointer items-center gap-1 rounded-[5px] border border-[#D9D8D5] bg-sidebar px-1.5 text-[11px] font-semibold tracking-[0.04em] uppercase shadow-[0_1px_2px_rgba(15,15,15,0.06)] focus-visible:flex hover:bg-sidebar-accent dark:border-white/10";
-
 /**
  * The side peek, docked to the right. Its divider is drawn as its own line so
  * that it can fade out at both ends.
  */
+/** A list row's button, shown on hover. In the bordered buttons' colours so it stands clear of the row. */
+export const rowButtonClass =
+  "relative z-10 ml-auto hidden h-[22px] shrink-0 cursor-pointer items-center gap-1 rounded-[5px] border border-(--button-edge) bg-(--button-fill) px-1.5 text-[11px] font-semibold tracking-[0.04em] uppercase shadow-(--button-light) focus-visible:flex hover:bg-(--button-hover)";
+
 export const peekPanelClass = [
   "fixed bottom-0 right-0 z-40 m-0 flex h-(--workspace-frame-height) w-(--peek-width) flex-col bg-background max-lg:w-full",
   "before:pointer-events-none before:absolute before:bottom-0 before:left-0 before:top-0 before:z-50 before:w-px",
@@ -83,7 +83,7 @@ export const peekPanelClass = [
 
 /** The row the side peek is showing. */
 export const peekedRowClass =
-  "rounded-[5px] bg-[#2383E2]/[0.05] outline-2 -outline-offset-2 outline-[#2383E2] dark:bg-[#2383E2]/[0.08]";
+  "rounded-[5px] bg-[#2383E2]/[0.04] outline-2 -outline-offset-2 outline-[#2383E2]/60 dark:bg-[#2383E2]/[0.06] dark:outline-[#2383E2]/65";
 
 /** What sits inside the side peek, filling it. */
 export const peekBodyClass = "flex min-h-0 flex-1 flex-col";
