@@ -4,6 +4,8 @@ import type { InitialActivity } from "@/types/activity";
 
 
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { markRequestPageStale, prefetchRequestPage, requestPageKey } from "@/lib/request/page-cache";
 import { PostImageGallery } from "@/components/post/PostImageGallery";
 import Header from "./header";
 import Navigator, { type RequestNavigatorPage } from "./navigator";
@@ -82,6 +84,33 @@ function RequestFullPage({
   const requestHref = (slug: string) =>
     `/workspaces/${workspaceSlug}/requests/${slug}${listQuery ? `?${listQuery}` : ""}`;
   useBreadcrumbPage(post.title, post.roadmapStatus);
+
+  // Leave what the server sent in the shared cache, so the side peek and a
+  // return visit open this request at once.
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (readonly) return;
+    queryClient.setQueryData(requestPageKey(workspaceSlug, postSlug, listQuery), {
+      post,
+      workspaceSlug,
+      initialComments: initialComments ?? [],
+      initialActivity,
+      initialCollapsedIds: initialCollapsedIds ?? [],
+      navigation: navigation ?? { prev: null, next: null },
+    });
+    // Changes made here (status, votes, tags) refresh it on the next open.
+    return () => markRequestPageStale(queryClient, workspaceSlug, postSlug);
+  }, [queryClient, readonly, workspaceSlug, postSlug, listQuery, post, initialComments, initialActivity, initialCollapsedIds, navigation]);
+
+  // Warm the previous and next requests so stepping between them is instant.
+  const prevSlug = navigation?.prev?.slug;
+  const nextSlug = navigation?.next?.slug;
+  useEffect(() => {
+    if (readonly) return;
+    for (const neighbour of [nextSlug, prevSlug]) {
+      if (neighbour) void prefetchRequestPage(queryClient, workspaceSlug, neighbour, listQuery);
+    }
+  }, [queryClient, readonly, workspaceSlug, listQuery, prevSlug, nextSlug]);
 
   return (
     <section

@@ -52,6 +52,8 @@ interface RequestItemProps {
   onOpen?: (slug: string) => void;
   /** This row's request is open in the side peek. */
   isPeeked?: boolean;
+  /** Someone is about to open this row: start loading its page. */
+  onIntent?: (slug: string) => void;
 }
 
 // Small capitals on a phone; roomier and as written once there's width for it.
@@ -176,6 +178,7 @@ function RequestItemBase({
   disableLink,
   onOpen,
   isPeeked,
+  onIntent,
 }: RequestItemProps) {
   const searchParams = useSearchParams();
   const queryString = searchParams.toString()
@@ -239,11 +242,30 @@ function RequestItemBase({
     isSelectingMode && "pointer-events-none",
   );
   const publishedLabel = relativeTime(item.publishedAt ?? item.createdAt);
+  // A short rest on the row counts as intent; passing over it on the way elsewhere doesn't.
+  const intentTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelIntent = React.useCallback(() => {
+    if (intentTimer.current) clearTimeout(intentTimer.current);
+    intentTimer.current = null;
+  }, []);
+  const signalIntent = React.useCallback(
+    (delay: number) => {
+      if (!onIntent || isLinkDisabled) return;
+      cancelIntent();
+      intentTimer.current = setTimeout(() => onIntent(item.slug), delay);
+    },
+    [onIntent, isLinkDisabled, cancelIntent, item.slug],
+  );
+  React.useEffect(() => cancelIntent, [cancelIntent]);
 
   return (
     <li
       className="list-none"
       data-request-select-index={isSelectingMode ? selectionIndex : undefined}
+      onPointerEnter={() => signalIntent(120)}
+      onPointerLeave={cancelIntent}
+      onPointerDown={() => signalIntent(0)}
+      onFocus={() => signalIntent(0)}
     >
       <RequestItemContextMenu
         item={item}

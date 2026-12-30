@@ -13,7 +13,10 @@ import {
   getWorkspaceBySlug,
   listUserWorkspaces,
   getWorkspaceDomainInfoBySlug,
+  listWorkspaceMembersForSeed,
 } from "@/lib/workspace";
+import { QuerySeed } from "@/components/global/QuerySeed";
+import { teamQueryKeys } from "@/lib/team/keys";
 import WorkspaceHeader from "@/components/global/WorkspaceHeader";
 import ClassicWorkspaceHeader from "@/components/classic/WorkspaceHeader";
 import ClassicSidebar from "@/components/classic/sidebar/Sidebar";
@@ -83,6 +86,7 @@ export default async function WorkspaceLayout({
     domainInfo,
     deviceAccounts,
     helpSettings,
+    members,
   ] = await Promise.all([
     getBrandingColorsBySlug(slug),
     getWorkspaceStatusCounts(slug),
@@ -92,6 +96,8 @@ export default async function WorkspaceLayout({
     getWorkspaceDomainInfoBySlug(slug),
     listServerDeviceAccounts(),
     getWorkspaceHelpSettings(slug),
+    // The requests header shows the team's faces; load them now so a refresh paints them.
+    listWorkspaceMembersForSeed(slug).catch(() => null),
   ]);
   const hasAccess = workspaceList.some((w) => w.slug === slug);
   const fallbackSlug = workspaceList[0]?.slug || null;
@@ -140,6 +146,7 @@ export default async function WorkspaceLayout({
       >
         <style>{`:root{--primary:${p};--ring:${p};--sidebar-primary:${p};--workspace-mobile-nav-height:calc(3.5rem + env(safe-area-inset-bottom));--workspace-frame-height:100dvh;} @media (min-width:64rem){:root{--workspace-frame-height:calc(100dvh - ${classic ? "0.375rem" : "2.75rem"});}} html:has(.workspace-shell),body:has(.workspace-shell){overflow:hidden;overscroll-behavior:none;}`}</style>
         <BrandVarsEffect primary={p} />
+        {members ? <QuerySeed entries={[{ queryKey: teamQueryKeys.members(slug), data: members }]} /> : null}
         <WorkspaceEvents slug={slug} />
         {classic ? (
           <>

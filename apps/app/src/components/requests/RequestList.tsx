@@ -18,7 +18,10 @@ import { useBulkDeleteRequests } from "@/hooks/useBulkDeleteList";
 import { useBulkStatusUpdate } from "@/hooks/useBulkStatusUpdate";
 import { useSelectableList } from "@/hooks/useSelectableList";
 import { useRequestDragSelection } from "@/hooks/useRequestDragSelection";
-import { useRequestPeek } from "@/hooks/useRequestPeek";
+import { REQUEST_PEEK_PARAM, useRequestPeek } from "@/hooks/useRequestPeek";
+import { useSearchParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { prefetchRequestPage, type RequestPageData } from "@/lib/request/page-cache";
 import RequestPeek from "./page/RequestPeek";
 import type { RoadmapStatus } from "@/lib/roadmap";
 
@@ -33,6 +36,8 @@ interface RequestListProps {
   initialSelectedIds?: string[];
   /** Matching posts per status, including those not loaded yet. */
   statusTotals?: Record<string, number>;
+  /** The request in `?peek=`, loaded with the page so a refresh shows it at once. */
+  initialPeek?: { slug: string; data: RequestPageData };
 }
 
 const groupOf = (item: RequestItemData) =>
@@ -74,6 +79,7 @@ function RequestListBase(props: RequestListProps) {
     initialIsSelecting,
     initialSelectedIds,
     statusTotals = {},
+    initialPeek,
   } = props;
   const { listItems, setListItems, source, sentinelRef, hasMore, isLoading, error, loadMore } = useInfiniteRequests({
     items,
@@ -96,6 +102,17 @@ function RequestListBase(props: RequestListProps) {
   const itemIds = useMemo(() => orderedItems.map((item) => item.id), [orderedItems]);
   const { data: session } = useSession();
   const { peekSlug, openPeek, closePeek } = useRequestPeek();
+  const queryClient = useQueryClient();
+  const searchParams = useSearchParams();
+  const listQuery = useMemo(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete(REQUEST_PEEK_PARAM);
+    return params.toString();
+  }, [searchParams]);
+  const prefetchRequest = useCallback(
+    (slug: string) => void prefetchRequestPage(queryClient, workspaceSlug, slug, listQuery),
+    [queryClient, workspaceSlug, listQuery],
+  );
   const peekIndex = peekSlug ? orderedItems.findIndex((item) => item.slug === peekSlug) : -1;
   const peekItem = peekIndex >= 0 ? orderedItems[peekIndex] : undefined;
   const peekPosition = peekItem
@@ -206,6 +223,7 @@ function RequestListBase(props: RequestListProps) {
                 linkBase={linkBase}
                 disableLink={selection.isSelectingForRender}
                 onOpen={openPeek}
+                onIntent={prefetchRequest}
                 isPeeked={item.slug === peekSlug}
                 {...selection.getItemSelectionProps(item.id, index)}
               />
@@ -240,6 +258,8 @@ function RequestListBase(props: RequestListProps) {
           onOpen={openPeek}
           onClose={closePeek}
           onStatusChange={handlePeekStatus}
+          initialPeek={initialPeek}
+          item={peekItem}
         />
       ) : null}
       {newPostStatus ? (

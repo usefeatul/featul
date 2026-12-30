@@ -9,6 +9,7 @@ import { createPageMetadata } from "@/lib/seo";
 import { readInitialSelectionState } from "@/lib/selection/server";
 import { resolveSearchParams } from "@/utils/search/params";
 import { loadRequestsPageData, type RequestsSearchParams } from "./data";
+import { loadRequestDetailPageData } from "./[post]/data";
 
 export const dynamic = "force-dynamic";
 
@@ -34,9 +35,21 @@ export default async function RequestsPage({ params, searchParams }: Props) {
 
   const sp = await resolveSearchParams(searchParams);
 
-  const data = await loadRequestsPageData({ slug, searchParams: sp });
-  if (!data) return notFound();
   const classic = (await getDashboardDesign()) === "classic";
+  // A refresh with a request open in the side peek loads it alongside the list.
+  const { peek: rawPeek, ...listParams } = (sp ?? {}) as Record<string, string | string[] | undefined>;
+  const peekSlug = !classic && typeof rawPeek === "string" && rawPeek ? rawPeek : null;
+  const [data, peekData] = await Promise.all([
+    loadRequestsPageData({ slug, searchParams: sp }),
+    peekSlug
+      ? loadRequestDetailPageData({
+          workspaceSlug: slug,
+          postSlug: peekSlug,
+          searchParams: listParams,
+        }).catch(() => null)
+      : null,
+  ]);
+  if (!data) return notFound();
 
   return (
     <section className="-mx-4 space-y-3 sm:-mx-8 lg:-mx-12 xl:-mx-16">
@@ -66,6 +79,7 @@ export default async function RequestsPage({ params, searchParams }: Props) {
         initialOffset={(data.page - 1) * data.pageSize + data.rows.length}
         initialIsSelecting={initialIsSelecting}
         initialSelectedIds={initialSelectedIds}
+        initialPeek={peekSlug && peekData ? { slug: peekSlug, data: peekData } : undefined}
       />
       )}
     </section>

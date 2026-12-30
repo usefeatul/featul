@@ -3,11 +3,20 @@
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { cn } from "@featul/ui/lib/utils";
-import { loadRequestPeek } from "@/lib/requests.actions";
+import {
+  REQUEST_PAGE_FRESH_MS,
+  cachedRequestPage,
+  markRequestPageStale,
+  prefetchRequestPage,
+  requestPageQuery,
+  requestPreviewFromItem,
+  type RequestPageData,
+} from "@/lib/request/page-cache";
 import { REQUEST_PEEK_PARAM } from "@/hooks/useRequestPeek";
 import type { RoadmapStatus } from "@/lib/roadmap";
+import type { RequestItemData } from "@/types/request";
 import RequestPage from "./RequestPage";
 import RequestBar, { BarTip, barButtonClass } from "./RequestBar";
 import { ClosePeekIcon, ExpandIcon } from "./icons";
@@ -23,6 +32,10 @@ type RequestPeekProps = {
   onOpen: (slug: string) => void;
   onClose: () => void;
   onStatusChange?: (postId: string, status: RoadmapStatus) => void;
+  /** Loaded with the list when the page opened on `?peek=`, so a refresh shows it at once. */
+  initialPeek?: { slug: string; data: RequestPageData };
+  /** The list row, shown as the page until the full data arrives. */
+  item?: RequestItemData;
 };
 
 function isTyping() {
@@ -49,6 +62,8 @@ export default function RequestPeek({
   onOpen,
   onClose,
   onStatusChange,
+  initialPeek,
+  item,
 }: RequestPeekProps) {
   const searchParams = useSearchParams();
   const listParams = new URLSearchParams(searchParams.toString());
@@ -58,11 +73,26 @@ export default function RequestPeek({
     `/workspaces/${workspaceSlug}/requests/${postSlug}${listQuery ? `?${listQuery}` : ""}`;
   const backHref = `/workspaces/${workspaceSlug}/requests${listQuery ? `?${listQuery}` : ""}`;
 
+  const queryClient = useQueryClient();
   const { data, isPending, isError } = useQuery({
-    queryKey: ["request-peek", workspaceSlug, slug, listQuery],
-    queryFn: () => loadRequestPeek({ slug: workspaceSlug, postSlug: slug, query: listQuery }),
-    staleTime: 0,
+    ...requestPageQuery(workspaceSlug, slug, listQuery),
+    staleTime: REQUEST_PAGE_FRESH_MS,
+    initialData: initialPeek?.slug === slug ? initialPeek.data : undefined,
+    // Data held under other filters (or from the full page) shows while this loads.
+    placeholderData: () => cachedRequestPage(queryClient, workspaceSlug, slug),
   });
+
+  // Leaving a request marks it stale, so opening it again shows it at once and refreshes it.
+  useEffect(() => () => markRequestPageStale(queryClient, workspaceSlug, slug), [queryClient, workspaceSlug, slug]);
+
+  // Warm the neighbours once this one is in, so stepping with Z and X is instant.
+  const loaded = Boolean(data);
+  useEffect(() => {
+    if (!loaded) return;
+    for (const neighbour of [nextSlug, prevSlug]) {
+      if (neighbour) void prefetchRequestPage(queryClient, workspaceSlug, neighbour, listQuery);
+    }
+  }, [loaded, nextSlug, prevSlug, queryClient, workspaceSlug, listQuery]);
 
   const keys = useRef({ prevSlug, nextSlug, onOpen, onClose });
   keys.current = { prevSlug, nextSlug, onOpen, onClose };
@@ -95,22 +125,25 @@ export default function RequestPeek({
   );
   const prev = { onClick: prevSlug ? () => onOpen(prevSlug) : undefined };
   const next = { onClick: nextSlug ? () => onOpen(nextSlug) : undefined };
-  const post = data?.post;
+  // Until the full data lands, the row's own fields stand in, so there's never a skeleton.
+  const preview = isPending && item?.slug === slug ? requestPreviewFromItem(item) : null;
+  const post = data?.post ?? preview;
 
   return (
     <aside
       aria-label="Request"
       className="fixed bottom-0 right-0 z-40 flex h-(--workspace-frame-height) w-[min(620px,calc(100vw-22rem))] flex-col border-l border-[#E9E9E7] bg-background shadow-[-12px_0_32px_rgba(15,15,15,0.06)] dark:border-white/[0.09] dark:shadow-[-12px_0_32px_rgba(0,0,0,0.35)]"
     >
-      {post && data ? (
+      {post ? (
         <RequestPage
-          key={post.id}
+          // The full data mounts fresh, so nothing the preview lacked (featured, voters) sticks.
+          key={data ? post.id : `${post.id}:preview`}
           size="peek"
           post={post}
           workspaceSlug={workspaceSlug}
-          initialComments={data.initialComments}
-          initialCollapsedIds={data.initialCollapsedIds}
-          initialActivity={data.initialActivity}
+          initialComments={data?.initialComments}
+          initialCollapsedIds={data?.initialCollapsedIds}
+          initialActivity={data?.initialActivity}
           requestHref={requestHref}
           onOpenRequest={onOpen}
           onStatusChange={(status) => onStatusChange?.(post.id, status)}

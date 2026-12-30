@@ -1248,3 +1248,60 @@ export async function getPostNavigation(
     next: idx < rows.length - 1 ? rows[idx + 1] : null,
   };
 }
+
+/**
+ * Active members with the owner first if missing, as the team API returns them,
+ * so the dashboard can seed its member list on the server and show faces on the first paint.
+ * Callers must have checked the viewer belongs to the workspace.
+ */
+export async function listWorkspaceMembersForSeed(slug: string): Promise<Member[]> {
+  const [ws] = await db
+    .select({ id: workspace.id, ownerId: workspace.ownerId })
+    .from(workspace)
+    .where(eq(workspace.slug, slug))
+    .limit(1);
+  if (!ws) return [];
+  const [rows, [owner]] = await Promise.all([
+    db
+      .select({
+        userId: workspaceMember.userId,
+        role: workspaceMember.role,
+        joinedAt: workspaceMember.joinedAt,
+        isActive: workspaceMember.isActive,
+        name: user.name,
+        email: user.email,
+        image: user.image,
+      })
+      .from(workspaceMember)
+      .innerJoin(user, eq(workspaceMember.userId, user.id))
+      .where(and(eq(workspaceMember.workspaceId, ws.id), eq(workspaceMember.isActive, true))),
+    db
+      .select({ name: user.name, email: user.email, image: user.image })
+      .from(user)
+      .where(eq(user.id, ws.ownerId))
+      .limit(1),
+  ]);
+
+  const members: Member[] = rows.map((row) => ({
+    userId: row.userId,
+    role: row.role as Member["role"],
+    isOwner: row.userId === ws.ownerId,
+    joinedAt: row.joinedAt ? row.joinedAt.toISOString() : undefined,
+    isActive: row.isActive ?? undefined,
+    name: row.name ?? undefined,
+    email: row.email ?? undefined,
+    image: row.image ?? undefined,
+  }));
+  if (owner && !members.some((member) => member.userId === ws.ownerId)) {
+    members.unshift({
+      userId: ws.ownerId,
+      role: "admin",
+      isOwner: true,
+      isActive: true,
+      name: owner.name ?? undefined,
+      email: owner.email ?? undefined,
+      image: owner.image ?? undefined,
+    });
+  }
+  return members;
+}
