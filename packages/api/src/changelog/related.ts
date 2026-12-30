@@ -6,12 +6,14 @@ export type RelatedPost = {
   title: string;
   slug: string;
   roadmapStatus: string | null;
+  /** Only filled when asked for. */
+  upvotes?: number | null;
 };
 
 export async function getRelatedPosts(
   database: typeof db,
   workspaceId: string,
-  options: { ids?: string[]; search?: string; publicOnly?: boolean } = {},
+  options: { ids?: string[]; search?: string; publicOnly?: boolean; withVotes?: boolean } = {},
 ): Promise<RelatedPost[]> {
   if (options.ids?.length === 0) return [];
   const rows = await database
@@ -20,6 +22,7 @@ export async function getRelatedPosts(
       title: post.title,
       slug: post.slug,
       roadmapStatus: post.roadmapStatus,
+      ...(options.withVotes ? { upvotes: post.upvotes } : {}),
     })
     .from(post)
     .innerJoin(board, eq(post.boardId, board.id))

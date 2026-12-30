@@ -28,11 +28,20 @@ export function Messages({
   messages,
   bottomRef,
   onRetry,
+  onUndo,
+  onAnswerTags,
 }: {
   messages: AssistantMessage[];
   bottomRef: RefObject<HTMLDivElement | null>;
   onRetry: (messageId: string) => void;
+  /** Offered beside the last edit, while it can still be taken back. */
+  onUndo?: () => void;
+  /** Offered under the last suggestion, while its tags are still unanswered. */
+  onAnswerTags?: (reply: string) => void;
 }) {
+  const lastEditId = onUndo ? [...messages].reverse().find((message) => message.effect)?.id : undefined;
+  const last = messages.at(-1);
+  const askingId = onAnswerTags && last?.suggestedTags?.length ? last.id : undefined;
   return (
     <div className="space-y-5 px-4 py-5">
       {messages.map((message) => (
@@ -87,7 +96,8 @@ export function Messages({
               </div>
             ) : null}
 
-            {message.suggestedTags?.length ? (
+            {/* The buttons below name the choice, so the chips would say it twice. */}
+            {message.suggestedTags?.length && message.id !== askingId ? (
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {message.suggestedTags.map((tag) => (
                   <span
@@ -101,9 +111,43 @@ export function Messages({
             ) : null}
 
             {message.effect ? (
-              <div className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                <CheckCircle className="size-3.5 shrink-0" aria-hidden="true" />
-                {message.effect}
+              <div className="mt-2 flex items-center gap-3 text-[11px] font-medium">
+                <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                  <CheckCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                  {message.effect}
+                </span>
+                {message.id === lastEditId ? (
+                  <button
+                    type="button"
+                    onClick={onUndo}
+                    className="cursor-pointer text-muted-foreground hover:text-foreground"
+                  >
+                    Undo
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+
+            {message.id === askingId ? (
+              <div className="mt-3 flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onAnswerTags?.(message.suggestedTags!.length === 1 ? "Add it" : "Add them")}
+                  className="h-7 cursor-pointer rounded-[5px] bg-[#2383E2] px-3 text-xs font-medium text-white hover:bg-[#0077D4]"
+                >
+                  {message.suggestedTags!.length === 1
+                    ? "Add it"
+                    : message.suggestedTags!.length === 2
+                      ? "Add both"
+                      : "Add all"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onAnswerTags?.("Not now")}
+                  className="h-7 cursor-pointer rounded-[5px] border border-border px-3 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/[0.06]"
+                >
+                  Not now
+                </button>
               </div>
             ) : null}
 

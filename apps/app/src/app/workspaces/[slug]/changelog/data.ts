@@ -1,7 +1,9 @@
 import { db, workspace, board, changelogEntry, user } from "@featul/db";
+import { getRelatedPosts, type RelatedPost } from "@featul/api/changelog/related";
 import { fetchWorkspaceChangelogTags } from "@featul/api/changelog/tags";
-import { and, eq, desc, sql } from "drizzle-orm";
+import { and, eq, asc, desc, or, sql, type SQL } from "drizzle-orm";
 import type { JSONContent } from "@featul/editor";
+import type { ChangelogGroup, ChangelogView } from "@/lib/changelog/view";
 
 export interface WorkspaceTag {
     id: string;
@@ -18,11 +20,15 @@ export interface ChangelogEntryData {
     summary?: string | null;
     coverImage?: string | null;
     authorId: string;
+    /** Credited authors; empty on entries saved before co-authors. */
+    authorIds?: string[];
     authorName?: string | null;
     authorImage?: string | null;
     status: "draft" | "published";
     tags: string[]; // Tag IDs
     relatedPostIds?: string[];
+    /** Where an imported entry came from, e.g. "notra". */
+    sourceProvider?: string | null;
     publishedAt?: Date | null;
     scheduledAt?: Date | null;
     createdAt: Date;
@@ -37,6 +43,8 @@ export interface ChangelogListData {
     entries: ChangelogEntryWithTags[];
     total: number;
     availableTags: WorkspaceTag[];
+    /** Matching entries per table group, across every page. */
+    groupCounts: Record<ChangelogGroup, number>;
 }
 
 /** All workspace tags, name-sorted, for changelog pickers. */
@@ -44,10 +52,52 @@ async function getWorkspaceTags(workspaceId: string): Promise<WorkspaceTag[]> {
     return fetchWorkspaceChangelogTags({ db, workspaceId });
 }
 
+const isScheduled = sql`(${changelogEntry.status} = 'draft' and ${changelogEntry.scheduledAt} is not null)`;
+const groupKey = sql<string>`case when ${changelogEntry.status} = 'published' then 'published' when ${changelogEntry.scheduledAt} is not null then 'scheduled' else 'draft' end`;
+/** The date the table shows: when it goes live, went live, or was last edited. */
+const shownDate = sql`case when ${changelogEntry.status} = 'published' then coalesce(${changelogEntry.publishedAt}, ${changelogEntry.createdAt}) when ${changelogEntry.scheduledAt} is not null then ${changelogEntry.scheduledAt} else ${changelogEntry.updatedAt} end`;
+
+function viewConditions(view: ChangelogView): SQL[] {
+    const conditions: (SQL | undefined)[] = [];
+    if (view.status === "scheduled") conditions.push(isScheduled);
+    if (view.status === "draft") {
+        conditions.push(sql`(${changelogEntry.status} = 'draft' and ${changelogEntry.scheduledAt} is null)`);
+    }
+    if (view.status === "published") conditions.push(eq(changelogEntry.status, "published"));
+    if (view.tag) {
+        conditions.push(sql`${changelogEntry.tags}::jsonb @> ${JSON.stringify([view.tag])}::jsonb`);
+    }
+    if (view.author) {
+        // Entries saved before co-authors credit only their creator.
+        conditions.push(
+            or(
+                sql`${changelogEntry.authorIds}::jsonb @> ${JSON.stringify([view.author])}::jsonb`,
+                and(sql`${changelogEntry.authorIds}::jsonb = '[]'::jsonb`, eq(changelogEntry.authorId, view.author)),
+            ),
+        );
+    }
+    return conditions.filter((condition): condition is SQL => Boolean(condition));
+}
+
+/** Scheduled, then drafts, then published; each group in the picked order. */
+function groupedOrder(view: ChangelogView): SQL[] {
+    const group = sql`case when ${changelogEntry.status} = 'published' then 2 when ${changelogEntry.scheduledAt} is not null then 0 else 1 end`;
+    if (view.sort === "title") return [asc(group), asc(sql`lower(${changelogEntry.title})`)];
+    if (view.sort === "oldest") return [asc(group), asc(shownDate)];
+    // Newest first, except that what goes live soonest leads the scheduled group.
+    return [asc(group), asc(sql`case when ${isScheduled} then ${changelogEntry.scheduledAt} end`), desc(shownDate)];
+}
+
 /** Paginated changelog entries with resolved tags; null if no changelog board. */
 export async function getChangelogListData(
     workspaceSlug: string,
-    options?: { status?: "draft" | "published"; limit?: number; offset?: number }
+    options?: {
+        status?: "draft" | "published";
+        limit?: number;
+        offset?: number;
+        /** Order by table group and apply the table's filters; the classic list leaves this off. */
+        grouped?: ChangelogView;
+    }
 ): Promise<ChangelogListData | null> {
     const [ws] = await db
         .select({ id: workspace.id })
@@ -67,17 +117,22 @@ export async function getChangelogListData(
 
     const limit = options?.limit || 50;
     const offset = options?.offset || 0;
+    const view = options?.grouped;
 
-    const whereConditions = [eq(changelogEntry.boardId, b.id)];
+    const whereConditions = [eq(changelogEntry.boardId, b.id), ...(view ? viewConditions(view) : [])];
     if (options?.status) {
         whereConditions.push(eq(changelogEntry.status, options.status));
     }
 
-    const [countResult] = await db
-        .select({ count: sql<number>`count(*)::int` })
+    const countRows = await db
+        .select({ group: groupKey, count: sql<number>`count(*)::int` })
         .from(changelogEntry)
-        .where(and(...whereConditions));
+        .where(and(...whereConditions))
+        .groupBy(sql`1`);
 
+    const groupCounts: Record<ChangelogGroup, number> = { scheduled: 0, draft: 0, published: 0 };
+    for (const row of countRows) groupCounts[row.group as ChangelogGroup] = row.count;
+    const total = countRows.reduce((sum, row) => sum + row.count, 0);
 
     const entries = await db
         .select({
@@ -88,8 +143,11 @@ export async function getChangelogListData(
             summary: changelogEntry.summary,
             coverImage: changelogEntry.coverImage,
             authorId: changelogEntry.authorId,
+            authorIds: changelogEntry.authorIds,
             status: changelogEntry.status,
             tags: changelogEntry.tags,
+            relatedPostIds: changelogEntry.relatedPostIds,
+            sourceProvider: changelogEntry.sourceProvider,
             publishedAt: changelogEntry.publishedAt,
             scheduledAt: changelogEntry.scheduledAt,
             createdAt: changelogEntry.createdAt,
@@ -98,10 +156,18 @@ export async function getChangelogListData(
             authorImage: user.image,
         })
         .from(changelogEntry)
-        .leftJoin(user, eq(changelogEntry.authorId, user.id))
+        // The table names the first credited author; the classic list names who created the entry.
+        .leftJoin(
+            user,
+            view
+                ? eq(user.id, sql`coalesce(${changelogEntry.authorIds}::jsonb ->> 0, ${changelogEntry.authorId})`)
+                : eq(changelogEntry.authorId, user.id),
+        )
         .where(and(...whereConditions))
         .orderBy(
-            desc(sql`coalesce(${changelogEntry.publishedAt}, ${changelogEntry.createdAt})`),
+            ...(view
+                ? groupedOrder(view)
+                : [desc(sql`coalesce(${changelogEntry.publishedAt}, ${changelogEntry.createdAt})`)]),
             desc(changelogEntry.createdAt)
         )
         .limit(limit)
@@ -121,8 +187,9 @@ export async function getChangelogListData(
 
     return {
         entries: entriesWithTags,
-        total: countResult?.count || 0,
+        total,
         availableTags,
+        groupCounts,
     };
 }
 
@@ -180,4 +247,21 @@ export async function getChangelogEntryForEdit(
         },
         availableTags,
     };
+}
+
+/** The entry open in the side peek, with the requests it links, so a refresh paints the panel complete. */
+export async function getChangelogPeekData(
+    workspaceSlug: string,
+    entryId: string
+): Promise<{ entry: ChangelogEntryData; availableTags: WorkspaceTag[]; linked: RelatedPost[] } | null> {
+    const data = await getChangelogEntryForEdit(workspaceSlug, entryId);
+    if (!data) return null;
+    const ids = data.entry.relatedPostIds ?? [];
+    if (ids.length === 0) return { ...data, linked: [] };
+    const [ws] = await db
+        .select({ id: workspace.id })
+        .from(workspace)
+        .where(eq(workspace.slug, workspaceSlug))
+        .limit(1);
+    return { ...data, linked: ws ? await getRelatedPosts(db, ws.id, { ids, withVotes: true }) : [] };
 }

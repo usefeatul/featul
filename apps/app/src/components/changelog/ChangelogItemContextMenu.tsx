@@ -27,6 +27,7 @@ interface ChangelogItemContextMenuProps {
   item: ChangelogEntryWithTags;
   workspaceSlug: string;
   onClick?: React.MouseEventHandler<HTMLDivElement>;
+  className?: string;
 }
 
 export function ChangelogItemContextMenu({
@@ -34,6 +35,7 @@ export function ChangelogItemContextMenu({
   item,
   workspaceSlug,
   onClick,
+  className,
 }: ChangelogItemContextMenuProps) {
   const router = useRouter();
   const menu = useContextMenuPosition();
@@ -63,6 +65,7 @@ export function ChangelogItemContextMenu({
         position={menu.position}
         onContextMenu={menu.openAt}
         onClick={onClick}
+        className={className}
         menu={
           <PopoverList>
             <ContextMenuItem

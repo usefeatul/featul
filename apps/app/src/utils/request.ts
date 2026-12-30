@@ -105,5 +105,10 @@ export function buildChangelogUrl(
   const page = resolvePage(prev, overrides.page);
   const params = new URLSearchParams();
   params.set("page", page);
+  // The table's filters and sort stay while paging.
+  for (const key of ["status", "tag", "author", "sort"]) {
+    const value = prev.get(key);
+    if (value) params.set(key, value);
+  }
   return `/workspaces/${slug}/changelog?${params.toString()}`;
 }

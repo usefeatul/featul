@@ -32,7 +32,7 @@ const TableViewIcon = (props: React.SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
-const toolButton = cn(
+export const toolButton = cn(
   "h-7 gap-1.5 rounded-[5px]! border-0 bg-transparent px-2 text-sm font-normal shadow-none ring-0 before:hidden dark:bg-transparent",
   notion.label,
   notion.hover,
@@ -40,14 +40,14 @@ const toolButton = cn(
 );
 
 /** A view tab, underlined when it is the one on screen. */
-function ViewTab({
+export function ViewTab({
   active,
   icon,
   children,
   ...props
 }: { active: boolean; icon: React.ReactNode; children: React.ReactNode } & (
-  | { href: string; onClick?: never }
-  | { href?: never; onClick: () => void }
+  | { href: string; onClick?: never; external?: boolean }
+  | { href?: never; onClick: () => void; external?: never }
 )) {
   // Option C: soft pills, no rule under them.
   const className = cn(
@@ -63,7 +63,12 @@ function ViewTab({
     </>
   );
   return "href" in props && props.href ? (
-    <Link href={props.href} className={className} aria-current={active ? "page" : undefined}>
+    <Link
+      href={props.href}
+      className={className}
+      aria-current={active ? "page" : undefined}
+      {...(props.external ? { target: "_blank", rel: "noreferrer" } : {})}
+    >
       {inner}
     </Link>
   ) : (

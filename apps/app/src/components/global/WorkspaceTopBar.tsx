@@ -140,7 +140,7 @@ function resolveTrail(
   }
   if (section === "changelog") {
     const crumbs = [workspace, { label: "Changelog", href: child ? `${base}/changelog` : undefined }];
-    if (child) crumbs.push({ label: child === "new" ? "New entry" : action === "edit" ? "Edit entry" : "Entry", href: undefined });
+    if (child) crumbs.push({ label: page?.label ?? (child === "new" ? "New entry" : action === "edit" ? "Edit entry" : "Entry"), href: undefined });
     return { icon: ChangelogIcon, tone: TONES.green, crumbs };
   }
   if (section === "members") {

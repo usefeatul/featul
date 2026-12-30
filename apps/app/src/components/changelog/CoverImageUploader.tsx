@@ -16,14 +16,9 @@ interface CoverImageUploaderProps {
     onCoverImageChange: (url: string | null) => void;
 }
 
-export function CoverImageUploader({
-    workspaceSlug,
-    coverImage,
-    onCoverImageChange,
-}: CoverImageUploaderProps) {
+/** Checks and uploads a cover image, then hands back its address. */
+export function useCoverUpload(workspaceSlug: string, onCoverImageChange: (url: string | null) => void) {
     const [isUploading, setIsUploading] = useState(false);
-    const [isDragging, setIsDragging] = useState(false);
-    const inputRef = useRef<HTMLInputElement>(null);
 
     const handleUpload = useCallback(async (file: File) => {
         if (!IMAGE_UPLOAD_CONTENT_TYPES.includes(file.type as (typeof IMAGE_UPLOAD_CONTENT_TYPES)[number])) {
@@ -58,6 +53,18 @@ export function CoverImageUploader({
             setIsUploading(false);
         }
     }, [workspaceSlug, onCoverImageChange]);
+
+    return { isUploading, handleUpload };
+}
+
+export function CoverImageUploader({
+    workspaceSlug,
+    coverImage,
+    onCoverImageChange,
+}: CoverImageUploaderProps) {
+    const [isDragging, setIsDragging] = useState(false);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const { isUploading, handleUpload } = useCoverUpload(workspaceSlug, onCoverImageChange);
 
     const onFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];

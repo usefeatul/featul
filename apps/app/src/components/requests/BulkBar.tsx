@@ -15,7 +15,7 @@ const barButton = cn(
 export function BulkBar({
   selectedCount,
   isPending,
-  isStatusPending,
+  isStatusPending = false,
   onStatus,
   onDelete,
   onExit,
@@ -23,8 +23,9 @@ export function BulkBar({
 }: {
   selectedCount: number;
   isPending: boolean;
-  isStatusPending: boolean;
-  onStatus: (status: string) => void;
+  isStatusPending?: boolean;
+  /** Left off for lists whose status isn't set in bulk. */
+  onStatus?: (status: string) => void;
   onDelete: () => void;
   onExit: () => void;
   /** The side peek covers the right of the table, so the bar centres on what is left. */
@@ -54,7 +55,9 @@ export function BulkBar({
         {none ? null : (
           <>
             <span aria-hidden className="mx-1 h-5 w-px bg-[#EDECE9] dark:bg-white/10" />
-            <BulkStatusPicker isPending={isStatusPending} onSelect={onStatus} className={barButton} />
+            {onStatus ? (
+              <BulkStatusPicker isPending={isStatusPending} onSelect={onStatus} className={barButton} />
+            ) : null}
             <button
               type="button"
               onClick={onDelete}

@@ -16,6 +16,8 @@ interface EntryUrlRowProps {
   entrySlug: string;
   isPublished: boolean;
   onSaved: (entrySlug: string) => void;
+  /** `property` is the bare value, for a page that writes its own label. */
+  variant?: "row" | "property";
 }
 
 /** Keeps typing natural (a trailing hyphen survives) while only allowing URL-safe characters. */
@@ -35,6 +37,7 @@ export function EntryUrlRow({
   entrySlug,
   isPublished,
   onSaved,
+  variant = "row",
 }: EntryUrlRowProps) {
   const [value, setValue] = useState(entrySlug);
   const [isSaving, setIsSaving] = useState(false);
@@ -64,6 +67,55 @@ export function EntryUrlRow({
     }
   };
 
+  const field = {
+    value: editable ? value : "",
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => setValue(sanitizeTyping(event.target.value)),
+    onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        void save();
+      } else if (event.key === "Escape") {
+        // Puts the saved address back; with nothing to undo, lets go of the field.
+        if (value !== entrySlug) setValue(entrySlug);
+        else event.currentTarget.blur();
+      }
+    },
+    disabled: !editable || isSaving,
+    placeholder: "Set after first save",
+    "aria-label": "Entry URL slug",
+    // The panel reads this to let Escape revert the edit instead of closing.
+    "data-pending-edit": value !== entrySlug || undefined,
+    spellCheck: false,
+    autoComplete: "off",
+    maxLength: 120,
+  };
+  const trailing = isSaving ? (
+    <LoaderIcon className="size-3.5 shrink-0 text-muted-foreground" />
+  ) : changed ? (
+    <ShortcutKey className="shrink-0">↵</ShortcutKey>
+  ) : null;
+  const warning =
+    isPublished && changed ? (
+      <p className={cn("text-[11px] text-amber-600 dark:text-amber-400", variant === "row" ? "px-3 pb-2.5" : "w-full pb-1")}>
+        Links already shared to the old URL will stop working.
+      </p>
+    ) : null;
+
+  if (variant === "property") {
+    return (
+      <>
+        <label className="flex min-w-0 flex-1 cursor-text items-center gap-1.5 text-sm">
+          <span className="flex min-w-0 flex-1 items-center">
+            <span className="shrink-0">/changelog/p/</span>
+            <input {...field} className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground disabled:cursor-default" />
+          </span>
+          {trailing}
+        </label>
+        {warning}
+      </>
+    );
+  }
+
   return (
     <div>
       <label
@@ -76,37 +128,12 @@ export function EntryUrlRow({
         <span className="shrink-0 text-muted-foreground">URL</span>
         <span className="ml-auto shrink-0 text-muted-foreground">/p/</span>
         <input
-          value={editable ? value : ""}
-          onChange={(event) => setValue(sanitizeTyping(event.target.value))}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault();
-              void save();
-            } else if (event.key === "Escape" && value !== entrySlug) {
-              setValue(entrySlug);
-            }
-          }}
-          disabled={!editable || isSaving}
-          placeholder="Set after first save"
-          aria-label="Entry URL slug"
-          // The panel reads this to let Escape revert the edit instead of closing.
-          data-pending-edit={value !== entrySlug || undefined}
-          spellCheck={false}
-          autoComplete="off"
-          maxLength={120}
+          {...field}
           className="min-w-0 flex-1 bg-transparent font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground disabled:cursor-default"
         />
-        {isSaving ? (
-          <LoaderIcon className="size-3.5 shrink-0 text-muted-foreground" />
-        ) : changed ? (
-          <ShortcutKey className="shrink-0">↵</ShortcutKey>
-        ) : null}
+        {trailing}
       </label>
-      {isPublished && changed ? (
-        <p className="px-3 pb-2.5 text-[11px] text-amber-600 dark:text-amber-400">
-          Links already shared to the old URL will stop working.
-        </p>
-      ) : null}
+      {warning}
     </div>
   );
 }

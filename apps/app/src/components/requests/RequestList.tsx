@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useGroupCounts } from "@/hooks/useGroupCounts";
 import { LoaderIcon } from "@/components/global/icons";
 import { Button } from "@featul/ui/components/button";
 import { useInfiniteRequests } from "@/hooks/useInfiniteRequests";
@@ -48,30 +49,7 @@ interface RequestListProps {
 const groupOf = (item: RequestItemData) =>
   normalizeRoadmapStatus(item.roadmapStatus) as RequestGroupStatus;
 
-/** Server totals, moved along by what has since changed status or been deleted here. */
-function useGroupCounts(
-  totals: Record<string, number>,
-  source: RequestItemData[],
-  listItems: RequestItemData[],
-) {
-  const seen = useRef({ source, statuses: new Map<string, RequestGroupStatus>() });
-  return useMemo(() => {
-    if (seen.current.source !== source) {
-      seen.current = { source, statuses: new Map() };
-    }
-    const { statuses } = seen.current;
-    const counts: Record<string, number> = { ...totals };
-    for (const item of listItems) {
-      if (!statuses.has(item.id)) statuses.set(item.id, groupOf(item));
-      const status = groupOf(item);
-      counts[status] = (counts[status] ?? 0) + 1;
-    }
-    for (const status of statuses.values()) {
-      counts[status] = (counts[status] ?? 0) - 1;
-    }
-    return counts;
-  }, [totals, source, listItems]);
-}
+const NO_TOTALS: Record<string, number> = {};
 
 function RequestListBase(props: RequestListProps) {
   const {
@@ -83,7 +61,7 @@ function RequestListBase(props: RequestListProps) {
     variant = "requests",
     initialIsSelecting,
     initialSelectedIds,
-    statusTotals = {},
+    statusTotals = NO_TOTALS,
     initialPeek,
   } = props;
   const { listItems, setListItems, source, sentinelRef, hasMore, isLoading, error, loadMore } = useInfiniteRequests({
@@ -95,7 +73,7 @@ function RequestListBase(props: RequestListProps) {
   });
   const [confirmOpen, setConfirmOpen] = useState(false);
   const listKey = workspaceSlug;
-  const counts = useGroupCounts(statusTotals, source, listItems);
+  const counts = useGroupCounts(statusTotals, source, listItems, groupOf);
   // Sorting is stable, so each group keeps the order the server sent.
   const orderedItems = useMemo(
     () =>

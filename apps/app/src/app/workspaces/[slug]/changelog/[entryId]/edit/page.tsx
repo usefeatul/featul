@@ -6,6 +6,7 @@ import { createPageMetadata } from "@/lib/seo";
 import { ChangelogEditor } from "@/components/changelog/ChangelogEditor";
 import { getChangelogEntryForEdit } from "../../data";
 import { getEntryAuthorIds } from "@featul/api/changelog/authors";
+import { getDashboardDesign } from "@/lib/dashboard/server";
 
 export const revalidate = 0;
 
@@ -27,7 +28,10 @@ export default async function EditChangelogPage({ params }: Props) {
 
     const { entry, availableTags } = data;
     const cookieStore = await cookies();
-    const initialAiOpen = cookieStore.get(ASSISTANT_PANEL_COOKIE)?.value === "true";
+    // The new page docks the assistant until it is closed; the classic one waits to be asked.
+    const preference = cookieStore.get(ASSISTANT_PANEL_COOKIE)?.value;
+    const classic = (await getDashboardDesign()) === "classic";
+    const initialAiOpen = classic ? preference === "true" : preference !== "false";
 
     return (
         <ChangelogEditor

@@ -83,7 +83,7 @@ type IconType = React.ComponentType<React.SVGProps<SVGSVGElement> & { className?
 type HeaderProps = { label: string; Icon: IconType; popoverKey: string };
 
 /** A column name that opens a menu, saying what is picked once something is. */
-function HeaderMenu({
+export function HeaderMenu({
   label,
   Icon,
   popoverKey,

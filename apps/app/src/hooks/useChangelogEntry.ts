@@ -25,6 +25,41 @@ interface UseChangelogEntryProps {
         status: "draft" | "published";
         scheduledAt?: Date | null;
     };
+    /** Saving plain edits says nothing; the page shows "Saved" itself. */
+    quiet?: boolean;
+    /** Save what is unsaved when the editor goes away, as a side peek does. */
+    saveOnLeave?: boolean;
+    onSaved?: (snapshot: ChangelogEntrySnapshot) => void;
+}
+
+/** What was just written to the server, for lists showing the same entry. */
+export type ChangelogEntrySnapshot = {
+    title: string;
+    content: JSONContent;
+    coverImage: string | null;
+    tags: string[];
+    relatedPostIds: string[];
+    authorIds: string[];
+    isDraft: boolean;
+    scheduledAt: Date | null;
+};
+
+/** Writes to one entry run one after another, so an older one never lands last. */
+const pendingSaves = new Map<string, Promise<unknown>>();
+
+function queueSave<T>(entryId: string, save: () => Promise<T>): Promise<T> {
+    const next = (pendingSaves.get(entryId) ?? Promise.resolve()).catch(() => undefined).then(save);
+    pendingSaves.set(entryId, next);
+    const done = () => {
+        if (pendingSaves.get(entryId) === next) pendingSaves.delete(entryId);
+    };
+    next.then(done, done);
+    return next;
+}
+
+/** Resolves once nothing is being written to the entry, so a fetch after it reads the latest. */
+export async function waitForPendingSave(entryId: string) {
+    await pendingSaves.get(entryId)?.catch(() => undefined);
 }
 
 /** Changelog editor form, signed image upload, save, and 5s dirty autosave unless suspended. */
@@ -35,6 +70,9 @@ export function useChangelogEntry({
     autoSaveSuspended = false,
     initialAuthorIds = [],
     initialData,
+    quiet = false,
+    saveOnLeave = false,
+    onSaved,
 }: UseChangelogEntryProps) {
     const router = useRouter();
     const editorRef = useRef<FeedEditorRef>(null);
@@ -51,7 +89,21 @@ export function useChangelogEntry({
     // autosave can't revert an entry the scheduler published in the meantime.
     const publishStateChanged = useRef(false);
     const [isSaving, setIsSaving] = useState(false);
-    const [isDirty, setIsDirty] = useState(false);
+    const [isDirty, setDirtyState] = useState(false);
+    // Counts edits, so one made while a save is in flight isn't marked as saved.
+    const editVersion = useRef(0);
+    const dirtyRef = useRef(false);
+    const contentRef = useRef<JSONContent | undefined>(initialData?.content);
+    const discarded = useRef(false);
+    const setIsDirty = useCallback((next: boolean) => {
+        if (next) {
+            editVersion.current += 1;
+            // Some edits, such as the assistant's, set the text without reporting it.
+            contentRef.current = editorRef.current?.getContent() ?? contentRef.current;
+        }
+        dirtyRef.current = next;
+        setDirtyState(next);
+    }, []);
 
     const setIsDraft = useCallback((next: boolean) => {
         publishStateChanged.current = true;
@@ -91,7 +143,11 @@ export function useChangelogEntry({
         throw new Error("Failed to upload image");
     }, [workspaceSlug]);
 
+    const onSavedRef = useRef(onSaved);
+    onSavedRef.current = onSaved;
+
     const handleSave = useCallback(async () => {
+        if (discarded.current) return;
         const content = editorRef.current?.getContent();
 
         if (!title.trim()) {
@@ -105,6 +161,8 @@ export function useChangelogEntry({
         }
 
         setIsSaving(true);
+        const sentVersion = editVersion.current;
+        const unchangedSince = () => editVersion.current === sentVersion;
         try {
             if (mode === "create") {
                 const res = await client.changelog.entriesCreate.$post({
@@ -124,12 +182,13 @@ export function useChangelogEntry({
                     toast.success(scheduledAt ? "Entry scheduled" : isDraft ? "Draft saved" : "Entry published");
                     publishStateChanged.current = false;
                     setIsDirty(false);
+                    discarded.current = true;
                     router.replace(`/workspaces/${workspaceSlug}/changelog/${data.entry.id}/edit`);
                 } else {
                     toast.error("Failed to create entry");
                 }
             } else if (entryId) {
-                const res = await client.changelog.entriesUpdate.$post({
+                const res = await queueSave(entryId, () => client.changelog.entriesUpdate.$post({
                     slug: workspaceSlug,
                     entryId,
                     title: title.trim(),
@@ -145,20 +204,28 @@ export function useChangelogEntry({
                             scheduledAt: isDraft ? scheduledAt : null,
                         }
                         : {}),
-                });
+                }));
                 const data = await res.json();
                 if ("ok" in data && data.ok) {
-                    toast.success(
-                        !publishStateChanged.current
-                            ? "Changes saved"
-                            : !isDraft
-                              ? "Entry published"
-                              : scheduledAt
-                                ? "Entry scheduled"
-                                : "Moved to drafts",
-                    );
-                    publishStateChanged.current = false;
-                    setIsDirty(false);
+                    if (publishStateChanged.current) {
+                        toast.success(!isDraft ? "Entry published" : scheduledAt ? "Entry scheduled" : "Moved to drafts");
+                    } else if (!quiet) {
+                        toast.success("Changes saved");
+                    }
+                    if (unchangedSince()) {
+                        publishStateChanged.current = false;
+                        setIsDirty(false);
+                    }
+                    onSavedRef.current?.({
+                        title: title.trim(),
+                        content,
+                        coverImage,
+                        tags: selectedTags,
+                        relatedPostIds,
+                        authorIds,
+                        isDraft,
+                        scheduledAt: isDraft ? scheduledAt : null,
+                    });
                 } else {
                     toast.error("Failed to update entry");
                 }
@@ -169,7 +236,7 @@ export function useChangelogEntry({
         } finally {
             setIsSaving(false);
         }
-    }, [mode, workspaceSlug, entryId, title, summary, coverImage, selectedTags, relatedPostIds, authorIds, isDraft, scheduledAt, router]);
+    }, [mode, workspaceSlug, entryId, title, summary, coverImage, selectedTags, relatedPostIds, authorIds, isDraft, scheduledAt, router, quiet, setIsDirty]);
 
     // Publish-state changes from the publish panel save right away rather than waiting for autosave.
     const [saveRequested, setSaveRequested] = useState(false);
@@ -182,7 +249,67 @@ export function useChangelogEntry({
     const requestSave = useCallback(() => {
         setIsDirty(true);
         setSaveRequested(true);
+    }, [setIsDirty]);
+
+    /** Saves anything unsaved now and waits for it, before leaving for another view of the entry. */
+    const flush = useCallback(async () => {
+        if (dirtyRef.current) await handleSave();
+        if (entryId) await waitForPendingSave(entryId);
+    }, [handleSave, entryId]);
+
+    /** The entry is gone: nothing more should be written to it. */
+    const discard = useCallback(() => {
+        discarded.current = true;
+        setIsDirty(false);
+    }, [setIsDirty]);
+
+    /** Follows a publish made somewhere else, such as a row's menu, without sending it back. */
+    const syncPublishState = useCallback((nextDraft: boolean, nextScheduledAt: Date | null) => {
+        if (publishStateChanged.current) return;
+        setIsDraftState(nextDraft);
+        setScheduledAtState(nextScheduledAt);
     }, []);
+
+    // Leaving with unsaved edits sends them once more from the latest values; the editor is already gone.
+    const leaving = useRef<() => void>(() => undefined);
+    leaving.current = () => {
+        const content = contentRef.current;
+        // A half-written answer from the assistant is not worth keeping.
+        if (!saveOnLeave || autoSaveSuspended || !dirtyRef.current || discarded.current || !entryId) return;
+        if (!title.trim() || !content?.content?.length) return;
+        dirtyRef.current = false;
+        const snapshot: ChangelogEntrySnapshot = {
+            title: title.trim(),
+            content,
+            coverImage,
+            tags: selectedTags,
+            relatedPostIds,
+            authorIds,
+            isDraft,
+            scheduledAt: isDraft ? scheduledAt : null,
+        };
+        void queueSave(entryId, () => client.changelog.entriesUpdate.$post({
+            slug: workspaceSlug,
+            entryId,
+            title: snapshot.title,
+            content: content as { type: string; content?: unknown[] },
+            summary: summary.trim() ? summary.trim() : null,
+            coverImage: coverImage,
+            tags: selectedTags,
+            relatedPostIds,
+            authorIds: authorIds.length > 0 ? authorIds : undefined,
+            ...(publishStateChanged.current
+                ? { status: isDraft ? "draft" : "published", scheduledAt: snapshot.scheduledAt }
+                : {}),
+        })).then(
+            (res) => {
+                if (res.ok) onSavedRef.current?.(snapshot);
+                else toast.error(`Couldn't save "${snapshot.title}"`);
+            },
+            () => toast.error(`Couldn't save "${snapshot.title}"`),
+        );
+    };
+    useEffect(() => () => leaving.current(), []);
 
     // Auto-save effect
     useEffect(() => {
@@ -218,5 +345,8 @@ export function useChangelogEntry({
         handleImageUpload,
         handleSave,
         requestSave,
+        flush,
+        discard,
+        syncPublishState,
     };
 }

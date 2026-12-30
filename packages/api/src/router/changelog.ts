@@ -463,7 +463,7 @@ export function createChangelogRouter() {
       .input(z.object({ slug: bySlugSchema.shape.slug, search: z.string().max(200).optional(), ids: z.array(z.string().min(1)).max(20).optional() }))
       .get(async ({ ctx, input, c }) => {
         const ws = await requireBoardManagerBySlug(ctx, input.slug);
-        return c.superjson({ posts: await getRelatedPosts(ctx.db, ws.id, input) });
+        return c.superjson({ posts: await getRelatedPosts(ctx.db, ws.id, { ...input, withVotes: true }) });
       }),
 
     // Entry CRUD operations

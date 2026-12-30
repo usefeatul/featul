@@ -23,15 +23,29 @@ type ImportNotraDialogProps = {
   workspaceSlug: string;
   iconOnly?: boolean;
   triggerClassName?: string;
+  /** Opened from elsewhere, such as a menu: there is no button of its own then. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 export function ImportNotraDialog({
   workspaceSlug,
   iconOnly = false,
   triggerClassName,
+  open: controlledOpen,
+  onOpenChange,
 }: ImportNotraDialogProps) {
   const router = useRouter();
-  const [open, setOpen] = React.useState(false);
+  const [ownOpen, setOwnOpen] = React.useState(false);
+  const isControlled = controlledOpen !== undefined;
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      setOwnOpen(next);
+      onOpenChange?.(next);
+    },
+    [onOpenChange],
+  );
   const [organizationId, setOrganizationId] = React.useState("");
   const [includeDrafts, setIncludeDrafts] = React.useState(false);
   const [updateExisting, setUpdateExisting] = React.useState(true);
@@ -121,11 +135,10 @@ export function ImportNotraDialog({
       }
       setOpen(nextOpen);
     },
-    [clearApiKeyInput, isPending],
+    [clearApiKeyInput, isPending, setOpen],
   );
 
-  const openDialog = React.useCallback(() => {
-    setOpen(true);
+  const refreshIfStale = React.useCallback(() => {
     const shouldRefresh =
       !hasLoadedConnection ||
       !lastConnectionLoadAt.current ||
@@ -134,6 +147,17 @@ export function ImportNotraDialog({
       void loadConnection();
     }
   }, [hasLoadedConnection, isLoadingConnection, loadConnection]);
+
+  const openDialog = () => {
+    setOpen(true);
+    refreshIfStale();
+  };
+
+  const refreshRef = React.useRef(refreshIfStale);
+  refreshRef.current = refreshIfStale;
+  React.useEffect(() => {
+    if (controlledOpen) refreshRef.current();
+  }, [controlledOpen]);
 
   const handleDeleteStoredConnection = React.useCallback(async () => {
     setIsPending(true);
@@ -245,25 +269,27 @@ export function ImportNotraDialog({
 
   return (
     <>
-      <Button
-        type="button"
-        variant="plain"
-        size={iconOnly ? "icon-sm" : undefined}
-        className={cn(
-          // A custom trigger style replaces the toolbar segment look entirely.
-          !triggerClassName && toolbarItemClass,
-          iconOnly
-            ? "size-8 p-0"
-            : "px-3 text-xs font-medium text-muted-foreground hover:text-foreground",
-          triggerClassName,
-        )}
-        onClick={openDialog}
-        aria-label="Import from Notra"
-        title={iconOnly ? "Import from Notra" : undefined}
-      >
-        <NotraIcon className={cn("size-4", !iconOnly && "mr-2")} />
-        <span className={iconOnly ? "sr-only" : undefined}>Import Notra</span>
-      </Button>
+      {isControlled ? null : (
+        <Button
+          type="button"
+          variant="plain"
+          size={iconOnly ? "icon-sm" : undefined}
+          className={cn(
+            // A custom trigger style replaces the toolbar segment look entirely.
+            !triggerClassName && toolbarItemClass,
+            iconOnly
+              ? "size-8 p-0"
+              : "px-3 text-xs font-medium text-muted-foreground hover:text-foreground",
+            triggerClassName,
+          )}
+          onClick={openDialog}
+          aria-label="Import from Notra"
+          title={iconOnly ? "Import from Notra" : undefined}
+        >
+          <NotraIcon className={cn("size-4", !iconOnly && "mr-2")} />
+          <span className={iconOnly ? "sr-only" : undefined}>Import Notra</span>
+        </Button>
+      )}
 
       <SettingsDialogShell
         open={open}

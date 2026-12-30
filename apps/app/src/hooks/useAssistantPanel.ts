@@ -59,6 +59,11 @@ function setOpen(open: boolean) {
   listeners.forEach((listener) => listener());
 }
 
+/** Leaves the assistant open for the next editor that mounts. */
+export function openAssistantPanel() {
+  setOpen(true);
+}
+
 export function useAssistantPanel(initialOpen: boolean) {
   const open = useSyncExternalStore(
     subscribe,

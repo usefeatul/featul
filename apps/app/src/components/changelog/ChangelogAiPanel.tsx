@@ -136,6 +136,8 @@ interface ChangelogAiPanelProps {
   pendingPrompt?: PendingPrompt | null;
   onPendingPromptHandled?: () => void;
   composerFocusRequest?: number;
+  /** Buttons in the conversation to answer a tag suggestion or undo the last edit. */
+  inlineActions?: boolean;
 }
 
 export function ChangelogAiPanel({
@@ -158,6 +160,7 @@ export function ChangelogAiPanel({
   pendingPrompt,
   onPendingPromptHandled,
   composerFocusRequest = 0,
+  inlineActions = false,
 }: ChangelogAiPanelProps) {
   const resize = usePanelResize(open, "assistant", initialWidth);
   const [historyReady, setHistoryReady] = useState(false);
@@ -1359,6 +1362,12 @@ export function ChangelogAiPanel({
                 <Messages
                   messages={messages}
                   bottomRef={bottomRef}
+                  onUndo={inlineActions && undoSnapshot ? restoreSnapshot : undefined}
+                  onAnswerTags={
+                    inlineActions && pendingTagNames.length > 0 && !isLoading
+                      ? (reply) => void sendMessage(reply)
+                      : undefined
+                  }
                   onRetry={(messageId) => {
                     const retryPrompt = getRetryPrompt(messages, messageId);
                     if (retryPrompt) void sendMessage(retryPrompt);

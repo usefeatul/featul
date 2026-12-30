@@ -43,12 +43,14 @@ export function EditableTitle({
   onEnter,
   onFocusChange,
   className,
+  autoFocus,
 }: {
   value: string;
   onChange: (value: string) => void;
   onEnter: () => void;
   onFocusChange: (focused: boolean) => void;
   className?: string;
+  autoFocus?: boolean;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
 
@@ -74,6 +76,7 @@ export function EditableTitle({
       aria-label="Title"
       placeholder="Untitled"
       spellCheck
+      autoFocus={autoFocus}
       onChange={(event) => onChange(event.target.value.replace(/\s*\n\s*/g, " "))}
       onKeyDown={(event) => {
         if (event.key === "Enter" && !event.nativeEvent.isComposing) {

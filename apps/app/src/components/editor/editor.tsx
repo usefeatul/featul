@@ -17,6 +17,7 @@ import {
 	EditorNodeBulletList,
 	EditorNodeCode,
 	EditorContent as TiptapEditorContent,
+	EditorStaticContent,
 	EditorNodeHeading1,
 	EditorNodeHeading2,
 	EditorNodeHeading3,
@@ -43,6 +44,19 @@ import {
 	useImperativeHandle,
 	useRef,
 } from "react";
+
+const proseClass = "prose prose-neutral dark:prose-invert max-w-none focus:outline-none min-h-[200px] [&_a]:cursor-pointer";
+
+/** The text as the editor will draw it, for the server render and until the editor exists. */
+export function FeedEditorStatic({ content, className }: { content?: JSONContent; className?: string }) {
+	return (
+		<div className={className}>
+			<div className={proseClass}>
+				<EditorStaticContent content={content ?? null} />
+			</div>
+		</div>
+	);
+}
 
 /**
  * Feed Editor Menus and Content
@@ -107,7 +121,7 @@ function FeedEditorMenus({ onAiSelection }: { onAiSelection?: () => void }) {
 				) : null}
 			</EditorBubbleMenu>
 
-			<div className="prose prose-neutral dark:prose-invert max-w-none focus:outline-none min-h-[200px] [&_a]:cursor-pointer">
+			<div className={proseClass}>
 				<TiptapEditorContent editor={contentEditor} />
 			</div>
 
@@ -319,7 +333,7 @@ export const FeedEditor = forwardRef(
 		);
 
 		if (!editor) {
-			return null;
+			return <FeedEditorStatic content={initialContent} className={className} />;
 		}
 
 		return (
