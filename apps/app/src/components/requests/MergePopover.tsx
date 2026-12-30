@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { Button } from "@featul/ui/components/button"
 import { Popover, PopoverTrigger, PopoverContent, PopoverList, PopoverListItem } from "@featul/ui/components/popover"
 import { CommandDialog, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@featul/ui/components/command"
-import { MergeIcon } from "@/components/global/icons"
+import { MergeIcon, SearchIcon } from "@/components/global/icons"
 import { toolbarItemClass } from "@featul/ui/components/toolbar"
 import { client } from "@featul/api/client"
 import { useQuery } from "@tanstack/react-query"
@@ -114,12 +114,16 @@ export function MergePopover({ postId, workspaceSlug, className }: MergePopoverP
         </PopoverContent>
       </Popover>
 
-      <CommandDialog open={searchOpen} onOpenChange={setSearchOpen} title="Merge" width="wide">
+      <CommandDialog open={searchOpen} onOpenChange={setSearchOpen} title="Merge" width="wide" icon={<SearchIcon className="size-3.5 opacity-80" />}>
         <CommandInput
           value={query}
           onValueChange={(v) => setQuery(v)}
           placeholder="Search posts"
           aria-label="Search posts"
+          // The window's title carries the search icon, as in the main search window.
+          showIcon={false}
+          wrapperClassName="px-4"
+          className="px-0"
           onKeyDown={(e) => {
             if (e.key === "Enter" && candidates[0]) onSelectCandidate(candidates[0].id, candidates[0].slug)
           }}

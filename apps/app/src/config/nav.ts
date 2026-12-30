@@ -9,7 +9,6 @@ import {
   BillingIcon as WorkspaceBillingIcon,
   BoardIcon as WorkspaceBoardIcon,
   ChangelogIcon as WorkspaceChangelogIcon,
-  DocsIcon as WorkspaceDocsIcon,
   HelpCenterIcon as WorkspaceHelpIcon,
   DomainIcon as WorkspaceDomainIcon,
   ExportIcon as WorkspaceExportIcon,
@@ -131,7 +130,7 @@ export function buildBottomNav(): NavItem[] {
     {
       label: "Docs",
       href: "https://www.featul.com/docs",
-      icon: WorkspaceDocsIcon,
+      icon: WorkspaceHelpIcon,
       external: true,
     },
   ];

@@ -151,7 +151,6 @@ import {
 } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import { PanelIcon as StatefulPanelIcon } from "@featul/ui/icons/panel";
-import { SearchIcon as WorkspaceSearchIcon } from "@featul/ui/icons/search";
 
 /** Outline controls retain their established 18px, 1.5px stroke. */
 function outline(Icon: LucideIcon) {
@@ -188,6 +187,29 @@ function solid(Icon: TablerIcon) {
       />
     );
   };
+}
+
+/**
+ * The search icon: a magnifier cut out of the same rounded tile as the help icon.
+ * The holes are part of one path, so whatever is behind shows through.
+ */
+function TileSearchIcon({ size = 18, ...props }: SVGProps<SVGSVGElement> & { size?: number | string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      {...props}
+      aria-hidden={props["aria-hidden"] ?? (props["aria-label"] ? undefined : true)}
+    >
+      <path
+        fill="currentColor"
+        fillRule="evenodd"
+        d="M12 2l.642 .005l.616 .017l.299 .013l.579 .034l.553 .046c4.687 .455 6.65 2.333 7.166 6.906l.03 .29l.046 .553l.041 .727l.006 .15l.017 .617l.005 .642l-.005 .642l-.017 .616l-.013 .299l-.034 .579l-.046 .553c-.455 4.687 -2.333 6.65 -6.906 7.166l-.29 .03l-.553 .046l-.727 .041l-.15 .006l-.617 .017l-.642 .005l-.642 -.005l-.616 -.017l-.299 -.013l-.579 -.034l-.553 -.046c-4.687 -.455 -6.65 -2.333 -7.166 -6.906l-.03 -.29l-.046 -.553l-.041 -.727l-.006 -.15l-.017 -.617l-.004 -.318v-.648l.004 -.318l.017 -.616l.013 -.299l.034 -.579l.046 -.553c.455 -4.687 2.333 -6.65 6.906 -7.166l.29 -.03l.553 -.046l.727 -.041l.15 -.006l.617 -.017c.21 -.003 .424 -.005 .642 -.005z M15.29 13.664l2.523 2.523a1.15 1.15 0 0 1-1.626 1.626l-2.523-2.523a5.05 5.05 0 1 1 1.626-1.626z M8.25 11a2.75 2.75 0 1 0 5.5 0a2.75 2.75 0 1 0-5.5 0z"
+      />
+    </svg>
+  );
 }
 
 export const AccountIcon = solid(IconUserFilled);
@@ -293,7 +315,7 @@ export const Paperclip = outline(LucidePaperclip);
 export const Plus = outline(LucidePlus);
 export const Redo2 = outline(LucideRedo2);
 export const Save = outline(LucideSave);
-export const Search = WorkspaceSearchIcon;
+export const Search = TileSearchIcon;
 export const Sparkles = outline(LucideSparkles);
 export const Square = outline(LucideSquare);
 export const Undo2 = outline(LucideUndo2);
@@ -304,7 +326,7 @@ export const Wand2 = outline(LucideWand2);
 export const X = outline(LucideX);
 
 // Existing app icon names continue to work while their artwork follows the nav style.
-export const SearchIcon = WorkspaceSearchIcon;
+export const SearchIcon = TileSearchIcon;
 
 export const ArrowLeftIcon = ArrowLeft;
 export const ArrowIcon = outline(LucideArrowUpRight);
