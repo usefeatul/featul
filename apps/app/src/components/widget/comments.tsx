@@ -1,6 +1,7 @@
 "use client";
 
 import { Illustration } from "@featul/ui/components/illustration";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { WidgetButton } from "./button";
 
 import * as React from "react";
@@ -209,19 +210,21 @@ function CommentComposer({
       <div className="mt-2 flex items-center justify-between gap-2">
         <div className={widgetToolbarShellClass}>
           <div className={widgetToolbarInnerClass}>
-            <button
-              type="button"
-              onClick={onPickImage}
-              disabled={uploading || Boolean(uploadedImage) || !canUpload}
-              className={`${widgetToolbarItemClass} flex size-8 cursor-pointer items-center justify-center text-[rgb(var(--widget-fg))] hover:bg-[rgb(var(--widget-cta)/0.12)] hover:text-[rgb(var(--widget-cta))] disabled:cursor-not-allowed disabled:opacity-40`}
-              aria-label="Add image"
-            >
-              {uploading ? (
-                <LoaderIcon className="size-3.5" />
-              ) : (
-                <ImageIcon className="size-3.5" />
-              )}
-            </button>
+            <ActionTooltip label="Add image" side="top">
+              <button
+                type="button"
+                onClick={onPickImage}
+                disabled={uploading || Boolean(uploadedImage) || !canUpload}
+                className={`${widgetToolbarItemClass} flex size-8 cursor-pointer items-center justify-center text-[rgb(var(--widget-fg))] hover:bg-[rgb(var(--widget-cta)/0.12)] hover:text-[rgb(var(--widget-cta))] disabled:cursor-not-allowed disabled:opacity-40`}
+                aria-label="Add image"
+              >
+                {uploading ? (
+                  <LoaderIcon className="size-3.5" />
+                ) : (
+                  <ImageIcon className="size-3.5" />
+                )}
+              </button>
+            </ActionTooltip>
           </div>
         </div>
         <div className="flex min-w-0 items-center gap-2">

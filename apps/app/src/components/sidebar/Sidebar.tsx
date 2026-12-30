@@ -41,6 +41,7 @@ import Upgrade, { UpgradeRow } from "./upgrade";
 import SidebarToggle from "./toggle";
 import { InboxPanel, InboxRoot, InboxTrigger } from "@/components/notifications/Inbox";
 import UserDropdown from "@/components/account/UserDropdown";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import {
   Tooltip,
   TooltipContent,
@@ -222,16 +223,17 @@ export default function Sidebar({
             collapsed={collapsed}
           />
           <SidebarToggle collapsed={collapsed} onToggle={toggleCollapsed} />
-          <button
-            type="button"
-            onClick={openCreatePost}
-            aria-label="Create post"
-            title="Create post"
-            aria-haspopup="dialog"
-            className={cn(sidebarHeaderActionClassName, "cursor-pointer text-foreground")}
-          >
-            <WorkspaceCreateIcon className="size-[18px]" />
-          </button>
+          <ActionTooltip label="Create post" side={collapsed ? "right" : "bottom"}>
+            <button
+              type="button"
+              onClick={openCreatePost}
+              aria-label="Create post"
+              aria-haspopup="dialog"
+              className={cn(sidebarHeaderActionClassName, "cursor-pointer text-foreground")}
+            >
+              <WorkspaceCreateIcon className="size-[18px]" />
+            </button>
+          </ActionTooltip>
         </div>
         <div className={cn("shrink-0", collapsed ? "space-y-2 px-1.5 pb-2" : "space-y-px px-3 pb-2")}>
           <Search

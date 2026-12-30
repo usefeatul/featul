@@ -35,6 +35,7 @@ import RequestBar, { BarTip, barButtonClass } from "./page/RequestBar";
 import { SidePeekIcon } from "./page/icons";
 import Link from "next/link";
 import { BackButton } from "@/components/global/BackButton";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { isMarkdownDescription, RichDescriptionBody } from "@/components/post/RichDescription";
 
 type RequestDetailProps = {
@@ -253,14 +254,16 @@ function ClassicRequestDetail({
                       {post.title}
                     </h1>
                     {canEdit ? (
-                      <button
-                        type="button"
-                        className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:mt-0.5"
-                        onClick={() => setEditOpen(true)}
-                        aria-label="Edit post"
-                      >
-                        <EditIcon className="size-3.5" />
-                      </button>
+                      <ActionTooltip label="Edit post">
+                        <button
+                          type="button"
+                          className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:mt-0.5"
+                          onClick={() => setEditOpen(true)}
+                          aria-label="Edit post"
+                        >
+                          <EditIcon className="size-3.5" />
+                        </button>
+                      </ActionTooltip>
                     ) : null}
                   </div>
                 </header>

@@ -25,6 +25,7 @@ import { Meter, articleUrl, helpfulColor } from "../notion/bits";
 import { InsightPeek } from "./InsightPeek";
 import { FooterCount, InsightHead, InsightTable, quietToolClass, type InsightRow, type PeekControls } from "./InsightTable";
 import { Empty, editArticleHref, failed, shortDay, insightQuery, useInsight } from "./data";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 /** Below this share of "yes", an article needs work. */
 const DOING_WELL = 70;
@@ -118,9 +119,11 @@ function FeedbackPeek({ slug, item, controls }: { slug: string; item: HelpReader
             Edit article
           </Link>
           {publicUrl ? (
-            <a href={publicUrl} target="_blank" rel="noreferrer" aria-label="View on the help center" title="View on the help center" className={barButtonClass}>
-              <DomainIcon className="size-4" />
-            </a>
+            <ActionTooltip label="View on the help center">
+              <a href={publicUrl} target="_blank" rel="noreferrer" aria-label="View on the help center" className={barButtonClass}>
+                <DomainIcon className="size-4" />
+              </a>
+            </ActionTooltip>
           ) : null}
         </>
       }

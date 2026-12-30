@@ -28,11 +28,13 @@ function Menu({ items }: { items: PeekMenuItem[] }) {
   };
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button type="button" aria-label="More actions" className={barButtonClass}>
-          <DotsIcon />
-        </button>
-      </PopoverTrigger>
+      <BarTip label="More actions">
+        <PopoverTrigger asChild>
+          <button type="button" aria-label="More actions" className={barButtonClass}>
+            <DotsIcon />
+          </button>
+        </PopoverTrigger>
+      </BarTip>
       <PopoverContent list align="end" className="w-fit min-w-0">
         <PopoverList>
           {items.map((item) =>

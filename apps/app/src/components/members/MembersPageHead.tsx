@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { cn } from "@featul/ui/lib/utils";
 import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
 import { ArrowUpDownIcon, FilterIcon, MemberIcon } from "@/components/global/icons";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import PageMenu from "@/components/global/PageMenu";
 import { notion } from "@/components/requests/page/notion";
 import { ViewTab, toolButton } from "@/components/requests/RequestsPageHead";
@@ -80,13 +81,15 @@ export function InviteButton({ workspaceSlug, className }: { workspaceSlug: stri
       </button>
       <span aria-hidden className="w-px bg-white/35" />
       <Popover open={menu} onOpenChange={setMenu}>
-        <PopoverTrigger asChild>
-          <button type="button" disabled={disabled} aria-label="Invite with a role" className={cn(half, "px-1.5")}>
-            <svg viewBox="0 0 24 24" aria-hidden className="size-3.5">
-              <path fill="currentColor" d="M6.5 9h11a.6.6 0 0 1 .45 1l-5.5 6.1a.6.6 0 0 1-.9 0L6.05 10a.6.6 0 0 1 .45-1Z" />
-            </svg>
-          </button>
-        </PopoverTrigger>
+        <ActionTooltip label="Invite with a role">
+          <PopoverTrigger asChild>
+            <button type="button" disabled={disabled} aria-label="Invite with a role" className={cn(half, "px-1.5")}>
+              <svg viewBox="0 0 24 24" aria-hidden className="size-3.5">
+                <path fill="currentColor" d="M6.5 9h11a.6.6 0 0 1 .45 1l-5.5 6.1a.6.6 0 0 1-.9 0L6.05 10a.6.6 0 0 1 .45-1Z" />
+              </svg>
+            </button>
+          </PopoverTrigger>
+        </ActionTooltip>
         <PopoverContent list align="end" className="min-w-0 w-fit">
           <RoleItems
             onPick={(role) => {

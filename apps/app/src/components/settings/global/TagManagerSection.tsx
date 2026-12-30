@@ -24,6 +24,7 @@ import { LoadingButton } from "@/components/global/LoadingButton";
 import { TagNameDialog } from "@/components/settings/global/TagNameDialog";
 import { getPlanLimits, normalizePlan } from "@/lib/plan";
 import SectionCard from "../global/SectionCard";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 type ManagedTag = {
   id: string;
@@ -197,17 +198,19 @@ export function TagManagerSection<T extends ManagedTag>({
                         setActionOpenId(open ? String(tag.id) : null)
                       }
                     >
-                      <PopoverTrigger asChild>
-                        <LoadingButton
-                          type="button"
-                          variant="nav"
-                          size="icon-sm"
-                          aria-label={`Actions for ${tag.name}`}
-                          className="ml-auto"
-                        >
-                          <MoreVertical className="size-4 opacity-70" />
-                        </LoadingButton>
-                      </PopoverTrigger>
+                      <ActionTooltip label="More actions">
+                        <PopoverTrigger asChild>
+                          <LoadingButton
+                            type="button"
+                            variant="nav"
+                            size="icon-sm"
+                            aria-label={`Actions for ${tag.name}`}
+                            className="ml-auto"
+                          >
+                            <MoreVertical className="size-4 opacity-70" />
+                          </LoadingButton>
+                        </PopoverTrigger>
+                      </ActionTooltip>
                       <PopoverContent list className="min-w-0 w-fit">
                         <PopoverList>
                           <PopoverListItem

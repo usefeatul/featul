@@ -34,6 +34,7 @@ import StatusIcon from "@/components/requests/StatusIcon";
 import { LoadingButton } from "@/components/global/LoadingButton";
 import { useGithubSetupToast } from "@/components/help/GithubRepoField";
 import SectionCard from "../global/SectionCard";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 type Settings = {
   autoStatus: boolean;
@@ -238,17 +239,19 @@ function LinkedIssues({ slug, allowed }: { slug: string; allowed: boolean }) {
                     open={menuId === link.id}
                     onOpenChange={(open) => setMenuId(open ? link.id : null)}
                   >
-                    <PopoverTrigger asChild>
-                      <LoadingButton
-                        type="button"
-                        variant="nav"
-                        size="icon-sm"
-                        aria-label={`Actions for ${link.postTitle}`}
-                        className="ml-auto"
-                      >
-                        <MoreVertical className="size-4 opacity-70" />
-                      </LoadingButton>
-                    </PopoverTrigger>
+                    <ActionTooltip label="More actions">
+                      <PopoverTrigger asChild>
+                        <LoadingButton
+                          type="button"
+                          variant="nav"
+                          size="icon-sm"
+                          aria-label={`Actions for ${link.postTitle}`}
+                          className="ml-auto"
+                        >
+                          <MoreVertical className="size-4 opacity-70" />
+                        </LoadingButton>
+                      </PopoverTrigger>
+                    </ActionTooltip>
                     <PopoverContent list className="min-w-0 w-fit">
                       <PopoverList>
                         <PopoverListItem

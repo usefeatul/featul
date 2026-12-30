@@ -20,6 +20,7 @@ import { MemberList } from "@/components/global/MemberList";
 import { useVoters } from "../voters";
 import { StatusTag } from "@/components/global/peek/blocks";
 import { PersonAvatar } from "@/components/global/PersonAvatar";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { relativeTime } from "@/lib/time";
 import { FLAG_COLOR, longDate, notion, notionChip, tagColor } from "./notion";
 import {
@@ -158,19 +159,20 @@ function VotesValue({
       ) : null}
       {canActForOthers && !readonly ? (
         <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              aria-label="Add a voter"
-              title="Add a voter"
-              className={cn(
-                "flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[50%] border border-dashed border-muted-foreground/40 transition-colors hover:border-muted-foreground focus-visible:outline-2 focus-visible:outline-ring",
-                notion.faint,
-              )}
-            >
-              <PlusPropIcon className="size-3" />
-            </button>
-          </PopoverTrigger>
+          <ActionTooltip label="Add a voter">
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                aria-label="Add a voter"
+                className={cn(
+                  "flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[50%] border border-dashed border-muted-foreground/40 transition-colors hover:border-muted-foreground focus-visible:outline-2 focus-visible:outline-ring",
+                  notion.faint,
+                )}
+              >
+                <PlusPropIcon className="size-3" />
+              </button>
+            </PopoverTrigger>
+          </ActionTooltip>
           <PopoverContent align="start" list>
             <MemberList
               members={members}

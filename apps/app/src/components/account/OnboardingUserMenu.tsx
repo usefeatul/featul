@@ -16,6 +16,7 @@ import {
   AvatarImage,
 } from "@featul/ui/components/avatar";
 import { cn } from "@featul/ui/lib/utils";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import {
   LogoutIcon,
   BoardIcon,
@@ -84,19 +85,21 @@ export default function OnboardingUserMenu({
   return (
     <div className={cn("pointer-events-auto", className)}>
       <DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
-        <DropdownMenuTrigger asChild>
-          <button
-            suppressHydrationWarning
-            type="button"
-            className="inline-flex cursor-pointer items-center rounded-lg p-0 text-accent"
-            aria-label="Account menu"
-          >
-            <Avatar className="relative size-6 overflow-visible bg-muted ring-1 ring-border">
-              <AvatarImage src={avatarSrc} alt={displayUser.name} />
-              <AvatarFallback>{initials}</AvatarFallback>
-            </Avatar>
-          </button>
-        </DropdownMenuTrigger>
+        <ActionTooltip label="Account menu">
+          <DropdownMenuTrigger asChild>
+            <button
+              suppressHydrationWarning
+              type="button"
+              className="inline-flex cursor-pointer items-center rounded-lg p-0 text-accent"
+              aria-label="Account menu"
+            >
+              <Avatar className="relative size-6 overflow-visible bg-muted ring-1 ring-border">
+                <AvatarImage src={avatarSrc} alt={displayUser.name} />
+                <AvatarFallback>{initials}</AvatarFallback>
+              </Avatar>
+            </button>
+          </DropdownMenuTrigger>
+        </ActionTooltip>
         <DropdownMenuContent
           className="pointer-events-auto z-[70] w-48 max-w-[85vw]"
           side="bottom"

@@ -8,6 +8,7 @@ import {
 } from "@featul/ui/components/avatar";
 import { Button } from "@featul/ui/components/button";
 import { getInitials } from "@/utils/user";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import type { UserDropdownAccount } from "./types";
 
 type UserDropdownQuickSwitchProps = {
@@ -41,17 +42,18 @@ export default function UserDropdownQuickSwitch({
 
   if (quickAccounts.length > 2) {
     return (
-      <Button
-        variant="plain"
-        size="icon-sm"
-        onClick={onOpenMenu}
-        disabled={isBusy}
-        className="size-6 rounded-lg bg-background px-1 text-[10px] font-medium text-accent ring-1 ring-border/70 transition-colors hover:bg-muted hover:text-foreground hover:ring-primary focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
-        aria-label={`View ${quickAccounts.length} switchable accounts`}
-        title={`View ${quickAccounts.length} switchable accounts`}
-      >
-        +{quickAccounts.length}
-      </Button>
+      <ActionTooltip label={`View ${quickAccounts.length} switchable accounts`}>
+        <Button
+          variant="plain"
+          size="icon-sm"
+          onClick={onOpenMenu}
+          disabled={isBusy}
+          className="size-6 rounded-lg bg-background px-1 text-[10px] font-medium text-accent ring-1 ring-border/70 transition-colors hover:bg-muted hover:text-foreground hover:ring-primary focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
+          aria-label={`View ${quickAccounts.length} switchable accounts`}
+        >
+          +{quickAccounts.length}
+        </Button>
+      </ActionTooltip>
     );
   }
 
@@ -60,31 +62,31 @@ export default function UserDropdownQuickSwitch({
       {visibleQuickAccounts.map((account) => {
         const quickInitials = getInitials(account.name || "A");
         return (
-          <Button
-            key={`quick-${account.userId}`}
-            variant="plain"
-            size="icon-sm"
-            onClick={() => {
-              void onSwitchAccount(account.userId);
-            }}
-            onContextMenu={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              if (isBusy) return;
-              onOpenAccountActions(event, account);
-            }}
-            disabled={isBusy}
-            className="size-5.5 rounded-lg p-0 bg-background ring-1 ring-border/70 transition-colors hover:ring-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
-            aria-label={`Switch to ${account.name}`}
-            title={`${account.name} (right-click for actions)`}
-          >
-            <Avatar className="size-4">
-              {account.image ? (
-                <AvatarImage src={account.image} alt={account.name} />
-              ) : null}
-              <AvatarFallback>{quickInitials}</AvatarFallback>
-            </Avatar>
-          </Button>
+          <ActionTooltip key={`quick-${account.userId}`} label={`${account.name} (right-click for actions)`}>
+            <Button
+              variant="plain"
+              size="icon-sm"
+              onClick={() => {
+                void onSwitchAccount(account.userId);
+              }}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (isBusy) return;
+                onOpenAccountActions(event, account);
+              }}
+              disabled={isBusy}
+              className="size-5.5 rounded-lg p-0 bg-background ring-1 ring-border/70 transition-colors hover:ring-primary hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
+              aria-label={`Switch to ${account.name}`}
+            >
+              <Avatar className="size-4">
+                {account.image ? (
+                  <AvatarImage src={account.image} alt={account.name} />
+                ) : null}
+                <AvatarFallback>{quickInitials}</AvatarFallback>
+              </Avatar>
+            </Button>
+          </ActionTooltip>
         );
       })}
     </div>

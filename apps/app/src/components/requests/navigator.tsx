@@ -29,6 +29,7 @@ import { QueueItem } from "./queueitem";
 import { motion } from "framer-motion";
 import { usePanelResize } from "@/hooks/usePanelResize";
 import { Resizer } from "@/components/global/resizer";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import type { RequestItemData } from "@/types/request";
 
 // Search, filter, and hide-panel icons in the queue header share one flat look.
@@ -220,21 +221,23 @@ export default function Navigator({
               ) : null}
             </div>
             <div className="flex items-center gap-1">
-              <Button
-                type="button"
-                variant="plain"
-                onClick={() => setSearchOpen((value) => !value)}
-                aria-label={
-                  searchOpen ? "Hide request search" : "Search request queue"
-                }
-                aria-expanded={searchOpen}
-                className={cn(
-                  queueIconButtonClass,
-                  search && "text-primary dark:text-primary",
-                )}
-              >
-                <Search className="size-5" />
-              </Button>
+              <ActionTooltip label={searchOpen ? "Hide request search" : "Search request queue"}>
+                <Button
+                  type="button"
+                  variant="plain"
+                  onClick={() => setSearchOpen((value) => !value)}
+                  aria-label={
+                    searchOpen ? "Hide request search" : "Search request queue"
+                  }
+                  aria-expanded={searchOpen}
+                  className={cn(
+                    queueIconButtonClass,
+                    search && "text-primary dark:text-primary",
+                  )}
+                >
+                  <Search className="size-5" />
+                </Button>
+              </ActionTooltip>
               <FiltersAction
                 query={query}
                 onQueryChange={setFilterQuery}
@@ -282,14 +285,16 @@ export default function Navigator({
                   placeholder="Search requests…"
                 />
                 {search ? (
-                  <button
-                    type="button"
-                    onClick={() => setSearch("")}
-                    aria-label="Clear request search"
-                    className="rounded-lg p-0.5 hover:text-foreground"
-                  >
-                    <X className="size-3" />
-                  </button>
+                  <ActionTooltip label="Clear search">
+                    <button
+                      type="button"
+                      onClick={() => setSearch("")}
+                      aria-label="Clear request search"
+                      className="rounded-lg p-0.5 hover:text-foreground"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </ActionTooltip>
                 ) : null}
               </InputGroup>
             </div>

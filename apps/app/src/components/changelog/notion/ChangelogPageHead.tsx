@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@featul/ui/lib/utils";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
 import {
   ArrowUpDownIcon,
@@ -86,13 +87,15 @@ function NewEntryButton({ workspaceSlug }: { workspaceSlug: string }) {
       </button>
       <span aria-hidden className="w-px bg-white/35" />
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <button type="button" aria-label="More ways to add an entry" className={cn(half, "px-1.5")}>
-            <svg viewBox="0 0 24 24" aria-hidden className="size-3.5">
-              <path fill="currentColor" d="M6.5 9h11a.6.6 0 0 1 .45 1l-5.5 6.1a.6.6 0 0 1-.9 0L6.05 10a.6.6 0 0 1 .45-1Z" />
-            </svg>
-          </button>
-        </PopoverTrigger>
+        <ActionTooltip label="More ways to add">
+          <PopoverTrigger asChild>
+            <button type="button" aria-label="More ways to add an entry" className={cn(half, "px-1.5")}>
+              <svg viewBox="0 0 24 24" aria-hidden className="size-3.5">
+                <path fill="currentColor" d="M6.5 9h11a.6.6 0 0 1 .45 1l-5.5 6.1a.6.6 0 0 1-.9 0L6.05 10a.6.6 0 0 1 .45-1Z" />
+              </svg>
+            </button>
+          </PopoverTrigger>
+        </ActionTooltip>
         <PopoverContent list align="end" className="min-w-0 w-fit">
           <PopoverList>
             <PopoverListItem role="menuitem" onClick={newEntry}>

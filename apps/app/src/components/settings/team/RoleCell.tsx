@@ -6,6 +6,7 @@ import { cn } from "@featul/ui/lib/utils";
 import { MoreVertical } from "@/components/global/icons";
 import type { Member } from "../../../types/team";
 import { roleBadgeClass } from "./RoleBadge";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 interface RoleCellProps {
   m: Member;
@@ -30,11 +31,13 @@ export default function RoleCell({
         </span>
         <div className="col-start-3 justify-self-end">
           <Popover open={menuFor === m.userId} onOpenChange={(v) => setMenuFor(v ? m.userId : null)}>
-            <PopoverTrigger asChild>
-              <Button type="button" variant="nav" size="icon-sm" disabled={m.isOwner === true} aria-label="More">
-                <MoreVertical className="size-4" />
-              </Button>
-            </PopoverTrigger>
+            <ActionTooltip label="More actions">
+              <PopoverTrigger asChild>
+                <Button type="button" variant="nav" size="icon-sm" disabled={m.isOwner === true} aria-label="More">
+                  <MoreVertical className="size-4" />
+                </Button>
+              </PopoverTrigger>
+            </ActionTooltip>
             <PopoverContent list className="min-w-0 w-fit">
               <PopoverList>
                 {(["admin", "member", "viewer"] as const).map((r) => (

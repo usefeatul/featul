@@ -23,6 +23,7 @@ import { cn } from "@featul/ui/lib/utils";
 import { ArrowUp, CaretDownIcon } from "@/components/global/icons";
 import type { AssistantAction } from "./actions";
 import { Marked } from "./marked";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 /* The box and the copy drawn over it must wrap at exactly the same places. */
 const textClass =
@@ -143,18 +144,19 @@ export function PromptBox({
       </div>
 
       <div className="mt-3 flex items-center gap-1.5">
-        <button
-          type="button"
-          className={cn(toolClass, menuOpen && toolActiveClass)}
-          onClick={onAttach}
-          disabled={Boolean(busy)}
-          aria-label="Add requests"
-          aria-expanded={menuOpen}
-          aria-controls="changelog-feedback-picker"
-          title="Add requests"
-        >
-          <span className="text-sm font-semibold leading-none">@</span>
-        </button>
+        <ActionTooltip label="Add requests" side="top">
+          <button
+            type="button"
+            className={cn(toolClass, menuOpen && toolActiveClass)}
+            onClick={onAttach}
+            disabled={Boolean(busy)}
+            aria-label="Add requests"
+            aria-expanded={menuOpen}
+            aria-controls="changelog-feedback-picker"
+          >
+            <span className="text-sm font-semibold leading-none">@</span>
+          </button>
+        </ActionTooltip>
         <span className="flex-1" />
         {busy ? (
           <>
@@ -199,19 +201,20 @@ function SendButton({
   children: ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      onClick={onClick}
-      className={cn(
-        "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[10px]! transition-colors disabled:cursor-default",
-        className,
-      )}
-    >
-      {children}
-    </button>
+    <ActionTooltip label={label} side="top">
+      <button
+        type="button"
+        aria-label={label}
+        disabled={disabled}
+        onClick={onClick}
+        className={cn(
+          "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[10px]! transition-colors disabled:cursor-default",
+          className,
+        )}
+      >
+        {children}
+      </button>
+    </ActionTooltip>
   );
 }
 

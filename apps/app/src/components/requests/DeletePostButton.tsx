@@ -7,6 +7,7 @@ import { Button } from "@featul/ui/components/button";
 import { DestructiveConfirmDialog } from "@/components/global/DestructiveConfirmDialog";
 import { TrashIcon } from "@/components/global/icons";
 import { toolbarItemClass } from "@featul/ui/components/toolbar";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import {
@@ -74,7 +75,7 @@ export function DeletePostButton({
           <TrashIcon className="size-4" />
           <span className="text-sm">Delete</span>
         </PopoverListItem>
-      ) : <Button
+      ) : <ActionTooltip label="Delete post"><Button
         type="button"
         variant="plain"
         size="icon-sm"
@@ -84,7 +85,7 @@ export function DeletePostButton({
         disabled={isPending}
       >
         <TrashIcon className="size-3.5" />
-      </Button>}
+      </Button></ActionTooltip>}
       <DestructiveConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}

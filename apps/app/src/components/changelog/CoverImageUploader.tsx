@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { IMAGE_UPLOAD_CONTENT_TYPES, CHANGELOG_IMAGE_UPLOAD_MAX_BYTES } from "@featul/api/upload/policy";
 import { uploadFileToSignedUrl } from "@/lib/upload";
 import { cn } from "@featul/ui/lib/utils";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 interface CoverImageUploaderProps {
     workspaceSlug: string;
@@ -136,18 +137,19 @@ export function CoverImageUploader({
                     >
                         Change cover
                     </Button>
-                    <Button
-                        type="button"
-                        variant="plain"
-                        size="icon-sm"
-                        disabled={isUploading}
-                        className="pointer-events-none size-8 rounded-lg border border-border/60 bg-card p-0 text-foreground opacity-0 shadow-none ring-0 transition-[opacity,background-color,color] before:hidden hover:bg-muted hover:text-foreground focus-visible:pointer-events-auto focus-visible:opacity-100 group-focus-within/cover:pointer-events-auto group-focus-within/cover:opacity-100 group-hover/cover:pointer-events-auto group-hover/cover:opacity-100 dark:border-white/10 dark:bg-card dark:text-foreground dark:hover:bg-muted"
-                        onClick={() => onCoverImageChange(null)}
-                        aria-label="Remove cover image"
-                        title="Remove cover image"
-                    >
-                        <X className="size-3.5" />
-                    </Button>
+                    <ActionTooltip label="Remove cover image">
+                      <Button
+                          type="button"
+                          variant="plain"
+                          size="icon-sm"
+                          disabled={isUploading}
+                          className="pointer-events-none size-8 rounded-lg border border-border/60 bg-card p-0 text-foreground opacity-0 shadow-none ring-0 transition-[opacity,background-color,color] before:hidden hover:bg-muted hover:text-foreground focus-visible:pointer-events-auto focus-visible:opacity-100 group-focus-within/cover:pointer-events-auto group-focus-within/cover:opacity-100 group-hover/cover:pointer-events-auto group-hover/cover:opacity-100 dark:border-white/10 dark:bg-card dark:text-foreground dark:hover:bg-muted"
+                          onClick={() => onCoverImageChange(null)}
+                          aria-label="Remove cover image"
+                      >
+                          <X className="size-3.5" />
+                      </Button>
+                    </ActionTooltip>
                 </div>
             ) : null}
         </div>

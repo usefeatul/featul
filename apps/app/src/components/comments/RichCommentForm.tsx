@@ -19,6 +19,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avata
 import { cn } from "@featul/ui/lib/utils";
 import { LoaderIcon, XMarkIcon } from "@/components/global/icons";
 import ContentImage from "@/components/global/ContentImage";
+import { ShortcutKey } from "@/components/global/keys";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { getInitials } from "@/utils/user";
 import { DictationBar } from "./dictation";
 import { formatCommands, mentionCommand, slashIcons, useCommentSlash, type SlashCommand } from "./slash";
@@ -256,16 +258,17 @@ export default function RichCommentForm({
   const image = session?.user?.image ?? null;
   const listening = dictation.state !== "idle";
   const sendButton = (
-    <button
-      type="submit"
-      disabled={!canSubmit}
-      aria-label={submitLabel}
-      title={`${submitLabel} (Enter)`}
-      aria-busy={isPending}
-      className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#2383E2] text-white transition-colors hover:bg-[#0077D4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
-    >
-      {isPending ? <LoaderIcon className="size-3" /> : <SendArrow />}
-    </button>
+    <ActionTooltip label={<span className="flex items-center gap-2">{submitLabel}<ShortcutKey>Enter</ShortcutKey></span>} side="top">
+      <button
+        type="submit"
+        disabled={!canSubmit}
+        aria-label={submitLabel}
+        aria-busy={isPending}
+        className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#2383E2] text-white transition-colors hover:bg-[#0077D4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+      >
+        {isPending ? <LoaderIcon className="size-3" /> : <SendArrow />}
+      </button>
+    </ActionTooltip>
   );
 
   return (
@@ -299,14 +302,16 @@ export default function RichCommentForm({
               {slashIcons.lock}
               Internal note · only your team sees it
               {internalForced ? null : (
-                <button
-                  type="button"
-                  onClick={() => setIsInternal(false)}
-                  aria-label="Make public"
-                  className="flex size-4 cursor-pointer items-center justify-center rounded-[3px] hover:bg-[#37352F]/[0.08] dark:hover:bg-white/[0.08]"
-                >
-                  <XMarkIcon className="size-2.5" />
-                </button>
+                <ActionTooltip label="Make public">
+                  <button
+                    type="button"
+                    onClick={() => setIsInternal(false)}
+                    aria-label="Make public"
+                    className="flex size-4 cursor-pointer items-center justify-center rounded-[3px] hover:bg-[#37352F]/[0.08] dark:hover:bg-white/[0.08]"
+                  >
+                    <XMarkIcon className="size-2.5" />
+                  </button>
+                </ActionTooltip>
               )}
             </span>
           ) : null}
@@ -317,15 +322,17 @@ export default function RichCommentForm({
                 alt={uploadedImage.name}
                 className="h-16 w-24"
               />
-              <button
-                type="button"
-                onClick={() => handleRemoveImage()}
-                className="absolute -top-1.5 -right-1.5 z-20 flex size-4 cursor-pointer items-center justify-center rounded-lg bg-destructive text-destructive-foreground shadow-md ring-1 ring-background hover:bg-destructive/90"
-                disabled={isBusy}
-                aria-label="Remove image"
-              >
-                <XMarkIcon className="size-2.5" />
-              </button>
+              <ActionTooltip label="Remove image">
+                <button
+                  type="button"
+                  onClick={() => handleRemoveImage()}
+                  className="absolute -top-1.5 -right-1.5 z-20 flex size-4 cursor-pointer items-center justify-center rounded-lg bg-destructive text-destructive-foreground shadow-md ring-1 ring-background hover:bg-destructive/90"
+                  disabled={isBusy}
+                  aria-label="Remove image"
+                >
+                  <XMarkIcon className="size-2.5" />
+                </button>
+              </ActionTooltip>
             </div>
           ) : null}
           {dictation.state !== "idle" ? (

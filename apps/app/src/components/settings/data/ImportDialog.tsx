@@ -19,6 +19,7 @@ import {
   readThrownImportError,
 } from "./import";
 import { ImportResultSummary } from "./ImportResultSummary";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { BannerChips, DataBanner, DataErrorStep, raisedCardClass, stepMotion } from "./DataDialogKit";
 
 type Props = {
@@ -170,16 +171,18 @@ export function ImportDialog({ slug, open, onOpenChange }: Props) {
                     <CsvIcon className="size-4 shrink-0 text-primary" />
                     <span className="truncate text-sm text-foreground">{file.name}</span>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleRemoveFile();
-                    }}
-                  >
-                    <X className="size-4" />
-                  </Button>
+                  <ActionTooltip label="Remove file">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRemoveFile();
+                      }}
+                    >
+                      <X className="size-4" />
+                    </Button>
+                  </ActionTooltip>
                 </div>
               )}
 

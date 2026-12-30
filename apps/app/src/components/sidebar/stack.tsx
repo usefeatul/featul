@@ -6,6 +6,7 @@ import { cn } from "@featul/ui/lib/utils";
 import { FolderTab } from "@/components/brand/folder-tab";
 import { Sand } from "@/components/brand/sand";
 import { X } from "@/components/global/icons";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 // The website's heading face. Not preloaded, as the cards can be dismissed.
 const bricolage = Bricolage_Grotesque({
@@ -153,16 +154,17 @@ export default function Stack({ cards }: { cards: StackCard[] }) {
                       {card.description}
                     </p>
                     <div className="mt-auto">{card.action}</div>
-                    <button
-                      ref={closeRef}
-                      type="button"
-                      onClick={dismiss}
-                      aria-label={`Hide ${card.title} card for three days`}
-                      title="Hide for three days"
-                      className="absolute top-2 right-2 flex size-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-current"
-                    >
-                      <X className="size-3.5" aria-hidden />
-                    </button>
+                    <ActionTooltip label="Hide for three days">
+                      <button
+                        ref={closeRef}
+                        type="button"
+                        onClick={dismiss}
+                        aria-label={`Hide ${card.title} card for three days`}
+                        className="absolute top-2 right-2 flex size-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-current"
+                      >
+                        <X className="size-3.5" aria-hidden />
+                      </button>
+                    </ActionTooltip>
                   </div>
                 ) : null}
               </div>

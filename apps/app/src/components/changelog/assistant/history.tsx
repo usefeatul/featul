@@ -10,6 +10,7 @@ import { EmptyState } from "@featul/ui/components/empty-state";
 import { cn } from "@featul/ui/lib/utils";
 import { relativeTime } from "@/lib/time";
 import type { ChangelogAiConversationSummary } from "@/features/changelog/history";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 function formatUpdatedAt(value: string | Date) {
   const date = value instanceof Date ? value : new Date(value);
@@ -109,15 +110,16 @@ export function ConversationHistory({
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    className="absolute bottom-2 right-3 z-10 flex size-7 items-center justify-center rounded-lg text-muted-foreground opacity-100 transition hover:bg-black/5 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:opacity-0 sm:group-hover/history:opacity-100 sm:focus-visible:opacity-100 dark:hover:bg-white/5"
-                    onClick={() => onDelete(conversation.id)}
-                    aria-label={`Delete ${conversation.title}`}
-                    title="Delete conversation"
-                  >
-                    <Trash2 className="size-3.5" />
-                  </button>
+                  <ActionTooltip label="Delete conversation">
+                    <button
+                      type="button"
+                      className="absolute bottom-2 right-3 z-10 flex size-7 items-center justify-center rounded-lg text-muted-foreground opacity-100 transition hover:bg-black/5 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:opacity-0 sm:group-hover/history:opacity-100 sm:focus-visible:opacity-100 dark:hover:bg-white/5"
+                      onClick={() => onDelete(conversation.id)}
+                      aria-label={`Delete ${conversation.title}`}
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  </ActionTooltip>
                 </div>
               </li>
             );

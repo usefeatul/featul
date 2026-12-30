@@ -1,6 +1,7 @@
 "use client";
 
 import { WidgetButton } from "./button";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 import * as React from "react";
 import { client } from "@featul/api/client";
@@ -451,19 +452,21 @@ export function WidgetFeedbackCompose({
             multiple
             disabled={uploading || capturing || atImageLimit}
           />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={uploading || capturing || atImageLimit}
-            className={`${widgetToolbarItemClass} flex size-8 cursor-pointer items-center justify-center text-[rgb(var(--widget-fg)/0.45)] hover:text-[rgb(var(--widget-fg))] disabled:cursor-not-allowed disabled:opacity-40`}
-            aria-label="Add image"
-          >
-            {uploading ? (
-              <LoaderIcon className="size-4" />
-            ) : (
-              <ImageIcon className="size-4" />
-            )}
-          </button>
+          <ActionTooltip label="Add image" side="top">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploading || capturing || atImageLimit}
+              className={`${widgetToolbarItemClass} flex size-8 cursor-pointer items-center justify-center text-[rgb(var(--widget-fg)/0.45)] hover:text-[rgb(var(--widget-fg))] disabled:cursor-not-allowed disabled:opacity-40`}
+              aria-label="Add image"
+            >
+              {uploading ? (
+                <LoaderIcon className="size-4" />
+              ) : (
+                <ImageIcon className="size-4" />
+              )}
+            </button>
+          </ActionTooltip>
           {uploadedImages.length ? (
             <>
               <div className={widgetToolbarSeparatorClass} />
@@ -473,19 +476,21 @@ export function WidgetFeedbackCompose({
             </>
           ) : null}
           <div className={widgetToolbarSeparatorClass} />
-          <button
-            type="button"
-            onClick={onCapture}
-            disabled={uploading || capturing || atImageLimit}
-            className={`${widgetToolbarItemClass} flex size-8 cursor-pointer items-center justify-center text-[rgb(var(--widget-fg)/0.45)] hover:text-[rgb(var(--widget-fg))] disabled:cursor-not-allowed disabled:opacity-40`}
-            aria-label="Capture screenshot"
-          >
-            {capturing ? (
-              <LoaderIcon className="size-4" />
-            ) : (
-              <Camera className="size-4" />
-            )}
-          </button>
+          <ActionTooltip label="Capture screenshot" side="top">
+            <button
+              type="button"
+              onClick={onCapture}
+              disabled={uploading || capturing || atImageLimit}
+              className={`${widgetToolbarItemClass} flex size-8 cursor-pointer items-center justify-center text-[rgb(var(--widget-fg)/0.45)] hover:text-[rgb(var(--widget-fg))] disabled:cursor-not-allowed disabled:opacity-40`}
+              aria-label="Capture screenshot"
+            >
+              {capturing ? (
+                <LoaderIcon className="size-4" />
+              ) : (
+                <Camera className="size-4" />
+              )}
+            </button>
+          </ActionTooltip>
           </div>
         </div>
         <div className="flex min-w-0 items-center gap-3">

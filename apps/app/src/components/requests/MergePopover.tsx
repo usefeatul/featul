@@ -7,6 +7,7 @@ import { Popover, PopoverTrigger, PopoverContent, PopoverList, PopoverListItem }
 import { CommandDialog, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@featul/ui/components/command"
 import { MergeIcon, SearchIcon } from "@/components/global/icons"
 import { toolbarItemClass } from "@featul/ui/components/toolbar"
+import { ActionTooltip } from "@/components/global/ActionTooltip"
 import { client } from "@featul/api/client"
 import { useQuery } from "@tanstack/react-query"
 import { analyticsEvents, captureAnalyticsEvent } from "@/lib/posthog"
@@ -91,17 +92,19 @@ export function MergePopover({ postId, workspaceSlug, className }: MergePopoverP
   return (
     <>
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="plain"
-            size="icon-sm"
-            className={className || toolbarItemClass}
-            aria-label="Merge"
-          >
-            <MergeIcon className="size-[18px]" />
-          </Button>
-        </PopoverTrigger>
+        <ActionTooltip label="Merge">
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="plain"
+              size="icon-sm"
+              className={className || toolbarItemClass}
+              aria-label="Merge"
+            >
+              <MergeIcon className="size-[18px]" />
+            </Button>
+          </PopoverTrigger>
+        </ActionTooltip>
         <PopoverContent align="end" list className="fit min-w-0">
           <PopoverList>
             <PopoverListItem onClick={() => start("merge_into")}>

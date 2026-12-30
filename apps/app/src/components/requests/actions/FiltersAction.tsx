@@ -45,6 +45,7 @@ import { buildRequestsUrl } from "@/utils/request";
 import { parseRequestFiltersFromSearchParams } from "@/utils/request/filters";
 import { cn } from "@featul/ui/lib/utils";
 import { filterToolbarButtonClass } from "@/utils/filter/toolbar";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import {
   fetchWorkspaceStatusCounts,
   workspaceQueryKeys,
@@ -396,27 +397,28 @@ export default function FiltersAction({
           />
         </PopoverAnchor>
       ) : (
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant={plain ? "plain" : "card"}
-            size={label ? "sm" : "icon-sm"}
-            aria-label={isActive ? "Filter and sort requests, filters active" : "Filter and sort requests"}
-            title="Filter and sort requests"
-            aria-pressed={isActive}
-            className={filterToolbarButtonClass(
-              isActive && !plain,
-              cn(
-                !plain &&
-                  "text-accent hover:text-foreground focus-visible:text-foreground dark:text-accent dark:hover:text-foreground dark:focus-visible:text-foreground",
-                className,
-              ),
-            )}
-          >
-            <FilterIcon className="size-4" size={16} />
-            {label ? <span className="hidden lg:inline">{label}</span> : null}
-          </Button>
-        </PopoverTrigger>
+        <ActionTooltip label="Filter and sort requests">
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant={plain ? "plain" : "card"}
+              size={label ? "sm" : "icon-sm"}
+              aria-label={isActive ? "Filter and sort requests, filters active" : "Filter and sort requests"}
+              aria-pressed={isActive}
+              className={filterToolbarButtonClass(
+                isActive && !plain,
+                cn(
+                  !plain &&
+                    "text-accent hover:text-foreground focus-visible:text-foreground dark:text-accent dark:hover:text-foreground dark:focus-visible:text-foreground",
+                  className,
+                ),
+              )}
+            >
+              <FilterIcon className="size-4" size={16} />
+              {label ? <span className="hidden lg:inline">{label}</span> : null}
+            </Button>
+          </PopoverTrigger>
+        </ActionTooltip>
       )}
       <PopoverContent
         id={menuId}
@@ -440,14 +442,16 @@ export default function FiltersAction({
             {view === "root" ? (
               <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
             ) : (
-              <button
-                type="button"
-                onClick={() => goTo("root")}
-                aria-label="Back to all filters"
-                className="flex size-4 shrink-0 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground"
-              >
-                <ChevronLeftIcon className="size-3.5" size={14} />
-              </button>
+              <ActionTooltip label="Back to all filters">
+                <button
+                  type="button"
+                  onClick={() => goTo("root")}
+                  aria-label="Back to all filters"
+                  className="flex size-4 shrink-0 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground"
+                >
+                  <ChevronLeftIcon className="size-3.5" size={14} />
+                </button>
+              </ActionTooltip>
             )}
             {field && view !== "root" ? (
               <span className="text-[13px] font-medium">{VIEW_TITLES[view]}</span>

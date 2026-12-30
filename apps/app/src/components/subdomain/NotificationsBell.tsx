@@ -17,6 +17,7 @@ import {
 } from "@featul/ui/components/popover";
 import { OverlayChip } from "@featul/ui/components/overlay-chip";
 import { cn } from "@featul/ui/lib/utils";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { COMMENT_CREATED_EVENT } from "@/lib/comment/shared";
 import {
   fetchMentionsList,
@@ -150,33 +151,41 @@ export default function NotificationsBell({
     }
   }, [queryClient]);
 
+  const trigger = (
+    <PopoverTrigger asChild>
+      {renderTrigger ? renderTrigger(unread) : <Button
+        suppressHydrationWarning
+        type="button"
+        size={size}
+        variant={variant}
+        className={cn("overflow-visible", className)}
+        aria-label="Notifications"
+      >
+        <span className="relative inline-flex">
+          <Bell
+            className="size-[18px] text-foreground opacity-100 transition-colors group-hover:text-primary"
+            strokeWidth={1.5}
+          />
+          {unread > 0 ? (
+            <OverlayChip
+              className="pointer-events-none absolute top-0 right-0 translate-x-[35%] -translate-y-[35%] rounded-lg p-px"
+              innerClassName="h-3 min-h-3 min-w-3 rounded-lg bg-primary px-0.5 text-[9px] font-semibold leading-none text-primary-foreground dark:bg-primary"
+            >
+              {unread > 99 ? "99+" : unread}
+            </OverlayChip>
+          ) : null}
+        </span>
+      </Button>}
+    </PopoverTrigger>
+  );
+
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger asChild>
-        {renderTrigger ? renderTrigger(unread) : <Button
-          suppressHydrationWarning
-          type="button"
-          size={size}
-          variant={variant}
-          className={cn("overflow-visible", className)}
-          aria-label="Notifications"
-        >
-          <span className="relative inline-flex">
-            <Bell
-              className="size-[18px] text-foreground opacity-100 transition-colors group-hover:text-primary"
-              strokeWidth={1.5}
-            />
-            {unread > 0 ? (
-              <OverlayChip
-                className="pointer-events-none absolute top-0 right-0 translate-x-[35%] -translate-y-[35%] rounded-lg p-px"
-                innerClassName="h-3 min-h-3 min-w-3 rounded-lg bg-primary px-0.5 text-[9px] font-semibold leading-none text-primary-foreground dark:bg-primary"
-              >
-                {unread > 99 ? "99+" : unread}
-              </OverlayChip>
-            ) : null}
-          </span>
-        </Button>}
-      </PopoverTrigger>
+      {linkMode === "public" ? (
+        <ActionTooltip label="Notifications">{trigger}</ActionTooltip>
+      ) : (
+        trigger
+      )}
       <PopoverContent
         unstyled
         side={side}

@@ -39,6 +39,7 @@ import type { CommentData } from "@/types/comment";
 import type { MergedRequestSummary } from "@/types/request";
 import { getInitials } from "@/utils/user";
 import EventRow, { TimelineRow } from "./changes";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 const SHOW_ALL_KEY = "featul:activity:show-all";
 
@@ -71,22 +72,23 @@ function FilterMenu({
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon-sm"
-          aria-label="Filter activity"
-          title="Filter activity"
-          className={cn(
-            "size-8 bg-card",
-            value !== "all" &&
-              "border-primary/40 bg-primary/10 text-primary dark:bg-primary/20",
-          )}
-        >
-          <FilterIcon className="size-3.5" />
-        </Button>
-      </PopoverTrigger>
+      <ActionTooltip label="Filter activity">
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            aria-label="Filter activity"
+            className={cn(
+              "size-8 bg-card",
+              value !== "all" &&
+                "border-primary/40 bg-primary/10 text-primary dark:bg-primary/20",
+            )}
+          >
+            <FilterIcon className="size-3.5" />
+          </Button>
+        </PopoverTrigger>
+      </ActionTooltip>
       <PopoverContent list align="end">
         <PopoverList role="group" aria-label="Filter activity">
           {filters.map((filter) => (

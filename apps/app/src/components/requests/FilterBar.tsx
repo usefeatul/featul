@@ -15,6 +15,7 @@ import {
 import { useActivePageFilters, type ActiveFilterKind } from "@/hooks/useActivePageFilters";
 import { useFilterPopover } from "@/lib/filter/store";
 import FiltersAction from "./actions/FiltersAction";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 const ICONS: Record<ActiveFilterKind, React.ComponentType<{ className?: string }>> = {
   search: SearchIcon,
@@ -69,14 +70,16 @@ export default function FilterBar({ className }: { className?: string }) {
                 {group.values.length > 1 ? `${group.values.length} ${PLURALS[group.key]}` : group.values[0]}
               </span>
             </span>
-            <button
-              type="button"
-              onClick={group.onRemove}
-              aria-label={`Remove ${group.field} filter`}
-              className={cn(segmentClass, "cursor-pointer px-2.5 text-foreground/60 hover:bg-[#ddd4f8] hover:text-foreground dark:hover:bg-[#a78bfa]/[0.3]")}
-            >
-              <XMarkIcon className="size-3.5" />
-            </button>
+            <ActionTooltip label="Remove filter">
+              <button
+                type="button"
+                onClick={group.onRemove}
+                aria-label={`Remove ${group.field} filter`}
+                className={cn(segmentClass, "cursor-pointer px-2.5 text-foreground/60 hover:bg-[#ddd4f8] hover:text-foreground dark:hover:bg-[#a78bfa]/[0.3]")}
+              >
+                <XMarkIcon className="size-3.5" />
+              </button>
+            </ActionTooltip>
           </div>
         );
       })}

@@ -816,19 +816,21 @@ function ArticleRow({
           ) : (
             <>
               <Link href={href} className="absolute inset-0 z-0" aria-label={article.title} tabIndex={isDragging ? -1 : undefined} />
-              <button
-                ref={setActivatorNodeRef}
-                type="button"
-                {...attributes}
-                {...listeners}
-                aria-label={`Drag to reorder ${article.title}`}
-                className={cn(
-                  "absolute left-0 top-1/2 z-10 flex h-6 w-4 -translate-y-1/2 cursor-grab touch-none items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 active:cursor-grabbing sm:left-1 sm:w-5",
-                  !listDragging && "group-hover/article:opacity-100 [@media(hover:none)]:opacity-100",
-                )}
-              >
-                <MoveVerticalIcon className="size-3.5" />
-              </button>
+              <ActionTooltip label="Drag to reorder" side="right">
+                <button
+                  ref={setActivatorNodeRef}
+                  type="button"
+                  {...attributes}
+                  {...listeners}
+                  aria-label={`Drag to reorder ${article.title}`}
+                  className={cn(
+                    "absolute left-0 top-1/2 z-10 flex h-6 w-4 -translate-y-1/2 cursor-grab touch-none items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 active:cursor-grabbing sm:left-1 sm:w-5",
+                    !listDragging && "group-hover/article:opacity-100 [@media(hover:none)]:opacity-100",
+                  )}
+                >
+                  <MoveVerticalIcon className="size-3.5" />
+                </button>
+              </ActionTooltip>
             </>
           )}
           <ArticleRowBody article={article} className={cn(isDragging && "invisible")} />

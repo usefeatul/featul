@@ -26,6 +26,7 @@ import { DestructiveConfirmDialog } from "@/components/global/DestructiveConfirm
 import CopyValueButton from "@/components/settings/domain/CopyValueButton";
 import { relativeTime } from "@/lib/time";
 import SectionCard from "../global/SectionCard";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { SettingsDialogShell } from "../global/SettingsDialogShell";
 
 type ApiKey = {
@@ -255,17 +256,19 @@ export default function ApiKeys({ slug, allowed }: { slug: string; allowed: bool
                     open={actionOpenId === key.id}
                     onOpenChange={(open) => setActionOpenId(open ? key.id : null)}
                   >
-                    <PopoverTrigger asChild>
-                      <LoadingButton
-                        type="button"
-                        variant="nav"
-                        size="icon-sm"
-                        aria-label={`Actions for ${key.name}`}
-                        className="ml-auto"
-                      >
-                        <MoreVertical className="size-4 opacity-70" />
-                      </LoadingButton>
-                    </PopoverTrigger>
+                    <ActionTooltip label="More actions">
+                      <PopoverTrigger asChild>
+                        <LoadingButton
+                          type="button"
+                          variant="nav"
+                          size="icon-sm"
+                          aria-label={`Actions for ${key.name}`}
+                          className="ml-auto"
+                        >
+                          <MoreVertical className="size-4 opacity-70" />
+                        </LoadingButton>
+                      </PopoverTrigger>
+                    </ActionTooltip>
                     <PopoverContent list className="min-w-0 w-fit">
                       <PopoverList>
                         <PopoverListItem

@@ -9,6 +9,7 @@ import { buildRequestsUrl } from "@/utils/request"
 import { type SortOrder, SORT_OPTIONS } from "@/types/sort"
 import { parseRequestFiltersFromSearchParams } from "@/utils/request/filters"
 import { filterToolbarButtonClass } from "@/utils/filter/toolbar"
+import { ActionTooltip } from "@/components/global/ActionTooltip"
 
 interface SortActionProps {
   className?: string
@@ -41,19 +42,21 @@ export default function SortAction({ className = "", label }: SortActionProps) {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant={label ? "plain" : "card"}
-          size={label ? "sm" : "icon-sm"}
-          aria-label="Sort"
-          aria-pressed={isActive}
-          className={filterToolbarButtonClass(isActive, className)}
-        >
-          <ArrowUpDownIcon className="size-4" />
-          {label ? <span className="peek-label">{label}</span> : null}
-        </Button>
-      </PopoverTrigger>
+      <ActionTooltip label="Sort">
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant={label ? "plain" : "card"}
+            size={label ? "sm" : "icon-sm"}
+            aria-label="Sort"
+            aria-pressed={isActive}
+            className={filterToolbarButtonClass(isActive, className)}
+          >
+            <ArrowUpDownIcon className="size-4" />
+            {label ? <span className="peek-label">{label}</span> : null}
+          </Button>
+        </PopoverTrigger>
+      </ActionTooltip>
       <PopoverContent list className="min-w-0 w-fit">
         <PopoverList>
           {SORT_OPTIONS.map(({ value, label }) => (

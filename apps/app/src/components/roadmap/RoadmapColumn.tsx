@@ -10,6 +10,7 @@ import {
 
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import StatusIcon from "@/components/requests/StatusIcon";
 import RoadmapEmptyColumn from "@/components/roadmap/RoadmapEmptyColumn";
 import { getRoadmapStatusTone } from "@/components/roadmap/card";
@@ -125,21 +126,22 @@ export default function RoadmapColumn({
             </div>
             <div className="flex items-center gap-2">
               {onCreate ? (
-                <Button
-                  type="button"
-                  variant="plain"
-                  size="icon-sm"
-                  className="group h-6 w-6 rounded-lg border-0 !bg-transparent px-0 text-accent shadow-none hover:!bg-transparent hover:text-foreground"
-                  aria-label={`Create post in ${label}`}
-                  title={`Create post in ${label}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    onCreate(id);
-                  }}
-                >
-                  <FillPlusIcon className="size-4" size={16} />
-                </Button>
+                <ActionTooltip label={`Create post in ${label}`}>
+                  <Button
+                    type="button"
+                    variant="plain"
+                    size="icon-sm"
+                    className="group h-6 w-6 rounded-lg border-0 !bg-transparent px-0 text-accent shadow-none hover:!bg-transparent hover:text-foreground"
+                    aria-label={`Create post in ${label}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      onCreate(id);
+                    }}
+                  >
+                    <FillPlusIcon className="size-4" size={16} />
+                  </Button>
+                </ActionTooltip>
               ) : null}
               <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-lg bg-muted px-1.5 text-[10px] tabular-nums text-muted-foreground dark:bg-white/[0.055]">
                 {count}

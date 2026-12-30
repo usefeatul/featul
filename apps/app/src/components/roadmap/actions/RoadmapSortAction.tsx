@@ -14,6 +14,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { getSlugFromPath } from "@/config/nav";
 import { type SortOrder, SORT_OPTIONS } from "@/types/sort";
 import { filterToolbarButtonClass } from "@/utils/filter/toolbar";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import {
   buildRoadmapUrl,
   parseRoadmapFiltersFromSearchParams,
@@ -49,19 +50,21 @@ export default function RoadmapSortAction({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant={label ? "plain" : "card"}
-          size={label ? "sm" : "icon-sm"}
-          aria-label="Sort"
-          aria-pressed={currentOrder !== "newest"}
-          className={filterToolbarButtonClass(currentOrder !== "newest", className)}
-        >
-          <ArrowUpDownIcon className="size-4" />
-          {label ? <span className="peek-label">{label}</span> : null}
-        </Button>
-      </PopoverTrigger>
+      <ActionTooltip label="Sort">
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant={label ? "plain" : "card"}
+            size={label ? "sm" : "icon-sm"}
+            aria-label="Sort"
+            aria-pressed={currentOrder !== "newest"}
+            className={filterToolbarButtonClass(currentOrder !== "newest", className)}
+          >
+            <ArrowUpDownIcon className="size-4" />
+            {label ? <span className="peek-label">{label}</span> : null}
+          </Button>
+        </PopoverTrigger>
+      </ActionTooltip>
       <PopoverContent list className="min-w-0 w-fit">
         <PopoverList>
           {SORT_OPTIONS.map(({ value, label }) => (

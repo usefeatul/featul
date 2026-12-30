@@ -10,6 +10,7 @@ import { CrumbSeparatorIcon, Plus, Search, X } from "@/components/global/icons";
 import { Heading, InlineTable, StatusTag } from "@/components/global/peek/blocks";
 import StatusIcon from "@/components/requests/StatusIcon";
 import { notion } from "@/components/requests/page/notion";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 /** How many requests a long list shows until it is opened. */
 const SHOWN_REQUESTS = 3;
@@ -248,20 +249,21 @@ export function LinkedRequests({
   };
 
   const unlinkButton = (post: RelatedPost) => (
-    <button
-      type="button"
-      aria-label={`Unlink ${post.title}`}
-      title="Unlink"
-      onClick={() => onChange(ids.filter((id) => id !== post.id))}
-      className={cn(
-        pressable,
-        "ml-auto flex size-6 items-center justify-center rounded-[5px]! opacity-0 focus-visible:opacity-100 group-hover/linked:opacity-100 [@media(hover:none)]:opacity-100",
-        notion.hover,
-        notion.icon,
-      )}
-    >
-      <X className="size-3" />
-    </button>
+    <ActionTooltip label="Unlink">
+      <button
+        type="button"
+        aria-label={`Unlink ${post.title}`}
+        onClick={() => onChange(ids.filter((id) => id !== post.id))}
+        className={cn(
+          pressable,
+          "ml-auto flex size-6 items-center justify-center rounded-[5px]! opacity-0 focus-visible:opacity-100 group-hover/linked:opacity-100 [@media(hover:none)]:opacity-100",
+          notion.hover,
+          notion.icon,
+        )}
+      >
+        <X className="size-3" />
+      </button>
+    </ActionTooltip>
   );
 
   return (

@@ -15,6 +15,8 @@ import {
 } from "@/components/global/icons";
 
 import { commentActionIconClass } from "./styles";
+
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import ContentImage from "@/components/global/ContentImage";
 
 import { useImageUpload } from "../../hooks/useImageUpload";
@@ -187,15 +189,17 @@ export default function CommentForm({
             alt={uploadedImage.name}
             className="h-16 w-24"
           />
-          <button
-            type="button"
-            onClick={() => handleRemoveImage()}
-            className="absolute -top-1.5 -right-1.5 z-20 flex size-4 cursor-pointer items-center justify-center rounded-lg bg-destructive text-destructive-foreground shadow-md ring-1 ring-background hover:bg-destructive/90"
-            disabled={isPending || uploadingImage}
-            aria-label="Remove image"
-          >
-            <XMarkIcon className="size-2.5" />
-          </button>
+          <ActionTooltip label="Remove image">
+            <button
+              type="button"
+              onClick={() => handleRemoveImage()}
+              className="absolute -top-1.5 -right-1.5 z-20 flex size-4 cursor-pointer items-center justify-center rounded-lg bg-destructive text-destructive-foreground shadow-md ring-1 ring-background hover:bg-destructive/90"
+              disabled={isPending || uploadingImage}
+              aria-label="Remove image"
+            >
+              <XMarkIcon className="size-2.5" />
+            </button>
+          </ActionTooltip>
         </div>
       )}
 
@@ -210,21 +214,23 @@ export default function CommentForm({
       {dictation.state === "idle" ? (
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="plain"
-              className={commentActionIconClass}
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isPending || uploadingImage || !!uploadedImage}
-              aria-label="Add image"
-            >
-              {uploadingImage ? (
-                <LoaderIcon className="h-4 w-4" />
-              ) : (
-                <ImageIcon className="size-4" />
-              )}
-            </Button>
+            <ActionTooltip label="Add image" side="top">
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="plain"
+                className={commentActionIconClass}
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isPending || uploadingImage || !!uploadedImage}
+                aria-label="Add image"
+              >
+                {uploadingImage ? (
+                  <LoaderIcon className="h-4 w-4" />
+                ) : (
+                  <ImageIcon className="size-4" />
+                )}
+              </Button>
+            </ActionTooltip>
 
             <Emoji
               value={content}
@@ -250,21 +256,22 @@ export default function CommentForm({
                 disabled={isBusy}
               />
             )}
-            <Button
-              type="submit"
-              size="icon-sm"
-              variant="default"
-              disabled={!canSubmit}
-              aria-label={submitLabel}
-              title={submitLabel}
-              aria-busy={isPending}
-            >
-              {isPending ? (
-                <LoaderIcon className="size-3.5" />
-              ) : (
-                <CornerDownLeft className="size-4" strokeWidth={2.25} />
-              )}
-            </Button>
+            <ActionTooltip label={submitLabel} side="top">
+              <Button
+                type="submit"
+                size="icon-sm"
+                variant="default"
+                disabled={!canSubmit}
+                aria-label={submitLabel}
+                aria-busy={isPending}
+              >
+                {isPending ? (
+                  <LoaderIcon className="size-3.5" />
+                ) : (
+                  <CornerDownLeft className="size-4" strokeWidth={2.25} />
+                )}
+              </Button>
+            </ActionTooltip>
           </div>
         </div>
       ) : (

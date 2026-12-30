@@ -12,6 +12,7 @@ import { Plus } from "@/components/global/icons"
 import { UpvoteButton } from "@/components/upvote/UpvoteButton"
 import { useTeamMembers } from "@/hooks/useTeamMembers"
 import type { Member } from "@/types/team"
+import { ActionTooltip } from "@/components/global/ActionTooltip"
 
 /** "Guest, Daly and 2 others" */
 function describeVoters(voters: RecentVoter[], total: number) {
@@ -150,16 +151,17 @@ export function VoteRow({
 
           {canActForOthers && !readonly ? (
             <Popover open={open} onOpenChange={setOpen}>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  aria-label="Add a voter"
-                  title="Add a voter"
-                  className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[50%] border border-dashed border-muted-foreground/40 text-muted-foreground transition-colors hover:border-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  <Plus className="size-3.5" />
-                </button>
-              </PopoverTrigger>
+              <ActionTooltip label="Add a voter">
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="Add a voter"
+                    className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[50%] border border-dashed border-muted-foreground/40 text-muted-foreground transition-colors hover:border-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    <Plus className="size-3.5" />
+                  </button>
+                </PopoverTrigger>
+              </ActionTooltip>
               <PopoverContent align="start" list>
                 <MemberList
                   members={members}

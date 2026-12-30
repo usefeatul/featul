@@ -11,6 +11,7 @@ import {
 import { Button } from "@featul/ui/components/button"
 import { Toolbar, toolbarItemClass } from "@featul/ui/components/toolbar"
 import { cn } from "@featul/ui/lib/utils"
+import { ActionTooltip } from "@/components/global/ActionTooltip"
 import CommentDeleteAction from "./CommentDeleteAction"
 import CommentReportAction from "./CommentReportAction"
 import CommentEditAction from "./CommentEditAction"
@@ -54,37 +55,39 @@ export default function CommentActions({
 
   const menu = (
         <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            {bare ? (
-              bare === "toolbar" ? (
-                <button
-                  type="button"
-                  className="flex size-[26px] cursor-pointer items-center justify-center rounded-[6px] text-[#787774] transition-colors hover:bg-[#37352F]/[0.06] hover:text-[#37352F] focus-visible:outline-2 focus-visible:outline-ring data-[state=open]:bg-[#37352F]/[0.06] dark:text-[#9B9B9B] dark:hover:bg-white/[0.07] dark:hover:text-[#D4D4D4] dark:data-[state=open]:bg-white/[0.07]"
-                  aria-label="More options"
-                >
-                  <MoreHorizontal className="size-3.5" />
-                </button>
+          <ActionTooltip label="More options">
+            <PopoverTrigger asChild>
+              {bare ? (
+                bare === "toolbar" ? (
+                  <button
+                    type="button"
+                    className="flex size-[26px] cursor-pointer items-center justify-center rounded-[6px] text-[#787774] transition-colors hover:bg-[#37352F]/[0.06] hover:text-[#37352F] focus-visible:outline-2 focus-visible:outline-ring data-[state=open]:bg-[#37352F]/[0.06] dark:text-[#9B9B9B] dark:hover:bg-white/[0.07] dark:hover:text-[#D4D4D4] dark:data-[state=open]:bg-white/[0.07]"
+                    aria-label="More options"
+                  >
+                    <MoreHorizontal className="size-3.5" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                    aria-label="More options"
+                  >
+                    <MoreVertical className="size-3.5" />
+                  </button>
+                )
               ) : (
-                <button
+                <Button
                   type="button"
-                  className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  variant="plain"
+                  size="xs"
+                  className={cn(toolbarItemClass, "h-8 w-8 px-0")}
                   aria-label="More options"
                 >
                   <MoreVertical className="size-3.5" />
-                </button>
-              )
-            ) : (
-              <Button
-                type="button"
-                variant="plain"
-                size="xs"
-                className={cn(toolbarItemClass, "h-8 w-8 px-0")}
-                aria-label="More options"
-              >
-                <MoreVertical className="size-3.5" />
-              </Button>
-            )}
-          </PopoverTrigger>
+                </Button>
+              )}
+            </PopoverTrigger>
+          </ActionTooltip>
         <PopoverContent align="end" list>
           <PopoverList>
             {canPin && (

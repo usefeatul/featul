@@ -6,6 +6,7 @@ import { client } from "@featul/api/client";
 import type { EmojiReaction } from "@featul/api/shared/reactions";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { toast } from "sonner";
 import { LikeIcon } from "@/components/global/icons";
 import {
@@ -97,46 +98,48 @@ export default function Reactions({
   if (variant !== "button") {
     if (variant === "pill" && count === 0) return null;
     return (
-      <button
-        type="button"
-        disabled={pending}
-        aria-pressed={reacted}
-        aria-label={label}
-        title={title}
-        onClick={() => void toggle()}
-        className={cn(
-          "inline-flex cursor-pointer items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default",
-          variant === "toolbar"
-            ? "size-[26px] rounded-[6px] hover:bg-[#37352F]/[0.06] dark:hover:bg-white/[0.07]"
-            : "h-[22px] gap-[5px] rounded-full px-[7px] text-xs font-medium tabular-nums",
-          variant === "toolbar" &&
-            (reacted ? "text-[#2383E2]" : "text-[#787774] hover:text-[#37352F] dark:text-[#9B9B9B] dark:hover:text-[#D4D4D4]"),
-          variant === "pill" &&
-            (reacted
-              ? "bg-[#2383E2]/[0.1] text-[#2383E2] hover:bg-[#2383E2]/[0.16] dark:bg-[#2383E2]/[0.14] dark:text-[#5BA4EC] dark:hover:bg-[#2383E2]/[0.2]"
-              : "bg-[#37352F]/[0.05] text-[#787774] hover:bg-[#37352F]/[0.08] dark:bg-white/[0.05] dark:text-[#9B9B9B] dark:hover:bg-white/[0.08]"),
-        )}
-      >
-        <LikeIcon className={variant === "toolbar" ? "size-3.5" : "size-3"} aria-hidden="true" />
-        {variant === "pill" ? <span aria-hidden="true">{count}</span> : null}
-      </button>
+      <ActionTooltip label={title}>
+        <button
+          type="button"
+          disabled={pending}
+          aria-pressed={reacted}
+          aria-label={label}
+          onClick={() => void toggle()}
+          className={cn(
+            "inline-flex cursor-pointer items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default",
+            variant === "toolbar"
+              ? "size-[26px] rounded-[6px] hover:bg-[#37352F]/[0.06] dark:hover:bg-white/[0.07]"
+              : "h-[22px] gap-[5px] rounded-full px-[7px] text-xs font-medium tabular-nums",
+            variant === "toolbar" &&
+              (reacted ? "text-[#2383E2]" : "text-[#787774] hover:text-[#37352F] dark:text-[#9B9B9B] dark:hover:text-[#D4D4D4]"),
+            variant === "pill" &&
+              (reacted
+                ? "bg-[#2383E2]/[0.1] text-[#2383E2] hover:bg-[#2383E2]/[0.16] dark:bg-[#2383E2]/[0.14] dark:text-[#5BA4EC] dark:hover:bg-[#2383E2]/[0.2]"
+                : "bg-[#37352F]/[0.05] text-[#787774] hover:bg-[#37352F]/[0.08] dark:bg-white/[0.05] dark:text-[#9B9B9B] dark:hover:bg-white/[0.08]"),
+          )}
+        >
+          <LikeIcon className={variant === "toolbar" ? "size-3.5" : "size-3"} aria-hidden="true" />
+          {variant === "pill" ? <span aria-hidden="true">{count}</span> : null}
+        </button>
+      </ActionTooltip>
     );
   }
 
   return (
-    <Button
-      type="button"
-      variant={reacted ? "default" : "outline"}
-      size="xs"
-      disabled={pending}
-      aria-pressed={reacted}
-      aria-label={label}
-      title={title}
-      onClick={() => void toggle()}
-      className="h-8 min-w-8 gap-1.5 px-2 text-xs tabular-nums"
-    >
-      <LikeIcon className="size-3.5" aria-hidden="true" />
-      {count > 0 && <span aria-hidden="true">{count}</span>}
-    </Button>
+    <ActionTooltip label={title}>
+      <Button
+        type="button"
+        variant={reacted ? "default" : "outline"}
+        size="xs"
+        disabled={pending}
+        aria-pressed={reacted}
+        aria-label={label}
+        onClick={() => void toggle()}
+        className="h-8 min-w-8 gap-1.5 px-2 text-xs tabular-nums"
+      >
+        <LikeIcon className="size-3.5" aria-hidden="true" />
+        {count > 0 && <span aria-hidden="true">{count}</span>}
+      </Button>
+    </ActionTooltip>
   );
 }

@@ -5,6 +5,8 @@ import Docked from "@/components/global/Docked";
 import { TrashIcon, XMarkIcon } from "@/components/global/icons";
 import { BulkStatusPicker } from "@/components/selection/BulkStatusPicker";
 import { notion } from "./page/notion";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
+import { ShortcutKey } from "@/components/global/keys";
 
 export const bulkBarButton = cn(
   "h-7 cursor-pointer gap-1.5 rounded-[5px] border-0 bg-transparent px-2 text-[13px] font-normal shadow-none dark:bg-transparent",
@@ -68,15 +70,24 @@ export function BulkBar({
             </button>
           </>
         )}
-        <button
-          type="button"
-          onClick={onExit}
-          aria-label="Stop selecting"
-          title="Stop selecting (Esc)"
-          className={cn("ml-0.5 flex size-7 cursor-pointer items-center justify-center rounded-[5px]", notion.hover, notion.icon)}
+        <ActionTooltip
+          side="top"
+          label={
+            <span className="flex items-center gap-2">
+              Stop selecting
+              <ShortcutKey>Esc</ShortcutKey>
+            </span>
+          }
         >
-          <XMarkIcon className="size-3.5" />
-        </button>
+          <button
+            type="button"
+            onClick={onExit}
+            aria-label="Stop selecting"
+            className={cn("ml-0.5 flex size-7 cursor-pointer items-center justify-center rounded-[5px]", notion.hover, notion.icon)}
+          >
+            <XMarkIcon className="size-3.5" />
+          </button>
+        </ActionTooltip>
       </div>
     </Docked>
   );

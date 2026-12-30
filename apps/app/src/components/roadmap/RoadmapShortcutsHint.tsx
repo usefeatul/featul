@@ -8,6 +8,7 @@ import {
 } from "@featul/ui/components/popover";
 import { CircleQuestionMarkIcon } from "@/components/global/icons";
 import { Button } from "@featul/ui/components/button";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 const SHORTCUTS = [
   { keys: "[  ]", label: "Previous / next column" },
@@ -26,17 +27,19 @@ export default function RoadmapShortcutsHint({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="card"
-          size="icon-sm"
-          aria-label="Roadmap keyboard shortcuts"
-          className={className}
-        >
-          <CircleQuestionMarkIcon className="size-4" />
-        </Button>
-      </PopoverTrigger>
+      <ActionTooltip label="Keyboard shortcuts">
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="card"
+            size="icon-sm"
+            aria-label="Roadmap keyboard shortcuts"
+            className={className}
+          >
+            <CircleQuestionMarkIcon className="size-4" />
+          </Button>
+        </PopoverTrigger>
+      </ActionTooltip>
       <PopoverContent align="end" className="w-72 p-3">
         <p className="mb-2 text-sm font-medium">Roadmap shortcuts</p>
         <ul className="space-y-2">

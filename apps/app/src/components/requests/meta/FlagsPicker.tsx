@@ -22,6 +22,7 @@ import {
   getActiveRequestFlags,
 } from "@/components/global/flag-visuals";
 import { FlagIcon } from "@/components/global/icons";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 export default function FlagsPicker({
   postId,
@@ -65,8 +66,7 @@ export default function FlagsPicker({
         ? (activeFlags.at(0)?.label ?? "Flags")
         : `${activeFlags.length} flags`;
 
-  const popover = (
-      <Popover open={open} onOpenChange={setOpen}>
+  const triggerNode = (
         <PopoverTrigger asChild>
           {trigger ?? (<Button
             type="button"
@@ -85,6 +85,11 @@ export default function FlagsPicker({
             <span className={cn("max-w-[140px] truncate", iconOnly && activeFlags.length === 0 && "sr-only")}>{label}</span>
           </Button>)}
         </PopoverTrigger>
+  );
+
+  const popover = (
+      <Popover open={open} onOpenChange={setOpen}>
+        {iconOnly && !trigger ? <ActionTooltip label="Manage flags">{triggerNode}</ActionTooltip> : triggerNode}
       <PopoverContent list className="min-w-0 w-fit">
         <PopoverList>
           {REQUEST_FLAG_VISUALS.map((flag) => {

@@ -79,6 +79,7 @@ import {
   type ChangelogAiConversationSummary,
   type ChangelogAiHistoryMessage,
 } from "@/features/changelog/history";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 type PendingPrompt = {
   text: string;
@@ -1352,17 +1353,18 @@ export function ChangelogAiPanel({
       <div className="flex h-full w-full flex-col lg:w-[var(--resizable-panel-width)] lg:border-l lg:border-border/60 dark:lg:border-white/10">
         <header className="flex min-h-12 shrink-0 items-center gap-2 px-3">
           {historyOpen ? (
-            <Button
-              type="button"
-              variant="plain"
-              size="icon-sm"
-              className="size-8 rounded-lg border-0 bg-transparent text-muted-foreground shadow-none before:hidden hover:bg-black/5 hover:text-foreground dark:hover:bg-white/[0.03]"
-              onClick={() => setHistoryOpen(false)}
-              aria-label="Back to conversation"
-              title="Back to conversation"
-            >
-              <ArrowLeft className="size-[18px]" />
-            </Button>
+            <ActionTooltip label="Back to conversation">
+              <Button
+                type="button"
+                variant="plain"
+                size="icon-sm"
+                className="size-8 rounded-lg border-0 bg-transparent text-muted-foreground shadow-none before:hidden hover:bg-black/5 hover:text-foreground dark:hover:bg-white/[0.03]"
+                onClick={() => setHistoryOpen(false)}
+                aria-label="Back to conversation"
+              >
+                <ArrowLeft className="size-[18px]" />
+              </Button>
+            </ActionTooltip>
           ) : null}
           {classic || historyOpen ? (
             <h2 className="text-sm font-semibold">
@@ -1395,31 +1397,33 @@ export function ChangelogAiPanel({
           ) : null}
           <div className="ml-auto flex shrink-0 items-center gap-1">
             {classic && !historyOpen ? (
+              <ActionTooltip label="Conversation history">
+                <Button
+                  type="button"
+                  variant="plain"
+                  size="icon-sm"
+                  disabled={isLoading}
+                  className="size-8 rounded-lg border-0 bg-transparent text-muted-foreground shadow-none before:hidden hover:bg-black/5 hover:text-foreground dark:hover:bg-white/[0.03]"
+                  onClick={() => setHistoryOpen(true)}
+                  aria-label="Conversation history"
+                >
+                  <HistoryIcon className="size-[18px]" />
+                </Button>
+              </ActionTooltip>
+            ) : null}
+            <ActionTooltip label="New conversation">
               <Button
                 type="button"
                 variant="plain"
                 size="icon-sm"
                 disabled={isLoading}
                 className="size-8 rounded-lg border-0 bg-transparent text-muted-foreground shadow-none before:hidden hover:bg-black/5 hover:text-foreground dark:hover:bg-white/[0.03]"
-                onClick={() => setHistoryOpen(true)}
-                aria-label="Conversation history"
-                title="Conversation history"
+                onClick={() => void clearConversation()}
+                aria-label="New conversation"
               >
-                <HistoryIcon className="size-[18px]" />
+                <Plus className="size-[18px]" />
               </Button>
-            ) : null}
-            <Button
-              type="button"
-              variant="plain"
-              size="icon-sm"
-              disabled={isLoading}
-              className="size-8 rounded-lg border-0 bg-transparent text-muted-foreground shadow-none before:hidden hover:bg-black/5 hover:text-foreground dark:hover:bg-white/[0.03]"
-              onClick={() => void clearConversation()}
-              aria-label="New conversation"
-              title="New conversation"
-            >
-              <Plus className="size-[18px]" />
-            </Button>
+            </ActionTooltip>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button

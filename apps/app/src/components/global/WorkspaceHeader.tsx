@@ -34,6 +34,7 @@ import {
 } from "@featul/ui/components/tooltip";
 import { PANEL_ARIA_SHORTCUTS } from "@/hooks/shortcut";
 import { PanelShortcutKeys } from "@/components/global/keys";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 /** Title from the last path segment via WORKSPACE_TITLES, then SECTIONS. */
 function resolveTitle(segment: string): string {
@@ -80,7 +81,6 @@ function EditorActionButton({ action }: { action: EditorAction }) {
       id={action.key === "ai" ? "assistant-panel-toggle" : undefined}
       aria-label={label}
       aria-keyshortcuts={action.shortcut ? PANEL_ARIA_SHORTCUTS : undefined}
-      title={action.shortcut ? undefined : label}
       className={cn(
         compactActionButtonClass,
         action.active && "text-primary hover:text-primary dark:text-primary",
@@ -91,7 +91,7 @@ function EditorActionButton({ action }: { action: EditorAction }) {
     </Button>
   );
 
-  if (!action.shortcut) return button;
+  if (!action.shortcut) return <ActionTooltip label={label}>{button}</ActionTooltip>;
 
   return (
     <Tooltip>
@@ -180,21 +180,22 @@ export default function WorkspaceHeader({
         iconOnly
         triggerClassName={compactActionButtonClass}
       />
-      <Button
-        asChild
-        variant="plain"
-        size="icon-sm"
-        className={compactActionButtonClass}
-      >
-        <Link
-          href={`/workspaces/${workspaceSlug}/changelog/new`}
-          aria-label="New changelog entry"
-          title="New changelog entry"
+      <ActionTooltip label="New changelog entry">
+        <Button
+          asChild
+          variant="plain"
+          size="icon-sm"
+          className={compactActionButtonClass}
         >
-          <Plus className="size-4" />
-          <span className="sr-only">New entry</span>
-        </Link>
-      </Button>
+          <Link
+            href={`/workspaces/${workspaceSlug}/changelog/new`}
+            aria-label="New changelog entry"
+          >
+            <Plus className="size-4" />
+            <span className="sr-only">New entry</span>
+          </Link>
+        </Button>
+      </ActionTooltip>
     </div>
   ) : showEditorActions && actions.length > 0 ? (
     <div className="ml-auto flex shrink-0 items-center gap-1">
@@ -288,11 +289,13 @@ export default function WorkspaceHeader({
         <header className="peek-inset relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
           <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3 lg:hidden">
             <h1 className="min-w-0 shrink-0 truncate text-sm font-medium">{title}</h1>
-            <Button asChild variant="plain" size="icon-sm" className={compactActionButtonClass}>
-              <Link href={`/workspaces/${workspaceSlug}/help/new`} aria-label="New article" title="New article">
-                <Plus className="size-4" />
-              </Link>
-            </Button>
+            <ActionTooltip label="New article">
+              <Button asChild variant="plain" size="icon-sm" className={compactActionButtonClass}>
+                <Link href={`/workspaces/${workspaceSlug}/help/new`} aria-label="New article">
+                  <Plus className="size-4" />
+                </Link>
+              </Button>
+            </ActionTooltip>
           </div>
           <ArticlesPageHead />
         </header>

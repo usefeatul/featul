@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useDraggable } from "@dnd-kit/core";
 import { PopoverList, PopoverSeparator, Popover, PopoverContent, PopoverTrigger } from "@featul/ui/components/popover";
 import { cn } from "@featul/ui/lib/utils";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { helpLocale, sortByLocale } from "@featul/api/help/locales";
 import { ContextMenuItem, CONTEXT_MENU_DESTRUCTIVE_CLASS } from "@/components/global/ContextMenuItem";
 import { ContextMenuShell } from "@/components/global/ContextMenuShell";
@@ -339,15 +340,17 @@ export function CollectionHeader({
   return (
     <li className={cn("group/collection flex h-11 list-none items-end pb-1.5", tableInset, notion.font)}>
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={!collapsed}
-          aria-label={`${collapsed ? "Show" : "Hide"} ${name}`}
-          className={cn("-ml-1", groupAction)}
-        >
-          <CrumbSeparatorIcon className={cn("size-3 transition-transform", !collapsed && "rotate-90")} />
-        </button>
+        <ActionTooltip label={`${collapsed ? "Show" : "Hide"} ${name}`}>
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={!collapsed}
+            aria-label={`${collapsed ? "Show" : "Hide"} ${name}`}
+            className={cn("-ml-1", groupAction)}
+          >
+            <CrumbSeparatorIcon className={cn("size-3 transition-transform", !collapsed && "rotate-90")} />
+          </button>
+        </ActionTooltip>
         <h2 className={cn("m-0 flex min-w-0 shrink-0 items-center gap-2 text-sm", notion.text)}>
           <span className="inline-flex h-[22px] items-center gap-1.5 rounded-full bg-[#37352F]/[0.07] pr-2 pl-1.5 font-medium dark:bg-white/[0.07]">
             {collection ? (
@@ -363,16 +366,20 @@ export function CollectionHeader({
           <p className={cn("m-0 ml-2 hidden min-w-0 truncate text-[13px] sm:block", notion.placeholder)}>{description}</p>
         ) : null}
         <div className="ml-auto flex shrink-0 items-center gap-0.5 pr-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover/collection:opacity-100 has-[[data-state=open]]:opacity-100 [@media(hover:none)]:opacity-100">
-          <Link href={newHref} aria-label={`New article in ${name}`} title={`New article in ${name}`} className={groupAction}>
-            <Plus className="size-3.5" />
-          </Link>
+          <ActionTooltip label={`New article in ${name}`}>
+            <Link href={newHref} aria-label={`New article in ${name}`} className={groupAction}>
+              <Plus className="size-3.5" />
+            </Link>
+          </ActionTooltip>
           {collection ? (
             <Popover open={open} onOpenChange={setOpen}>
-              <PopoverTrigger asChild>
-                <button type="button" aria-label={`${name} actions`} className={groupAction}>
-                  <DotsIcon className="size-3.5" />
-                </button>
-              </PopoverTrigger>
+              <ActionTooltip label="Collection actions">
+                <PopoverTrigger asChild>
+                  <button type="button" aria-label={`${name} actions`} className={groupAction}>
+                    <DotsIcon className="size-3.5" />
+                  </button>
+                </PopoverTrigger>
+              </ActionTooltip>
               <PopoverContent list align="end" className="w-max min-w-0">
                 <PopoverList className={fullMenu}>
                   <ContextMenuItem icon={<EditIcon className="size-4" />} label="Edit collection" onClick={run(onEdit)} />

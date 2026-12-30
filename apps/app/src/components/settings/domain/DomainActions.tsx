@@ -10,6 +10,7 @@ import {
 } from "@featul/ui/components/popover";
 import { MoreVertical } from "@/components/global/icons";
 import { LoadingButton } from "@/components/global/LoadingButton";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 export default function DomainActions({
   verifying,
@@ -27,11 +28,13 @@ export default function DomainActions({
   const [open, setOpen] = React.useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <LoadingButton type="button" variant="nav" size="icon-sm" aria-label="More" disabled={disabled}>
-          <MoreVertical className="size-4" />
-        </LoadingButton>
-      </PopoverTrigger>
+      <ActionTooltip label="More actions">
+        <PopoverTrigger asChild>
+          <LoadingButton type="button" variant="nav" size="icon-sm" aria-label="More" disabled={disabled}>
+            <MoreVertical className="size-4" />
+          </LoadingButton>
+        </PopoverTrigger>
+      </ActionTooltip>
       <PopoverContent list className="min-w-0 w-fit">
         <PopoverList>
           <PopoverListItem

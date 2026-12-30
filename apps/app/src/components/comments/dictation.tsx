@@ -14,6 +14,8 @@ import {
   type DictationState,
 } from "@/hooks/useSpeechDictation";
 import { commentActionIconClass } from "./styles";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
+import { ShortcutKey } from "@/components/global/keys";
 
 const BAR_WIDTH = 3;
 const BAR_GAP = 3;
@@ -29,18 +31,19 @@ export default function Dictation({
   disabled?: boolean;
 }) {
   return (
-    <Button
-      type="button"
-      size="icon-sm"
-      variant="plain"
-      disabled={disabled}
-      onClick={onStart}
-      aria-label="Voice typing"
-      title="Voice typing"
-      className={commentActionIconClass}
-    >
-      <MicrophoneIcon className="size-4" />
-    </Button>
+    <ActionTooltip label="Voice typing" side="top">
+      <Button
+        type="button"
+        size="icon-sm"
+        variant="plain"
+        disabled={disabled}
+        onClick={onStart}
+        aria-label="Voice typing"
+        className={commentActionIconClass}
+      >
+        <MicrophoneIcon className="size-4" />
+      </Button>
+    </ActionTooltip>
   );
 }
 
@@ -183,17 +186,18 @@ export function DictationBar({
           {failure ?? "Couldn't transcribe that."}
         </p>
         <div className="flex shrink-0 items-center gap-2">
-          <Button
-            type="button"
-            size="icon-sm"
-            variant="plain"
-            onClick={onCancel}
-            aria-label="Discard recording"
-            title="Discard (Esc)"
-            className={commentActionIconClass}
-          >
-            <XMarkIcon className="size-4" />
-          </Button>
+          <ActionTooltip label={<span className="flex items-center gap-2">Discard<ShortcutKey>Esc</ShortcutKey></span>} side="top">
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="plain"
+              onClick={onCancel}
+              aria-label="Discard recording"
+              className={commentActionIconClass}
+            >
+              <XMarkIcon className="size-4" />
+            </Button>
+          </ActionTooltip>
           <Button
             type="button"
             size="xs"
@@ -233,28 +237,30 @@ export function DictationBar({
         {formatTime(elapsed)}
       </span>
       <div className="flex shrink-0 items-center gap-2">
-        <Button
-          type="button"
-          size="icon-sm"
-          variant="plain"
-          onClick={onCancel}
-          aria-label="Cancel voice typing"
-          title="Cancel (Esc)"
-          className={commentActionIconClass}
-        >
-          <XMarkIcon className="size-4" />
-        </Button>
-        <Button
-          type="button"
-          size="icon-sm"
-          variant="default"
-          onClick={onDone}
-          disabled={!recording}
-          aria-label="Stop and transcribe"
-          title="Done (Enter)"
-        >
-          <Check className="size-4" strokeWidth={2.5} />
-        </Button>
+        <ActionTooltip label={<span className="flex items-center gap-2">Cancel<ShortcutKey>Esc</ShortcutKey></span>} side="top">
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="plain"
+            onClick={onCancel}
+            aria-label="Cancel voice typing"
+            className={commentActionIconClass}
+          >
+            <XMarkIcon className="size-4" />
+          </Button>
+        </ActionTooltip>
+        <ActionTooltip label={<span className="flex items-center gap-2">Done<ShortcutKey>Enter</ShortcutKey></span>} side="top">
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="default"
+            onClick={onDone}
+            disabled={!recording}
+            aria-label="Stop and transcribe"
+          >
+            <Check className="size-4" strokeWidth={2.5} />
+          </Button>
+        </ActionTooltip>
       </div>
     </div>
   );

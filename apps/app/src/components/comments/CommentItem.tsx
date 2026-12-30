@@ -25,6 +25,7 @@ import type { CommentData } from "../../types/comment"
 import type { CommentSurface } from "@/lib/comment/shared"
 import { settingsSurfaceHeaderClass } from "@/components/settings/global/SectionCard"
 import { cn } from "@featul/ui/lib/utils"
+import { ActionTooltip } from "@/components/global/ActionTooltip"
 import { relativeTime } from "@/lib/time"
 import { commentCardInnerClass, commentCardShellClass } from "./styles"
 
@@ -227,20 +228,21 @@ export default function CommentItem({
             >
               <Reactions commentId={comment.id} postId={comment.postId} surface={surface} reactions={comment.reactions} variant="toolbar" />
               {canReply ? (
-                <button
-                  type="button"
-                  onClick={() => setShowReplyForm((open) => !open)}
-                  disabled={isReplyBusy}
-                  aria-expanded={showReplyForm}
-                  aria-label={showReplyForm ? "Cancel reply" : "Reply"}
-                  title={showReplyForm ? "Cancel reply" : "Reply"}
-                  className={cn(
-                    "flex size-[26px] cursor-pointer items-center justify-center rounded-[6px] text-[#787774] transition-colors hover:bg-[#37352F]/[0.06] hover:text-[#37352F] focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 dark:text-[#9B9B9B] dark:hover:bg-white/[0.07] dark:hover:text-[#D4D4D4]",
-                    showReplyForm && "bg-[#37352F]/[0.06] text-[#37352F] dark:bg-white/[0.07] dark:text-[#D4D4D4]",
-                  )}
-                >
-                  <ReplyIcon className="size-3.5" />
-                </button>
+                <ActionTooltip label={showReplyForm ? "Cancel reply" : "Reply"}>
+                  <button
+                    type="button"
+                    onClick={() => setShowReplyForm((open) => !open)}
+                    disabled={isReplyBusy}
+                    aria-expanded={showReplyForm}
+                    aria-label={showReplyForm ? "Cancel reply" : "Reply"}
+                    className={cn(
+                      "flex size-[26px] cursor-pointer items-center justify-center rounded-[6px] text-[#787774] transition-colors hover:bg-[#37352F]/[0.06] hover:text-[#37352F] focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 dark:text-[#9B9B9B] dark:hover:bg-white/[0.07] dark:hover:text-[#D4D4D4]",
+                      showReplyForm && "bg-[#37352F]/[0.06] text-[#37352F] dark:bg-white/[0.07] dark:text-[#D4D4D4]",
+                    )}
+                  >
+                    <ReplyIcon className="size-3.5" />
+                  </button>
+                </ActionTooltip>
               ) : null}
               {actions}
             </div>

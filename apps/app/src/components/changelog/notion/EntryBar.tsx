@@ -6,7 +6,7 @@ import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverSeparator
 import { cn } from "@featul/ui/lib/utils";
 import { CalendarDays, Copy, ChangelogDraftIcon, ChangelogPublishedIcon, SparklesIcon, TrashIcon } from "@/components/global/icons";
 import { textActionClass } from "@/components/global/peek/blocks";
-import { barButtonClass } from "@/components/requests/page/RequestBar";
+import { BarTip, barButtonClass } from "@/components/requests/page/RequestBar";
 import { DotsIcon } from "@/components/requests/page/icons";
 import { notion } from "@/components/requests/page/notion";
 import { ChangelogDeleteDialog } from "../ChangelogDeleteDialog";
@@ -182,11 +182,13 @@ export function EntryBar({
       ) : null}
       {entryId ? (
         <Popover open={menuOpen} onOpenChange={setMenuOpen}>
-          <PopoverTrigger asChild>
-            <button type="button" aria-label="More actions" className={barButtonClass}>
-              <DotsIcon />
-            </button>
-          </PopoverTrigger>
+          <BarTip label="More actions">
+            <PopoverTrigger asChild>
+              <button type="button" aria-label="More actions" className={barButtonClass}>
+                <DotsIcon />
+              </button>
+            </PopoverTrigger>
+          </BarTip>
           <PopoverContent list align="end" className="w-fit min-w-0">
             <PopoverList>
               {hasPage ? menuItem(<Copy className="size-4" />, "Copy link", () => void copyLink()) : null}

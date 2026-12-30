@@ -2,6 +2,7 @@
 
 import { XMarkIcon } from "@/components/global/icons";
 import { Button } from "@featul/ui/components/button";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 type SubdomainSearchResultsHeaderProps = {
   query: string;
@@ -24,16 +25,18 @@ export function SubdomainSearchResultsHeader({
         {countLabel} for{" "}
         <span className="font-heading text-foreground">&ldquo;{query}&rdquo;</span>
       </p>
-      <Button
-        type="button"
-        variant="card"
-        size="xs"
-        onClick={onClear}
-        aria-label={`Clear search ${query}`}
-        className="size-7 shrink-0 px-0"
-      >
-        <XMarkIcon className="size-3" />
-      </Button>
+      <ActionTooltip label="Clear search">
+        <Button
+          type="button"
+          variant="card"
+          size="xs"
+          onClick={onClear}
+          aria-label={`Clear search ${query}`}
+          className="size-7 shrink-0 px-0"
+        >
+          <XMarkIcon className="size-3" />
+        </Button>
+      </ActionTooltip>
     </div>
   );
 }

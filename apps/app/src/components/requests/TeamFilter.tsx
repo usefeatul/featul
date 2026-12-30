@@ -12,6 +12,7 @@ import {
   PopoverTrigger,
 } from "@featul/ui/components/popover";
 import { cn } from "@featul/ui/lib/utils";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { TickIcon } from "@/components/global/icons";
 import { useTeamMembers } from "@/hooks/useTeamMembers";
 import { buildRequestsUrl, toggleValue } from "@/utils/request";
@@ -128,21 +129,23 @@ export default function TeamFilter({ workspaceSlug, className }: { workspaceSlug
       })}
       {rest.length > 0 ? (
         <Popover>
-          <PopoverTrigger asChild>
-            <motion.button
-              {...place(shown.length)}
-              type="button"
-              aria-label="More teammates"
-              className={cn(
-                TILE,
-                "text-[11px] font-semibold text-muted-foreground hover:text-foreground",
-                restSelected && "z-10",
-              )}
-            >
-              <span key="count">+{rest.length}</span>
-              <SelectedBorder key="border" active={restSelected} transition={spring} />
-            </motion.button>
-          </PopoverTrigger>
+          <ActionTooltip label="More teammates">
+            <PopoverTrigger asChild>
+              <motion.button
+                {...place(shown.length)}
+                type="button"
+                aria-label="More teammates"
+                className={cn(
+                  TILE,
+                  "text-[11px] font-semibold text-muted-foreground hover:text-foreground",
+                  restSelected && "z-10",
+                )}
+              >
+                <span key="count">+{rest.length}</span>
+                <SelectedBorder key="border" active={restSelected} transition={spring} />
+              </motion.button>
+            </PopoverTrigger>
+          </ActionTooltip>
           <PopoverContent align="start" list className="w-fit min-w-0">
             <PopoverList className="max-h-64 overflow-y-auto">
               {rest.map((member, index) => (

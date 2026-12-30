@@ -18,6 +18,7 @@ import { expectOk, helpTreeKey, useRefreshHelpTree } from "@/hooks/useHelpTree";
 import type { HelpTranslationRecord } from "@/hooks/useTranslationEditor";
 import { fetchWorkspaceMembers } from "@/lib/team/client";
 import { cn } from "@featul/ui/lib/utils";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { teamQueryKeys } from "@/lib/team/keys";
 import type {
   HelpAdminArticle,
@@ -273,16 +274,18 @@ export function ArticleEditor({
         </button>
       </LanguageMenu>
       {compact ? null : (
-        <button
-          type="button"
-          aria-label="Version history"
-          aria-expanded={history !== null}
-          onClick={() => (history ? setHistory(null) : void toggleHistory())}
-          className={barTextButton}
-        >
-          <Clock className={cn("size-4", notion.icon)} />
-          <span className="hidden md:inline @max-[460px]/bar:hidden">History</span>
-        </button>
+        <ActionTooltip label="Version history">
+          <button
+            type="button"
+            aria-label="Version history"
+            aria-expanded={history !== null}
+            onClick={() => (history ? setHistory(null) : void toggleHistory())}
+            className={barTextButton}
+          >
+            <Clock className={cn("size-4", notion.icon)} />
+            <span className="hidden md:inline @max-[460px]/bar:hidden">History</span>
+          </button>
+        </ActionTooltip>
       )}
     </>
   ) : null;

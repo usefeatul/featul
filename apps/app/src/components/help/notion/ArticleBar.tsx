@@ -192,11 +192,13 @@ export function ArticleBar({
       {action}
       {onDelete ? (
         <Popover open={menuOpen} onOpenChange={setMenuOpen}>
-          <PopoverTrigger asChild>
-            <button type="button" aria-label="More actions" className={barButtonClass}>
-              <DotsIcon />
-            </button>
-          </PopoverTrigger>
+          <BarTip label="More actions">
+            <PopoverTrigger asChild>
+              <button type="button" aria-label="More actions" className={barButtonClass}>
+                <DotsIcon />
+              </button>
+            </PopoverTrigger>
+          </BarTip>
           <PopoverContent list align="end" className="w-fit min-w-0">
             <PopoverList>
               {publicUrl ? item(<Copy className="size-4" />, "Copy link", () => void copyLink()) : null}

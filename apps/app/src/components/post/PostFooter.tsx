@@ -3,6 +3,7 @@
 import React from "react"
 import { Button } from "@featul/ui/components/button"
 import { LoaderIcon, ImageIcon } from "@/components/global/icons";
+import { ActionTooltip } from "@/components/global/ActionTooltip"
 
 import type { UploadedImage } from "./PostContent"
 
@@ -44,21 +45,23 @@ export function PostFooter({
           multiple={maxImages > 1}
         />
         <div className="flex h-8 items-center gap-2">
-          <Button
-            type="button"
-            variant="plain"
-            size="icon-sm"
-            className="size-8 border-0 bg-black/5 p-0 text-accent shadow-none before:hidden hover:bg-black/10 hover:text-foreground dark:bg-white/5 dark:hover:bg-white/10"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={uploadingImage || atLimit}
-            aria-label="Add image"
-          >
-            {uploadingImage ? (
-              <LoaderIcon className="h-4 w-4" />
-            ) : (
-              <ImageIcon className="size-4" />
-            )}
-          </Button>
+          <ActionTooltip label="Add image" side="top">
+            <Button
+              type="button"
+              variant="plain"
+              size="icon-sm"
+              className="size-8 border-0 bg-black/5 p-0 text-accent shadow-none before:hidden hover:bg-black/10 hover:text-foreground dark:bg-white/5 dark:hover:bg-white/10"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploadingImage || atLimit}
+              aria-label="Add image"
+            >
+              {uploadingImage ? (
+                <LoaderIcon className="h-4 w-4" />
+              ) : (
+                <ImageIcon className="size-4" />
+              )}
+            </Button>
+          </ActionTooltip>
           {uploadedImages.length > 0 ? (
             <span className="text-[11px] tabular-nums text-accent">
               {uploadedImages.length}/{maxImages}

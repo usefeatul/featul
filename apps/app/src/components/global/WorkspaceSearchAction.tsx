@@ -312,10 +312,12 @@ export function WorkspaceSearchAction({
   const enterKey = isMac ? "Return" : "Enter";
   const escKey = "Esc";
   const isSearchActive = Boolean(currentSearch.trim());
+  // Name the button on hover whenever it shows only the icon.
+  const iconOnly = compact || (!row && !showLabel);
 
   return (
     <>
-      <Tooltip open={compact && !open ? undefined : false}>
+      <Tooltip open={iconOnly && !open ? undefined : false}>
         <TooltipTrigger asChild>
           {row ? (
             <button
@@ -337,7 +339,7 @@ export function WorkspaceSearchAction({
             variant={buttonVariant}
             size="icon-sm"
             aria-label={searchLabel}
-            title={compact ? undefined : searchLabel}
+            title={iconOnly ? undefined : searchLabel}
             aria-pressed={isSearchActive}
             className={cn(
               !compact &&
@@ -387,8 +389,8 @@ export function WorkspaceSearchAction({
           </Button>}
         </TooltipTrigger>
         <TooltipContent
-          side="right"
-          sideOffset={10}
+          side={compact ? "right" : "bottom"}
+          sideOffset={compact ? 10 : 6}
           className="flex items-center gap-2 text-xs"
         >
           <span>Search</span>

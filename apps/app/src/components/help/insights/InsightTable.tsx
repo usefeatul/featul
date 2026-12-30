@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
 import { cn } from "@featul/ui/lib/utils";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { ArrowUpDownIcon, CrumbSeparatorIcon, FilterIcon, SearchIcon } from "@/components/global/icons";
 import PageMenu from "@/components/global/PageMenu";
 import PeekDoor from "@/components/global/PeekDoor";
@@ -168,17 +169,19 @@ function Search({ value, onChange }: { value: string; onChange: (value: string) 
   };
   return (
     <div className="flex items-center">
-      <button
-        type="button"
-        aria-label="Search"
-        aria-expanded={open}
-        // Keeps the box from closing on blur before this click reopens it.
-        onMouseDown={(event) => event.preventDefault()}
-        onClick={() => (open ? close() : setOpen(true))}
-        className={cn(toolButton, "flex size-7 cursor-pointer items-center justify-center px-0", open && toolOn)}
-      >
-        <SearchIcon aria-hidden className="size-4" size={16} />
-      </button>
+      <ActionTooltip label="Search">
+        <button
+          type="button"
+          aria-label="Search"
+          aria-expanded={open}
+          // Keeps the box from closing on blur before this click reopens it.
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => (open ? close() : setOpen(true))}
+          className={cn(toolButton, "flex size-7 cursor-pointer items-center justify-center px-0", open && toolOn)}
+        >
+          <SearchIcon aria-hidden className="size-4" size={16} />
+        </button>
+      </ActionTooltip>
       {open ? (
         <input
           autoFocus
@@ -418,15 +421,17 @@ export function InsightTable({
             <React.Fragment key={group.key}>
               <li className={cn("flex h-11 list-none items-end pb-1.5", tableInset, notion.font)}>
                 <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => toggle(group.key)}
-                    aria-expanded={!closed}
-                    aria-label={`${closed ? "Show" : "Hide"} ${group.label}`}
-                    className={cn("-ml-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[5px]", notion.hover, notion.icon)}
-                  >
-                    <CrumbSeparatorIcon className={cn("size-3 transition-transform", !closed && "rotate-90")} />
-                  </button>
+                  <ActionTooltip label={`${closed ? "Show" : "Hide"} ${group.label}`}>
+                    <button
+                      type="button"
+                      onClick={() => toggle(group.key)}
+                      aria-expanded={!closed}
+                      aria-label={`${closed ? "Show" : "Hide"} ${group.label}`}
+                      className={cn("-ml-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[5px]", notion.hover, notion.icon)}
+                    >
+                      <CrumbSeparatorIcon className={cn("size-3 transition-transform", !closed && "rotate-90")} />
+                    </button>
+                  </ActionTooltip>
                   <h2 className="m-0 flex min-w-0 items-center gap-2 text-sm">
                     <span className={cn("inline-flex h-[22px] min-w-0 items-center gap-1.5 rounded-full px-2 font-medium", color.chip)}>
                       {group.icon ?? <span aria-hidden className={cn("size-2 shrink-0 rounded-full", color.dot)} />}

@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avata
 import { Button } from "@featul/ui/components/button"
 import { ArrowUp, ImageIcon, LoaderIcon } from "@/components/global/icons"
 import { PostContent, type PostContentProps } from "./PostContent"
+import { ActionTooltip } from "@/components/global/ActionTooltip"
 
 /** Look for the board, status and tag selectors inside the composer. */
 export const composerChipClass =
@@ -84,18 +85,19 @@ export function PostComposer({
       <div className="mt-3 flex min-h-9 items-center gap-1.5">
         {recording ?? (
           <>
-            <Button
-              type="button"
-              variant="plain"
-              size="icon-sm"
-              className="size-8 border-0 bg-transparent p-0 text-accent shadow-none before:hidden hover:bg-black/5 hover:text-foreground dark:bg-transparent dark:hover:bg-white/5"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={content.uploadingImage || atLimit}
-              aria-label="Add image"
-              title="Add image"
-            >
-              {content.uploadingImage ? <LoaderIcon className="size-4" /> : <ImageIcon className="size-4" />}
-            </Button>
+            <ActionTooltip label="Add image" side="top">
+              <Button
+                type="button"
+                variant="plain"
+                size="icon-sm"
+                className="size-8 border-0 bg-transparent p-0 text-accent shadow-none before:hidden hover:bg-black/5 hover:text-foreground dark:bg-transparent dark:hover:bg-white/5"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={content.uploadingImage || atLimit}
+                aria-label="Add image"
+              >
+                {content.uploadingImage ? <LoaderIcon className="size-4" /> : <ImageIcon className="size-4" />}
+              </Button>
+            </ActionTooltip>
             {content.uploadedImages.length > 0 ? (
               <span className="text-[11px] tabular-nums text-accent">
                 {content.uploadedImages.length}/{maxImages}
@@ -104,16 +106,17 @@ export function PostComposer({
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">{tools}</div>
             <div className="ml-auto flex shrink-0 items-center gap-1.5">
               {voice}
-              <button
-                type="submit"
-                disabled={!canSubmit}
-                aria-label={isPending ? "Creating post" : "Create post"}
-                aria-keyshortcuts="Meta+Enter Control+Enter"
-                title="Create post"
-                className="flex size-9 cursor-pointer items-center justify-center control-radius bg-primary text-primary-foreground transition-[filter,opacity] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-40 disabled:hover:brightness-100"
-              >
-                {isPending ? <LoaderIcon className="size-4" /> : <ArrowUp className="size-4" strokeWidth={2.5} />}
-              </button>
+              <ActionTooltip label="Create post" side="top">
+                <button
+                  type="submit"
+                  disabled={!canSubmit}
+                  aria-label={isPending ? "Creating post" : "Create post"}
+                  aria-keyshortcuts="Meta+Enter Control+Enter"
+                  className="flex size-9 cursor-pointer items-center justify-center control-radius bg-primary text-primary-foreground transition-[filter,opacity] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-40 disabled:hover:brightness-100"
+                >
+                  {isPending ? <LoaderIcon className="size-4" /> : <ArrowUp className="size-4" strokeWidth={2.5} />}
+                </button>
+              </ActionTooltip>
             </div>
           </>
         )}

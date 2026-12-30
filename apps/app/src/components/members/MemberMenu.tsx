@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
 import { DestructiveConfirmDialog } from "@/components/global/DestructiveConfirmDialog";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { Copy, Trash2 } from "@/components/global/icons";
 import { barButtonClass } from "@/components/requests/page/RequestBar";
 import { DotsIcon } from "@/components/requests/page/icons";
@@ -36,11 +37,13 @@ export function MemberMenu({
   return (
     <>
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <button type="button" aria-label="More" className={barButtonClass}>
-            <DotsIcon />
-          </button>
-        </PopoverTrigger>
+        <ActionTooltip label="More actions">
+          <PopoverTrigger asChild>
+            <button type="button" aria-label="More" className={barButtonClass}>
+              <DotsIcon />
+            </button>
+          </PopoverTrigger>
+        </ActionTooltip>
         <PopoverContent list align="end" className="min-w-0 w-fit">
           <PopoverList>
             {member.email ? (

@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { cn } from "@featul/ui/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avatar";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { CalendarDays, CrumbSeparatorIcon, MailIcon, MemberIcon, Plus, ShieldIcon, Trash2 } from "@/components/global/icons";
 import { SidePeekIcon } from "@/components/requests/page/icons";
 import { longDate, notion, notionChip, type NotionColor, peekedRowClass, rowButtonClass } from "@/components/requests/page/notion";
@@ -321,15 +322,17 @@ export function MemberGroupHeader({
   return (
     <li className={cn("flex h-11 list-none items-end pb-1.5", tableInset, notion.font)}>
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={!collapsed}
-          aria-label={`${collapsed ? "Show" : "Hide"} ${label.toLowerCase()}`}
-          className={cn("-ml-1 flex size-6 cursor-pointer items-center justify-center rounded-[5px]", notion.hover, notion.icon)}
-        >
-          <CrumbSeparatorIcon className={cn("size-3 transition-transform", !collapsed && "rotate-90")} />
-        </button>
+        <ActionTooltip label={`${collapsed ? "Show" : "Hide"} ${label.toLowerCase()}`}>
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={!collapsed}
+            aria-label={`${collapsed ? "Show" : "Hide"} ${label.toLowerCase()}`}
+            className={cn("-ml-1 flex size-6 cursor-pointer items-center justify-center rounded-[5px]", notion.hover, notion.icon)}
+          >
+            <CrumbSeparatorIcon className={cn("size-3 transition-transform", !collapsed && "rotate-90")} />
+          </button>
+        </ActionTooltip>
         <h2 className="m-0 flex items-center gap-2 text-sm">
           <span className={cn("inline-flex h-[22px] items-center gap-1.5 rounded-full px-2 font-medium", color.chip)}>
             <span aria-hidden className={cn("size-2 shrink-0 rounded-full", color.dot)} />

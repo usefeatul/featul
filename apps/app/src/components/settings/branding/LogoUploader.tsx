@@ -11,6 +11,7 @@ import { BRANDING_UPLOAD_CONTENT_TYPES, BRANDING_LOGO_UPLOAD_MAX_BYTES } from "@
 import { analyticsEvents, captureAnalyticsEvent } from "@/lib/posthog"
 import { cn } from "@featul/ui/lib/utils"
 import { Toolbar, toolbarItemClass } from "@featul/ui/components/toolbar"
+import { ActionTooltip } from "@/components/global/ActionTooltip"
 
 type Props = {
   slug: string
@@ -104,39 +105,41 @@ export default function LogoUploader({ slug, value = "", onChange, disabled = fa
 
   return (
     <Toolbar size="sm" className="w-fit">
-      <div
-        className={cn(
-          toolbarItemClass,
-          "relative size-8 overflow-hidden",
-          disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
-        )}
-        onClick={pick}
-        onDrop={onDrop}
-        onDragOver={onDragOver}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            pick();
-          }
-        }}
-        aria-label="Upload workspace logo"
-        aria-disabled={disabled}
-      >
-        {preview ? (
-          <Image
-            src={preview}
-            alt="Logo"
-            fill
-            sizes="32px"
-            className="object-cover"
-            unoptimized
-            loader={({ src }) => src}
-          />
-        ) : null}
-        <input ref={inputRef} type="file" accept={BRANDING_UPLOAD_CONTENT_TYPES.join(",")} className="hidden" onChange={onInputChange} />
-      </div>
+      <ActionTooltip label="Upload logo">
+        <div
+          className={cn(
+            toolbarItemClass,
+            "relative size-8 overflow-hidden",
+            disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+          )}
+          onClick={pick}
+          onDrop={onDrop}
+          onDragOver={onDragOver}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              pick();
+            }
+          }}
+          aria-label="Upload workspace logo"
+          aria-disabled={disabled}
+        >
+          {preview ? (
+            <Image
+              src={preview}
+              alt="Logo"
+              fill
+              sizes="32px"
+              className="object-cover"
+              unoptimized
+              loader={({ src }) => src}
+            />
+          ) : null}
+          <input ref={inputRef} type="file" accept={BRANDING_UPLOAD_CONTENT_TYPES.join(",")} className="hidden" onChange={onInputChange} />
+        </div>
+      </ActionTooltip>
     </Toolbar>
   )
 }

@@ -23,6 +23,7 @@ import FilterBar from "./FilterBar";
 import { useColumnFilterState } from "./ColumnFilters";
 import StatusIcon from "./StatusIcon";
 import { notion } from "./page/notion";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 const TableViewIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" aria-hidden {...props}>
@@ -108,18 +109,20 @@ export function NewButton({
       </button>
       <span aria-hidden className="w-px bg-white/35" />
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <button
-            type="button"
-            disabled={disabled}
-            aria-label="New request in a status"
-            className={cn(half, "px-1.5")}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden className="size-3.5">
-              <path fill="currentColor" d="M6.5 9h11a.6.6 0 0 1 .45 1l-5.5 6.1a.6.6 0 0 1-.9 0L6.05 10a.6.6 0 0 1 .45-1Z" />
-            </svg>
-          </button>
-        </PopoverTrigger>
+        <ActionTooltip label="New request in a status">
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              disabled={disabled}
+              aria-label="New request in a status"
+              className={cn(half, "px-1.5")}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden className="size-3.5">
+                <path fill="currentColor" d="M6.5 9h11a.6.6 0 0 1 .45 1l-5.5 6.1a.6.6 0 0 1-.9 0L6.05 10a.6.6 0 0 1 .45-1Z" />
+              </svg>
+            </button>
+          </PopoverTrigger>
+        </ActionTooltip>
         <PopoverContent list align="end" className="min-w-0 w-fit">
           <PopoverList>
             {REQUEST_GROUP_ORDER.map((status) => (
@@ -214,19 +217,21 @@ export default function RequestsPageHead() {
             </button>
           ) : null}
           {/* Turns the table's column names into filter menus. */}
-          <button
-            type="button"
-            onClick={columnFilters.toggleMode}
-            aria-pressed={columnFilters.mode}
-            className={cn(
-              toolButton,
-              "flex cursor-pointer items-center",
-              filterOn && cn("bg-[#37352F]/[0.06] dark:bg-white/[0.08]", notion.text),
-            )}
-          >
-            <FilterIcon aria-hidden className="size-4" size={16} />
-            <span className="peek-label">Filter</span>
-          </button>
+          <ActionTooltip label="Filter">
+            <button
+              type="button"
+              onClick={columnFilters.toggleMode}
+              aria-pressed={columnFilters.mode}
+              className={cn(
+                toolButton,
+                "flex cursor-pointer items-center",
+                filterOn && cn("bg-[#37352F]/[0.06] dark:bg-white/[0.08]", notion.text),
+              )}
+            >
+              <FilterIcon aria-hidden className="size-4" size={16} />
+              <span className="peek-label">Filter</span>
+            </button>
+          </ActionTooltip>
           <SortAction label="Sort" className={toolButton} />
           <PageMenu />
           <NewButton disabled={isPending || !session?.user} onCreate={setCreateStatus} />

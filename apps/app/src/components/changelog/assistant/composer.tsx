@@ -4,6 +4,7 @@ import type { KeyboardEvent, MouseEvent, RefObject } from "react";
 import { ArrowUp, Paperclip, Square, Undo2 } from "@/components/global/icons";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import TextareaAutosize from "react-textarea-autosize";
 
 export function Composer({
@@ -75,52 +76,56 @@ export function Composer({
         className="block min-h-[calc(2lh+0.5rem)] w-full resize-none bg-transparent px-1.5 py-1 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
       />
       <div className="mt-1 flex items-center gap-1">
-        <Button
-          type="button"
-          variant="plain"
-          size="icon-sm"
-          className={cn(
-            "size-8 rounded-lg border-0 text-muted-foreground shadow-none before:hidden hover:bg-muted hover:text-foreground dark:hover:bg-white/[0.08]",
-            attachmentOpen
-              ? "bg-primary/10 text-primary dark:bg-primary/15"
-              : "bg-muted/70 dark:bg-white/[0.055]",
-          )}
-          onClick={onAttach}
-          aria-label="Attach feedback"
-          aria-expanded={attachmentOpen}
-          aria-controls="changelog-feedback-picker"
-          title="Attach feedback"
-        >
-          <Paperclip className="size-3.5" />
-        </Button>
-        {canUndo ? (
+        <ActionTooltip label="Attach feedback" side="top">
           <Button
             type="button"
             variant="plain"
             size="icon-sm"
-            className="size-8 rounded-lg border-0 bg-transparent text-muted-foreground shadow-none before:hidden hover:bg-black/5 hover:text-foreground dark:hover:bg-white/[0.06]"
-            onClick={onUndo}
-            aria-label="Undo last AI edit"
-            title="Undo last AI edit"
+            className={cn(
+              "size-8 rounded-lg border-0 text-muted-foreground shadow-none before:hidden hover:bg-muted hover:text-foreground dark:hover:bg-white/[0.08]",
+              attachmentOpen
+                ? "bg-primary/10 text-primary dark:bg-primary/15"
+                : "bg-muted/70 dark:bg-white/[0.055]",
+            )}
+            onClick={onAttach}
+            aria-label="Attach feedback"
+            aria-expanded={attachmentOpen}
+            aria-controls="changelog-feedback-picker"
           >
-            <Undo2 className="size-3.5" />
+            <Paperclip className="size-3.5" />
           </Button>
+        </ActionTooltip>
+        {canUndo ? (
+          <ActionTooltip label="Undo last AI edit" side="top">
+            <Button
+              type="button"
+              variant="plain"
+              size="icon-sm"
+              className="size-8 rounded-lg border-0 bg-transparent text-muted-foreground shadow-none before:hidden hover:bg-black/5 hover:text-foreground dark:hover:bg-white/[0.06]"
+              onClick={onUndo}
+              aria-label="Undo last AI edit"
+            >
+              <Undo2 className="size-3.5" />
+            </Button>
+          </ActionTooltip>
         ) : null}
-        <Button
-          type="button"
-          variant="default"
-          size="icon-sm"
-          className="ml-auto size-8 rounded-lg"
-          aria-label={isLoading ? "Stop" : "Send"}
-          disabled={!isLoading && !value.trim()}
-          onClick={isLoading ? onStop : onSend}
-        >
-          {isLoading ? (
-            <Square className="size-3 fill-current" />
-          ) : (
-            <ArrowUp className="size-3.5" />
-          )}
-        </Button>
+        <ActionTooltip label={isLoading ? "Stop" : "Send"} side="top">
+          <Button
+            type="button"
+            variant="default"
+            size="icon-sm"
+            className="ml-auto size-8 rounded-lg"
+            aria-label={isLoading ? "Stop" : "Send"}
+            disabled={!isLoading && !value.trim()}
+            onClick={isLoading ? onStop : onSend}
+          >
+            {isLoading ? (
+              <Square className="size-3 fill-current" />
+            ) : (
+              <ArrowUp className="size-3.5" />
+            )}
+          </Button>
+        </ActionTooltip>
       </div>
     </div>
   );

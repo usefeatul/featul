@@ -8,6 +8,7 @@ import { cn } from "@featul/ui/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@featul/ui/components/tooltip";
 import type { NavItem } from "../../types/nav";
 import { PinIcon } from "@/components/global/icons";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { SidebarBadge } from "./badge";
 import {
   sidebarChipActiveClassName,
@@ -161,18 +162,19 @@ function SidebarItem({
     return (
       <div className="group/pin relative">
         {link}
-        <button
-          type="button"
-          aria-label={pinLabel}
-          aria-pressed={pinned}
-          title={pinLabel}
-          onClick={() => onTogglePin(item.label)}
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
-          className="absolute right-1 top-1/2 z-[2] flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md opacity-0 transition-opacity focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/pin:opacity-100"
-        >
-          <PinIcon aria-hidden className={cn("size-3.5", pinned ? "text-primary" : "text-muted-foreground hover:text-primary")} />
-        </button>
+        <ActionTooltip label={pinLabel} side="right">
+          <button
+            type="button"
+            aria-label={pinLabel}
+            aria-pressed={pinned}
+            onClick={() => onTogglePin(item.label)}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            className="absolute right-1 top-1/2 z-[2] flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md opacity-0 transition-opacity focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/pin:opacity-100"
+          >
+            <PinIcon aria-hidden className={cn("size-3.5", pinned ? "text-primary" : "text-muted-foreground hover:text-primary")} />
+          </button>
+        </ActionTooltip>
       </div>
     );
   }

@@ -19,6 +19,7 @@ import {
   isAllSelected as isAllSel,
 } from "@/utils/request";
 import { filterToolbarButtonClass } from "@/utils/filter/toolbar";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { parseRequestFiltersFromSearchParams } from "@/utils/request/filters";
 
 type MultiSelectFilterKey = "status" | "board" | "tag" | "author";
@@ -198,18 +199,20 @@ export function RequestMultiSelectFilter({
 }: RequestMultiSelectFilterProps) {
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="card"
-          size="icon-sm"
-          aria-label={ariaLabel}
-          aria-pressed={selected.length > 0}
-          className={filterToolbarButtonClass(selected.length > 0, className)}
-        >
-          {icon}
-        </Button>
-      </PopoverTrigger>
+      <ActionTooltip label={ariaLabel}>
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="card"
+            size="icon-sm"
+            aria-label={ariaLabel}
+            aria-pressed={selected.length > 0}
+            className={filterToolbarButtonClass(selected.length > 0, className)}
+          >
+            {icon}
+          </Button>
+        </PopoverTrigger>
+      </ActionTooltip>
       <PopoverContent list className="min-w-0 w-fit">
         <RequestMultiSelectFilterList
           items={items}

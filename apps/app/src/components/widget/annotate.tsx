@@ -1,6 +1,8 @@
 "use client";
 
 import { WidgetButton } from "./button";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
+import { ShortcutKey } from "@/components/global/keys";
 
 import * as React from "react";
 import {
@@ -668,83 +670,95 @@ export function ScreenshotAnnotator({
                 {TOOLS.map((item) => {
                   const active = tool === item.id;
                   return (
-                    <button
+                    <ActionTooltip
                       key={item.id}
-                      type="button"
-                      onClick={() => setTool(item.id)}
-                      title={`${item.label} (${item.shortcut})`}
-                      aria-label={item.label}
-                      aria-pressed={active}
-                      className={toolButtonClass(active)}
+                      side="top"
+                      label={
+                        <span className="inline-flex items-center gap-2">
+                          {item.label}
+                          <ShortcutKey>{item.shortcut}</ShortcutKey>
+                        </span>
+                      }
                     >
-                      <ToolIcon id={item.id} />
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => setTool(item.id)}
+                        aria-label={item.label}
+                        aria-pressed={active}
+                        className={toolButtonClass(active)}
+                      >
+                        <ToolIcon id={item.id} />
+                      </button>
+                    </ActionTooltip>
                   );
                 })}
               </div>
               <div className={widgetToolbarSeparatorClass} />
               <div className="flex items-stretch">
-                <button
-                  type="button"
-                  onClick={undo}
-                  disabled={!strokes.length}
-                  title="Undo"
-                  aria-label="Undo"
-                  className={`${toolButtonClass(false)} disabled:cursor-not-allowed disabled:opacity-30`}
-                >
-                  <Undo2 className="size-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={redo}
-                  disabled={!redoStack.length}
-                  title="Redo"
-                  aria-label="Redo"
-                  className={`${toolButtonClass(false)} disabled:cursor-not-allowed disabled:opacity-30`}
-                >
-                  <Redo2 className="size-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={clearAll}
-                  disabled={!strokes.length}
-                  title="Clear marks"
-                  aria-label="Clear marks"
-                  className={`${toolButtonClass(false)} disabled:cursor-not-allowed disabled:opacity-30`}
-                >
-                  <TrashIcon className="size-3.5" width={14} height={14} />
-                </button>
+                <ActionTooltip label="Undo" side="top">
+                  <button
+                    type="button"
+                    onClick={undo}
+                    disabled={!strokes.length}
+                    aria-label="Undo"
+                    className={`${toolButtonClass(false)} disabled:cursor-not-allowed disabled:opacity-30`}
+                  >
+                    <Undo2 className="size-3.5" />
+                  </button>
+                </ActionTooltip>
+                <ActionTooltip label="Redo" side="top">
+                  <button
+                    type="button"
+                    onClick={redo}
+                    disabled={!redoStack.length}
+                    aria-label="Redo"
+                    className={`${toolButtonClass(false)} disabled:cursor-not-allowed disabled:opacity-30`}
+                  >
+                    <Redo2 className="size-3.5" />
+                  </button>
+                </ActionTooltip>
+                <ActionTooltip label="Clear marks" side="top">
+                  <button
+                    type="button"
+                    onClick={clearAll}
+                    disabled={!strokes.length}
+                    aria-label="Clear marks"
+                    className={`${toolButtonClass(false)} disabled:cursor-not-allowed disabled:opacity-30`}
+                  >
+                    <TrashIcon className="size-3.5" width={14} height={14} />
+                  </button>
+                </ActionTooltip>
               </div>
               {showWeight ? (
                 <>
                   <div className={widgetToolbarSeparatorClass} />
                   <div className="flex items-center gap-1 px-1.5">
                     {([0, 1, 2] as Weight[]).map((value) => (
-                      <button
-                        key={value}
-                        type="button"
-                        title="Thickness"
-                        aria-label={`Thickness ${value + 1}`}
-                        aria-pressed={weight === value}
-                        onClick={() => setWeight(value)}
-                        className={widgetChipShellClass}
-                      >
-                        <span
-                          className={`${widgetChipInnerClass} ${
-                            weight === value
-                              ? "bg-[rgb(var(--widget-fg)/0.12)] text-[rgb(var(--widget-fg))]"
-                              : "text-[rgb(var(--widget-fg)/0.45)]"
-                          }`}
+                      <ActionTooltip key={value} label="Thickness" side="top">
+                        <button
+                          type="button"
+                          aria-label={`Thickness ${value + 1}`}
+                          aria-pressed={weight === value}
+                          onClick={() => setWeight(value)}
+                          className={widgetChipShellClass}
                         >
                           <span
-                            className="rounded-lg bg-current"
-                            style={{
-                              width: 4 + value * 3,
-                              height: 4 + value * 3,
-                            }}
-                          />
-                        </span>
-                      </button>
+                            className={`${widgetChipInnerClass} ${
+                              weight === value
+                                ? "bg-[rgb(var(--widget-fg)/0.12)] text-[rgb(var(--widget-fg))]"
+                                : "text-[rgb(var(--widget-fg)/0.45)]"
+                            }`}
+                          >
+                            <span
+                              className="rounded-lg bg-current"
+                              style={{
+                                width: 4 + value * 3,
+                                height: 4 + value * 3,
+                              }}
+                            />
+                          </span>
+                        </button>
+                      </ActionTooltip>
                     ))}
                   </div>
                 </>

@@ -6,6 +6,7 @@ import { ImageLightbox } from "@/components/global/ImageLightbox"
 import { listPostImages } from "@/lib/post/images"
 import { XMarkIcon } from "@/components/global/icons"
 import { cn } from "@featul/ui/lib/utils"
+import { ActionTooltip } from "@/components/global/ActionTooltip"
 
 type GalleryImage = {
   url: string
@@ -75,22 +76,24 @@ export function PostImageGallery({
               onPreview={() => setViewerIndex(index)}
             />
             {onRemove ? (
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  onRemove(index)
-                }}
-                className={cn(
-                  "absolute -top-1.5 -right-1.5 z-20 flex size-4 cursor-pointer items-center justify-center rounded-lg bg-destructive text-destructive-foreground shadow-md ring-1 ring-background hover:bg-destructive/90",
-                  removeOnHover &&
-                    "opacity-0 transition-opacity focus-visible:opacity-100 group-hover/image:opacity-100",
-                )}
-                disabled={removeDisabled}
-                aria-label={`Remove ${item.name || `image ${index + 1}`}`}
-              >
-                <XMarkIcon className="size-2.5" />
-              </button>
+              <ActionTooltip label="Remove image">
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    onRemove(index)
+                  }}
+                  className={cn(
+                    "absolute -top-1.5 -right-1.5 z-20 flex size-4 cursor-pointer items-center justify-center rounded-lg bg-destructive text-destructive-foreground shadow-md ring-1 ring-background hover:bg-destructive/90",
+                    removeOnHover &&
+                      "opacity-0 transition-opacity focus-visible:opacity-100 group-hover/image:opacity-100",
+                  )}
+                  disabled={removeDisabled}
+                  aria-label={`Remove ${item.name || `image ${index + 1}`}`}
+                >
+                  <XMarkIcon className="size-2.5" />
+                </button>
+              </ActionTooltip>
             ) : null}
           </div>
         ))}

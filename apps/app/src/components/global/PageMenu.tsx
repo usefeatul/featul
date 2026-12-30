@@ -15,6 +15,7 @@ import { Copy, ExternalLink, MoreHorizontal } from "@/components/global/icons";
 import { toolButton } from "@/components/requests/RequestsPageHead";
 import { getSlugFromPath, publicBoardUrlForWorkspace } from "@/config/nav";
 import { useWorkspaceNav } from "@/hooks/useWorkspaceNav";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 /** Read only once the menu is open, by when the sidebar has the domain cached. */
 function Items({ close }: { close: () => void }) {
@@ -60,18 +61,20 @@ export default function PageMenu() {
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label="Page actions"
-          className={cn(
-            toolButton,
-            "flex w-7 shrink-0 cursor-pointer items-center justify-center px-0",
-          )}
-        >
-          <MoreHorizontal className="size-4" />
-        </button>
-      </PopoverTrigger>
+      <ActionTooltip label="Page actions">
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            aria-label="Page actions"
+            className={cn(
+              toolButton,
+              "flex w-7 shrink-0 cursor-pointer items-center justify-center px-0",
+            )}
+          >
+            <MoreHorizontal className="size-4" />
+          </button>
+        </PopoverTrigger>
+      </ActionTooltip>
       <PopoverContent list align="end" className="min-w-0 w-fit">
         <Items close={() => setOpen(false)} />
       </PopoverContent>

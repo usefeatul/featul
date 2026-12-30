@@ -33,6 +33,7 @@ import {
 } from "@/hooks/useFeedbackBoardSettings";
 import { getPlanLimits, normalizePlan } from "@/lib/plan";
 import SectionCard from "../global/SectionCard";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 export default function ManageBoards({
   slug,
@@ -179,17 +180,19 @@ export default function ManageBoards({
                         setActionOpenId(v ? String(b.id) : null)
                       }
                     >
-                      <PopoverTrigger asChild>
-                        <LoadingButton
-                          type="button"
-                          variant="nav"
-                          size="sm"
-                          aria-label="More"
-                          className="px-2"
-                        >
-                          <MoreVertical className="size-4 opacity-70" />
-                        </LoadingButton>
-                      </PopoverTrigger>
+                      <ActionTooltip label="More actions">
+                        <PopoverTrigger asChild>
+                          <LoadingButton
+                            type="button"
+                            variant="nav"
+                            size="sm"
+                            aria-label="More"
+                            className="px-2"
+                          >
+                            <MoreVertical className="size-4 opacity-70" />
+                          </LoadingButton>
+                        </PopoverTrigger>
+                      </ActionTooltip>
                       <PopoverContent list className="min-w-0 w-fit">
                         <PopoverList>
                           <PopoverListItem

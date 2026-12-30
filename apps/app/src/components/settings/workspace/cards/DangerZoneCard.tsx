@@ -14,6 +14,7 @@ import { Input } from "@featul/ui/components/input";
 import { client } from "@featul/api/client";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import {
   DangerDeleteIcon as DangerDelete,
   ClipboardIcon as Clipboard,
@@ -171,18 +172,19 @@ export default function DangerZoneCard({ slug, workspaceName }: Props) {
                                 <span className="font-mono text-red-500">
                                     {expectedName}
                                 </span>
-                                <Button
-                                    type="button"
-                                    variant="nav"
-                                    size="icon-sm"
-                                    onClick={handleCopyName}
-                                    disabled={isPending}
-                                    className="size-6 rounded-lg"
-                                    aria-label="Copy workspace name"
-                                    title="Copy workspace name"
-                                >
-                                    <Clipboard className="size-3.5" />
-                                </Button>
+                                <ActionTooltip label="Copy workspace name">
+                                  <Button
+                                      type="button"
+                                      variant="nav"
+                                      size="icon-sm"
+                                      onClick={handleCopyName}
+                                      disabled={isPending}
+                                      className="size-6 rounded-lg"
+                                      aria-label="Copy workspace name"
+                                  >
+                                      <Clipboard className="size-3.5" />
+                                  </Button>
+                                </ActionTooltip>
                             </span>
                             .
                         </span>

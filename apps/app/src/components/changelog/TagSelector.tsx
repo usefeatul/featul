@@ -10,6 +10,7 @@ import {
   PopoverTrigger,
 } from "@featul/ui/components/popover";
 import { cn } from "@featul/ui/lib/utils";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { TagDot } from "@/components/global/tag";
 import { Check, TagIcon, XMarkIcon } from "@/components/global/icons";
 import type { WorkspaceTag } from "@/types/changelog";
@@ -54,18 +55,20 @@ export function TagSelector({ availableTags, selectedTags, onTagsChange }: TagSe
         </Button>
       ))}
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="plain"
-            size="sm"
-            className={cn(controlClass, "gap-1.5")}
-            aria-label={selected.length ? "Edit tags" : "Add tags"}
-          >
-            <TagIcon className="size-3.5" />
-            {selected.length ? null : "Tags"}
-          </Button>
-        </PopoverTrigger>
+        <ActionTooltip label={selected.length ? "Edit tags" : "Add tags"}>
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="plain"
+              size="sm"
+              className={cn(controlClass, "gap-1.5")}
+              aria-label={selected.length ? "Edit tags" : "Add tags"}
+            >
+              <TagIcon className="size-3.5" />
+              {selected.length ? null : "Tags"}
+            </Button>
+          </PopoverTrigger>
+        </ActionTooltip>
         <PopoverContent list align="start" className="w-fit min-w-0">
           {availableTags.length === 0 ? (
             <div className="p-2 text-xs text-muted-foreground">

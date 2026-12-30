@@ -14,6 +14,7 @@ import {
   settingsCardShellClass,
 } from "@/components/settings/global/SectionCard";
 import { emojiPickerClass, emojiSurfaceClass } from "./styles";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 const pickerHeight =
   "min(360px, calc(var(--radix-popover-content-available-height, 378px) - 18px))";
@@ -47,7 +48,9 @@ export default function EmojiPicker({
   const { resolvedTheme } = useTheme();
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger asChild>{children}</PopoverTrigger>
+      <ActionTooltip label="Add emoji" side="top">
+        <PopoverTrigger asChild>{children}</PopoverTrigger>
+      </ActionTooltip>
       <PopoverContent
         unstyled
         align="start"

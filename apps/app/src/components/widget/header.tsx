@@ -1,6 +1,7 @@
 "use client";
 
 import { WidgetButton } from "./button";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 import {
   ChevronLeft,
@@ -73,14 +74,16 @@ export function Header({
       ) : (
         <>
           {showSubpageHeader ? (
-            <button
-              type="button"
-              onClick={onBack}
-              className="flex size-8 cursor-pointer items-center justify-center rounded-lg bg-transparent text-[rgb(var(--widget-fg)/0.55)] transition-colors hover:bg-[rgb(var(--widget-fg)/0.06)] hover:text-[rgb(var(--widget-fg))]"
-              aria-label="Back"
-            >
-              <ChevronLeft className="size-5" />
-            </button>
+            <ActionTooltip label="Back">
+              <button
+                type="button"
+                onClick={onBack}
+                className="flex size-8 cursor-pointer items-center justify-center rounded-lg bg-transparent text-[rgb(var(--widget-fg)/0.55)] transition-colors hover:bg-[rgb(var(--widget-fg)/0.06)] hover:text-[rgb(var(--widget-fg))]"
+                aria-label="Back"
+              >
+                <ChevronLeft className="size-5" />
+              </button>
+            </ActionTooltip>
           ) : (
             <div
               className={`flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg ${

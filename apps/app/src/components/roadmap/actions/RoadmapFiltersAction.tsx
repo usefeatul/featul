@@ -12,6 +12,7 @@ import {
   PopoverListBack,
 } from "@featul/ui/components/popover";
 import { Button } from "@featul/ui/components/button";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import {
   ListFilterIcon,
   FilterIcon,
@@ -159,25 +160,27 @@ export default function RoadmapFiltersAction({
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant={label ? "plain" : "card"}
-          size={label ? "sm" : "icon-sm"}
-          aria-label="Filters"
-          aria-pressed={isActive}
-          className={filterToolbarButtonClass(isActive, className)}
-        >
-          {label ? (
-            <>
-              <FilterIcon className="size-4" size={16} />
-              <span className="peek-label">{label}</span>
-            </>
-          ) : (
-            <ListFilterIcon className="size-4" size={16} />
-          )}
-        </Button>
-      </PopoverTrigger>
+      <ActionTooltip label="Filters">
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant={label ? "plain" : "card"}
+            size={label ? "sm" : "icon-sm"}
+            aria-label="Filters"
+            aria-pressed={isActive}
+            className={filterToolbarButtonClass(isActive, className)}
+          >
+            {label ? (
+              <>
+                <FilterIcon className="size-4" size={16} />
+                <span className="peek-label">{label}</span>
+              </>
+            ) : (
+              <ListFilterIcon className="size-4" size={16} />
+            )}
+          </Button>
+        </PopoverTrigger>
+      </ActionTooltip>
       <PopoverContent align="end" list className="w-fit min-w-0">
         {view === "root" ? (
           <PopoverList>

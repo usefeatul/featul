@@ -4,6 +4,7 @@ import { WidgetButton } from "./button";
 import { Button } from "@featul/ui/components/button";
 import { Toolbar, toolbarItemClass } from "@featul/ui/components/toolbar";
 import { cn } from "@featul/ui/lib/utils";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 import * as React from "react";
 import { client } from "@featul/api/client";
@@ -262,17 +263,18 @@ export function WidgetFeedbackList({
 
         <Popover open={sortOpen} onOpenChange={setSortOpen}>
           <Toolbar className="shrink-0">
-            <PopoverTrigger asChild>
-              <Button
-                variant="plain"
-                type="button"
-                className={toolbarBtnClass}
-                aria-label={`Sort by ${sortLabel}`}
-                title={sortLabel}
-              >
-                <ArrowUpDownIcon className="size-4" size={16} />
-              </Button>
-            </PopoverTrigger>
+            <ActionTooltip label={`Sort: ${sortLabel}`}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="plain"
+                  type="button"
+                  className={toolbarBtnClass}
+                  aria-label={`Sort by ${sortLabel}`}
+                >
+                  <ArrowUpDownIcon className="size-4" size={16} />
+                </Button>
+              </PopoverTrigger>
+            </ActionTooltip>
           </Toolbar>
           <PopoverContent
             list
@@ -306,17 +308,18 @@ export function WidgetFeedbackList({
 
         <Popover open={statusOpen} onOpenChange={setStatusOpen}>
           <Toolbar className="shrink-0">
-            <PopoverTrigger asChild>
-              <Button
-                variant="plain"
-                type="button"
-                className={cn(toolbarBtnClass, status && toolbarBtnActiveClass)}
-                aria-label={`Filter by status: ${statusFilterLabel}`}
-                title={statusFilterLabel}
-              >
-                <ListFilterIcon className="size-4" size={16} />
-              </Button>
-            </PopoverTrigger>
+            <ActionTooltip label={`Status: ${statusFilterLabel}`}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="plain"
+                  type="button"
+                  className={cn(toolbarBtnClass, status && toolbarBtnActiveClass)}
+                  aria-label={`Filter by status: ${statusFilterLabel}`}
+                >
+                  <ListFilterIcon className="size-4" size={16} />
+                </Button>
+              </PopoverTrigger>
+            </ActionTooltip>
           </Toolbar>
           <PopoverContent
             list
@@ -371,17 +374,18 @@ export function WidgetFeedbackList({
         {boards.length > 1 ? (
           <Popover open={boardOpen} onOpenChange={setBoardOpen}>
             <Toolbar className="shrink-0">
-              <PopoverTrigger asChild>
-                <Button
-                  variant="plain"
-                  type="button"
-                  className={cn(toolbarBtnClass, boardId && toolbarBtnActiveClass)}
-                  aria-label={`Filter by board: ${boardLabel}`}
-                  title={boardLabel}
-                >
-                  <LayersIcon className="size-4" size={16} />
-                </Button>
-              </PopoverTrigger>
+              <ActionTooltip label={`Board: ${boardLabel}`}>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="plain"
+                    type="button"
+                    className={cn(toolbarBtnClass, boardId && toolbarBtnActiveClass)}
+                    aria-label={`Filter by board: ${boardLabel}`}
+                  >
+                    <LayersIcon className="size-4" size={16} />
+                  </Button>
+                </PopoverTrigger>
+              </ActionTooltip>
             </Toolbar>
             <PopoverContent
               list

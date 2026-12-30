@@ -15,6 +15,7 @@ import {
 } from "./TourSteps";
 import { analyticsEvents, captureAnalyticsEvent } from "@/lib/posthog";
 import { cn } from "@featul/ui/lib/utils";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 type WelcomeTourDialogProps = {
   open: boolean;
@@ -185,21 +186,22 @@ export function WelcomeTourDialog({
         <div className="flex items-center justify-between gap-3 border-t border-border/60 px-4 py-3 dark:border-white/[0.07]">
           <div className="flex items-center gap-1.5">
             {steps.map((step, index) => (
-              <button
-                key={step.id}
-                type="button"
-                aria-label={`Go to step ${index + 1}: ${step.title}`}
-                aria-current={index === stepIndex ? "step" : undefined}
-                onClick={() => setStepIndex(index)}
-                className={cn(
-                  "h-1.5 cursor-pointer rounded-full transition-all duration-300",
-                  index === stepIndex
-                    ? "w-6 bg-primary"
-                    : index < stepIndex
-                      ? "w-1.5 bg-primary/50"
-                      : "w-1.5 bg-muted-foreground/25 hover:bg-muted-foreground/40",
-                )}
-              />
+              <ActionTooltip key={step.id} label={step.title} side="top">
+                <button
+                  type="button"
+                  aria-label={`Go to step ${index + 1}: ${step.title}`}
+                  aria-current={index === stepIndex ? "step" : undefined}
+                  onClick={() => setStepIndex(index)}
+                  className={cn(
+                    "h-1.5 cursor-pointer rounded-full transition-all duration-300",
+                    index === stepIndex
+                      ? "w-6 bg-primary"
+                      : index < stepIndex
+                        ? "w-1.5 bg-primary/50"
+                        : "w-1.5 bg-muted-foreground/25 hover:bg-muted-foreground/40",
+                  )}
+                />
+              </ActionTooltip>
             ))}
             <span className="ml-2 text-[11px] tabular-nums text-muted-foreground">
               {stepIndex + 1} of {steps.length}

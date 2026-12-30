@@ -10,6 +10,7 @@ import { getInitials } from "@/utils/user";
 import { client } from "@featul/api/client";
 import { toast } from "sonner";
 import { roleBadgeClass } from "./RoleBadge";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { formatExpiryLabel } from "@/lib/time";
 import { analyticsEvents, captureAnalyticsEvent } from "@/lib/posthog";
 
@@ -124,11 +125,13 @@ export default function InviteRow({
           <span className={cn("col-start-2 text-xs px-2 py-0.5 rounded-lg capitalize justify-self-center", roleBadgeClass(i.role))}>{i.role}</span>
           <div className="col-start-3 justify-self-end">
             <Popover open={menuFor === i.id} onOpenChange={(v) => setMenuFor(v ? i.id : null)}>
-              <PopoverTrigger asChild>
-                <Button type="button" variant="nav" size="icon-sm" aria-label="More">
-                  <MoreVertical className="size-4" />
-                </Button>
-              </PopoverTrigger>
+              <ActionTooltip label="More actions">
+                <PopoverTrigger asChild>
+                  <Button type="button" variant="nav" size="icon-sm" aria-label="More">
+                    <MoreVertical className="size-4" />
+                  </Button>
+                </PopoverTrigger>
+              </ActionTooltip>
               <PopoverContent list className="min-w-0 w-fit">
                 <PopoverList>
                   {(["admin", "member", "viewer"] as const).map((r) => (

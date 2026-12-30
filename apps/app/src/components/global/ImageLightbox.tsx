@@ -8,6 +8,7 @@ import {
 } from "@/components/global/icons";
 
 import { Toolbar, toolbarItemClass } from "@featul/ui/components/toolbar";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { SettingsDialogShell } from "@/components/settings/global/SettingsDialogShell";
 
 export const imageLightboxContentClassName =
@@ -36,19 +37,21 @@ function LightboxNavButton({
 }) {
   return (
     <Toolbar size="sm" className="w-fit shrink-0">
-      <Button
-        type="button"
-        variant="plain"
-        size="icon-sm"
-        className={toolbarItemClass}
-        onClick={onClick}
-        aria-label={direction === "prev" ? "Previous image" : "Next image"}
-      >
-        <ChevronLeftIcon
-          size={14}
-          className={direction === "next" ? "rotate-180" : undefined}
-        />
-      </Button>
+      <ActionTooltip label={direction === "prev" ? "Previous image" : "Next image"}>
+        <Button
+          type="button"
+          variant="plain"
+          size="icon-sm"
+          className={toolbarItemClass}
+          onClick={onClick}
+          aria-label={direction === "prev" ? "Previous image" : "Next image"}
+        >
+          <ChevronLeftIcon
+            size={14}
+            className={direction === "next" ? "rotate-180" : undefined}
+          />
+        </Button>
+      </ActionTooltip>
     </Toolbar>
   );
 }
