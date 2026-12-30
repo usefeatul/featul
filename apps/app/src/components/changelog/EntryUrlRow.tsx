@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { client } from "@featul/api/client";
 import { toUrlSlug } from "@featul/api/shared/slug";
 import { cn } from "@featul/ui/lib/utils";
-import { LoaderIcon } from "@/components/global/icons";
+import { AlertCircle, LoaderIcon } from "@/components/global/icons";
 import { ShortcutKey } from "@/components/global/keys";
 
 interface EntryUrlRowProps {
@@ -94,27 +94,34 @@ export function EntryUrlRow({
   ) : changed ? (
     <ShortcutKey className="shrink-0">↵</ShortcutKey>
   ) : null;
-  const warning =
-    isPublished && changed ? (
-      <p className={cn("text-[11px] text-amber-600 dark:text-amber-400", variant === "row" ? "px-3 pb-2.5" : "w-full pb-1")}>
-        Links already shared to the old URL will stop working.
-      </p>
-    ) : null;
+  const warn = isPublished && changed;
 
   if (variant === "property") {
+    // The address keeps its line; the note takes the next one, so the row grows instead of overlapping.
     return (
-      <>
-        <label className="flex min-w-0 flex-1 cursor-text items-center gap-1.5 text-sm">
+      <div className="flex w-full min-w-0 flex-col">
+        <label className="flex h-[30px] min-w-0 cursor-text items-center gap-1.5 text-sm">
           <span className="flex min-w-0 flex-1 items-center">
             <span className="shrink-0">/changelog/p/</span>
             <input {...field} className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground disabled:cursor-default" />
           </span>
           {trailing}
         </label>
-        {warning}
-      </>
+        {warn ? (
+          <p role="status" className="m-0 flex items-start gap-1.5 pb-1 text-[12.5px] leading-[18px] text-[#B7862E] dark:text-[#C9A25A]">
+            <AlertCircle aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+            <span className="min-w-0 wrap-break-word">Links shared to /{entrySlug} will stop working.</span>
+          </p>
+        ) : null}
+      </div>
     );
   }
+
+  const warning = warn ? (
+    <p className="px-3 pb-2.5 text-[11px] text-amber-600 dark:text-amber-400">
+      Links already shared to the old URL will stop working.
+    </p>
+  ) : null;
 
   return (
     <div>
