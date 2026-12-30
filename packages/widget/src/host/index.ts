@@ -133,7 +133,7 @@ function boot() {
   }
 
   function panelBackground() {
-    return state.theme === "light" ? "#ffffff" : "#1c1c1c";
+    return state.theme === "light" ? "#ffffff" : "#202020";
   }
 
   /**
@@ -791,7 +791,7 @@ function boot() {
     const stage = document.createElement("div");
     stage.style.cssText =
       "flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;" +
-      (dark ? "background:#1c1c1c;" : "background:#ffffff;");
+      (dark ? "background:#202020;" : "background:#ffffff;");
     const img = document.createElement("img");
     img.style.cssText =
       "max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;display:block;";

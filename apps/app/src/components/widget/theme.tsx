@@ -5,7 +5,7 @@ import { ThemeProvider, useTheme } from "next-themes";
 import { postToParent, useParentOrigin } from "./messaging";
 
 /** Mirrors the app palette: surface = --card, ink = --foreground. */
-export const WIDGET_SURFACE_DARK = "#1c1c1c";
+export const WIDGET_SURFACE_DARK = "#202020";
 export const WIDGET_SURFACE_LIGHT = "#ffffff";
 export const WIDGET_INK_DARK = "#ededed";
 export const WIDGET_INK_LIGHT = "#202020";

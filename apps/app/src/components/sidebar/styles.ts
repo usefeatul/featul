@@ -7,7 +7,7 @@ export const sidebarChipClassName =
 
 /** Only the open page gets a fill. */
 export const sidebarChipActiveClassName =
-  "bg-black/[0.06] hover:bg-black/[0.06] dark:bg-white/[0.08] dark:hover:bg-white/[0.08]";
+  "bg-black/[0.045] hover:bg-black/[0.045] dark:bg-white/[0.055] dark:hover:bg-white/[0.055]";
 
 /** A sidebar row that does something instead of opening a page: search, alerts, the account. */
 export const sidebarActionRowClassName = `${sidebarRowClassName} ${sidebarChipClassName} cursor-pointer text-left text-foreground`;

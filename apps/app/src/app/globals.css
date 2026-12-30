@@ -208,10 +208,30 @@ body .drag-handle::after {
   display: none;
 }
 
-/* The dashboard shell is a shade darker than the app's sidebar, so the content panel stands out. */
-:root:not(.dark):not([data-dashboard="classic"]) .workspace-shell {
-  --sidebar: #e9e9e9;
-  --sidebar-accent: #dedede;
+/* The app's neutrals are Notion's: a plain page with a faintly warm sidebar in light, and a sidebar
+   a step lighter than the page in dark. The website and the classic dashboard keep the shared ones. */
+:root:not(.dark):not([data-dashboard="classic"]) {
+  --background: #ffffff;
+  --secondary: #f4f3f3;
+  --muted: #f1f0ee;
+  --border: #e9e9e7;
+  --input: #f5f4f3;
+  --sidebar: #f9f8f7;
+  --sidebar-accent: #eeedec;
+  --sidebar-border: #f0efed;
+}
+
+:root.dark:not([data-dashboard="classic"]) {
+  --background: #191919;
+  --card: #202020;
+  --popover: #252525;
+  --secondary: #262626;
+  --muted: #2c2c2c;
+  --border: #2f2f2f;
+  --input: #262626;
+  --sidebar: #202020;
+  --sidebar-accent: #2c2c2c;
+  --sidebar-border: #2c2c2c;
 }
 
 /* The side peek is the sidebar's shade. Set as its page colour, so the bars and boxes in it that
