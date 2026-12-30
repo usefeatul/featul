@@ -8,7 +8,6 @@ import { notion } from "@/components/requests/page/notion";
 import { IMAGE_UPLOAD_CONTENT_TYPES } from "@featul/api/upload/policy";
 import { useCoverUpload } from "../CoverImageUploader";
 import { peekColumn, peekTitleClass } from "@/components/global/peek/blocks";
-import { LinkedRequests } from "./LinkedRequests";
 import { EntryProperties, type EntryPropertiesProps } from "./EntryProperties";
 
 const coverButton = cn(
@@ -118,14 +117,6 @@ export function EntryDocument({
           <EntryProperties {...properties} />
         </div>
         <hr className={cn("m-0 border-0 border-t", notion.divider)} />
-        <div className="pt-4 pb-1">
-          <LinkedRequests
-            key={properties.entryId}
-            workspaceSlug={workspaceSlug}
-            ids={properties.relatedPostIds}
-            onChange={properties.onRelatedChange}
-          />
-        </div>
         <div className="flex-1 pt-4 [&_.ProseMirror]:border-none [&_.ProseMirror]:outline-none [&_.ProseMirror:focus]:ring-0">
           {children}
         </div>

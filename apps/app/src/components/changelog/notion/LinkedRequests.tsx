@@ -7,7 +7,6 @@ import { client } from "@featul/api/client";
 import type { RelatedPost } from "@featul/api/changelog/related";
 import { cn } from "@featul/ui/lib/utils";
 import { CrumbSeparatorIcon, Plus, Search, X } from "@/components/global/icons";
-import { Heading, InlineTable, StatusTag } from "@/components/global/peek/blocks";
 import StatusIcon from "@/components/requests/StatusIcon";
 import { notion } from "@/components/requests/page/notion";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
@@ -208,7 +207,7 @@ function RequestSearch({
   );
 }
 
-/** The requests an entry ships, most voted first, as a small database. */
+/** The requests an entry ships, most voted first, one full width row each. */
 export function LinkedRequests({
   workspaceSlug,
   ids,
@@ -248,45 +247,44 @@ export function LinkedRequests({
     onChange(next);
   };
 
-  const unlinkButton = (post: RelatedPost) => (
-    <ActionTooltip label="Unlink">
-      <button
-        type="button"
-        aria-label={`Unlink ${post.title}`}
-        onClick={() => onChange(ids.filter((id) => id !== post.id))}
-        className={cn(
-          pressable,
-          "ml-auto flex size-6 items-center justify-center rounded-[5px]! opacity-0 focus-visible:opacity-100 group-hover/linked:opacity-100 [@media(hover:none)]:opacity-100",
-          notion.hover,
-          notion.icon,
-        )}
-      >
-        <X className="size-3" />
-      </button>
-    </ActionTooltip>
-  );
-
   return (
     <div className="flex w-full min-w-0 flex-col gap-1">
-      <Heading count={linked.length || undefined}>Linked requests</Heading>
-      {linked.length === 0 ? null : (
-        <InlineTable
-          columns={[{ label: "Request" }, { label: "Status", width: 130 }, { label: "Votes", width: 72 }]}
-          rows={shown.map((post) => ({
-            key: post.id,
-            cells: [
-              <Link key="title" href={`/workspaces/${workspaceSlug}/requests/${post.slug}`} className="truncate hover:underline">
-                {post.title}
-              </Link>,
-              <StatusTag key="status" status={post.roadmapStatus} />,
-              <span key="votes" className="group/linked flex w-full items-center tabular-nums">
-                {post.upvotes ?? 0}
-                {unlinkButton(post)}
-              </span>,
-            ],
-          }))}
-        />
-      )}
+      {shown.map((post) => (
+        <div key={post.id} className="group/linked relative">
+          <Link
+            href={`/workspaces/${workspaceSlug}/requests/${post.slug}`}
+            className={cn(
+              row,
+              pressable,
+              "bg-[#37352F]/[0.045] hover:bg-[#37352F]/[0.08] dark:bg-white/[0.05] dark:hover:bg-white/[0.09] [@media(hover:none)]:pr-9",
+              notion.text,
+            )}
+          >
+            <StatusIcon status={post.roadmapStatus ?? undefined} className="size-3.5 shrink-0" />
+            <span className="min-w-0 flex-1 truncate">{post.title}</span>
+            <Votes
+              count={post.upvotes}
+              className="[@media(hover:hover)]:group-hover/linked:invisible group-has-[button:focus-visible]/linked:invisible"
+            />
+          </Link>
+          {/* Takes the place of the vote count under the pointer. */}
+          <ActionTooltip label="Unlink">
+            <button
+              type="button"
+              aria-label={`Unlink ${post.title}`}
+              onClick={() => onChange(ids.filter((id) => id !== post.id))}
+              className={cn(
+                pressable,
+                "absolute top-[3px] right-1 flex size-6 items-center justify-center rounded-[5px]! opacity-0 focus-visible:opacity-100 group-hover/linked:opacity-100 [@media(hover:none)]:opacity-100",
+                notion.hover,
+                notion.icon,
+              )}
+            >
+              <X className="size-3" />
+            </button>
+          </ActionTooltip>
+        </div>
+      ))}
 
       {searching ? (
         <RequestSearch

@@ -138,11 +138,11 @@ export function InsightHead({
       {/* Small screens name the page in the top bar, so only the action is left to show. */}
       {action ? <div className={cn("flex shrink-0 justify-end px-4 pb-2 sm:px-6 lg:hidden", notion.font)}>{action}</div> : null}
       <div className={cn("peek-inset hidden shrink-0 px-4 pb-2 sm:px-6 lg:block lg:px-10", notion.font)}>
-        <div className="flex items-center gap-2.5 pt-12 pb-4">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-[7px] bg-[#2383E2] text-white">
-            <Icon className="size-[18px]" />
+        <div className="flex items-center gap-2.5 pt-1 pb-4">
+          <span className="flex size-7 shrink-0 items-center justify-center [border-radius:6px] bg-[#2383E2] text-white">
+            <Icon className="size-4" />
           </span>
-          <h1 className={cn("m-0 truncate text-[32px] leading-10 font-bold tracking-[-0.02em]", notion.text)}>{title}</h1>
+          <h1 className={cn("m-0 truncate text-[28px] leading-10 font-bold tracking-[-0.02em]", notion.text)}>{title}</h1>
         </div>
         <div className="flex items-center justify-between gap-4 pb-2.5">
           <nav aria-label="Views" className="flex items-center gap-1">

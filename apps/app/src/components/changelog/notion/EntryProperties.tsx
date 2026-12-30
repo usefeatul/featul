@@ -14,6 +14,7 @@ import { DomainIcon } from "@/components/global/icons";
 import { TagDot } from "@/components/global/tag";
 import {
   CalendarPropIcon,
+  LinkPropIcon,
   PersonPropIcon,
   StatusPropIcon,
   TagsPropIcon,
@@ -28,6 +29,7 @@ import { getInitials } from "@/utils/user";
 import { EntryUrlRow } from "../EntryUrlRow";
 import { formatSchedule } from "../ScheduleForm";
 import { EntryStatusChip } from "./ChangelogRow";
+import { LinkedRequests } from "./LinkedRequests";
 import { SchedulePicker } from "./SchedulePicker";
 
 const valueClass = cn(
@@ -281,6 +283,9 @@ export function EntryProperties(props: EntryPropertiesProps) {
       </Row>
       <Row icon={PersonPropIcon} label="Author">
         <AuthorsValue members={props.members} authorIds={props.authorIds} onChange={props.onAuthorsChange} />
+      </Row>
+      <Row icon={LinkPropIcon} label="Linked requests">
+        <LinkedRequests key={props.entryId} workspaceSlug={workspaceSlug} ids={props.relatedPostIds} onChange={props.onRelatedChange} />
       </Row>
       <Row icon={DomainIcon} label="Page address">
         <span className={cn("flex min-w-0 flex-1 flex-wrap items-center", notion.text)}>
