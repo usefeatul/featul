@@ -12,7 +12,7 @@ import {
   PopoverTrigger,
 } from "@featul/ui/components/popover";
 import { cn } from "@featul/ui/lib/utils";
-import { ChevronLeftIcon, Plus } from "@/components/global/icons";
+import { AlertCircle, CheckCircle, ChevronLeftIcon, EditIcon, Plus } from "@/components/global/icons";
 import { notion } from "@/components/requests/page/notion";
 import type { HelpArticleLanguage } from "../types";
 import { LanguageFlag } from "./flags";
@@ -21,9 +21,9 @@ export type TranslateFrom = "blank" | "ai";
 
 /** What a translation needs, in a word and a colour. */
 export function languageState({ status, outdated }: HelpArticleLanguage) {
-  if (outdated) return { label: "Out of date", text: "text-[#C99A4B]", dot: "bg-[#C99A4B]" };
-  if (status === "published") return { label: "Published", text: "text-[#6C9B7D]", dot: "bg-[#6C9B7D]" };
-  return { label: "Draft", text: "text-[#9B9A97] dark:text-[#7F7F7F]", dot: "bg-[#91918E]" };
+  if (outdated) return { label: "Out of date", text: "text-[#C99A4B]", Icon: AlertCircle };
+  if (status === "published") return { label: "Published", text: "text-[#6C9B7D]", Icon: CheckCircle };
+  return { label: "Draft", text: "text-[#9B9A97] dark:text-[#7F7F7F]", Icon: EditIcon };
 }
 
 const note = "ml-auto pl-4 text-xs";
@@ -183,7 +183,7 @@ export function LanguagesValue({
           >
             <LanguageFlag locale={language.locale} />
             {helpLocale(language.locale).name}
-            <span aria-hidden className={cn("size-1.5 rounded-[999px]", state.dot)} />
+            <state.Icon aria-hidden className={cn("-ml-0.5 size-3 shrink-0", state.text)} />
           </button>
         );
       })}

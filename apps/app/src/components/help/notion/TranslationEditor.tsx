@@ -10,7 +10,7 @@ import type { JSONContent, MentionSuggestionItem } from "@featul/editor";
 import { Switch } from "@featul/ui/components/switch";
 import { cn } from "@featul/ui/lib/utils";
 import { FeedEditor } from "@/components/editor/editor";
-import { AlertCircle } from "@/components/global/icons";
+import { AlertCircle, CheckCircle } from "@/components/global/icons";
 import { HelpArticleBody } from "@/components/subdomain/help/HelpArticleBody";
 import { EditableTitle, EditFooter } from "@/components/requests/page/editable";
 import { notion } from "@/components/requests/page/notion";
@@ -51,11 +51,16 @@ type Props = {
   children: (parts: { bar: ReactNode; page: ReactNode }) => ReactNode;
 };
 
-/** "today", or "on Dec 18". */
+const clock = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+
+/** "today at 9:36 PM", or "on Dec 18". */
 function changedWhen(value: string | Date) {
   const day = shortDay(value);
-  return day === "Today" ? "today" : `on ${day}`;
+  return day === "Today" ? `today at ${clock.format(new Date(value))}` : `on ${day}`;
 }
+
+const stripButton =
+  "inline-flex h-6 shrink-0 cursor-pointer items-center whitespace-nowrap px-2.5 text-[12.5px] font-medium [border-radius:6px] transition-colors";
 
 /** An article in another language, written beside the English it comes from. */
 export function TranslationEditor(props: Props) {
@@ -195,25 +200,35 @@ function Translation({
       {translation.outdated ? (
         <div
           role="status"
-          // Positioned, so it covers the divider and isn't crossed by it.
-          className="relative mx-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-[7px] bg-[#FBF3DB] px-3 py-2 text-sm text-[#89632A] dark:bg-[#3A3120] dark:text-[#F1E1B4]"
+          // Positioned and opaque, so it covers the divider and isn't crossed by it.
+          className="relative flex h-[38px] items-center gap-2.5 border-y border-[#EFE2C2] bg-[#FBF6EA] px-3 text-[13px] sm:px-4 dark:border-[#3A3324] dark:bg-[#25221C]"
         >
-          <AlertCircle className="size-4 shrink-0 text-[#C99A4B]" />
-          <span className="min-w-0 flex-1 basis-56">
-            The English article changed{original.updatedAt ? ` ${changedWhen(original.updatedAt)}` : ""}. This translation may be out
-            of date.
+          {/* As wide as a bar button, so the icon sits under the bar's first icon. A narrow full
+              page starts its bar with the back button, whose icon sits 6px further left. */}
+          <span aria-hidden className={cn("-mr-1 flex size-7 shrink-0 items-center justify-center", wide && "max-lg:-ml-1.5")}>
+            <AlertCircle className="size-4 text-[#C9A25A]" />
           </span>
+          <span className="min-w-0 truncate font-medium text-[#8A6420] dark:text-[#D9B878]">
+            English changed{original.updatedAt ? ` ${changedWhen(original.updatedAt)}` : ""}
+          </span>
+          {wide ? <span className={cn("hidden min-w-0 truncate md:inline", notion.faint)}>Check this translation still matches.</span> : null}
+          <span className="flex-1" />
           {onSeeChanges ? (
             <button
               type="button"
               onClick={() => onSeeChanges(new Date(translation.updatedAt))}
-              className="cursor-pointer underline underline-offset-[3px]"
+              className={cn(stripButton, "px-1.5 text-[#55534E] hover:text-[#37352F] dark:text-[#BDBDBD] dark:hover:text-[#E6E6E6]")}
             >
-              See what changed
+              {wide ? "See what changed" : "See changes"}
             </button>
           ) : null}
-          <button type="button" onClick={translation.markUpToDate} className="cursor-pointer opacity-70 hover:opacity-100">
-            Mark as up to date
+          <button
+            type="button"
+            onClick={translation.markUpToDate}
+            className={cn(stripButton, "gap-1.5 pl-2 font-semibold bg-[#C9A25A] text-[#1F1A10] hover:bg-[#D4AE68]")}
+          >
+            <CheckCircle aria-hidden className="size-3.5 opacity-85" />
+            {wide ? "Mark as up to date" : "Mark up to date"}
           </button>
         </div>
       ) : null}
