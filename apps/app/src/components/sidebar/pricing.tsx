@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@featul/ui/components/button";
 import {
@@ -18,12 +18,14 @@ export default function Pricing({
   collapsed,
   plan,
   triggerClassName,
+  children = "View plans",
 }: {
   slug: string;
   collapsed: boolean;
   plan: PlanKey;
   /** Styles the expanded sidebar's button to match the card it sits on. */
   triggerClassName?: string;
+  children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const pending = useRef(false);
@@ -57,7 +59,7 @@ export default function Pricing({
     </Button>
   ) : (
     <button type="button" className={triggerClassName}>
-      View plans
+      {children}
     </button>
   );
 

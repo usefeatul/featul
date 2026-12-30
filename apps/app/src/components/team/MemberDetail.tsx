@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { useBreadcrumbPage } from "@/lib/breadcrumb/store";
 import { BackButton } from "@/components/global/BackButton";
 import { useQuery } from "@tanstack/react-query";
 import type { Member } from "@/types/team";
@@ -58,7 +57,6 @@ export default function MemberDetail({
   const member = React.useMemo(() => {
     return initialMember || members.find((m) => m.userId === userId);
   }, [members, initialMember, userId]);
-  useBreadcrumbPage(member?.name);
 
   const {
     data: statsData,

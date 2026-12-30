@@ -7,17 +7,13 @@ import { fetchWorkspaceBySlug, workspaceQueryKeys } from "@/lib/workspace/client
 import { useCardDismissal } from "./dismissal";
 import Pricing from "./pricing";
 import Stack, { cardActionClass, type StackCard } from "./stack";
+import { UpgradeIcon } from "@/components/global/icons";
+import { cn } from "@featul/ui/lib/utils";
+import { sidebarActionRowClassName, sidebarRailRowClassName } from "./styles";
 
-export default function Upgrade({ slug, collapsed, initialPlan, userKey }: {
-  slug: string;
-  userKey: string;
-  collapsed: boolean;
-  initialPlan?: "free" | "starter" | "professional" | null;
-}) {
-  const scope = `${encodeURIComponent(userKey)}:${slug}`;
-  const upgrade = useCardDismissal(`featul:upgrade-dismissed:${scope}`);
-  const invite = useCardDismissal(`featul:invite-dismissed:${scope}`);
-  const { canInvite, loading: accessLoading } = useCanInvite(slug);
+type Plan = "free" | "starter" | "professional" | null;
+
+function useWorkspacePlan(slug: string, initialPlan?: Plan) {
   const { data: workspace } = useQuery({
     queryKey: workspaceQueryKeys.bySlug(slug),
     queryFn: () => fetchWorkspaceBySlug(slug),
@@ -25,10 +21,48 @@ export default function Upgrade({ slug, collapsed, initialPlan, userKey }: {
     staleTime: 60_000,
     refetchOnMount: false,
   });
-  const plan = workspace?.plan ?? initialPlan;
+  return workspace?.plan ?? initialPlan;
+}
+
+/** A standing "Upgrade plan" row for free workspaces. */
+export function UpgradeRow({ slug, collapsed, initialPlan }: {
+  slug: string;
+  collapsed: boolean;
+  initialPlan?: Plan;
+}) {
+  const plan = useWorkspacePlan(slug, initialPlan);
+  if (!slug || plan !== "free") return null;
+  return (
+    // Pricing's own collapsed button is for the card stack, so the rail passes a row too.
+    <Pricing
+      key={slug}
+      slug={slug}
+      collapsed={false}
+      plan={plan}
+      triggerClassName={cn(sidebarActionRowClassName, "text-primary", collapsed && sidebarRailRowClassName)}
+    >
+      <UpgradeIcon aria-hidden className="size-4 shrink-0" />
+      <span className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>Upgrade plan</span>
+    </Pricing>
+  );
+}
+
+export default function Upgrade({ slug, collapsed, initialPlan, userKey, inviteOnly = false }: {
+  slug: string;
+  userKey: string;
+  collapsed: boolean;
+  initialPlan?: Plan;
+  /** For a sidebar that has its own upgrade row. */
+  inviteOnly?: boolean;
+}) {
+  const scope = `${encodeURIComponent(userKey)}:${slug}`;
+  const upgrade = useCardDismissal(`featul:upgrade-dismissed:${scope}`);
+  const invite = useCardDismissal(`featul:invite-dismissed:${scope}`);
+  const { canInvite, loading: accessLoading } = useCanInvite(slug);
+  const plan = useWorkspacePlan(slug, initialPlan);
   if (!slug || !plan || !upgrade.ready || !invite.ready || accessLoading) return null;
 
-  const canUpgrade = plan !== "professional";
+  const canUpgrade = !inviteOnly && plan !== "professional";
   const pricing = (
     <Pricing key={slug} slug={slug} collapsed={collapsed} plan={plan} triggerClassName={cardActionClass.blue} />
   );

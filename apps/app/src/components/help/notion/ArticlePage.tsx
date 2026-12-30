@@ -112,7 +112,6 @@ function Article({
       collections={tree.collections}
       initialTitle={initialTitle}
       initialCollectionId={initialCollectionId}
-      nameInTopBar
       // The address changes without reloading, so the cursor stays where it is.
       onCreated={(articleId) => {
         createdId.current = articleId;

@@ -32,6 +32,8 @@ type NotificationsBellProps = {
   className?: string;
   variant?: "nav" | "card" | "ghost" | "plain";
   size?: "xs" | "icon-sm" | "sm";
+  /** Replaces the bell button; it is given how many are unread. */
+  renderTrigger?: (unread: number) => React.ReactElement;
 };
 
 export default function NotificationsBell({
@@ -42,6 +44,7 @@ export default function NotificationsBell({
   className,
   variant = "nav",
   size = "xs",
+  renderTrigger,
 }: NotificationsBellProps = {}) {
   const queryClient = useQueryClient();
   const [open, setOpen] = React.useState(false);
@@ -150,7 +153,7 @@ export default function NotificationsBell({
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
-        <Button
+        {renderTrigger ? renderTrigger(unread) : <Button
           suppressHydrationWarning
           type="button"
           size={size}
@@ -172,7 +175,7 @@ export default function NotificationsBell({
               </OverlayChip>
             ) : null}
           </span>
-        </Button>
+        </Button>}
       </PopoverTrigger>
       <PopoverContent
         unstyled

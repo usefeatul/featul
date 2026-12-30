@@ -13,7 +13,9 @@ import {
 } from "@/config/nav";
 import {
   ArrowBackIcon,
+  Bell,
   EditIcon as WorkspaceCreateIcon,
+  HelpCircleIcon,
   RequestsIcon,
 } from "@/components/global/icons";
 import SearchAction from "@/components/requests/actions/SearchAction";
@@ -35,14 +37,25 @@ import WorkspaceSwitcher from "./WorkspaceSwitcher";
 import SidebarItem from "./SidebarItem";
 import SidebarSection from "./SidebarSection";
 import Timezone from "./Timezone";
-import Upgrade from "./upgrade";
+import Upgrade, { UpgradeRow } from "./upgrade";
 import SidebarToggle from "./toggle";
+import NotificationsBell from "@/components/subdomain/NotificationsBell";
+import UserDropdown from "@/components/account/UserDropdown";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@featul/ui/components/tooltip";
+import {
+  sidebarActionRowClassName,
+  sidebarHeaderActionClassName,
+  sidebarRailRowClassName,
+  sidebarRowIconClassName,
+} from "./styles";
 
 const SIDEBAR_COLLAPSED_COOKIE = "featul_sidebar_collapsed";
 const CLOSED_SECTIONS_COOKIE = "featul_sidebar_closed";
 
-const toolbarButtonClass =
-  "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[11px]! border-0 bg-transparent bg-none p-0 text-neutral-600 shadow-none ring-0 transition-colors before:hidden hover:bg-black/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-transparent dark:bg-none dark:text-neutral-300 dark:shadow-none dark:hover:bg-white/[0.07] [&_svg]:size-5";
 export default function Sidebar({
   className = "",
   initialCollapsed = false,
@@ -196,8 +209,8 @@ export default function Sidebar({
       >
         <div
           className={cn(
-            "flex shrink-0 items-center gap-1",
-            collapsed ? "flex-col px-1.5 pb-2 pt-2" : "h-11 px-3",
+            "flex shrink-0 items-center gap-0.5",
+            collapsed ? "flex-col px-1.5 pb-2 pt-2" : "h-12 px-3",
           )}
         >
           <WorkspaceSwitcher
@@ -207,6 +220,56 @@ export default function Sidebar({
             collapsed={collapsed}
           />
           <SidebarToggle collapsed={collapsed} onToggle={toggleCollapsed} />
+          <button
+            type="button"
+            onClick={openCreatePost}
+            aria-label="Create post"
+            title="Create post"
+            aria-haspopup="dialog"
+            className={cn(sidebarHeaderActionClassName, "cursor-pointer text-foreground")}
+          >
+            <WorkspaceCreateIcon className="size-[18px]" />
+          </button>
+        </div>
+        <div className={cn("shrink-0", collapsed ? "space-y-2 px-1.5 pb-2" : "space-y-px px-3 pb-2")}>
+          <Search
+            row={!collapsed}
+            compact={collapsed}
+            className={
+              collapsed
+                ? "mx-auto flex size-9 rounded-[9px]! border-0 bg-transparent p-0 text-neutral-600 shadow-none ring-0 before:hidden dark:bg-transparent dark:text-neutral-300"
+                : ""
+            }
+          />
+          <NotificationsBell
+            linkMode="workspace"
+            side="right"
+            align="start"
+            sideOffset={collapsed ? 12 : 8}
+            renderTrigger={(unread) => (
+              <button
+                type="button"
+                suppressHydrationWarning
+                aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
+                title={collapsed ? "Notifications" : undefined}
+                className={cn(sidebarActionRowClassName, collapsed && sidebarRailRowClassName)}
+              >
+                <Bell aria-hidden className={sidebarRowIconClassName} />
+                {!collapsed ? <span className="min-w-0 flex-1 truncate">Notifications</span> : null}
+                {unread > 0 ? (
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-primary px-1 text-[11px] font-semibold leading-none text-primary-foreground",
+                      collapsed && "absolute right-0.5 top-0.5 size-2 h-2 min-w-2 rounded-full p-0 text-[0px]",
+                    )}
+                  >
+                    {unread > 99 ? "99+" : unread}
+                  </span>
+                ) : null}
+              </button>
+            )}
+          />
         </div>
         <div
           className={cn(
@@ -373,11 +436,24 @@ export default function Sidebar({
               </SidebarSection>
             ) : null}
           </LayoutGroup>
-          <div className="mt-auto shrink-0 pb-3">
+          <div className="mt-auto shrink-0 pb-1">
+            <div className={collapsed ? "flex justify-center px-1.5" : "px-3"}>
+              <Timezone
+                collapsed={collapsed}
+                initialTimezone={initialTimezone}
+                initialServerNow={initialServerNow}
+                className={
+                  collapsed
+                    ? undefined
+                    : "h-[30px] px-2.5 py-0 text-[13px] md:text-[13px] [&>span:first-child]:size-4 [&>span:first-child>svg]:size-4"
+                }
+              />
+            </div>
             <Upgrade
               slug={slug}
               collapsed={collapsed}
               initialPlan={initialWorkspace?.plan}
+              inviteOnly
               userKey={
                 initialDeviceAccounts?.find((account) => account.isCurrent)
                   ?.userId ??
@@ -387,50 +463,35 @@ export default function Sidebar({
             />
           </div>
         </nav>
-        <div className="shrink-0">
-          <div className={collapsed ? "flex justify-center px-1.5" : "px-3"}>
-            <Timezone
-              collapsed={collapsed}
-              initialTimezone={initialTimezone}
-              initialServerNow={initialServerNow}
-            />
-          </div>
-          <div
-            className={cn(
-              "flex items-center py-3",
-              collapsed ? "flex-col gap-2 px-1.5" : "justify-between px-5",
-            )}
-          >
-            {buildBottomNav().map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={item.label}
-                title={item.label}
-                className={toolbarButtonClass}
-              >
-                <item.icon className="size-5" />
-              </a>
-            ))}
-            <button
-              type="button"
-              onClick={openCreatePost}
-              aria-label="Create post"
-              title="Create post"
-              aria-haspopup="dialog"
-              className={cn(
-                toolbarButtonClass,
-                "bg-white text-foreground shadow-[0_0_0_0.5px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.1)] hover:bg-white hover:text-primary dark:bg-white/[0.1] dark:hover:bg-white/[0.14]",
-                "rounded-[12px]!",
-                !collapsed && "w-14",
-              )}
-            >
-              <WorkspaceCreateIcon className="size-5" />
-            </button>
-            <Search compact className={toolbarButtonClass} />
-          </div>
+        <div className={cn("shrink-0 pb-2.5 pt-1", collapsed ? "space-y-2 px-1.5" : "space-y-px px-3")}>
+          <UpgradeRow slug={slug} collapsed={collapsed} initialPlan={initialWorkspace?.plan} />
+          {buildBottomNav().map((item) => (
+            <Tooltip key={item.label}>
+              <TooltipTrigger asChild>
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Help and docs"
+                  className={cn(sidebarActionRowClassName, collapsed && sidebarRailRowClassName)}
+                >
+                  <HelpCircleIcon aria-hidden className={sidebarRowIconClassName} />
+                  {!collapsed ? <span className="min-w-0 flex-1 truncate">Help and docs</span> : null}
+                </a>
+              </TooltipTrigger>
+              {collapsed ? (
+                <TooltipContent side="right" sideOffset={10} className="text-xs">
+                  Help and docs
+                </TooltipContent>
+              ) : null}
+            </Tooltip>
+          ))}
+          <UserDropdown
+            variant="nav"
+            collapsed={collapsed}
+            initialUser={initialUser}
+            initialDeviceAccounts={initialDeviceAccounts}
+          />
         </div>
       </div>
       <CreatePostModal

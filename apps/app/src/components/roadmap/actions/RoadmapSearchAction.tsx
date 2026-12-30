@@ -13,10 +13,12 @@ import { getSlugFromPath } from "@/config/nav";
 export default function RoadmapSearchAction({
   className = "",
   compact = false,
+  row = false,
   onNavigate,
 }: {
   className?: string;
   compact?: boolean;
+  row?: boolean;
   onNavigate?: () => void;
 }) {
   const router = useRouter();
@@ -47,6 +49,7 @@ export default function RoadmapSearchAction({
       showShortcut={!compact}
       showLabel={!compact}
       compact={compact}
+      row={row}
       showNoResults
       commands={workspaceCommands}
       onNavigate={onNavigate}

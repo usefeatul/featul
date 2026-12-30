@@ -12,7 +12,6 @@ import { notion } from "@/components/requests/page/notion";
 import { CATEGORY_FILTERS, type ActivityCategory } from "@/components/team/activity/utils";
 import { useMemberActivityQuery } from "@/components/team/useMemberActivityQuery";
 import { REQUEST_PEEK_PARAM } from "@/hooks/useRequestPeek";
-import { useBreadcrumbPage } from "@/lib/breadcrumb/store";
 import { memberName, orderMembers, parseMemberView } from "@/lib/member/view";
 import type { MemberStats, MemberTopPost } from "@/lib/team";
 import type { PaginatedActivity } from "@/types/activity";
@@ -132,7 +131,6 @@ export default function MemberPage({ workspaceSlug, userId, initialStats, initia
   const { stats, topPosts, loaded } = useMemberStats(workspaceSlug, userId, initialStats);
   const member = members.find((item) => item.userId === userId);
   const name = member ? memberName(member) : undefined;
-  useBreadcrumbPage(name);
 
   // Stepping follows the order of the table you came from.
   const ordered = orderMembers(members, parseMemberView(Object.fromEntries(searchParams)), counts);

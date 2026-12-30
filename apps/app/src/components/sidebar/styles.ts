@@ -9,6 +9,14 @@ export const sidebarChipClassName =
 export const sidebarChipActiveClassName =
   "bg-black/[0.06] hover:bg-black/[0.06] dark:bg-white/[0.08] dark:hover:bg-white/[0.08]";
 
+/** A sidebar row that does something instead of opening a page: search, alerts, the account. */
+export const sidebarActionRowClassName = `${sidebarRowClassName} ${sidebarChipClassName} cursor-pointer text-left text-foreground`;
+
+/** The same row on the collapsed icon rail. */
+export const sidebarRailRowClassName = "mx-auto size-9 w-9 flex-none justify-center gap-0 px-0 py-0";
+
+export const sidebarRowIconClassName = "size-4 shrink-0 text-neutral-600 dark:text-neutral-300";
+
 export const sidebarHeaderActionClassName =
   "control-radius flex size-8 shrink-0 items-center justify-center rounded-[9px]! bg-transparent text-muted-foreground transition-colors hover:bg-transparent hover:text-primary dark:bg-transparent dark:text-muted-foreground dark:hover:bg-transparent dark:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 

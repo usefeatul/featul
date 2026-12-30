@@ -13,6 +13,7 @@ import {
   SearchIcon,
   SparklesIcon,
 } from "@/components/global/icons";
+import PageMenu from "@/components/global/PageMenu";
 import { notion } from "@/components/requests/page/notion";
 import { ViewTab, toolButton } from "@/components/requests/RequestsPageHead";
 import { workspaceHost } from "@/config/domain";
@@ -186,7 +187,7 @@ export default function ArticlesPageHead() {
 
   return (
     <div className={cn("hidden lg:block", notion.font)}>
-      <div className="flex items-center gap-2.5 pt-7 pb-4">
+      <div className="flex items-center gap-2.5 pt-12 pb-4">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-[7px] bg-[#2383E2] text-white">
           <BookIcon aria-hidden className="size-[18px]" />
         </span>
@@ -221,6 +222,7 @@ export default function ArticlesPageHead() {
           </button>
           <SortMenu />
           <ArticleSearch />
+          <PageMenu />
           <NewArticleButton workspaceSlug={slug} />
         </div>
       </div>

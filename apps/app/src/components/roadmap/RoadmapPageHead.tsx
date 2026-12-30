@@ -7,6 +7,7 @@ import { cn } from "@featul/ui/lib/utils";
 import { RoadmapIcon, XMarkIcon } from "@/components/global/icons";
 import { CreatePostModal } from "@/components/post/CreatePostModal";
 import { NewButton, ViewTab, toolButton } from "@/components/requests/RequestsPageHead";
+import PageMenu from "@/components/global/PageMenu";
 import { notion } from "@/components/requests/page/notion";
 import { getSlugFromPath } from "@/config/nav";
 import type { RequestGroupStatus } from "@/lib/request/statuses";
@@ -42,7 +43,7 @@ export default function RoadmapPageHead() {
 
   return (
     <div className={cn("hidden lg:block", notion.font)}>
-      <div className="flex items-center gap-2.5 pt-7 pb-4">
+      <div className="flex items-center gap-2.5 pt-12 pb-4">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-[7px] bg-[#2383E2] text-white">
           <RoadmapIcon aria-hidden className="size-[18px]" />
         </span>
@@ -79,6 +80,7 @@ export default function RoadmapPageHead() {
           <RoadmapSortAction label="Sort" className={toolButton} />
           {/* bg-none and the shadow reset drop the raised look the search button has elsewhere. */}
           <RoadmapSearchAction compact className={cn(toolButton, "w-7 justify-center bg-none px-0 dark:shadow-none")} />
+          <PageMenu />
           <NewButton disabled={isPending || !session?.user} onCreate={setCreateStatus} />
         </div>
       </div>

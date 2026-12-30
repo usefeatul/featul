@@ -33,7 +33,6 @@ import { BarTip, barButtonClass } from "@/components/requests/page/RequestBar";
 import { SidePeekIcon } from "@/components/requests/page/icons";
 import { publicBoardUrlForWorkspace } from "@/config/nav";
 import { REQUEST_PEEK_PARAM } from "@/hooks/useRequestPeek";
-import { useBreadcrumbPage } from "@/lib/breadcrumb/store";
 import { changelogGroupOf } from "@/lib/changelog/view";
 import { cn } from "@featul/ui/lib/utils";
 import { EntryBar } from "./notion/EntryBar";
@@ -201,7 +200,6 @@ export function ChangelogEditor({
   }, [setIsAiOpen]);
 
   // Names the entry in the top bar; a peek leaves the list's own trail.
-  useBreadcrumbPage(classic || peek ? null : title.trim() || "Untitled");
 
   usePanelShortcut(() => {
     if (!peek) setIsAiOpen(!isAiOpen);

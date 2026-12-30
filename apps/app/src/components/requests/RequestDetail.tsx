@@ -12,7 +12,6 @@ import Navigator, { type RequestNavigatorPage } from "./navigator";
 import { useRequestPanel } from "@/hooks/useRequestPanel";
 import { useRequestNavigation } from "@/hooks/useRequestNavigation";
 import { buildRequestsUrl } from "@/utils/request";
-import { useBreadcrumbPage } from "@/lib/breadcrumb/store";
 import { VoteRow } from "./voters";
 import Discussion from "./discussion";
 import ClassicDiscussion from "@/components/classic/requests/discussion";
@@ -83,7 +82,6 @@ function RequestFullPage({
   const peekHref = `/workspaces/${workspaceSlug}/requests?${peekParams.toString()}`;
   const requestHref = (slug: string) =>
     `/workspaces/${workspaceSlug}/requests/${slug}${listQuery ? `?${listQuery}` : ""}`;
-  useBreadcrumbPage(post.title, post.roadmapStatus);
 
   // Leave what the server sent in the shared cache, so the side peek and a
   // return visit open this request at once.
@@ -171,7 +169,6 @@ function ClassicRequestDetail({
     navigation,
   );
   const backHref = buildRequestsUrl(workspaceSlug, searchParams, {});
-  useBreadcrumbPage(post.title, post.roadmapStatus);
   const classic = useIsClassicDashboard();
   const [listOpen, toggleList] = useRequestPanel(initialPanelOpen);
   usePanelShortcut(() => toggleList(!listOpen));

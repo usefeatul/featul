@@ -1,6 +1,7 @@
 "use client";
 
 import { raisedSurfaceClass } from "@featul/ui/lib/overlay";
+import { sidebarActionRowClassName, sidebarRowIconClassName } from "@/components/sidebar/styles";
 import { ShortcutKey } from "./keys";
 
 import React from "react";
@@ -64,6 +65,8 @@ type WorkspaceSearchActionProps = {
   showShortcut?: boolean;
   showNoResults?: boolean;
   compact?: boolean;
+  /** A labelled sidebar row, with the shortcut at its end. */
+  row?: boolean;
   publicOnly?: boolean;
   /** Turns the window into a command list with pages. Left off on public boards. */
   commands?: SearchCommands;
@@ -166,6 +169,7 @@ export function WorkspaceSearchAction({
   showShortcut = false,
   showNoResults = false,
   compact = false,
+  row = false,
   publicOnly = false,
   commands,
   onNavigate,
@@ -313,7 +317,21 @@ export function WorkspaceSearchAction({
     <>
       <Tooltip open={compact && !open ? undefined : false}>
         <TooltipTrigger asChild>
-          <Button
+          {row ? (
+            <button
+              ref={buttonRef}
+              type="button"
+              aria-label={searchLabel}
+              className={cn(sidebarActionRowClassName, className)}
+              onClick={() => setOpen(true)}
+            >
+              <SearchIcon aria-hidden className={sidebarRowIconClassName} size={16} />
+              <span className="min-w-0 flex-1 truncate">{currentSearch || "Search"}</span>
+              <span aria-hidden className={cn("text-xs text-muted-foreground/70", isMac === null && "invisible")}>
+                {isMac ? "⌘K" : "Ctrl K"}
+              </span>
+            </button>
+          ) : <Button
             ref={buttonRef}
             type="button"
             variant={buttonVariant}
@@ -366,7 +384,7 @@ export function WorkspaceSearchAction({
                 ))}
               </span>
             ) : null}
-          </Button>
+          </Button>}
         </TooltipTrigger>
         <TooltipContent
           side="right"

@@ -1,5 +1,6 @@
 "use client";
 
+import PageMenu from "@/components/global/PageMenu";
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -179,7 +180,7 @@ export default function RequestsPageHead() {
 
   return (
     <div className={cn("hidden lg:block", notion.font)}>
-      <div className="flex items-center gap-2.5 pt-7 pb-4">
+      <div className="flex items-center gap-2.5 pt-12 pb-4">
         {onlyStatus ? (
           <StatusIcon status={onlyStatus} className="size-7 shrink-0" />
         ) : (
@@ -227,6 +228,7 @@ export default function RequestsPageHead() {
             <span className="peek-label">Filter</span>
           </button>
           <SortAction label="Sort" className={toolButton} />
+          <PageMenu />
           <NewButton disabled={isPending || !session?.user} onCreate={setCreateStatus} />
         </div>
       </div>

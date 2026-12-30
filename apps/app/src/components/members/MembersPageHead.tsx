@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { cn } from "@featul/ui/lib/utils";
 import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
 import { ArrowUpDownIcon, FilterIcon, MemberIcon } from "@/components/global/icons";
+import PageMenu from "@/components/global/PageMenu";
 import { notion } from "@/components/requests/page/notion";
 import { ViewTab, toolButton } from "@/components/requests/RequestsPageHead";
 import { useInBrowser } from "@/hooks/useInBrowser";
@@ -111,7 +112,7 @@ export default function MembersPageHead() {
 
   return (
     <div className={cn("hidden lg:block", notion.font)}>
-      <div className="flex items-center gap-2.5 pt-7 pb-4">
+      <div className="flex items-center gap-2.5 pt-12 pb-4">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-[7px] bg-[#2383E2] text-white">
           <MemberIcon aria-hidden className="size-[18px]" />
         </span>
@@ -169,6 +170,7 @@ export default function MembersPageHead() {
               </PopoverList>
             )}
           </ToolMenu>
+          <PageMenu />
           <InviteButton workspaceSlug={slug} className="ml-1.5" />
         </div>
       </div>

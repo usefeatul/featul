@@ -29,8 +29,8 @@ const SIDEBAR_HOVER_ITEM_CLASS =
 
 type UserDropdownMenuProps = {
   collapsed?: boolean;
-  /** Hang the menu under a trigger near the top of the screen. */
-  placement?: "below";
+  /** Open upwards from a row at the foot of the sidebar. */
+  placement?: "above";
   showAccounts: boolean;
   accounts: UserDropdownAccount[];
   switchingAccountUserId: string | null;
@@ -67,9 +67,9 @@ export default function UserDropdownMenu({
   return (
     <DropdownMenuContent
       className="w-40 max-w-[85vw]"
-      side={placement === "below" || !collapsed ? "bottom" : "right"}
-      align={placement === "below" || collapsed ? "end" : "center"}
-      sideOffset={collapsed && !placement ? 12 : 8}
+      side={collapsed ? "right" : placement === "above" ? "top" : "bottom"}
+      align={collapsed ? "end" : placement === "above" ? "start" : "center"}
+      sideOffset={collapsed ? 12 : 8}
       withBackdrop
     >
       <DropdownMenuItem

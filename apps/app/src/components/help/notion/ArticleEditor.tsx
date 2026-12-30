@@ -16,7 +16,6 @@ import { useArticleEditor } from "@/hooks/useArticleEditor";
 import { useHelpImageUpload } from "@/hooks/useHelpArticle";
 import { expectOk, helpTreeKey, useRefreshHelpTree } from "@/hooks/useHelpTree";
 import type { HelpTranslationRecord } from "@/hooks/useTranslationEditor";
-import { useBreadcrumbPage } from "@/lib/breadcrumb/store";
 import { fetchWorkspaceMembers } from "@/lib/team/client";
 import { cn } from "@featul/ui/lib/utils";
 import { teamQueryKeys } from "@/lib/team/keys";
@@ -68,8 +67,6 @@ type ArticleEditorProps = {
     /** The latest versions, to sit among those sections. */
     history: ReactNode;
   }) => ReactNode;
-  /** Keeps the name of the open article in the top bar. */
-  nameInTopBar?: boolean;
   /** Puts the bar and the scrolling text in the frame around them. */
   children: (parts: { bar: ReactNode; page: ReactNode }) => ReactNode;
 };
@@ -87,7 +84,6 @@ export function ArticleEditor({
   onCreated,
   onDeleted,
   after,
-  nameInTopBar = false,
   children,
 }: ArticleEditorProps) {
   const article = useArticleEditor({ workspaceSlug, record, initialTitle, initialCollectionId, onCreated });
@@ -97,7 +93,6 @@ export function ArticleEditor({
   const { data: session } = useSession();
   const [focused, setFocused] = useState(false);
 
-  useBreadcrumbPage(nameInTopBar ? article.title.trim() || "Untitled" : null);
 
   // Published or moved from the table while open here.
   const rowStatus = item?.status;

@@ -33,6 +33,8 @@ import {
   IconSquareRoundedPlusFilled,
   IconShieldCheckFilled,
   IconEditFilled,
+  IconHelpCircleFilled,
+  IconCircleArrowUpFilled,
   IconPaletteFilled,
   IconArchiveFilled,
   IconCreditCardFilled,
@@ -244,6 +246,8 @@ export const FlagIcon = solid(IconFlagFilled);
 export const PlusIcon = solid(IconSquareRoundedPlusFilled);
 export const ShieldIcon = solid(IconShieldCheckFilled);
 export const EditIcon = solid(IconEditFilled);
+export const HelpCircleIcon = solid(IconHelpCircleFilled);
+export const UpgradeIcon = solid(IconCircleArrowUpFilled);
 export const AppearanceIcon = solid(IconPaletteFilled);
 export const ArchiveIcon = solid(IconArchiveFilled);
 export const RequestsIcon = solid(IconStack2Filled);

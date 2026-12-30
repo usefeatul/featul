@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { Button } from "@featul/ui/components/button";
 
 import { Switch } from "@featul/ui/components/switch";
-import { Plus } from "@/components/global/icons";
+import { BookIcon, BrokenLinkIcon, BulbIcon, EmojiIcon, Plus, SearchGapIcon } from "@/components/global/icons";
+import { notion } from "@/components/requests/page/notion";
 import { BackButton } from "@/components/global/BackButton";
 import { SECTIONS, WORKSPACE_TITLES, getSectionMeta } from "@/config/sections";
 import HeaderActions from "@/components/requests/HeaderActions";
@@ -48,6 +49,16 @@ const HELP_PAGE_TITLES: Record<string, string> = {
   "search-gaps": "Search gaps",
   "broken-links": "Broken links",
 };
+
+const HELP_PAGE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  suggestions: BulbIcon,
+  feedback: EmojiIcon,
+  "search-gaps": SearchGapIcon,
+  "broken-links": BrokenLinkIcon,
+  analytics: BookIcon,
+};
+
+const pageTitleClass = "m-0 truncate text-[32px] leading-10 font-bold tracking-[-0.02em]";
 
 // Matches the requests/roadmap header buttons.
 const compactActionButtonClass = cn(
@@ -300,7 +311,10 @@ export default function WorkspaceHeader({
         </header>
       );
     }
-    // With the title in the top bar, desktop only needs this row if it holds a control.
+    // The help pages without a table head of their own name themselves here.
+    const TitleIcon =
+      !isClassic && (helpPage || isHelpAnalytics) ? HELP_PAGE_ICONS[rest[1] ?? ""] : undefined;
+    // On desktop the row is only needed if it holds a control.
     const hasDesktopControls =
       Boolean(pageActions) || isHelpAnalytics || (embeddedInEditor && showEditorActions);
 
@@ -308,10 +322,10 @@ export default function WorkspaceHeader({
       <header
         className={cn(
           "relative z-40 shrink-0 bg-background px-4 sm:px-6",
-          !hasDesktopControls && "lg:hidden",
+          !hasDesktopControls && !TitleIcon && "lg:hidden",
         )}
       >
-        <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3">
+        <div className={cn("flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3", !hasDesktopControls && "lg:hidden")}>
           {isHelpAnalytics ? (
             <BackButton
               href={`/workspaces/${workspaceSlug}/help`}
@@ -340,6 +354,14 @@ export default function WorkspaceHeader({
           ) : null}
           {pageActions}
         </div>
+        {TitleIcon ? (
+          <div className={cn("hidden items-center gap-2.5 pb-4 lg:flex", hasDesktopControls ? "pt-2" : "pt-12", notion.font)}>
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-[7px] bg-[#2383E2] text-white">
+              <TitleIcon className="size-[18px]" />
+            </span>
+            <h1 className={cn(pageTitleClass, notion.text)}>{title}</h1>
+          </div>
+        ) : null}
       </header>
     );
   }
@@ -359,6 +381,7 @@ export default function WorkspaceHeader({
         className={cn(
           "px-4 sm:px-8 lg:px-12 xl:px-16",
           showPageHeading ? "pt-5 sm:pt-9" : "pt-3",
+          isSettingsSection && "lg:pt-12",
         )}
       >
         {showPageHeading ? (
@@ -385,9 +408,14 @@ export default function WorkspaceHeader({
             {showFilterSummary ? (
               <FilterDynamicIsland />
             ) : (
-              <span className="text-sm text-accent">
-                {settingsMeta?.desc || title}
-              </span>
+              <div className="min-w-0">
+                {isSettingsSection ? (
+                  <h1 className={cn("hidden pb-1 lg:block", pageTitleClass, notion.font, notion.text)}>{title}</h1>
+                ) : null}
+                <span className="text-sm text-accent">
+                  {settingsMeta?.desc || title}
+                </span>
+              </div>
             )}
             {showPageHeading ? pageActions : null}
           </div>

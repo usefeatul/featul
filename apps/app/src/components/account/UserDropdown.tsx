@@ -3,7 +3,12 @@
 import React from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { cn } from "@featul/ui/lib/utils";
-import { sidebarLeadSlotClassName, sidebarRowClassName } from "@/components/sidebar/styles";
+import {
+  sidebarActionRowClassName,
+  sidebarLeadSlotClassName,
+  sidebarRailRowClassName,
+  sidebarRowClassName,
+} from "@/components/sidebar/styles";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -25,7 +30,11 @@ import { toast } from "sonner";
 import { getSlugFromPath } from "@/config/nav";
 import { client } from "@featul/api/client";
 import { useQueryClient } from "@tanstack/react-query";
-import { AccountIcon, WorkspaceSwitcherIcon } from "@/components/global/icons";
+import {
+  AccountIcon,
+  ChevronDownIcon,
+  WorkspaceSwitcherIcon,
+} from "@/components/global/icons";
 import { SidebarBadge } from "@/components/sidebar/badge";
 import SignIn from "@/components/auth/SignIn";
 import SignUp from "@/components/auth/SignUp";
@@ -49,8 +58,8 @@ export default function UserDropdown({
   collapsed = false,
   variant = "row",
 }: {
-  /** `avatar` is only the picture, opening downwards, for the top bar. */
-  variant?: "row" | "avatar";
+  /** `nav` reads as one more sidebar row and opens upwards. */
+  variant?: "row" | "nav";
   className?: string;
   initialUser?: UserIdentity;
   initialDeviceAccounts?: DeviceAccount[];
@@ -301,14 +310,15 @@ export default function UserDropdown({
               asChild
               className={cn(collapsed ? "w-9" : "w-full", "cursor-pointer")}
             >
-              {variant === "avatar" ? (
+              {variant === "nav" ? (
                 <button
                   suppressHydrationWarning
                   type="button"
-                  className="flex size-8 items-center justify-center rounded-[50%] focus-visible:outline-2 focus-visible:outline-ring"
-                  aria-label={displayUser.name || "Account"}
+                  className={cn(sidebarActionRowClassName, collapsed && sidebarRailRowClassName)}
+                  aria-label={collapsed ? displayUser.name || "Account" : undefined}
+                  title={collapsed ? displayUser.name || "Account" : undefined}
                 >
-                  <Avatar className="size-7 rounded-[50%]">
+                  <Avatar className={cn("size-4 shrink-0 text-[8px]", collapsed && "size-5")}>
                     {displayUser.image ? (
                       <AvatarImage
                         key={displayUser.image}
@@ -318,6 +328,17 @@ export default function UserDropdown({
                     ) : null}
                     <AvatarFallback>{initials}</AvatarFallback>
                   </Avatar>
+                  {!collapsed ? (
+                    <>
+                      <span suppressHydrationWarning className="min-w-0 flex-1 truncate">
+                        {displayUser.name || "Account"}
+                      </span>
+                      <ChevronDownIcon
+                        aria-hidden
+                        className="size-3.5 shrink-0 text-foreground"
+                      />
+                    </>
+                  ) : null}
                 </button>
               ) : (
               <button
@@ -360,7 +381,7 @@ export default function UserDropdown({
 
             <UserDropdownMenu
               collapsed={collapsed}
-              placement={variant === "avatar" ? "below" : undefined}
+              placement={variant === "nav" ? "above" : undefined}
               showAccounts={showAccounts}
               accounts={accounts}
               switchingAccountUserId={switchingAccountUserId}
@@ -375,7 +396,7 @@ export default function UserDropdown({
           </DropdownMenu>
         </div>
 
-        {!collapsed ? (
+        {!collapsed && variant === "row" ? (
           <UserDropdownQuickSwitch
             accounts={accounts}
             switchingAccountUserId={switchingAccountUserId}
