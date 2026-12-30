@@ -2,63 +2,142 @@
 
 import React from "react";
 import Link from "next/link";
+import { format, isThisYear, isToday, isYesterday } from "date-fns";
 import { cn } from "@featul/ui/lib/utils";
+import { ChangelogIcon, CollectIcon, EditIcon, TagIcon, Trash2 } from "@/components/global/icons";
 import { notion } from "@/components/requests/page/notion";
 import { buildDayGroups } from "@/components/team/activity/utils";
 import { useInBrowser } from "@/hooks/useInBrowser";
-import { activityHref, describeActivity, type FeedTone } from "@/lib/member/feed";
-import { relativeTime } from "@/lib/time";
+import { activityHref, describeActivity, type FeedIcon, type FeedTone } from "@/lib/member/feed";
 import type { ActivityItem } from "@/types/activity";
 
-const DOT: Record<FeedTone, string> = {
-  blue: "bg-[#529CCA]",
-  purple: "bg-[#9A6DD7]",
-  orange: "bg-[#D9730D]",
-  green: "bg-[#6C9B7D]",
-  yellow: "bg-[#C39116]",
-  pink: "bg-[#D15796]",
-  red: "bg-[#E16F64]",
-  gray: "bg-[#91918E]",
+/** Colour sits on the icon alone, one for each kind of activity. */
+const TONE: Record<FeedTone, string> = {
+  blue: "text-[#2383E2] dark:text-[#5EAEF5]",
+  purple: "text-[#7C4FB3] dark:text-[#BB8FE8]",
+  orange: "text-[#D9730D] dark:text-[#F5A25D]",
+  green: "text-[#2F7D4F] dark:text-[#5FD092]",
+  yellow: "text-[#B78A14] dark:text-[#EBC34D]",
+  pink: "text-[#A83A6E] dark:text-[#F283B0]",
+  red: "text-[#C4554D] dark:text-[#E16F64]",
+  gray: "text-[#91918E] dark:text-[#7F7F7F]",
 };
 
-/** A member's activity: a coloured dot, what happened, and how long ago. */
-export function ActivityDots({ items, workspaceSlug }: { items: ActivityItem[]; workspaceSlug: string }) {
-  // Days and "2h ago" depend on the reader's clock.
+const rule = "border-[#EDECE9] dark:border-white/[0.07]";
+
+const Shape = ({ path }: { path: string }) => (
+  <svg viewBox="0 0 16 16" aria-hidden className="size-3">
+    <path fill="currentColor" d={path} />
+  </svg>
+);
+
+function EventIcon({ icon }: { icon: FeedIcon }) {
+  const size = "size-3";
+  if (icon === "comment") return <CollectIcon aria-hidden className={size} size={12} />;
+  if (icon === "tag") return <TagIcon aria-hidden className={size} size={12} />;
+  if (icon === "changelog") return <ChangelogIcon aria-hidden className={size} />;
+  if (icon === "trash") return <Trash2 aria-hidden className={size} size={12} />;
+  if (icon === "edit") return <EditIcon aria-hidden className={size} size={12} />;
+  if (icon === "plus") return <Shape path="M6.7 2h2.6v4.7H14v2.6H9.3V14H6.7V9.3H2V6.7h4.7z" />;
+  if (icon === "upvote") return <Shape path="M8 2.5 15 13H1z" />;
+  return <Shape path="M9 2.5 14.5 8 9 13.5V10H2V6h7z" />;
+}
+
+function FeedRow({ item, workspaceSlug, repeated }: { item: ActivityItem; workspaceSlug: string; repeated: number }) {
+  const entry = describeActivity(item);
+  const href = activityHref(item, workspaceSlug);
+  const date = new Date(item.createdAt);
+  const subjectClass = cn("font-medium", notion.text);
+  return (
+    <li className="list-none py-[7px]">
+      <div className="flex items-start gap-3">
+        <span className={cn("flex h-5 w-3 shrink-0 items-center justify-center", TONE[entry.tone])}>
+          <EventIcon icon={entry.icon} />
+        </span>
+        <p className={cn("m-0 min-w-0 flex-1 text-sm leading-5 wrap-break-word", notion.label)}>
+          {entry.verb.charAt(0).toUpperCase() + entry.verb.slice(1)}
+          {entry.subject ? (
+            <>
+              {" "}
+              {href ? (
+                <Link href={href} className={cn(subjectClass, "hover:underline")}>{entry.subject}</Link>
+              ) : (
+                <span className={subjectClass}>{entry.subject}</span>
+              )}
+            </>
+          ) : null}
+          {entry.after ? ` ${entry.after}` : null}
+          {repeated > 1 ? <span className={notion.faint}> ×{repeated}</span> : null}
+        </p>
+        <time dateTime={date.toISOString()} className={cn("shrink-0 text-[13px] leading-5 tabular-nums", notion.faint)}>
+          {format(date, "HH:mm")}
+        </time>
+      </div>
+      {entry.quote ? (
+        <p className={cn("m-0 mt-1.5 ml-6 line-clamp-3 border-l-2 border-[#E3E2E0] pl-3 text-sm leading-5 wrap-break-word dark:border-white/[0.12]", notion.label)}>
+          {entry.quote}
+        </p>
+      ) : null}
+    </li>
+  );
+}
+
+function dayLabel(date: Date) {
+  if (isToday(date)) return "Today";
+  if (isYesterday(date)) return "Yesterday";
+  return format(date, isThisYear(date) ? "EEE, MMM d" : "MMM d, yyyy");
+}
+
+/** A member's activity as a log, one line each, with the day in the margin. */
+export default function ActivityFeed({
+  items,
+  workspaceSlug,
+  dayTotals,
+  hasMore = false,
+  compact = false,
+}: {
+  items: ActivityItem[];
+  workspaceSlug: string;
+  /** Everything done each day, when the log is not filtered. */
+  dayTotals?: Map<string, number> | null;
+  /** Older rows are still to come, so the last day may be cut short. */
+  hasMore?: boolean;
+  compact?: boolean;
+}) {
+  // Days and clock times are the reader's own.
   const inBrowser = useInBrowser();
   if (!inBrowser) return null;
-  const rows = buildDayGroups(items, workspaceSlug).flatMap((day) => day.rows);
+  const days = buildDayGroups(items, workspaceSlug);
 
   return (
-    <ul className="m-0 list-none p-0">
-      {rows.map((row) => {
-        const entry = describeActivity(row.item);
-        const href = activityHref(row.item, workspaceSlug);
-        const repeated = row.kind === "group" ? row.items.length : 1;
-        const subjectClass = cn("font-medium", notion.text);
+    <div>
+      {days.map((day, index) => {
+        const loaded = day.rows.reduce((sum, row) => sum + (row.kind === "group" ? row.items.length : 1), 0);
+        // Without the day's total, a cut-short last day has no count to give.
+        const count = dayTotals?.get(day.key) ?? (hasMore && index === days.length - 1 ? 0 : loaded);
         return (
-          <li key={row.key} className="flex gap-2.5 py-1">
-            <span aria-hidden className={cn("mt-1.5 size-2 shrink-0 rounded-[50%]", DOT[entry.tone])} />
-            <p className={cn("m-0 min-w-0 text-sm leading-5 wrap-break-word", notion.label)}>
-              {entry.verb.charAt(0).toUpperCase() + entry.verb.slice(1)}
-              {entry.subject ? (
-                <>
-                  {" "}
-                  {href ? (
-                    <Link href={href} className={cn(subjectClass, "hover:underline")}>{entry.subject}</Link>
-                  ) : (
-                    <span className={subjectClass}>{entry.subject}</span>
-                  )}
-                </>
+          <section key={day.key} className={cn("flex flex-col border-b py-3.5 sm:flex-row", rule)}>
+            <div className={cn("flex shrink-0 items-baseline gap-2 sm:flex-col sm:items-start sm:gap-0 sm:pt-[7px]", compact ? "sm:w-24" : "sm:w-30")}>
+              <h3 className={cn("m-0 text-[13px] leading-5 font-medium", notion.text)}>{dayLabel(new Date(day.rows[0]!.item.createdAt))}</h3>
+              {count ? (
+                <span className={cn("text-xs leading-[18px] tabular-nums", notion.faint)}>
+                  {count} {count === 1 ? "action" : "actions"}
+                </span>
               ) : null}
-              {entry.after ? ` ${entry.after}` : null}
-              {repeated > 1 ? <span className={notion.faint}> ×{repeated}</span> : null}
-              <time dateTime={new Date(row.item.createdAt).toISOString()} className={cn("pl-2 text-xs whitespace-nowrap", notion.faint)}>
-                {relativeTime(new Date(row.item.createdAt).toISOString())}
-              </time>
-            </p>
-          </li>
+            </div>
+            <ol className="m-0 min-w-0 flex-1 list-none p-0">
+              {day.rows.map((row) => (
+                <FeedRow
+                  key={row.key}
+                  item={row.item}
+                  workspaceSlug={workspaceSlug}
+                  repeated={row.kind === "group" ? row.items.length : 1}
+                />
+              ))}
+            </ol>
+          </section>
         );
       })}
-    </ul>
+    </div>
   );
 }
