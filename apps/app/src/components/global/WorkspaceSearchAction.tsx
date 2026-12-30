@@ -1,10 +1,10 @@
 "use client";
 
-import { Illustration } from "@featul/ui/components/illustration";
 import { raisedSurfaceClass } from "@featul/ui/lib/overlay";
 import { ShortcutKey } from "./keys";
 
 import React from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowBigUp,
   SearchIcon,
@@ -36,6 +36,12 @@ import { filterToolbarButtonClass } from "@/utils/filter/toolbar";
 import StatusIcon from "@/components/requests/StatusIcon";
 import { requestBadgeClass } from "@/components/requests/styles";
 import BoardDot from "@/components/global/BoardDot";
+import {
+  HighlightMatch,
+  SearchEmptyState,
+  SearchStatusMessage,
+} from "./search/shared";
+import type { SearchCommands } from "./search/WorkspaceCommands";
 
 export type WorkspaceSearchResult = {
   id: string;
@@ -59,6 +65,10 @@ type WorkspaceSearchActionProps = {
   showNoResults?: boolean;
   compact?: boolean;
   publicOnly?: boolean;
+  /** Turns the window into a command list with pages. Left off on public boards. */
+  commands?: SearchCommands;
+  /** Called after the command list sends you somewhere, e.g. to close a drawer. */
+  onNavigate?: () => void;
   onSearchSubmit: (value: string) => void;
   onResultSelect: (result: WorkspaceSearchResult) => void;
   onClearSearch?: () => void;
@@ -129,71 +139,20 @@ function useIsMac() {
   return isMac;
 }
 
-function KeyboardHint({ keys, label }: { keys: string; label: string }) {
+function KeyboardHint({
+  keys,
+  label,
+}: {
+  keys: React.ReactNode;
+  label: string;
+}) {
   return (
     <span className="flex items-center gap-1.5">
-      <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-lg border border-border bg-muted px-2 py-1 font-heading text-[11px] leading-none text-foreground">
+      <kbd className="inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-[7px] border border-border bg-muted px-[7px] font-heading text-[11px] leading-none text-foreground">
         {keys}
       </kbd>
       <span>{label}</span>
     </span>
-  );
-}
-
-function HighlightMatch({ text, query }: { text: string; query: string }) {
-  const trimmed = query.trim();
-  if (!trimmed) return <>{text}</>;
-
-  const lowerText = text.toLowerCase();
-  const lowerQuery = trimmed.toLowerCase();
-  const index = lowerText.indexOf(lowerQuery);
-  if (index === -1) return <>{text}</>;
-
-  return (
-    <>
-      {text.slice(0, index)}
-      <mark className="rounded-lg bg-primary/15 px-0.5 text-inherit">
-        {text.slice(index, index + trimmed.length)}
-      </mark>
-      {text.slice(index + trimmed.length)}
-    </>
-  );
-}
-
-function SearchStatusMessage({
-  children,
-  className,
-  variant = "default",
-}: {
-  children: React.ReactNode;
-  className?: string;
-  variant?: "default" | "placeholder";
-}) {
-  return (
-    <div
-      className={cn(
-        "flex items-center justify-center gap-2 px-4 py-8 text-sm",
-        variant === "placeholder" ? "text-accent" : "text-muted-foreground",
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
-/** No matches: the illustration and a hint. */
-function SearchEmptyState({ query }: { query: string }) {
-  return (
-    <div className="relative isolate flex flex-col items-center overflow-hidden px-6 pb-7 pt-7 text-center">
-      <Illustration name="search" size={56} />
-      <p className="mt-3 max-w-xs truncate text-sm font-medium text-foreground">
-        No posts match &ldquo;{query}&rdquo;
-      </p>
-      <p className="mt-1 text-xs text-accent">
-        Try fewer words, or check the spelling.
-      </p>
-    </div>
   );
 }
 
@@ -208,12 +167,16 @@ export function WorkspaceSearchAction({
   showNoResults = false,
   compact = false,
   publicOnly = false,
+  commands,
+  onNavigate,
   onSearchSubmit,
   onResultSelect,
   onClearSearch,
 }: WorkspaceSearchActionProps) {
   const [open, setOpen] = React.useState(false);
   const [value, setValue] = React.useState(currentSearch);
+  const [createPostOpen, setCreatePostOpen] = React.useState(false);
+  const router = useRouter();
   const buttonRef = React.useRef<HTMLButtonElement | null>(null);
   const debouncedQuery = useDebounce(value.trim(), DEBOUNCE_MS);
 
@@ -316,6 +279,22 @@ export function WorkspaceSearchAction({
     }
   };
 
+  const goTo = (href: string, external?: boolean) => {
+    handleOpenChange(false);
+    if (external) {
+      window.open(href, "_blank", "noopener,noreferrer");
+    } else {
+      router.push(href);
+    }
+    onNavigate?.();
+  };
+
+  const openResult = (result: WorkspaceSearchResult) => {
+    setOpen(false);
+    onResultSelect(result);
+    onNavigate?.();
+  };
+
   const handleOpenChange = (nextOpen: boolean) => {
     setOpen(nextOpen);
     if (!nextOpen) {
@@ -413,25 +392,53 @@ export function WorkspaceSearchAction({
         onOpenChange={handleOpenChange}
         title="Search"
         shouldFilter={false}
-        contentClassName="px-0"
+        contentClassName={commands ? "p-0" : "px-0"}
         width="search"
         icon={<SearchIcon className="size-3.5 opacity-80" />}
         footer={
-          <div className="flex items-center justify-between border-t border-foreground/10 bg-sidebar px-4 py-2.5 text-sm text-muted-foreground">
-            <span>
+          <div
+            className={cn(
+              "flex items-center justify-between border-t border-foreground/10 bg-sidebar py-2.5 text-sm text-muted-foreground",
+              commands ? "px-5" : "px-4",
+            )}
+          >
+            <span className="min-w-0 truncate">
               {currentSearch ? (
                 <>
                   Filtering by &ldquo;
                   <span className="font-heading">{currentSearch}</span>
                   &rdquo;
                 </>
+              ) : commands ? (
+                "Requests, pages and settings"
               ) : (
                 "Search by title or content"
               )}
             </span>
             <div className="flex items-center gap-3">
-              <KeyboardHint keys={enterKey} label="Filter" />
-              {canClear ? <KeyboardHint keys={escKey} label="Clear" /> : null}
+              {commands ? (
+                <>
+                  {currentSearch ? (
+                    <KeyboardHint keys={escKey} label="Clear" />
+                  ) : (
+                    <KeyboardHint
+                      keys={
+                        <span className="flex gap-1.5">
+                          <span>↑</span>
+                          <span>↓</span>
+                        </span>
+                      }
+                      label="Move"
+                    />
+                  )}
+                  <KeyboardHint keys={enterKey} label="Open" />
+                </>
+              ) : (
+                <>
+                  <KeyboardHint keys={enterKey} label="Filter" />
+                  {canClear ? <KeyboardHint keys={escKey} label="Clear" /> : null}
+                </>
+              )}
             </div>
           </div>
         }
@@ -439,71 +446,106 @@ export function WorkspaceSearchAction({
         <CommandInput
           value={value}
           onValueChange={setValue}
-          placeholder={placeholder}
-          aria-label={placeholder}
+          placeholder={commands ? "Search or jump to…" : placeholder}
+          aria-label={commands ? "Search or jump to" : placeholder}
           showIcon={false}
-          wrapperClassName="px-4"
+          wrapperClassName={
+            commands ? "h-11 border-b border-border/60 px-5" : "px-4"
+          }
           className="px-0 text-sm"
           onKeyDown={(event) => {
-            if (event.key === "Enter") {
+            // In the command list, Return opens the highlighted row instead.
+            if (event.key === "Enter" && !commands) {
               event.preventDefault();
               handleSubmit();
             }
-            if (event.key === "Escape" && canClear) {
+            // There, Esc only clears a filter that is on; otherwise it closes.
+            const clearable = commands ? Boolean(currentSearch) : canClear;
+            if (event.key === "Escape" && clearable) {
               event.preventDefault();
               handleClear();
             }
           }}
         />
-        <CommandList className="scrollbar-hide max-h-[min(55vh,400px)]">
-          <CommandEmpty />
-          {!hasQuery && !isSearching ? (
-            <SearchStatusMessage variant="placeholder">
-              Type at least {MIN_QUERY_LENGTH} characters to search posts
-            </SearchStatusMessage>
-          ) : null}
-          {isSearching ? (
-            <SearchStatusMessage>
-              <LoaderIcon className="size-4 opacity-70" size={16} />
-              Searching…
-            </SearchStatusMessage>
-          ) : null}
-          {!isSearching && hasQuery && results.length > 0 ? (
-            <CommandGroup className="py-1">
-              {results.map((result) => (
-                <CommandItem
-                  key={result.id}
-                  value={`${result.title} ${result.boardName || ""}`}
-                  onSelect={() => {
-                    setOpen(false);
-                    onResultSelect(result);
-                  }}
-                  className="row-highlight my-0 min-h-10 items-center gap-3 rounded-none border-t border-border/40 first:border-t-0 dark:border-white/6 px-6 py-2 hover:bg-transparent aria-selected:bg-transparent hover:text-foreground aria-selected:text-foreground hover:before:bg-muted/50 aria-selected:before:bg-muted/50 dark:hover:before:bg-white/[0.04] dark:aria-selected:before:bg-white/[0.04]"
-                >
-                  <SearchResultItem result={result} query={debouncedQuery} />
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          ) : null}
-          {!isSearching && hasQuery && results.length === 0 && showNoResults ? (
-            <SearchEmptyState query={debouncedQuery} />
-          ) : null}
-          {canSubmit && !isSearching ? (
-            <>
-              {hasQuery && results.length > 0 ? (
-                <CommandSeparator className="mx-0 bg-foreground/10" />
-              ) : null}
-              <CommandGroup className="px-2">
-                <CommandItem onSelect={handleSubmit} className="text-primary">
-                  <SearchIcon className="size-3.5 opacity-70" size={14} />
-                  <span>View all results for &ldquo;{trimmedValue}&rdquo;</span>
-                  <CommandShortcut>{enterKey}</CommandShortcut>
-                </CommandItem>
+        {commands ? (
+          // The vertical space sits outside the scroller, so a highlighted row never
+          // touches the footer, even when the list is scrolled.
+          <div className="py-1.5">
+            <CommandList className="scrollbar-hide max-h-[min(55vh,420px)] px-2.5">
+              <commands.List
+                workspaceSlug={workspaceSlug}
+                query={trimmedValue}
+                searchedQuery={debouncedQuery}
+                results={results}
+                isSearching={isSearching}
+                minQueryLength={MIN_QUERY_LENGTH}
+                isMac={isMac !== false}
+                onNavigate={goTo}
+                onCreatePost={() => {
+                  handleOpenChange(false);
+                  setCreatePostOpen(true);
+                }}
+                onOpenResult={openResult}
+                onSearchAll={handleSubmit}
+              />
+            </CommandList>
+          </div>
+        ) : (
+          <CommandList className="scrollbar-hide max-h-[min(55vh,400px)]">
+            <CommandEmpty />
+            {!hasQuery && !isSearching ? (
+              <SearchStatusMessage variant="placeholder">
+                Type at least {MIN_QUERY_LENGTH} characters to search posts
+              </SearchStatusMessage>
+            ) : null}
+            {isSearching ? (
+              <SearchStatusMessage>
+                <LoaderIcon className="size-4 opacity-70" size={16} />
+                Searching…
+              </SearchStatusMessage>
+            ) : null}
+            {!isSearching && hasQuery && results.length > 0 ? (
+              <CommandGroup className="py-1">
+                {results.map((result) => (
+                  <CommandItem
+                    key={result.id}
+                    value={`${result.title} ${result.boardName || ""}`}
+                    onSelect={() => openResult(result)}
+                    className="row-highlight my-0 min-h-10 items-center gap-3 rounded-none border-t border-border/40 first:border-t-0 dark:border-white/6 px-6 py-2 hover:bg-transparent aria-selected:bg-transparent hover:text-foreground aria-selected:text-foreground hover:before:bg-muted/50 aria-selected:before:bg-muted/50 dark:hover:before:bg-white/[0.04] dark:aria-selected:before:bg-white/[0.04]"
+                  >
+                    <SearchResultItem result={result} query={debouncedQuery} />
+                  </CommandItem>
+                ))}
               </CommandGroup>
-            </>
-          ) : null}
-        </CommandList>
+            ) : null}
+            {!isSearching && hasQuery && results.length === 0 && showNoResults ? (
+              <SearchEmptyState
+                title={`No posts match “${debouncedQuery}”`}
+              />
+            ) : null}
+            {canSubmit && !isSearching ? (
+              <>
+                {hasQuery && results.length > 0 ? (
+                  <CommandSeparator className="mx-0 bg-foreground/10" />
+                ) : null}
+                <CommandGroup className="px-2">
+                  <CommandItem onSelect={handleSubmit} className="text-primary">
+                    <SearchIcon className="size-3.5 opacity-70" size={14} />
+                    <span>View all results for &ldquo;{trimmedValue}&rdquo;</span>
+                    <CommandShortcut>{enterKey}</CommandShortcut>
+                  </CommandItem>
+                </CommandGroup>
+              </>
+            ) : null}
+          </CommandList>
+        )}
       </CommandDialog>
+      {commands && createPostOpen ? (
+        <commands.CreatePost
+          workspaceSlug={workspaceSlug}
+          onClose={() => setCreatePostOpen(false)}
+        />
+      ) : null}
     </>
   );
 }

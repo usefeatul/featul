@@ -103,9 +103,15 @@ export default function MobileDrawerContent({
             initialWorkspaces={initialWorkspaces}
           />
           {pathname.split("/")[3] === "roadmap" ? (
-            <RoadmapSearchAction className={sidebarSearchClassName} />
+            <RoadmapSearchAction
+              className={sidebarSearchClassName}
+              onNavigate={onLinkClick}
+            />
           ) : (
-            <SearchAction className={sidebarSearchClassName} />
+            <SearchAction
+              className={sidebarSearchClassName}
+              onNavigate={onLinkClick}
+            />
           )}
           <button
             type="button"

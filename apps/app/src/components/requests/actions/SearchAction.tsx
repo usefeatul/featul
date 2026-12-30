@@ -6,15 +6,18 @@ import {
   WorkspaceSearchAction,
   type WorkspaceSearchResult,
 } from "@/components/global/WorkspaceSearchAction";
+import { workspaceCommands } from "@/components/global/search/WorkspaceCommands";
 import { buildRequestsUrl } from "@/utils/request";
 import { getSlugFromPath } from "@/config/nav";
 
 export default function SearchAction({
   className = "",
   compact = false,
+  onNavigate,
 }: {
   className?: string;
   compact?: boolean;
+  onNavigate?: () => void;
 }) {
   const router = useRouter();
   const pathname = usePathname() || "/";
@@ -44,6 +47,8 @@ export default function SearchAction({
       showLabel={!compact}
       compact={compact}
       showNoResults
+      commands={workspaceCommands}
+      onNavigate={onNavigate}
       onSearchSubmit={runSearch}
       onClearSearch={() => runSearch("")}
       onResultSelect={(result: WorkspaceSearchResult) => {

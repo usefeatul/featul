@@ -47,7 +47,7 @@ export const WORKSPACE_SHORTCUTS: WorkspaceShortcut[] = [
     id: "open-search",
     group: "Global workspace",
     title: "Open search",
-    description: "Open the search dialog when no field is focused.",
+    description: "Search requests, jump to a page or run a command.",
     bindings: [
       { label: "Mac", keys: ["Command", "K"] },
       { label: "Windows", keys: ["Ctrl", "K"] },
