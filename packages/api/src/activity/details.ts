@@ -1,6 +1,6 @@
 import { ACTIVITY_ACTIONS } from "./actions";
 
-export type ActivityTag = { name: string; color: string | null };
+export type ActivityTag = { name: string; slug?: string; color: string | null };
 export type ActivityChange =
   | {
       kind: "status" | "title" | "content" | "board";
@@ -27,6 +27,7 @@ function tags(value: unknown): ActivityTag[] {
     return [
       {
         name: tag.name,
+        ...(typeof tag.slug === "string" && tag.slug ? { slug: tag.slug } : {}),
         color:
           typeof tag.color === "string" && /^#[\da-f]{6}$/i.test(tag.color)
             ? tag.color

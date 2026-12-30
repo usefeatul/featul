@@ -31,6 +31,22 @@ export const notionChip: Record<NotionColor, { chip: string; dot: string }> = {
   red: { chip: "bg-[#FFE2DD] text-[#5D1715] dark:bg-[#522E2A] dark:text-[#F6D3CF]", dot: "bg-[#E16F64]" },
 };
 
+/** Icon colour for each Notion colour, the same hue as the chip's dot. */
+export const notionIcon: Record<NotionColor, string> = {
+  gray: "text-[#91918E]",
+  brown: "text-[#A27763]",
+  orange: "text-[#D9730D]",
+  yellow: "text-[#C39116]",
+  green: "text-[#6C9B7D]",
+  blue: "text-[#5B97BD]",
+  purple: "text-[#9A6DD7]",
+  pink: "text-[#D15796]",
+  red: "text-[#E16F64]",
+};
+
+/** Flags keep one colour in the properties and the activity. */
+export const FLAG_COLOR = { pinned: "blue", featured: "yellow", locked: "red" } as const satisfies Record<string, NotionColor>;
+
 /** Each status keeps one Notion colour, close to its icon. */
 export const STATUS_COLOR: Record<RoadmapStatus, NotionColor> = {
   pending: "gray",

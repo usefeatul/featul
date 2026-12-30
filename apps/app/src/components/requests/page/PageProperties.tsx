@@ -15,7 +15,7 @@ import { getActiveRequestFlags } from "@/components/global/flag-visuals";
 import WorkspaceMark from "@/components/global/WorkspaceMark";
 import { PersonAvatar } from "@/components/global/PersonAvatar";
 import { relativeTime } from "@/lib/time";
-import { STATUS_COLOR, longDate, notion, notionChip, tagColor } from "./notion";
+import { FLAG_COLOR, STATUS_COLOR, longDate, notion, notionChip, tagColor } from "./notion";
 import {
   BoardPropIcon,
   CalendarPropIcon,
@@ -164,7 +164,7 @@ export function PageProperties({
     activeFlags.length > 0 ? (
       <span className="flex flex-wrap items-center gap-1.5">
         {activeFlags.map(({ key, label }) => (
-          <Chip key={key} className={notionChip[key === "isFeatured" ? "yellow" : key === "isLocked" ? "red" : "blue"].chip}>
+          <Chip key={key} className={notionChip[key === "isFeatured" ? FLAG_COLOR.featured : key === "isLocked" ? FLAG_COLOR.locked : FLAG_COLOR.pinned].chip}>
             {label}
           </Chip>
         ))}

@@ -14,7 +14,6 @@ import {
   BoardIcon,
   Clock,
   EditIcon,
-  History,
   ImageIcon,
   LockIcon,
   MergeIcon,
@@ -28,11 +27,12 @@ import { relativeTime } from "@/lib/time";
 import type { MergedRequestSummary } from "@/types/request";
 import { getInitials } from "@/utils/user";
 import StatusIcon from "./StatusIcon";
+import { FLAG_COLOR, notionIcon, tagColor } from "./page/notion";
 
 const icons = {
   created: PlusIcon,
-  updated: History,
-  status: History,
+  updated: EditIcon,
+  status: EditIcon,
   title: EditIcon,
   content: EditIcon,
   board: BoardIcon,
@@ -105,6 +105,19 @@ function StatusChip({ status }: { status: string }) {
       {statusLabel(status)}
     </span>
   );
+}
+
+/** The icon takes the colour of what changed: the flag's chip, or the tag's. */
+function iconTint(change?: ActivityChange): string | undefined {
+  if (!change) return undefined;
+  if (change.kind === "pinned" || change.kind === "featured" || change.kind === "locked") {
+    return change.enabled ? notionIcon[FLAG_COLOR[change.kind]] : undefined;
+  }
+  if (change.kind === "tags") {
+    const tag = change.added[0] ?? change.removed[0];
+    return tag ? notionIcon[tagColor(tag.slug || tag.name)] : undefined;
+  }
+  return undefined;
 }
 
 function names(tags: { name: string }[]) {
@@ -275,7 +288,7 @@ export default function EventRow({
   const [showDiff, setShowDiff] = useState(false);
   const kind = change?.kind ?? item.kind;
   const major = kind === "status" || kind === "merge" || kind === "created";
-  const Icon = icons[kind] ?? History;
+  const Icon = icons[kind] ?? EditIcon;
   const diff =
     change?.kind === "title" || change?.kind === "content" ? change : null;
 
@@ -290,6 +303,7 @@ export default function EventRow({
           <Icon
             className={cn(
               "size-3.5",
+              iconTint(change),
               kind === "merge" && "text-violet-500",
               major && kind !== "merge" && "text-muted-foreground",
             )}
