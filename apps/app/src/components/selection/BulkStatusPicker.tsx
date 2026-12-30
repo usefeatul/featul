@@ -19,12 +19,15 @@ type BulkStatusPickerProps = {
   disabled?: boolean;
   isPending?: boolean;
   onSelect: (status: string) => void;
+  /** Replaces the card button's look, for a bar with its own style. */
+  className?: string;
 };
 
 export function BulkStatusPicker({
   disabled = false,
   isPending = false,
   onSelect,
+  className,
 }: BulkStatusPickerProps) {
   const [open, setOpen] = React.useState(false);
 
@@ -33,10 +36,10 @@ export function BulkStatusPicker({
       <PopoverTrigger asChild>
         <Button
           type="button"
-          variant="card"
+          variant={className ? "plain" : "card"}
           size="sm"
           className={cn(
-            "h-8 gap-1.5 rounded-lg px-3 py-0",
+            className ?? "h-8 gap-1.5 rounded-lg px-3 py-0",
             disabled && "pointer-events-none opacity-40",
           )}
           disabled={disabled || isPending}

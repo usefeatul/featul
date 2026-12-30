@@ -36,6 +36,8 @@ type SelectableListShellProps = {
   wrapList?: boolean;
   title?: string;
   headerAction?: ReactNode;
+  /** `none` leaves the bulk actions to the list, e.g. a bar floating over it. */
+  toolbar?: "top" | "none";
 };
 
 export function SelectableListShell({
@@ -57,6 +59,7 @@ export function SelectableListShell({
   wrapList = true,
   title,
   headerAction,
+  toolbar: toolbarPlacement = "top",
 }: SelectableListShellProps) {
   const pluralLabel = pluralizeItemLabel(
     itemLabel,
@@ -65,7 +68,7 @@ export function SelectableListShell({
   );
   const isNested = variant === "nested";
   const isPlain = variant === "plain";
-  const toolbar = selection.isSelectingForRender ? (
+  const toolbar = selection.isSelectingForRender && toolbarPlacement === "top" ? (
     <SelectionToolbar
       allSelected={selection.allSelected}
       selectedCount={selection.selectedCount}

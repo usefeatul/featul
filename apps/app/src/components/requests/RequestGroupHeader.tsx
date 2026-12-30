@@ -1,40 +1,87 @@
 "use client";
 
-import { Plus } from "@/components/global/icons";
+import { cn } from "@featul/ui/lib/utils";
 import { statusLabel } from "@/lib/roadmap";
 import type { RequestGroupStatus } from "@/lib/request/statuses";
-import StatusIcon from "./StatusIcon";
+import { CrumbSeparatorIcon, Plus } from "@/components/global/icons";
+import { STATUS_COLOR, notion, notionChip } from "./page/notion";
+import { COLUMNS, gridLine, tableInset } from "./table";
 
-/** Opens one status group of the list. */
+/** Opens one status group of the table: a toggle, the status as a Notion pill, and its count. */
 export default function RequestGroupHeader({
   status,
   count,
+  collapsed = false,
+  onToggle,
   onAdd,
 }: {
   status: RequestGroupStatus;
   count: number;
+  collapsed?: boolean;
+  onToggle?: () => void;
   onAdd?: () => void;
 }) {
   const label = statusLabel(status);
+  const color = notionChip[STATUS_COLOR[status]];
   return (
-    // Plain text in line with the rows below: icon over their icons, label over their titles.
-    <li className="flex list-none items-center gap-3 mt-4 h-8 px-4 first:mt-0 sm:px-6 lg:px-10">
-      <StatusIcon status={status} className="size-4 shrink-0" />
-      <h2 className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
-        {label}
-        <span className="font-normal tabular-nums text-muted-foreground">{count}</span>
-      </h2>
-      {onAdd ? (
+    <li className={cn("group/group flex h-11 list-none items-end pb-1.5", tableInset, notion.font)}>
+      <div className={cn(COLUMNS.gutter)} />
+      <div className="flex min-w-0 flex-1 items-center gap-1.5">
         <button
           type="button"
-          onClick={onAdd}
-          aria-label={`Create a ${label.toLowerCase()} post`}
-          title={`Create a ${label.toLowerCase()} post`}
-          className="-ml-1 flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground/60 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          onClick={onToggle}
+          aria-expanded={!collapsed}
+          aria-label={`${collapsed ? "Show" : "Hide"} ${label.toLowerCase()} requests`}
+          className={cn("-ml-1 flex size-6 cursor-pointer items-center justify-center rounded-[5px]", notion.hover, notion.icon)}
         >
-          <Plus className="size-3.5" />
+          <CrumbSeparatorIcon className={cn("size-3 transition-transform", !collapsed && "rotate-90")} />
         </button>
-      ) : null}
+        <h2 className="m-0 flex items-center gap-2 text-sm">
+          <span className={cn("inline-flex h-[22px] items-center gap-1.5 rounded-full px-2 font-medium", color.chip)}>
+            <span aria-hidden className={cn("size-2 shrink-0 rounded-full", color.dot)} />
+            {label}
+          </span>
+          <span className={cn("tabular-nums", notion.faint)}>{count}</span>
+        </h2>
+        {onAdd ? (
+          <button
+            type="button"
+            onClick={onAdd}
+            aria-label={`Create a ${label.toLowerCase()} request`}
+            title={`Create a ${label.toLowerCase()} request`}
+            className={cn(
+              "flex size-6 cursor-pointer items-center justify-center rounded-[5px] opacity-0 transition-opacity group-hover/group:opacity-100 focus-visible:opacity-100",
+              notion.hover,
+              notion.icon,
+            )}
+          >
+            <Plus className="size-3.5" />
+          </button>
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+/** The last line of a group: "+ New request", made in that status. */
+export function NewRequestRow({ status, onAdd }: { status: RequestGroupStatus; onAdd: () => void }) {
+  return (
+    <li className={cn("flex h-[34px] list-none", tableInset, notion.font)}>
+      <div className={COLUMNS.gutter} />
+      <button
+        type="button"
+        onClick={onAdd}
+        className={cn(
+          "flex min-w-0 flex-1 cursor-pointer items-center gap-2 border-b px-2 text-sm",
+          gridLine,
+          notion.faint,
+          "hover:bg-[#37352F]/[0.03] dark:hover:bg-white/[0.03]",
+        )}
+      >
+        <Plus aria-hidden className="size-3.5" />
+        New request
+        <span className="sr-only">in {statusLabel(status)}</span>
+      </button>
     </li>
   );
 }

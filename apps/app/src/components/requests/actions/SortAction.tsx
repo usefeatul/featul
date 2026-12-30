@@ -12,9 +12,11 @@ import { filterToolbarButtonClass } from "@/utils/filter/toolbar"
 
 interface SortActionProps {
   className?: string
+  /** Text beside the icon, for a toolbar with room to spell it out. */
+  label?: string
 }
 
-export default function SortAction({ className = "" }: SortActionProps) {
+export default function SortAction({ className = "", label }: SortActionProps) {
   const router = useRouter()
   const pathname = usePathname() || "/"
   const searchParams = useSearchParams()
@@ -42,13 +44,14 @@ export default function SortAction({ className = "" }: SortActionProps) {
       <PopoverTrigger asChild>
         <Button
           type="button"
-          variant="card"
-          size="icon-sm"
+          variant={label ? "plain" : "card"}
+          size={label ? "sm" : "icon-sm"}
           aria-label="Sort"
           aria-pressed={isActive}
           className={filterToolbarButtonClass(isActive, className)}
         >
           <ArrowUpDownIcon className="size-4" />
+          {label ? <span>{label}</span> : null}
         </Button>
       </PopoverTrigger>
       <PopoverContent list className="min-w-0 w-fit">

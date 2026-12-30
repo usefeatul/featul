@@ -11,7 +11,7 @@ import { BackButton } from "@/components/global/BackButton";
 import { SECTIONS, WORKSPACE_TITLES, getSectionMeta } from "@/config/sections";
 import HeaderActions from "@/components/requests/HeaderActions";
 import FilterDynamicIsland from "@/components/requests/FilterDynamicIsland";
-import FilterBar from "@/components/requests/FilterBar";
+import RequestsPageHead from "@/components/requests/RequestsPageHead";
 import RoadmapHeaderActions from "@/components/roadmap/RoadmapHeaderActions";
 
 import {
@@ -234,15 +234,13 @@ export default function WorkspaceHeader({
     if (isRequestList) {
       // Desktop names the page in the top bar, so this row is the filters alone.
       return (
-        <header className="relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-7 lg:pt-5 lg:pb-3.5">
-          <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3 lg:min-h-[34px] lg:justify-start">
-            <h1 className="min-w-0 shrink-0 truncate text-sm font-medium lg:hidden">{title}</h1>
-            <span className="contents lg:hidden">
-              <FilterDynamicIsland />
-            </span>
+        <header className="relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
+          <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3 lg:hidden">
+            <h1 className="min-w-0 shrink-0 truncate text-sm font-medium">{title}</h1>
+            <FilterDynamicIsland />
             <HeaderActions />
           </div>
-          <FilterBar className="mt-3.5 hidden lg:flex" />
+          <RequestsPageHead />
         </header>
       );
     }

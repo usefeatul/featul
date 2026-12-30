@@ -1,18 +1,23 @@
 "use client";
 
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LoaderIcon } from "@/components/global/icons";
 import { Button } from "@featul/ui/components/button";
 import { useInfiniteRequests } from "@/hooks/useInfiniteRequests";
 import { useSession } from "@featul/auth/client";
 import RequestItem from "./RequestItem";
-import RequestGroupHeader from "./RequestGroupHeader";
+import RequestGroupHeader, { NewRequestRow } from "./RequestGroupHeader";
+import { TableHeader, COLUMNS, tableInset } from "./table";
+import { BulkBar } from "./BulkBar";
+import { useColumnFilterState } from "./ColumnFilters";
+import { notion } from "./page/notion";
+import { cn } from "@featul/ui/lib/utils";
+import { setSelecting } from "@/lib/selection/store";
 import { CreatePostModal } from "@/components/post/CreatePostModal";
 import { REQUEST_GROUP_ORDER, type RequestGroupStatus } from "@/lib/request/statuses";
 import { normalizeRoadmapStatus } from "@/lib/roadmap";
 import type { RequestItemData } from "@/types/request";
 import EmptyRequests from "./EmptyRequests";
-import { BulkStatusPicker } from "@/components/selection/BulkStatusPicker";
 import { SelectableListShell } from "@/components/selection/SelectableListShell";
 import { useBulkDeleteRequests } from "@/hooks/useBulkDeleteList";
 import { useBulkStatusUpdate } from "@/hooks/useBulkStatusUpdate";
@@ -131,6 +136,19 @@ function RequestListBase(props: RequestListProps) {
     [setListItems],
   );
   const [newPostStatus, setNewPostStatus] = useState<RequestGroupStatus | null>(null);
+  const [collapsed, setCollapsed] = useState<ReadonlySet<RequestGroupStatus>>(() => new Set());
+  const toggleGroup = useCallback(
+    (status: RequestGroupStatus) =>
+      setCollapsed((current) => {
+        const next = new Set(current);
+        if (next.has(status)) next.delete(status);
+        else next.add(status);
+        return next;
+      }),
+    [],
+  );
+  const startSelecting = useCallback(() => setSelecting(workspaceSlug, true), [workspaceSlug]);
+  const { hasAnyFilter, clearAll } = useColumnFilterState();
 
   const { isPending, isRefetching, handleBulkDelete } = useBulkDeleteRequests({
     workspaceSlug,
@@ -159,6 +177,13 @@ function RequestListBase(props: RequestListProps) {
     confirmOpen,
     setConfirmOpen,
   });
+  // Unticking the last picked row ends selecting, as in Notion.
+  const pickedBefore = useRef(selection.selectedCount);
+  const { isSelectingForRender, selectedCount, exitSelection } = selection;
+  useEffect(() => {
+    if (isSelectingForRender && selectedCount === 0 && pickedBefore.current > 0) exitSelection();
+    pickedBefore.current = selectedCount;
+  }, [isSelectingForRender, selectedCount, exitSelection]);
   const dragSelection = useRequestDragSelection({
     enabled: selection.isSelectingForRender && !isBusy && !confirmOpen,
     selectedIds: selection.selectedIdsSet,
@@ -170,66 +195,96 @@ function RequestListBase(props: RequestListProps) {
     if (isRefetching) {
       return null;
     }
-    return <EmptyRequests workspaceSlug={workspaceSlug} />;
+    if (!hasAnyFilter) return <EmptyRequests workspaceSlug={workspaceSlug} />;
+    // Keep the column names, so the filter that emptied the table can be changed where it was set.
+    return (
+      <>
+        <ul className="m-0 min-w-0 list-none p-0">
+          <TableHeader isSelecting={false} allSelected={false} onToggleAll={() => undefined} />
+        </ul>
+        <EmptyRequests workspaceSlug={workspaceSlug} onClearFilters={clearAll} />
+      </>
+    );
   }
+
+  const canAdd = Boolean(session?.user) && !selection.isSelectingForRender;
+  const totalShown = Object.values(counts).reduce((sum, count) => sum + Math.max(count, 0), 0);
 
   return (
     <SelectableListShell
       variant="plain"
       className="w-full"
       wrapList={false}
-      toolbarClassName="px-4 sm:px-6"
+      toolbar="none"
       isPending={isBusy}
       selection={selection}
       confirmOpen={confirmOpen}
       setConfirmOpen={setConfirmOpen}
       handleBulkDelete={handleBulkDelete}
       itemLabel="post"
-      emptySelectionHint="Click or drag rows to select"
       deleteDescription="This action cannot be undone. Comments, votes, and activity for these posts will be removed."
       totalCount={listItems.length}
-      extraActions={
-        <BulkStatusPicker
-          disabled={selection.selectedCount === 0}
-          isPending={isStatusPending}
-          onSelect={handleBulkStatus}
-        />
-      }
     >
       <ul
         className="m-0 min-w-0 list-none p-0"
         {...dragSelection}
       >
+        <TableHeader
+          isSelecting={selection.isSelectingForRender}
+          allSelected={selection.allSelected}
+          onToggleAll={() => {
+            if (!selection.isSelectingForRender) startSelecting();
+            selection.toggleAll();
+          }}
+        />
         {orderedItems.map((item, index) => {
           const status = groupOf(item);
           const previous = orderedItems[index - 1];
+          const next = orderedItems[index + 1];
+          const isCollapsed = collapsed.has(status);
+          // The group ends here once the next row is another status, or nothing more will load.
+          const endsGroup = next ? groupOf(next) !== status : !hasMore;
+          const startsGroup = !previous || groupOf(previous) !== status;
           return (
             <React.Fragment key={item.id}>
-              {!previous || groupOf(previous) !== status ? (
+              {startsGroup ? (
                 <RequestGroupHeader
                   status={status}
                   count={counts[status] ?? 0}
-                  onAdd={
-                    session?.user && !selection.isSelectingForRender
-                      ? () => setNewPostStatus(status)
-                      : undefined
-                  }
+                  collapsed={isCollapsed}
+                  onToggle={() => toggleGroup(status)}
+                  onAdd={canAdd ? () => setNewPostStatus(status) : undefined}
                 />
               ) : null}
-              <RequestItem
-                item={item}
-                selectionIndex={index}
-                workspaceSlug={workspaceSlug}
-                linkBase={linkBase}
-                disableLink={selection.isSelectingForRender}
-                onOpen={openPeek}
-                onIntent={prefetchRequest}
-                isPeeked={item.slug === peekSlug}
-                {...selection.getItemSelectionProps(item.id, index)}
-              />
+              {isCollapsed ? null : (
+                <RequestItem
+                  item={item}
+                  selectionIndex={index}
+                  workspaceSlug={workspaceSlug}
+                  linkBase={linkBase}
+                  onOpen={openPeek}
+                  onIntent={prefetchRequest}
+                  isPeeked={item.slug === peekSlug}
+                  isFirst={startsGroup}
+                  onStartSelecting={startSelecting}
+                  {...selection.getItemSelectionProps(item.id, index)}
+                />
+              )}
+              {canAdd && endsGroup && !isCollapsed ? (
+                <NewRequestRow status={status} onAdd={() => setNewPostStatus(status)} />
+              ) : null}
             </React.Fragment>
           );
         })}
+        {hasMore ? null : (
+          <li className={cn("flex h-9 list-none", tableInset, notion.font)}>
+            <div className={COLUMNS.gutter} />
+            <div className={cn("flex items-center px-2 text-xs uppercase tracking-[0.04em]", notion.faint)}>
+              Count
+              <span className={cn("ml-1.5 normal-case tracking-normal tabular-nums text-[13px]", notion.label)}>{totalShown}</span>
+            </div>
+          </li>
+        )}
       </ul>
       <div
         ref={sentinelRef}
@@ -260,6 +315,17 @@ function RequestListBase(props: RequestListProps) {
           onStatusChange={handlePeekStatus}
           initialPeek={initialPeek}
           item={peekItem}
+        />
+      ) : null}
+      {selection.isSelectingForRender ? (
+        <BulkBar
+          selectedCount={selection.selectedCount}
+          isPending={isPending}
+          isStatusPending={isStatusPending}
+          onStatus={handleBulkStatus}
+          onDelete={() => setConfirmOpen(true)}
+          onExit={selection.exitSelection}
+          aside={Boolean(peekSlug)}
         />
       ) : null}
       {newPostStatus ? (

@@ -5,7 +5,7 @@ import BoardDot from "@/components/global/BoardDot";
 import React from "react";
 import StatusIcon from "../StatusIcon";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import {
   Popover,
   PopoverContent,
@@ -32,11 +32,11 @@ import {
 } from "@/components/global/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avatar";
 import { useTeamMembers } from "@/hooks/useTeamMembers";
+import { useBoardOptions, useTagOptions } from "@/hooks/useFilterOptions";
 import { getInitials } from "@/utils/user";
 
 import { SORT_OPTIONS, type SortOrder } from "@/types/sort";
 
-import { client } from "@featul/api/client";
 import { STALE_STATUS_KEY } from "@featul/api/shared/stale";
 import { LOW_INTERACTION_STATUS_KEY } from "@featul/api/shared/low-interaction";
 import { SNOOZED_STATUS_KEY } from "@featul/api/shared/snooze";
@@ -79,20 +79,6 @@ const STATUS_OPTIONS = [
   { label: "Closed", value: "closed" },
 ];
 
-type BoardItem = {
-  id: string;
-  name: string;
-  slug: string;
-};
-
-type TagItem = {
-  id: string;
-  name: string;
-  slug: string;
-  color?: string | null;
-  count?: number;
-};
-
 function MenuTrailing() {
   return <ChevronRightIcon className="ml-auto size-3.5 shrink-0 text-accent" size={14} />;
 }
@@ -124,7 +110,6 @@ export default function FiltersAction({
   const pathname = usePathname() || "/";
   const routeParams = useSearchParams();
   const sp = React.useMemo(() => new URLSearchParams(query ?? routeParams.toString()), [query, routeParams]);
-  const queryClient = useQueryClient();
   const slug = React.useMemo(() => getSlugFromPath(pathname), [pathname]);
   const [open, setOpen] = useFilterPopover(popoverKey);
   const [view, setView] = React.useState<FilterView>("root");
@@ -141,71 +126,8 @@ export default function FiltersAction({
     [sp],
   );
 
-  const { data: boards = [], isLoading: boardsLoading } = useQuery({
-    queryKey: ["boards", slug],
-    enabled: Boolean(slug),
-    queryFn: async () => {
-      const res = await client.board.byWorkspaceSlug.$get({ slug });
-      const data = (await res.json().catch(() => null)) as {
-        boards?: Array<{ id?: string; name?: string; slug?: string }>;
-      } | null;
-      return (Array.isArray(data?.boards) ? data.boards : [])
-        .filter(
-          (board): board is BoardItem =>
-            typeof board?.id === "string" &&
-            typeof board?.name === "string" &&
-            typeof board?.slug === "string" &&
-            board.slug !== "roadmap" &&
-            board.slug !== "changelog",
-        )
-        .map((board) => ({
-          id: board.id,
-          name: board.name,
-          slug: board.slug,
-        }));
-    },
-    staleTime: 300_000,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
-
-  const { data: tags = [], isLoading: tagsLoading } = useQuery({
-    queryKey: ["tags", slug],
-    enabled: Boolean(slug),
-    queryFn: async () => {
-      const res = await client.board.tagsByWorkspaceSlug.$get({ slug });
-      const data = (await res.json().catch(() => null)) as {
-        tags?: Array<{
-          id?: string;
-          name?: string;
-          slug?: string;
-          color?: string | null;
-          count?: number;
-        }>;
-      } | null;
-      return (Array.isArray(data?.tags) ? data.tags : [])
-        .filter(
-          (
-            tag,
-          ): tag is Required<Pick<TagItem, "id" | "name" | "slug">> &
-            Pick<TagItem, "color" | "count"> =>
-            typeof tag?.id === "string" &&
-            typeof tag?.name === "string" &&
-            typeof tag?.slug === "string",
-        )
-        .map((tag) => ({
-          id: tag.id,
-          name: tag.name,
-          slug: tag.slug,
-          color: tag.color ?? null,
-          count: typeof tag.count === "number" ? tag.count : undefined,
-        }));
-    },
-    staleTime: 300_000,
-    gcTime: 300_000,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
+  const { boards, isLoading: boardsLoading } = useBoardOptions(slug);
+  const { tags, isLoading: tagsLoading } = useTagOptions(slug);
 
   const { data: statusCounts } = useQuery({
     queryKey: workspaceQueryKeys.statusCounts(slug),
@@ -301,22 +223,6 @@ export default function FiltersAction({
     },
     [setOpen],
   );
-
-  React.useEffect(() => {
-    if (!open || view !== "tags") return;
-    queryClient.prefetchQuery({
-      queryKey: ["tags", slug],
-      queryFn: async () => {
-        const res = await client.board.tagsByWorkspaceSlug.$get({ slug });
-        const data = (await res.json().catch(() => null)) as {
-          tags?: TagItem[];
-        } | null;
-        return Array.isArray(data?.tags) ? data.tags : [];
-      },
-      staleTime: 300_000,
-      gcTime: 300_000,
-    });
-  }, [open, queryClient, slug, view]);
 
   const regularStatusSelected = React.useMemo(
     () =>
