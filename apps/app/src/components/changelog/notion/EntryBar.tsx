@@ -69,9 +69,6 @@ function PublishButton({
               <span className="text-sm">{scheduledAt ? "Change schedule" : "Schedule"}</span>
             </PopoverListItem>
           </PopoverList>
-          <p className="border-t border-border/50 px-3 py-2 text-[11px] text-muted-foreground">
-            Publishing emails your subscribers.
-          </p>
         </PopoverContent>
       )}
     </Popover>
