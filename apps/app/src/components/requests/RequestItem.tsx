@@ -45,6 +45,10 @@ interface RequestItemProps {
   isFirst?: boolean;
   /** Someone is about to open this row: start loading its page. */
   onIntent?: (slug: string) => void;
+  /** The roadmap's last column: when it last changed, in place of who asked and when. */
+  showUpdated?: boolean;
+  /** For a list that lets its rows be dragged. */
+  liProps?: React.ComponentProps<"li">;
 }
 
 const snoozeDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
@@ -144,6 +148,8 @@ function RequestItemBase({
   isPeeked,
   isFirst,
   onIntent,
+  showUpdated = false,
+  liProps,
 }: RequestItemProps) {
   const searchParams = useSearchParams();
   const queryString = searchParams.toString() ? `?${searchParams.toString()}` : "";
@@ -204,10 +210,12 @@ function RequestItemBase({
   React.useEffect(() => cancelIntent, [cancelIntent]);
 
   const createdAt = item.publishedAt ?? item.createdAt;
+  const updatedAt = item.updatedAt ?? createdAt;
 
   return (
     <li
-      className="list-none"
+      {...liProps}
+      className={cn("list-none", liProps?.className)}
       data-request-select-index={isSelectingMode ? selectionIndex : undefined}
       onPointerEnter={() => signalIntent(120)}
       onPointerLeave={cancelIntent}
@@ -241,6 +249,7 @@ function RequestItemBase({
           />
         </div>
         <div
+          data-row-body
           className={cn(
             "relative flex min-w-0 flex-1 border-b",
             isFirst && "border-t",
@@ -338,19 +347,29 @@ function RequestItemBase({
               <span className={notion.placeholder}>0</span>
             )}
           </Cell>
-          <Cell column="author" className="gap-2">
-            <Avatar className="relative size-5 shrink-0 overflow-visible bg-muted">
-              <AvatarImage src={item.authorImage || randomAvatarUrl(item.id || item.slug)} alt="" />
-              <AvatarFallback className="text-[9px]">{getInitials(authorLabel)}</AvatarFallback>
-              <RoleBadge role={item.role} isOwner={item.isOwner} isFeatul={item.isFeatul} />
-            </Avatar>
-            <span className="min-w-0 truncate">{authorLabel}</span>
-          </Cell>
-          <Cell column="created" last className={notion.label}>
-            <time dateTime={createdAt} suppressHydrationWarning className="truncate">
-              {relativeTime(createdAt)}
-            </time>
-          </Cell>
+          {showUpdated ? (
+            <Cell column="updated" last className={notion.label}>
+              <time dateTime={updatedAt} suppressHydrationWarning className="truncate">
+                {relativeTime(updatedAt)}
+              </time>
+            </Cell>
+          ) : (
+            <>
+              <Cell column="author" className="gap-2">
+                <Avatar className="relative size-5 shrink-0 overflow-visible bg-muted">
+                  <AvatarImage src={item.authorImage || randomAvatarUrl(item.id || item.slug)} alt="" />
+                  <AvatarFallback className="text-[9px]">{getInitials(authorLabel)}</AvatarFallback>
+                  <RoleBadge role={item.role} isOwner={item.isOwner} isFeatul={item.isFeatul} />
+                </Avatar>
+                <span className="min-w-0 truncate">{authorLabel}</span>
+              </Cell>
+              <Cell column="created" last className={notion.label}>
+                <time dateTime={createdAt} suppressHydrationWarning className="truncate">
+                  {relativeTime(createdAt)}
+                </time>
+              </Cell>
+            </>
+          )}
         </div>
       </RequestItemContextMenu>
     </li>

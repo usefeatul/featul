@@ -14,15 +14,18 @@ const actionButtonClass = cn(
 
 export default function RoadmapHeaderActions({
   className = "",
+  hints = true,
 }: {
   className?: string;
+  /** The board's keyboard shortcuts. */
+  hints?: boolean;
 }) {
   return (
     <div className={cn("ml-auto flex shrink-0 items-center gap-1", className)}>
       <RoadmapSearchAction compact className={actionButtonClass} />
       <RoadmapFiltersAction className={actionButtonClass} />
       <RoadmapSortAction className={actionButtonClass} />
-      <RoadmapShortcutsHint className={actionButtonClass} />
+      {hints ? <RoadmapShortcutsHint className={actionButtonClass} /> : null}
     </div>
   );
 }

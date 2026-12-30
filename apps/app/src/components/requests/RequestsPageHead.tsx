@@ -6,7 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "@featul/auth/client";
 import { cn } from "@featul/ui/lib/utils";
-import { BoardIcon, Clock, FilterIcon, RequestsIcon } from "@/components/global/icons";
+import { Clock, FilterIcon, RequestsIcon } from "@/components/global/icons";
 import { CreatePostModal } from "@/components/post/CreatePostModal";
 import { getSlugFromPath } from "@/config/nav";
 import { buildRequestsUrl } from "@/utils/request";
@@ -79,7 +79,7 @@ export function ViewTab({
 }
 
 /** Notion's split "New" button: the left half creates a request, the caret picks its status first. */
-function NewButton({
+export function NewButton({
   disabled,
   onCreate,
 }: {
@@ -197,9 +197,6 @@ export default function RequestsPageHead() {
             onClick={() => (isStale ? setStale(false) : undefined)}
           >
             Table
-          </ViewTab>
-          <ViewTab active={false} icon={<BoardIcon className="size-3.5" />} href={`/workspaces/${slug}/roadmap`}>
-            Board
           </ViewTab>
           {isStale || staleCount > 0 ? (
             <ViewTab active={isStale} icon={<Clock className="size-3.5" />} onClick={() => setStale(!isStale)}>

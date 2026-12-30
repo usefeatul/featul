@@ -30,6 +30,7 @@ export const COLUMNS = {
   replies: "hidden w-[86px] shrink-0 justify-end sm:flex",
   author: "hidden w-[150px] shrink-0 lg:flex",
   created: "hidden w-[104px] shrink-0 2xl:flex",
+  updated: "hidden w-[104px] shrink-0 lg:flex",
 } as const;
 
 export type ColumnKey = keyof typeof COLUMNS;
@@ -77,6 +78,12 @@ const HEADINGS: { column: ColumnKey; label: string; Icon: IconType }[] = [
   { column: "replies", label: "Replies", Icon: CommentPropIcon },
   { column: "author", label: "Author", Icon: PersonPropIcon },
   { column: "created", label: "Created", Icon: CalendarPropIcon },
+];
+
+/** The roadmap follows work moving along, so it says when each last moved rather than who asked. */
+const ROADMAP_HEADINGS: typeof HEADINGS = [
+  ...HEADINGS.filter(({ column }) => column !== "author" && column !== "created"),
+  { column: "updated", label: "Updated", Icon: CalendarPropIcon },
 ];
 
 /** Notion's small square checkbox, blue once ticked. */
@@ -146,10 +153,13 @@ export function TableHeader({
   isSelecting,
   allSelected,
   onToggleAll,
+  roadmap = false,
 }: {
   isSelecting: boolean;
   allSelected: boolean;
   onToggleAll: () => void;
+  /** The roadmap's columns. Its filters live in the page head, so names here are only names. */
+  roadmap?: boolean;
 }) {
   return (
     <li
@@ -170,15 +180,15 @@ export function TableHeader({
       </div>
       {/* Option C: the column names sit on a soft band, with no lines above the rows. */}
       <div className="flex min-w-0 flex-1 rounded-[7px] bg-[#37352F]/[0.035] dark:bg-white/[0.035]">
-        {HEADINGS.map(({ column, label, Icon }) => (
+        {(roadmap ? ROADMAP_HEADINGS : HEADINGS).map(({ column, label, Icon }) => (
           <Cell
             key={column}
             column={column}
             last
             className={cn(column === "votes" || column === "replies" ? "justify-end" : undefined)}
           >
-            <HeadingLabel column={FILTERABLE[column]} label={label} Icon={Icon} />
-            {column === "request" ? <NarrowTagsFilter /> : null}
+            <HeadingLabel column={roadmap ? undefined : FILTERABLE[column]} label={label} Icon={Icon} />
+            {column === "request" && !roadmap ? <NarrowTagsFilter /> : null}
           </Cell>
         ))}
       </div>

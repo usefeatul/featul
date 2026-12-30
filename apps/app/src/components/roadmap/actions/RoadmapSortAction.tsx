@@ -13,6 +13,7 @@ import { Button } from "@featul/ui/components/button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { getSlugFromPath } from "@/config/nav";
 import { type SortOrder, SORT_OPTIONS } from "@/types/sort";
+import { filterToolbarButtonClass } from "@/utils/filter/toolbar";
 import {
   buildRoadmapUrl,
   parseRoadmapFiltersFromSearchParams,
@@ -20,8 +21,11 @@ import {
 
 export default function RoadmapSortAction({
   className = "",
+  label,
 }: {
   className?: string;
+  /** Shows the word beside the icon, for the page head's text tools. */
+  label?: string;
 }) {
   const router = useRouter();
   const pathname = usePathname() || "/";
@@ -48,12 +52,14 @@ export default function RoadmapSortAction({
       <PopoverTrigger asChild>
         <Button
           type="button"
-          variant="card"
-          size="icon-sm"
+          variant={label ? "plain" : "card"}
+          size={label ? "sm" : "icon-sm"}
           aria-label="Sort"
-          className={className}
+          aria-pressed={currentOrder !== "newest"}
+          className={filterToolbarButtonClass(currentOrder !== "newest", className)}
         >
           <ArrowUpDownIcon className="size-4" />
+          {label ? <span>{label}</span> : null}
         </Button>
       </PopoverTrigger>
       <PopoverContent list className="min-w-0 w-fit">

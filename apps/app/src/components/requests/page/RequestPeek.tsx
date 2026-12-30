@@ -36,6 +36,8 @@ type RequestPeekProps = {
   initialPeek?: { slug: string; data: RequestPageData };
   /** The list row, shown as the page until the full data arrives. */
   item?: RequestItemData;
+  /** The page the peek is over, to return to once its request is gone. */
+  listPath?: "requests" | "roadmap";
 };
 
 function isTyping() {
@@ -64,6 +66,7 @@ export default function RequestPeek({
   onStatusChange,
   initialPeek,
   item,
+  listPath = "requests",
 }: RequestPeekProps) {
   const searchParams = useSearchParams();
   const listParams = new URLSearchParams(searchParams.toString());
@@ -71,7 +74,7 @@ export default function RequestPeek({
   const listQuery = listParams.toString();
   const requestHref = (postSlug: string) =>
     `/workspaces/${workspaceSlug}/requests/${postSlug}${listQuery ? `?${listQuery}` : ""}`;
-  const backHref = `/workspaces/${workspaceSlug}/requests${listQuery ? `?${listQuery}` : ""}`;
+  const backHref = `/workspaces/${workspaceSlug}/${listPath}${listQuery ? `?${listQuery}` : ""}`;
 
   const queryClient = useQueryClient();
   const { data, isPending, isError } = useQuery({

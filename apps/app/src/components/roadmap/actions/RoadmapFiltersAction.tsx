@@ -14,6 +14,7 @@ import {
 import { Button } from "@featul/ui/components/button";
 import {
   ListFilterIcon,
+  FilterIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   BoardIcon as LayersIcon,
@@ -55,13 +56,19 @@ function MenuTrailing({ count }: { count: number }) {
 
 export default function RoadmapFiltersAction({
   className = "",
+  label,
+  popoverKey = "roadmap-filters",
 }: {
   className?: string;
+  /** Shows the word beside the icon, for the page head's text tools. */
+  label?: string;
+  /** Its own key for a second copy, so opening one doesn't open the hidden other. */
+  popoverKey?: string;
 }) {
   const pathname = usePathname() || "/";
   const searchParams = useSearchParams();
   const slug = React.useMemo(() => getSlugFromPath(pathname), [pathname]);
-  const [open, setOpen] = useFilterPopover("roadmap-filters");
+  const [open, setOpen] = useFilterPopover(popoverKey);
   const [view, setView] = React.useState<FilterView>("root");
 
   const filters = React.useMemo(
@@ -155,13 +162,20 @@ export default function RoadmapFiltersAction({
       <PopoverTrigger asChild>
         <Button
           type="button"
-          variant="card"
-          size="icon-sm"
+          variant={label ? "plain" : "card"}
+          size={label ? "sm" : "icon-sm"}
           aria-label="Filters"
           aria-pressed={isActive}
           className={filterToolbarButtonClass(isActive, className)}
         >
-          <ListFilterIcon className="size-4" size={16} />
+          {label ? (
+            <>
+              <FilterIcon className="size-4" size={16} />
+              <span>{label}</span>
+            </>
+          ) : (
+            <ListFilterIcon className="size-4" size={16} />
+          )}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" list className="w-fit min-w-0">
