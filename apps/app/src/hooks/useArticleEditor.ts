@@ -356,6 +356,11 @@ export function useArticleEditor({
     status,
     setStatus,
     slug,
+    /** Takes an address the server saved on its own call. */
+    keepSlug: (next: string) => {
+      setSlug(next);
+      if (idRef.current) patchRow(idRef.current, { slug: next });
+    },
     updatedAt,
     save,
     flush,

@@ -21,7 +21,7 @@ interface EntryUrlRowProps {
 }
 
 /** Keeps typing natural (a trailing hyphen survives) while only allowing URL-safe characters. */
-function sanitizeTyping(value: string) {
+export function sanitizeTyping(value: string) {
   return value
     .toLowerCase()
     .replace(/[^a-z0-9-]+/g, "-")

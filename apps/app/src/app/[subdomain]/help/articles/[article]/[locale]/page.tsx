@@ -4,7 +4,7 @@ import { HELP_ORIGINAL_LOCALE, isHelpTranslationLocale } from "@featul/api/help/
 import { HelpArticleView } from "@/components/subdomain/help/HelpArticleView";
 import { helpArticleHref } from "@/components/subdomain/help/content";
 import { decodeSegment } from "../../../segment";
-import { helpArticleMetadata, loadHelpArticle } from "../load";
+import { helpArticleMetadata, redirectHelpArticle } from "../load";
 
 export const revalidate = 30;
 
@@ -21,7 +21,7 @@ export default async function TranslatedHelpArticlePage({ params }: Props) {
   if (locale === HELP_ORIGINAL_LOCALE) permanentRedirect(helpArticleHref(decodeSegment(article)));
   if (!isHelpTranslationLocale(locale)) notFound();
 
-  const data = await loadHelpArticle(subdomain, article, locale);
+  const data = await redirectHelpArticle(subdomain, article, locale);
   if (!data) notFound();
   return <HelpArticleView data={data} slug={subdomain} />;
 }

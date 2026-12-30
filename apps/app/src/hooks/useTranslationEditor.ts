@@ -19,6 +19,7 @@ export type HelpTranslationRecord = {
   content: JSONContent;
   status: "draft" | "published";
   outdated: boolean;
+  slug: string | null;
   updatedAt: string | Date;
 };
 

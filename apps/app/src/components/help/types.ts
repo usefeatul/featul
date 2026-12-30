@@ -17,6 +17,8 @@ export type HelpArticleLanguage = {
   status: "draft" | "published";
   /** The English text changed after this was last checked. */
   outdated: boolean;
+  /** Its own address words, or null to use the English article's. */
+  slug: string | null;
 };
 
 export type HelpAdminArticle = {

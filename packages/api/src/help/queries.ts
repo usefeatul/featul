@@ -2,6 +2,7 @@ import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import {
   helpArticle,
   helpArticleAuthor,
+  helpArticleRedirect,
   helpArticleTranslation,
   helpCenter,
   helpCollection,
@@ -51,6 +52,8 @@ export type PublicHelpArticle = HelpArticleLink & {
   /** The language of this page, and every language it can be read in. */
   locale: string;
   locales: string[];
+  /** The address words for each of those languages: a translation's own, or the original's. */
+  addresses: Record<string, string>;
 };
 
 export type PublicHelpWorkspace = { id: string; name: string; slug: string };
@@ -296,29 +299,43 @@ export async function getHelpArticlePageData(
   const ws = await findHelpPageWorkspace(db, slug);
   if (!ws) return null;
 
-  const [row] = await db
-    .select({
-      ...linkColumns,
-      content: helpArticle.content,
-      updatedAt: helpArticle.updatedAt,
-      publishedAt: helpArticle.publishedAt,
-      authorId: helpArticle.authorId,
-    })
-    .from(helpArticle)
-    .where(
-      and(
-        eq(helpArticle.workspaceId, ws.id),
-        eq(helpArticle.slug, articleSlug),
-        published,
-      ),
-    )
-    .limit(1);
+  const columns = {
+    ...linkColumns,
+    content: helpArticle.content,
+    updatedAt: helpArticle.updatedAt,
+    publishedAt: helpArticle.publishedAt,
+    authorId: helpArticle.authorId,
+  };
+  // A translation's own address wins; otherwise translations share the original's words.
+  let [row] =
+    locale === HELP_ORIGINAL_LOCALE
+      ? []
+      : await db
+          .select(columns)
+          .from(helpArticleTranslation)
+          .innerJoin(helpArticle, eq(helpArticleTranslation.articleId, helpArticle.id))
+          .where(
+            and(
+              eq(helpArticle.workspaceId, ws.id),
+              eq(helpArticleTranslation.locale, locale),
+              eq(helpArticleTranslation.slug, articleSlug),
+              published,
+            ),
+          )
+          .limit(1);
+  if (!row) {
+    [row] = await db
+      .select(columns)
+      .from(helpArticle)
+      .where(and(eq(helpArticle.workspaceId, ws.id), eq(helpArticle.slug, articleSlug), published))
+      .limit(1);
+  }
   if (!row) return null;
 
   const [authors, translations] = await Promise.all([
     loadAuthors(db, { id: row.id, workspaceId: ws.id, authorId: row.authorId }),
     db
-      .select({ locale: helpArticleTranslation.locale })
+      .select({ locale: helpArticleTranslation.locale, slug: helpArticleTranslation.slug })
       .from(helpArticleTranslation)
       .where(and(eq(helpArticleTranslation.articleId, row.id), eq(helpArticleTranslation.status, "published"))),
   ]);
@@ -356,6 +373,10 @@ export async function getHelpArticlePageData(
       HELP_ORIGINAL_LOCALE,
       ...sortByLocale(translations as { locale: string }[]).map((t) => t.locale),
     ],
+    addresses: Object.fromEntries([
+      [HELP_ORIGINAL_LOCALE, row.slug],
+      ...(translations as { locale: string; slug: string | null }[]).map((t) => [t.locale, t.slug ?? row.slug]),
+    ]),
   };
 
   const tree = await loadHelpTree(db, ws.id);
@@ -373,6 +394,51 @@ export async function getHelpArticlePageData(
     previous: index > 0 ? (siblings[index - 1] ?? null) : null,
     next: index >= 0 ? (siblings[index + 1] ?? null) : null,
   };
+}
+
+/**
+ * Where an address an article was published at before now lives, as the words for that
+ * language's address. A translation also follows a change to the original's words.
+ */
+export async function findHelpArticleRedirect(
+  db: Db,
+  slug: string,
+  articleSlug: string,
+  locale: string = HELP_ORIGINAL_LOCALE,
+): Promise<string | null> {
+  const ws = await findHelpPageWorkspace(db, slug);
+  if (!ws) return null;
+  const locales = locale === HELP_ORIGINAL_LOCALE ? [locale] : [locale, HELP_ORIGINAL_LOCALE];
+  const rows = await db
+    .select({ locale: helpArticleRedirect.locale, articleId: helpArticleRedirect.articleId, slug: helpArticle.slug })
+    .from(helpArticleRedirect)
+    .innerJoin(helpArticle, eq(helpArticleRedirect.articleId, helpArticle.id))
+    .where(
+      and(
+        eq(helpArticleRedirect.workspaceId, ws.id),
+        eq(helpArticleRedirect.slug, articleSlug),
+        inArray(helpArticleRedirect.locale, locales),
+        published,
+      ),
+    );
+  const found = (rows as { locale: string; articleId: string; slug: string }[]).sort(
+    (a, b) => locales.indexOf(a.locale) - locales.indexOf(b.locale),
+  )[0];
+  if (!found) return null;
+  if (locale === HELP_ORIGINAL_LOCALE) return found.slug;
+  const [translation] = await db
+    .select({ slug: helpArticleTranslation.slug })
+    .from(helpArticleTranslation)
+    .where(
+      and(
+        eq(helpArticleTranslation.articleId, found.articleId),
+        eq(helpArticleTranslation.locale, locale),
+        eq(helpArticleTranslation.status, "published"),
+      ),
+    )
+    .limit(1);
+  if (!translation) return null;
+  return translation.slug ?? found.slug;
 }
 
 function escapeLike(value: string) {
@@ -498,7 +564,13 @@ export async function getHelpAdminTree(db: Db, workspaceId: string) {
 }
 
 export type HelpAdminPerson = { id: string; name: string | null; image: string | null };
-export type HelpAdminLanguage = { locale: string; status: "draft" | "published"; outdated: boolean };
+export type HelpAdminLanguage = {
+  locale: string;
+  status: "draft" | "published";
+  outdated: boolean;
+  /** Its own address words, or null for the original's. */
+  slug: string | null;
+};
 
 export async function nextHelpPosition(
   db: Db,

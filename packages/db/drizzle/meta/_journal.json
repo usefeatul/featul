@@ -330,6 +330,13 @@
       "when": 1798661571123,
       "tag": "0046_mention_archive",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798671582454,
+      "tag": "0047_help_article_addresses",
+      "breakpoints": true
     }
   ]
 }

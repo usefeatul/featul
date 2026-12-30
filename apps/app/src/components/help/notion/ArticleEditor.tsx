@@ -31,6 +31,7 @@ import type {
 import { ArticleBar } from "./ArticleBar";
 import { ArticleDocument } from "./ArticleDocument";
 import { AuthorsValue } from "./authors";
+import { ArticleAddresses } from "./addresses";
 import { articleUrl } from "./bits";
 import { LanguageFlag } from "./flags";
 import { HistoryPanel, HistorySection, sameHistoryView, type HistoryView, type RestoreResult } from "./history";
@@ -149,8 +150,8 @@ export function ArticleEditor({
     );
   };
   const languages: HelpArticleLanguage[] = item?.languages ?? [];
-  const keepLanguage = ({ locale: code, status: state, outdated }: HelpTranslationRecord) => {
-    const next = { locale: code, status: state, outdated };
+  const keepLanguage = ({ locale: code, status: state, outdated, slug: own }: HelpTranslationRecord) => {
+    const next = { locale: code, status: state, outdated, slug: own ?? null };
     patchRow((row) => ({
       languages: row.languages.some((l) => l.locale === code)
         ? row.languages.map((l) => (l.locale === code ? next : l))
@@ -335,7 +336,11 @@ export function ArticleEditor({
             content: article.getContent(),
             updatedAt: article.updatedAt,
           }}
-          url={published && publicUrl ? `${publicUrl}/${locale}` : undefined}
+          url={
+            published && article.slug
+              ? `${articleUrl(workspaceSlug, languages.find((l) => l.locale === locale)?.slug ?? article.slug)}/${locale}`
+              : undefined
+          }
           leading={firstButtons}
           controls={controls}
           mentions={mentions}
@@ -397,6 +402,21 @@ export function ArticleEditor({
       }
       languages={
         id && item ? <LanguagesValue languages={languages} onOpen={openLanguage} onCreate={createLanguage} /> : null
+      }
+      address={
+        id && item && article.slug ? (
+          <ArticleAddresses
+            workspaceSlug={workspaceSlug}
+            articleId={id}
+            slug={article.slug}
+            published={status === "published"}
+            languages={languages}
+            onSaved={(code, saved) => {
+              if (code === HELP_ORIGINAL_LOCALE) article.keepSlug(saved!);
+              else patchRow((row) => ({ languages: row.languages.map((l) => (l.locale === code ? { ...l, slug: saved } : l)) }));
+            }}
+          />
+        ) : undefined
       }
       stats={{
         viewCount: item?.viewCount ?? 0,

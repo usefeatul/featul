@@ -44,6 +44,8 @@ export type ArticleDocumentProps = {
   authors: ReactNode;
   /** The "Languages" property; unset until the article is saved. */
   languages?: ReactNode;
+  /** The "Address" property, editable; without it the address is only shown. */
+  address?: ReactNode;
   stats: Pick<HelpAdminArticle, "viewCount" | "helpfulCount" | "notHelpfulCount">;
   /** Without these the article is only shown, as while it loads. */
   onTitleChange?: (title: string) => void;
@@ -70,15 +72,18 @@ const staticClass = cn("inline-flex min-w-0 items-center gap-1.5", textClass);
 function Row({
   icon: Icon,
   label,
+  top = false,
   children,
 }: {
   icon: ComponentType<{ className?: string }>;
   label: string;
+  /** For a value of several lines: the label stays level with the first. */
+  top?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-[34px] items-center">
-      <dt className={cn("flex w-32 shrink-0 items-center gap-2 text-sm leading-[18px] sm:w-[150px]", notion.label)}>
+    <div className={cn("flex min-h-[34px]", top ? "items-start py-0.5" : "items-center")}>
+      <dt className={cn("flex w-32 shrink-0 items-center gap-2 text-sm leading-[18px] sm:w-[150px]", top && "h-[30px]", notion.label)}>
         <Icon className={cn("size-4 shrink-0", notion.icon)} />
         <span className="truncate">{label}</span>
       </dt>
@@ -191,6 +196,7 @@ export function ArticleDocument({
   createdAt,
   authors,
   languages,
+  address: addressValue,
   stats,
   onTitleChange,
   onTitleDone,
@@ -285,8 +291,10 @@ export function ArticleDocument({
             </span>
           )}
         </Row>
-        <Row icon={DomainIcon} label="Address">
-          {!address ? (
+        <Row icon={DomainIcon} label="Address" top={Boolean(addressValue)}>
+          {addressValue ? (
+            addressValue
+          ) : !address ? (
             <span className={cn(staticClass, notion.placeholder)}>Set once saved</span>
           ) : status === "published" ? (
             <a href={url!} target="_blank" rel="noreferrer" className={cn(textClass, "truncate", notion.link)}>

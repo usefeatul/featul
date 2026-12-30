@@ -63,7 +63,12 @@ export function HelpArticleView({ data, slug }: { data: HelpArticlePageData; slu
             {updated ? <span>Updated {updated}</span> : null}
             <span>{readingMinutes(content)} min read</span>
             {article.locales.length > 1 ? (
-              <HelpLanguageMenu articleSlug={article.slug} locale={article.locale} locales={article.locales} />
+              <HelpLanguageMenu
+                articleSlug={article.slug}
+                addresses={article.addresses}
+                locale={article.locale}
+                locales={article.locales}
+              />
             ) : null}
           </div>
 

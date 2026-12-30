@@ -10,10 +10,13 @@ import { helpArticleHref } from "./content";
 /** Each language has its own address, so these are links. */
 export function HelpLanguageMenu({
   articleSlug,
+  addresses,
   locale,
   locales,
 }: {
   articleSlug: string;
+  /** A translation's own address words, where it has them. */
+  addresses: Record<string, string>;
   locale: string;
   locales: string[];
 }) {
@@ -36,7 +39,7 @@ export function HelpLanguageMenu({
           {locales.map((code) => (
             <PopoverListItem key={code} as="div" data-selected={code === locale} className="p-0">
               <Link
-                href={helpArticleHref(articleSlug, code)}
+                href={helpArticleHref(addresses[code] ?? articleSlug, code)}
                 hrefLang={code}
                 lang={code}
                 aria-current={code === locale ? "page" : undefined}

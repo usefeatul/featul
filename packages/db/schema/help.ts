@@ -240,12 +240,37 @@ export const helpArticleTranslation = pgTable(
       .default("draft"),
     /** The original's text changed since this was last checked against it. */
     outdated: boolean("outdated").notNull().default(false),
+    /** Its own words for the address, as in /help/articles/{slug}/{locale}. Unset uses the original's. */
+    slug: text("slug"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
   (table) =>
     ({
       pk: primaryKey({ columns: [table.articleId, table.locale] }),
+    }) as const,
+);
+
+/**
+ * An address an article was published at before it was changed, so links to it still lead there.
+ * `locale` is "en" for the original's address and a language code for a translation's own.
+ */
+export const helpArticleRedirect = pgTable(
+  "help_article_redirect",
+  {
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade" }),
+    locale: text("locale").notNull(),
+    slug: text("slug").notNull(),
+    articleId: text("article_id")
+      .notNull()
+      .references(() => helpArticle.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) =>
+    ({
+      pk: primaryKey({ columns: [table.workspaceId, table.locale, table.slug] }),
     }) as const,
 );
 

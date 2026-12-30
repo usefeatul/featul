@@ -11,6 +11,7 @@ import {
 import { privateProcedure } from "../jstack";
 import { getWorkspaceAccessPlan, requireBoardManagerBySlug } from "../shared/access";
 import {
+  helpArticleAddressSchema,
   helpAuthorsSchema,
   helpTranslationCreateSchema,
   helpTranslationSchema,
@@ -18,6 +19,7 @@ import {
   helpVersionSchema,
   helpVersionsSchema,
 } from "../validators/help";
+import { setArticleAddress } from "../help/address";
 import { articleColumns, requireArticle, type ArticleRow } from "../help/article";
 import { diffStats, diffVersions } from "../help/diff";
 import { ensureBaseline, recordVersion, sameText } from "../help/history";
@@ -206,6 +208,12 @@ export const helpWritingProcedures = {
       );
     }
     return c.superjson({ translation });
+  }),
+
+  articleAddress: privateProcedure.input(helpArticleAddressSchema).post(async ({ ctx, input, c }) => {
+    const ws = await requireBoardManagerBySlug(ctx, input.slug);
+    const article = await requireArticle(ctx, ws.id, input.articleId);
+    return c.superjson(await setArticleAddress(ctx.db, article, input.locale, input.address));
   }),
 
   translationDelete: privateProcedure.input(helpTranslationSchema).post(async ({ ctx, input, c }) => {

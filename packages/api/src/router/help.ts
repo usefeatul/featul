@@ -10,6 +10,7 @@ import {
 } from "../shared/access";
 import { getPlanLimits } from "../shared/plan";
 import { toUrlSlug } from "../shared/slug";
+import { followsTitle } from "../help/address";
 import { bySlugSchema } from "../validators/changelog";
 import {
   helpArticleCreateSchema,
@@ -660,8 +661,9 @@ export function createHelpRouter() {
 
         if (input.title !== undefined && input.title !== existing.title) {
           patch.title = input.title;
-          // Links to a published article must keep working, so only drafts follow their title.
-          if (!existing.publishedAt) {
+          // Links to a published article must keep working, so only drafts follow their title,
+          // and only until someone gives them an address of their own.
+          if (!existing.publishedAt && followsTitle(existing)) {
             patch.slug = await uniqueHelpSlug(
               ctx.db,
               helpArticle,

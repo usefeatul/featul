@@ -22,6 +22,7 @@ export async function getHelpWritingSummary(db: any, workspaceId: string) {
         locale: helpArticleTranslation.locale,
         status: helpArticleTranslation.status,
         outdated: helpArticleTranslation.outdated,
+        slug: helpArticleTranslation.slug,
       })
       .from(helpArticleTranslation)
       .innerJoin(helpArticle, eq(helpArticleTranslation.articleId, helpArticle.id))

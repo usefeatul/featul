@@ -169,4 +169,7 @@ export const helpTranslationUpdateSchema = helpTranslationSchema.extend({
 
 export const helpVersionsSchema = z.object({ slug, articleId, locale: anyLocale });
 
+/** The words at the end of one language's address. Empty puts a translation back on the original's. */
+export const helpArticleAddressSchema = z.object({ slug, articleId, locale: anyLocale, address: z.string().trim().max(120) });
+
 export const helpVersionSchema = z.object({ slug, articleId, versionId: z.string().min(1) });

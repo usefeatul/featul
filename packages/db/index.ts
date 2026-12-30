@@ -58,6 +58,7 @@ export const {
   helpArticle,
   helpArticleAuthor,
   helpArticleTranslation,
+  helpArticleRedirect,
   helpArticleVersion,
   helpArticleDaily,
   helpSearchDaily,
