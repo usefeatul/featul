@@ -61,6 +61,8 @@ import {
   IconSquareRoundedChevronDownFilled,
   IconSquareRoundedChevronLeftFilled,
   IconSquareRoundedChevronsRightFilled,
+  IconSquareRoundedArrowRightFilled,
+  IconCaretRightFilled,
   IconLinkFilled,
   type Icon as TablerIcon,
   type IconProps as TablerIconProps,
@@ -386,6 +388,10 @@ export const StepUpIcon = UpvoteIcon;
 export const StepDownIcon = solid(IconSquareRoundedChevronDownFilled);
 export const CloseSideIcon = solid(IconSquareRoundedChevronsRightFilled);
 export const ExpandIcon = ExpandFilledIcon;
+/* Top bar history arrows and breadcrumb separators. */
+export const HistoryBackIcon = ArrowBackIcon;
+export const HistoryForwardIcon = solid(IconSquareRoundedArrowRightFilled);
+export const CrumbSeparatorIcon = solid(IconCaretRightFilled);
 
 /** Brand marks used by workspace sharing actions. */
 export {

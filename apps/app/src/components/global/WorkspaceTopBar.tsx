@@ -13,11 +13,11 @@ import {
 import { Skeleton } from "@featul/ui/components/skeleton";
 import { cn } from "@featul/ui/lib/utils";
 import {
-  ArrowLeft,
-  ArrowRight,
   BookIcon,
   ChangelogIcon,
-  ChevronRight,
+  CrumbSeparatorIcon,
+  HistoryBackIcon,
+  HistoryForwardIcon,
   Copy,
   ExternalLink,
   RequestsIcon,
@@ -201,10 +201,10 @@ export default function WorkspaceTopBar({
     <div className="hidden h-11 shrink-0 items-center gap-3.5 px-[18px] lg:flex">
       <div className="flex shrink-0 items-center gap-1">
         <button type="button" className={arrowClass} onClick={() => router.back()} disabled={!edges.back} aria-label="Back">
-          <ArrowLeft className="size-4" />
+          <HistoryBackIcon className="size-4" />
         </button>
         <button type="button" className={arrowClass} onClick={() => router.forward()} disabled={!edges.forward} aria-label="Forward">
-          <ArrowRight className="size-4" />
+          <HistoryForwardIcon className="size-4" />
         </button>
       </div>
       <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-[9px]">
@@ -216,7 +216,7 @@ export default function WorkspaceTopBar({
             const last = index === trail.crumbs.length - 1;
             return (
               <li key={`${index}-${crumb.label}`} className={cn("flex items-center gap-[9px]", last ? "min-w-0" : "shrink-0")}>
-                {index > 0 ? <ChevronRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground" /> : null}
+                {index > 0 ? <CrumbSeparatorIcon aria-hidden className="size-3 shrink-0 text-muted-foreground" /> : null}
                 {crumb.loading ? (
                   <span aria-hidden className="flex items-center gap-[9px]">
                     {crumb.loading === "status" ? <Skeleton className="size-4 shrink-0 rounded-full" /> : null}
