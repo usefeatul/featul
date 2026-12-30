@@ -118,3 +118,98 @@ export function NoCollectionIcon({ size = 18, ...props }: IconProps) {
     </svg>
   );
 }
+
+/** Git merge with solid nodes, to sit with the filled icon set. */
+export function MergeFilledIcon({ size = 18, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden={props["aria-label"] ? undefined : true}
+      {...props}
+    >
+      <path
+        d="M7 7.5v9M7 8.5c0 3.5 3 5 8 5.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+      />
+      <circle cx="7" cy="5.5" r="3" />
+      <circle cx="7" cy="18.5" r="3" />
+      <circle cx="17.5" cy="14" r="3" />
+    </svg>
+  );
+}
+
+/** Sidebar toggle: one solid rounded square (the same shape as the filled controls) with a short slot where the sidebar edge sits. Mirrored for the right side. */
+export function SolidPanelIcon({
+  size = 18,
+  side = "left",
+  ...props
+}: IconProps & { side?: "left" | "right" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden={props["aria-label"] ? undefined : true}
+      {...props}
+    >
+      <path
+        fillRule="evenodd"
+        transform={side === "right" ? "matrix(-1 0 0 1 24 0)" : undefined}
+        d="M12 2c-.218 0 -.432 .002 -.642 .005l-.616 .017l-.299 .013l-.579 .034l-.553 .046c-4.785 .464 -6.732 2.411 -7.196 7.196l-.046 .553l-.034 .579c-.005 .098 -.01 .198 -.013 .299l-.017 .616l-.004 .318l-.001 .324c0 .218 .002 .432 .005 .642l.017 .616l.013 .299l.034 .579l.046 .553c.464 4.785 2.411 6.732 7.196 7.196l.553 .046l.579 .034c.098 .005 .198 .01 .299 .013l.616 .017l.642 .005l.642 -.005l.616 -.017l.299 -.013l.579 -.034l.553 -.046c4.785 -.464 6.732 -2.411 7.196 -7.196l.046 -.553l.034 -.579c.005 -.098 .01 -.198 .013 -.299l.017 -.616l.005 -.642l-.005 -.642l-.017 -.616l-.013 -.299l-.034 -.579l-.046 -.553c-.464 -4.785 -2.411 -6.732 -7.196 -7.196l-.553 -.046l-.579 -.034a28.058 28.058 0 0 0 -.299 -.013l-.616 -.017l-.318 -.004l-.324 -.001zM7.75 7.75a.85.85 0 0 1 1.7 0v8.5a.85.85 0 0 1-1.7 0Z"
+      />
+    </svg>
+  );
+}
+
+/** Broken links: two solid chain links pulled apart, with break marks. */
+export function BrokenLinkFilledIcon({ size = 18, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden={props["aria-label"] ? undefined : true}
+      {...props}
+    >
+      <g transform="rotate(-45 12 12)">
+        <path
+          fillRule="evenodd"
+          d="M17.25 8h1.75a4 4 0 0 1 0 8h-1.75a4 4 0 0 1 0-8Zm.2 2.8h1.35a1.2 1.2 0 0 1 0 2.4h-1.35a1.2 1.2 0 0 1 0-2.4ZM5 8h1.75a4 4 0 0 1 0 8H5a4 4 0 0 1 0-8Zm.2 2.8h1.35a1.2 1.2 0 0 1 0 2.4H5.2a1.2 1.2 0 0 1 0-2.4Z"
+        />
+        <path d="M12 3.5v2M12 18.5v2" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
+/** Open as full page: two solid corner arrows. */
+export function ExpandFilledIcon({ size = 18, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden={props["aria-label"] ? undefined : true}
+      {...props}
+    >
+      <path d="M13.5 3H20a1 1 0 0 1 1 1v6.5a.75.75 0 0 1-1.28.53l-6.75-6.75A.75.75 0 0 1 13.5 3Z" />
+      <path d="M10.5 21H4a1 1 0 0 1-1-1v-6.5a.75.75 0 0 1 1.28-.53l6.75 6.75a.75.75 0 0 1-.53 1.28Z" />
+      <path
+        d="M18 6l-4.5 4.5M6 18l4.5-4.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

@@ -26,7 +26,6 @@ import {
   IconMicrophoneFilled,
   IconMoodSmileFilled,
   IconZoomCancelFilled,
-  IconLinkOff,
   IconThumbUpFilled,
   IconLockFilled,
   IconFlagFilled,
@@ -39,8 +38,6 @@ import {
   IconCrownFilled,
   IconFolderFilled,
   IconDatabaseFilled,
-  IconLayoutSidebarFilled,
-  IconLayoutSidebarRightFilled,
   IconCalendarFilled,
   IconSortDescending2Filled,
   IconListCheckFilled,
@@ -60,6 +57,11 @@ import {
   IconTableFilled,
   IconFileUploadFilled,
   IconSquareRoundedArrowLeftFilled,
+  IconSquareRoundedChevronUpFilled,
+  IconSquareRoundedChevronDownFilled,
+  IconSquareRoundedChevronLeftFilled,
+  IconSquareRoundedChevronsRightFilled,
+  IconLinkFilled,
   type Icon as TablerIcon,
   type IconProps as TablerIconProps,
 } from "@tabler/icons-react";
@@ -70,6 +72,10 @@ import {
   FilterIcon,
   NoCollectionIcon,
   OpenExternalIcon,
+  MergeFilledIcon,
+  SolidPanelIcon,
+  ExpandFilledIcon,
+  BrokenLinkFilledIcon,
 } from "./artwork";
 export {
   LogoutIcon,
@@ -113,7 +119,6 @@ import {
   EllipsisVertical as LucideEllipsisVertical,
   FileText as LucideFileText,
   Fingerprint as LucideFingerprint,
-  GitMerge as LucideGitMerge,
   GripVertical as LucideGripVertical,
   Headset as LucideHeadset,
   History as LucideHistory,
@@ -214,7 +219,7 @@ export const ExportIcon = solid(IconDatabaseFilled);
 export const HelpCenterIcon = solid(IconHelpSquareRoundedFilled);
 export const BookIcon = solid(IconBookFilled);
 export const SearchGapIcon = solid(IconZoomCancelFilled);
-export const BrokenLinkIcon = solid(IconLinkOff);
+export const BrokenLinkIcon = BrokenLinkFilledIcon;
 export const BoltIcon = solid(IconBoltFilled);
 export const GiftIcon = solid(IconGiftFilled);
 export const SparklesIcon = solid(IconSparklesFilled);
@@ -223,8 +228,6 @@ export const DislikeIcon = solid(IconThumbDownFilled);
 export const ArticleIcon = solid(IconFileTextFilled);
 export const AnalyticsIcon = solid(IconGraphFilled);
 export const EyeIcon = solid(IconEyeFilled);
-const LeftPanelIcon = solid(IconLayoutSidebarFilled);
-const RightPanelIcon = solid(IconLayoutSidebarRightFilled);
 
 export function PanelIcon({
   side = "left",
@@ -241,8 +244,7 @@ export function PanelIcon({
       <StatefulPanelIcon side={side} width={size} height={size} {...props} />
     );
   }
-  const Icon = side === "right" ? RightPanelIcon : LeftPanelIcon;
-  return <Icon size={size} {...props} />;
+  return <SolidPanelIcon side={side} size={size as number} {...props} />;
 }
 
 export const SidebarPanelIcon = PanelIcon;
@@ -326,7 +328,7 @@ export const KeyIcon = outline(LucideKeyRound);
 export const ListFilterIcon = solid(IconListCheckFilled);
 export const ListIcon = outline(LucideList);
 export const MenuIcon = outline(LucideMenu);
-export const MergeIcon = outline(LucideGitMerge);
+export const MergeIcon = MergeFilledIcon;
 export const MoveVerticalIcon = outline(LucideGripVertical);
 export { StarIcon } from "@featul/ui/icons/star";
 export const TickIcon = CheckCircle;
@@ -376,6 +378,14 @@ export { SelectBoxIcon } from "@featul/ui/icons/select-box";
 
 export const EmojiIcon = solid(IconMoodSmileFilled);
 export const LikeIcon = solid(IconThumbUpFilled);
+export const UpvoteIcon = solid(IconSquareRoundedChevronUpFilled);
+export const LinkIcon = solid(IconLinkFilled);
+/* Filled controls for the request bar and back links. */
+export const BackIcon = solid(IconSquareRoundedChevronLeftFilled);
+export const StepUpIcon = UpvoteIcon;
+export const StepDownIcon = solid(IconSquareRoundedChevronDownFilled);
+export const CloseSideIcon = solid(IconSquareRoundedChevronsRightFilled);
+export const ExpandIcon = ExpandFilledIcon;
 
 /** Brand marks used by workspace sharing actions. */
 export {

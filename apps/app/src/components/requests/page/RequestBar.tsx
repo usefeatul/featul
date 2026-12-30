@@ -150,7 +150,7 @@ export default function RequestBar({
                 onClick={onToggleFeatured}
                 className={cn(barButtonClass, post.featured && "text-[#C39116] dark:text-[#E0B341]")}
               >
-                <StarPropIcon filled={post.featured} />
+                <StarPropIcon aria-hidden />
               </button>
             </BarTip>
           ) : null}

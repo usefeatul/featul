@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeftIcon } from "@/components/global/icons";
+import { BackIcon } from "@/components/global/icons";
 import { cn } from "@featul/ui/lib/utils";
 
 /** Icon-only link back to the parent section; used in place of header breadcrumbs. */
@@ -22,7 +22,7 @@ export function BackButton({
         className,
       )}
     >
-      <ChevronLeftIcon className="size-4" />
+      <BackIcon className="size-4" />
     </Link>
   );
 }
