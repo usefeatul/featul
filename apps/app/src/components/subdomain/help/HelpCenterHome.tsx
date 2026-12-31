@@ -3,14 +3,16 @@ import type { HelpHomeData } from "@featul/api/help/queries";
 import { cn } from "@featul/ui/lib/utils";
 import { HelpCollectionIcon } from "@/components/help/icons";
 import { notion, notionIcon } from "@/components/requests/page/notion";
+import { ChevronRightIcon } from "@/components/global/icons";
 import { HelpAskButton } from "./HelpAskButton";
 import { HelpSearch } from "./HelpSearch";
-import { HelpArticleRows, HelpCollectionChips, HelpShell } from "./HelpSidebar";
+import { HelpArticleRows, HelpShell } from "./HelpSidebar";
 import { helpCollectionHref, helpCoverTint, helpIconColor } from "./content";
 
 /**
  * The help center's first page, as a Notion docs page: the collections in the sidebar, a title
- * and the ask box, then a gallery with a card for each collection.
+ * and the ask box, then a gallery with a card for each collection. Phones get a compact list of
+ * topics instead, so every collection fits on one screen.
  */
 export function HelpCenterHome({ data, slug }: { data: HelpHomeData; slug: string }) {
   const { workspace, collections, popular, uncategorized } = data;
@@ -24,10 +26,10 @@ export function HelpCenterHome({ data, slug }: { data: HelpHomeData; slug: strin
         <HelpSearch slug={slug} className="mt-6 max-md:mt-0" askAi={workspace.askAi} />
       </header>
 
-      <HelpCollectionChips collections={collections} className="mt-4" />
+      {collections.length > 0 ? <TopicRows collections={collections} /> : null}
 
       {collections.length > 0 ? (
-        <ul aria-label="Collections" className="m-0 mt-8 grid list-none grid-cols-1 gap-x-5 gap-y-7 p-0 sm:grid-cols-2">
+        <ul aria-label="Collections" className="m-0 mt-8 grid list-none grid-cols-1 gap-x-5 gap-y-7 p-0 max-md:hidden sm:grid-cols-2">
           {collections.map((c) => (
             <li key={c.id} className="min-w-0">
               <CollectionCard collection={c} />
@@ -36,14 +38,49 @@ export function HelpCenterHome({ data, slug }: { data: HelpHomeData; slug: strin
         </ul>
       ) : null}
 
-      <HelpArticleRows articles={popular} label="Popular articles" className="mt-12" />
-      <HelpArticleRows articles={uncategorized} label="More articles" className="mt-10" />
+      <HelpArticleRows articles={popular} label="Popular articles" className="mt-12 max-md:mt-7" />
+      <HelpArticleRows articles={uncategorized} label="More articles" className="mt-10 max-md:mt-7" />
 
-      <p className={cn("m-0 mt-12 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm", notion.faint)}>
+      <p className={cn("m-0 mt-12 max-md:mt-9 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm", notion.faint)}>
         Can&apos;t find what you need?
         <HelpAskButton />
       </p>
     </HelpShell>
+  );
+}
+
+/** Phones: one row per collection, with a tinted icon tile, its name and how many articles it holds. */
+function TopicRows({ collections }: { collections: HelpHomeData["collections"] }) {
+  return (
+    <section aria-label="Topics" className="mt-6 md:hidden">
+      <h2 className={cn("m-0 mb-1 text-sm font-medium leading-6", notion.label)}>Topics</h2>
+      <ul className="m-0 -mx-2 flex list-none flex-col p-0">
+        {collections.map((c) => {
+          const color = helpIconColor(c.icon);
+          return (
+            <li key={c.id}>
+              <Link
+                href={helpCollectionHref(c.slug)}
+                className={cn(
+                  "flex h-12 min-w-0 items-center gap-3 rounded-[8px] px-2 transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                  notion.hover,
+                )}
+              >
+                <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-[9px]", helpCoverTint[color])}>
+                  <HelpCollectionIcon icon={c.icon} className={cn("size-[17px]", notionIcon[color])} />
+                </span>
+                <span className={cn("min-w-0 flex-1 truncate text-[15px] font-medium leading-5", notion.text)}>{c.name}</span>
+                <span className={cn("shrink-0 text-[13px] tabular-nums leading-5", notion.faint)}>
+                  {c.articleCount}
+                  <span className="sr-only"> {c.articleCount === 1 ? "article" : "articles"}</span>
+                </span>
+                <ChevronRightIcon aria-hidden className={cn("size-4 shrink-0", notion.placeholder)} />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
