@@ -26,7 +26,7 @@ export default function SubdomainRequestDetail({
   initialCollapsedIds?: string[];
   backLink?: string;
 }) {
-  const listHref = backLink.startsWith("/roadmap") ? `/board/${post.boardSlug}` : backLink;
+  const listHref = backLink.startsWith("/roadmap") ? "/roadmap" : backLink;
 
   return (
     <section className="mb-12 min-w-0">

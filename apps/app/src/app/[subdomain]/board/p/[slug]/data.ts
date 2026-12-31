@@ -149,7 +149,11 @@ export async function loadPublicBoardRequestDetailPageData({
     mergedInto: postWithAuthor.mergedInto ?? null,
     mergedSources: postWithAuthor.mergedSources,
     author: postWithAuthor.author,
-    metadata: { attachments: postWithAuthor.metadata?.attachments, format: postWithAuthor.metadata?.format },
+    metadata: {
+      attachments: postWithAuthor.metadata?.attachments,
+      format: postWithAuthor.metadata?.format,
+      roadmap: postWithAuthor.metadata?.roadmap,
+    },
     createdAt: toIsoString(postWithAuthor.createdAt),
     publishedAt: toOptionalIsoString(postWithAuthor.publishedAt),
     hasVoted,

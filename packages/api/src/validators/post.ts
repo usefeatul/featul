@@ -44,6 +44,15 @@ export const postActivitySchema = byIdSchema.extend({
 
 export const updatePostMetaSchema = z.object({
   postId: z.string().min(1),
+  /** Planned dates on the roadmap timeline, each a calendar day. Null clears them. */
+  timeline: z
+    .object({
+      start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+      end: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+    })
+    .refine((t) => !t.start || !t.end || t.start <= t.end, { message: "The end comes before the start" })
+    .nullable()
+    .optional(),
   roadmapStatus: z.string().min(1).max(64).optional(),
   isPinned: z.boolean().optional(),
   isLocked: z.boolean().optional(),

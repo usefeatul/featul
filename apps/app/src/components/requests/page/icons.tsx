@@ -4,6 +4,7 @@ import {
   ArticleIcon,
   BoardIcon,
   CalendarDays,
+  CalendarEventIcon,
   CloseSideIcon,
   ExpandIcon as ExpandFilledIcon,
   PanelIcon,
@@ -45,6 +46,7 @@ export const BoardPropIcon = BoardIcon;
 export const TagsPropIcon = TagIcon;
 export const PersonPropIcon = AccountIcon;
 export const CalendarPropIcon = CalendarDays;
+export const TimelinePropIcon = CalendarEventIcon;
 export const LinkPropIcon = LinkIcon;
 export const MergePropIcon = MergeIcon;
 export const EyePropIcon = EyeIcon;

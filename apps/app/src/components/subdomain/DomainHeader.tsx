@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
 import { MobileBoardsMenu } from "./MobileBoardsMenu";
@@ -58,7 +58,10 @@ export function DomainHeader({
   maxWidth?: PortalMaxWidth;
 }) {
   const pathname = usePathname() || "";
-  const isRoadmap = pathname.startsWith("/roadmap");
+  const searchParams = useSearchParams();
+  // An idea opened from the roadmap is still part of the roadmap.
+  const isRoadmap =
+    pathname.startsWith("/roadmap") || (pathname.startsWith("/board/p/") && searchParams.get("from") === "roadmap");
   const isChangelog = pathname.startsWith("/changelog");
   const isHelp = pathname === "/help" || pathname.startsWith("/help/");
   const isFeedback = !isRoadmap && !isChangelog && !isHelp;

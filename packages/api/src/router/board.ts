@@ -1066,6 +1066,7 @@ export function createBoardRouter() {
             title: post.title,
             slug: post.slug,
             roadmapStatus: post.roadmapStatus,
+            metadata: post.metadata,
           })
           .from(post)
           .where(eq(post.id, input.postId))
@@ -1122,6 +1123,15 @@ export function createBoardRouter() {
         if (input.isPrivate !== undefined) patch.isPrivate = input.isPrivate;
         if (input.snoozedUntil !== undefined)
           patch.snoozedUntil = input.snoozedUntil;
+        if (input.timeline !== undefined) {
+          // Kept beside the rest of the metadata; clearing both dates drops the key.
+          const { roadmap: _previous, ...rest } = p.metadata ?? {};
+          const dates = input.timeline;
+          patch.metadata =
+            dates && (dates.start || dates.end)
+              ? { ...rest, roadmap: { start: dates.start, end: dates.end } }
+              : rest;
+        }
         if (Object.keys(patch).length === 0) return c.superjson({ ok: true });
         patch.updatedAt = new Date();
 
@@ -1150,6 +1160,7 @@ export function createBoardRouter() {
             isLocked: input.isLocked,
             isFeatured: input.isFeatured,
             isPrivate: input.isPrivate,
+            timeline: input.timeline,
             snoozedUntil:
               input.snoozedUntil === undefined
                 ? undefined

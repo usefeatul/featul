@@ -60,6 +60,7 @@ function Peek({
   prevSlug,
   nextSlug,
   position,
+  pageHref,
   onOpen,
   onClose,
   onVoteChange,
@@ -69,6 +70,8 @@ function Peek({
   prevSlug?: string;
   nextSlug?: string;
   position?: string;
+  /** Where "Open as page" goes, when the page should know how it was reached. */
+  pageHref?: string;
   onOpen: (slug: string) => void;
   onClose: () => void;
   onVoteChange?: (id: string, upvotes: number, hasVoted: boolean) => void;
@@ -105,7 +108,7 @@ function Peek({
           <ClosePeekIcon />
         </button>
       </BarTip>
-      <Link href={`/board/p/${encodeURIComponent(slug)}`} className={cn(barTextClass, "ml-0.5")}>
+      <Link href={pageHref ?? `/board/p/${encodeURIComponent(slug)}`} className={cn(barTextClass, "ml-0.5")}>
         <ExpandIcon />
         Open as page
       </Link>

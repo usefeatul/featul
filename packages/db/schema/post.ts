@@ -65,6 +65,8 @@ export const post = pgTable(
       fingerprint?: string;
       /** The description is markdown from the rich editor. */
       format?: "markdown";
+      /** Planned dates on the roadmap timeline, each a calendar day ("2026-12-01"). */
+      roadmap?: { start: string | null; end: string | null };
     }>(),
     metaTitle: text("meta_title"),
     metaDescription: text("meta_description"),

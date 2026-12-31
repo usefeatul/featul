@@ -8,6 +8,7 @@ import StatusPicker from "../meta/StatusPicker";
 import FlagsPicker from "../meta/FlagsPicker";
 import TagsPicker from "../meta/TagsPicker";
 import VisibilityPicker from "../meta/VisibilityPicker";
+import TimelinePicker from "../meta/TimelinePicker";
 import { SOURCE_LABELS, usePostVisibility } from "../properties";
 import type { RequestDetailData, RequestFlags } from "@/types/request";
 import type { RoadmapStatus } from "@/lib/roadmap";
@@ -22,6 +23,7 @@ import { StatusTag } from "@/components/global/peek/blocks";
 import { PersonAvatar } from "@/components/global/PersonAvatar";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { relativeTime } from "@/lib/time";
+import { formatRoadmapDates, hasRoadmapDates, readRoadmapDates, type RoadmapDates } from "@/lib/roadmap-dates";
 import { FLAG_COLOR, longDate, notion, notionChip, tagColor } from "./notion";
 import {
   BoardPropIcon,
@@ -37,6 +39,7 @@ import {
   PlusPropIcon,
   StatusPropIcon,
   TagsPropIcon,
+  TimelinePropIcon,
   VotesPropIcon,
 } from "./icons";
 import { EmptyNote } from "./empty";
@@ -218,6 +221,7 @@ export function PageProperties({
     isVisible: post.boardIsVisible,
   });
   const [tags, setTags] = useState(post.tags || []);
+  const [planned, setPlanned] = useState<RoadmapDates>(() => readRoadmapDates(post.metadata));
   const { isPrivate, saving, setVisibility } = usePostVisibility(post.id, Boolean(post.isPrivate));
   const boardPublic = board.isPublic !== false && board.isVisible !== false;
   const everyone = boardPublic && !isPrivate;
@@ -249,6 +253,11 @@ export function PageProperties({
     ) : (
       <Empty icon={EmptyTagsIcon} />
     );
+  const timelineValue = hasRoadmapDates(planned) ? (
+    <span className="truncate">{formatRoadmapDates(planned)}</span>
+  ) : (
+    <Empty icon={TimelinePropIcon} />
+  );
   const visibilityValue = (
     <>
       {everyone ? null : <WorkspaceMark slug={workspaceSlug} className="size-3.5" />}
@@ -286,6 +295,25 @@ export function PageProperties({
           <StatusTag status={status} />
         )}
       </Row>
+      {/* Where it sits on the portal's roadmap timeline; only ideas on the roadmap have one. */}
+      {hasRoadmapDates(planned) || status === "planned" || status === "progress" || status === "completed" ? (
+        <Row icon={TimelinePropIcon} label="Timeline">
+          {canEdit ? (
+            <TimelinePicker
+              postId={post.id}
+              value={planned}
+              onChange={setPlanned}
+              trigger={
+                <button type="button" aria-label="Timeline" className={valueClass}>
+                  {timelineValue}
+                </button>
+              }
+            />
+          ) : (
+            timelineValue
+          )}
+        </Row>
+      ) : null}
       <Row icon={VotesPropIcon} label="Votes">
         <VotesValue post={post} workspaceSlug={workspaceSlug} readonly={readonly} onChange={onVoteChange} />
       </Row>

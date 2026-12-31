@@ -17,6 +17,7 @@ import {
   PersonPropIcon,
   StatusPropIcon,
   TagsPropIcon,
+  TimelinePropIcon,
   VotesPropIcon,
 } from "@/components/requests/page/icons";
 import { PostImageGallery } from "@/components/post/PostImageGallery";
@@ -25,6 +26,7 @@ import { MergeSubmissionSection } from "@/components/requests/MergeSubmission";
 import { OnboardingPostContent } from "@/components/requests/OnboardingPostContent";
 import { isOnboardingPost } from "@/lib/onboarding/post";
 import { normalizeRoadmapStatus } from "@/lib/roadmap";
+import { formatRoadmapDates, hasRoadmapDates, readRoadmapDates } from "@/lib/roadmap-dates";
 import { portalStatusLabel as statusLabel } from "../StatusChip";
 import { usePostEditAccess } from "@/hooks/usePostEditAccess";
 import { getInitials, getPrivacySafeDisplayUser } from "@/utils/user";
@@ -128,6 +130,7 @@ export function PortalRequestPage({
   const content = onboarding ? post.content : post.content?.replace(/\n{2,}/g, "\n");
   const flagged = Boolean(flags.isPinned || flags.isFeatured || flags.isLocked);
   const created = post.publishedAt ?? post.createdAt;
+  const planned = readRoadmapDates(post.metadata);
 
   const article = (
     <article className={cn(peekColumn, "flex min-w-0 flex-col pt-3 pb-20", notion.font)}>
@@ -154,6 +157,14 @@ export function PortalRequestPage({
             </span>
           )}
         </Row>
+        {hasRoadmapDates(planned) ? (
+          <Row icon={TimelinePropIcon} label="Timeline">
+            <span className={staticValueClass}>
+              <span className="truncate">{formatRoadmapDates(planned)}</span>
+              <span className={cn("shrink-0", notion.faint)}>Estimate</span>
+            </span>
+          </Row>
+        ) : null}
         <Row icon={VotesPropIcon} label="Votes">
           <PublicVoteRow
             postId={post.id}

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useRouter, usePathname } from "next/navigation"
+import { useRouter, usePathname, useSearchParams } from "next/navigation"
 import { Popover, PopoverTrigger, PopoverContent, PopoverList, PopoverListItem } from "@featul/ui/components/popover"
 import {
   MenuIcon,
@@ -30,6 +30,7 @@ export function MobileBoardsMenu({
 }) {
   const router = useRouter()
   const pathname = usePathname() || ""
+  const searchParams = useSearchParams()
   const [open, setOpen] = React.useState(false)
 
   const items: Array<{ href: string; label: string; icon: React.ComponentType<{ size?: number; className?: string }>; visible: boolean }> = [
@@ -38,7 +39,9 @@ export function MobileBoardsMenu({
     { href: "/changelog", label: "Changelog", icon: ChangelogIcon, visible: Boolean(changelogVisible) },
     { href: "/help", label: "Help", icon: HelpCenterIcon, visible: helpVisible },
   ]
-  const activeHref = items.find((item) => item.href !== "/" && pathname.startsWith(item.href))?.href ?? "/"
+  // An idea opened from the roadmap is still part of the roadmap.
+  const fromRoadmap = pathname.startsWith("/board/p/") && searchParams.get("from") === "roadmap"
+  const activeHref = fromRoadmap ? "/roadmap" : (items.find((item) => item.href !== "/" && pathname.startsWith(item.href))?.href ?? "/")
 
   function go(href: string) {
     setOpen(false)
