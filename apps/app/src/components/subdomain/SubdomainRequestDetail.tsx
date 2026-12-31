@@ -51,33 +51,35 @@ export default function SubdomainRequestDetail({
         initialComments={initialComments}
         initialCollapsedIds={initialCollapsedIds}
         bar={
-          <div className="relative flex min-w-0 items-center gap-1">
-            {/* Lined up with the title: the way back, then the side peek. */}
-            <div className="pointer-events-none absolute inset-0 flex items-center">
-              <div className={cn(peekColumn, "flex items-center gap-0.5")}>
-                <BarTip label={`Back to ${backLabel}`}>
-                  <Link
-                    href={listHref}
-                    aria-label={`Back to ${backLabel}`}
-                    onClick={goBack}
-                    className={cn(barButtonClass, "pointer-events-auto -ml-1.5")}
-                  >
-                    <BackIcon />
-                  </Link>
-                </BarTip>
-                <BarTip label="Open in side peek">
-                  <Link
-                    href={`${listHref}?peek=${encodeURIComponent(slug)}`}
-                    aria-label="Open in side peek"
-                    className={cn(barButtonClass, "pointer-events-auto max-lg:hidden")}
-                  >
-                    <SidePeekIcon />
-                  </Link>
-                </BarTip>
-              </div>
-            </div>
+          // One block with the text: the way back and the side peek on its left edge, share and more on its right.
+          <div className={cn(peekColumn, "flex min-w-0 items-center gap-0.5")}>
+            <BarTip label={`Back to ${backLabel}`}>
+              <Link
+                href={listHref}
+                aria-label={`Back to ${backLabel}`}
+                onClick={goBack}
+                className={cn(barButtonClass, "-ml-1.5")}
+              >
+                <BackIcon />
+              </Link>
+            </BarTip>
+            <BarTip label="Open in side peek">
+              <Link
+                href={`${listHref}?peek=${encodeURIComponent(slug)}`}
+                aria-label="Open in side peek"
+                className={cn(barButtonClass, "max-lg:hidden")}
+              >
+                <SidePeekIcon />
+              </Link>
+            </BarTip>
             <div className="min-w-0 flex-1" />
-            <PageBar leading={null} post={post} slug={slug} workspaceSlug={workspaceSlug} className="h-9 bg-transparent px-0 sm:px-0" />
+            <PageBar
+              leading={null}
+              post={post}
+              slug={slug}
+              workspaceSlug={workspaceSlug}
+              className="-mr-1.5 h-9 bg-transparent px-0 sm:px-0"
+            />
           </div>
         }
       />
