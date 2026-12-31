@@ -4,11 +4,7 @@ import { Illustration } from "@featul/ui/components/illustration";
 import React from "react";
 import { useRouter } from "next/navigation";
 import { client } from "@featul/api/client";
-import { modalCardInnerClass } from "@featul/ui/lib/overlay";
-import {
-  settingsSectionClass,
-  settingsSurfaceHeaderClass,
-} from "@/components/settings/global/SectionCard";
+import { notion } from "@/components/requests/page/notion";
 import { cn } from "@featul/ui/lib/utils";
 import { ArticleIcon, LoaderIcon, SearchIcon, SparklesIcon } from "@/components/global/icons";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -116,86 +112,84 @@ export function HelpSearch({
 
   return (
     <div className={cn("relative w-full", className)}>
-      {/* Settings-card frame: title row in the shell, the field is the inner surface. */}
+      {/* Large: the page's ask box. Small: the rail's quick find, like Notion's sidebar search. */}
       <div
         className={cn(
-          settingsSectionClass,
-          "text-left transition-[border-color] focus-within:border-primary/25 dark:focus-within:border-primary/25",
+          "flex items-center gap-2.5 transition-[box-shadow,background-color]",
+          notion.font,
+          large
+            ? "h-11 rounded-[10px] bg-background pl-3.5 pr-2 shadow-[0_0_0_1px_rgba(15,15,15,0.08),0_2px_4px_rgba(15,15,15,0.04)] focus-within:shadow-[0_0_0_1px_rgba(35,131,226,0.45),0_0_0_4px_rgba(35,131,226,0.12)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]"
+            : "h-8 rounded-[6px] bg-[#37352F]/[0.04] px-2 focus-within:bg-[#37352F]/[0.06] dark:bg-white/[0.05] dark:focus-within:bg-white/[0.07]",
         )}
       >
-        <header className={settingsSurfaceHeaderClass}>
-          <div className="flex min-w-0 items-center gap-2.5">
-            <SearchIcon className="size-4 shrink-0 text-primary" />
-            <h2 className="text-sm font-medium leading-6 text-foreground">Search articles</h2>
-          </div>
-          {askAi && large ? (
-            <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-              <SparklesIcon className="size-3.5 text-primary" />
-              Ask AI
-            </span>
-          ) : null}
-        </header>
-        <div
-          className={cn(
-            modalCardInnerClass,
-            "flex items-center gap-2.5 transition-[box-shadow] focus-within:ring-primary/20 dark:focus-within:ring-primary/25",
-            large ? "h-12 px-4" : "h-10 px-3.5",
-          )}
-        >
-          <input
-            ref={inputRef}
-            type="search"
-            role="combobox"
-            aria-expanded={showPanel}
-            aria-controls={listId}
-            aria-autocomplete="list"
-            aria-label="Search articles"
-            value={query}
-            placeholder={
-              askAi
-                ? large
-                  ? "Type a keyword or ask a question"
-                  : "Keyword or question"
-                : "Type a keyword"
+        {large && askAi ? (
+          <SparklesIcon className={cn("size-4 shrink-0", notion.icon)} />
+        ) : (
+          <SearchIcon className={cn("shrink-0", large ? "size-4" : "size-[15px]", notion.icon)} />
+        )}
+        <input
+          ref={inputRef}
+          type="search"
+          role="combobox"
+          aria-expanded={showPanel}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-label="Search articles"
+          value={query}
+          placeholder={large ? (askAi ? "Ask a question or search articles" : "Search articles") : "Search articles"}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setTimeout(() => setOpen(false), 120)}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              setActive((i) => Math.min(i + 1, options.length - 1));
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              setActive((i) => Math.max(i - 1, 0));
+            } else if (e.key === "Enter") {
+              e.preventDefault();
+              choose(options[active]);
+            } else if (e.key === "Escape") {
+              setOpen(false);
+              inputRef.current?.blur();
             }
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setOpen(true);
-            }}
-            onFocus={() => setOpen(true)}
-            onBlur={() => setTimeout(() => setOpen(false), 120)}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowDown") {
-                e.preventDefault();
-                setActive((i) => Math.min(i + 1, options.length - 1));
-              } else if (e.key === "ArrowUp") {
-                e.preventDefault();
-                setActive((i) => Math.max(i - 1, 0));
-              } else if (e.key === "Enter") {
-                e.preventDefault();
-                choose(options[active]);
-              } else if (e.key === "Escape") {
-                setOpen(false);
-                inputRef.current?.blur();
-              }
-            }}
+          }}
+          className={cn(
+            "min-w-0 flex-1 bg-transparent outline-none [&::-webkit-search-cancel-button]:hidden",
+            notion.text,
+            "placeholder:text-[#9B9A97] dark:placeholder:text-[#7F7F7F]",
+            // 16px on phones so iOS Safari doesn't zoom the page when the field is focused.
+            large ? "text-base sm:text-[15px]" : "text-base sm:text-sm",
+          )}
+        />
+        {loading ? <LoaderIcon className={cn("size-4 shrink-0", notion.icon)} /> : null}
+        {large && askAi && !loading ? (
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => (trimmed.length >= 3 ? choose({ kind: "ask" }) : inputRef.current?.focus())}
             className={cn(
-              "min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden",
-              // 16px on phones so iOS Safari doesn't zoom the page when the field is focused.
-              large ? "text-base sm:text-[15px]" : "text-base sm:text-sm",
+              "inline-flex h-7 shrink-0 cursor-pointer items-center rounded-[6px] px-2.5 text-[13px] transition-colors",
+              "bg-[#F1F1EF] text-[#5F5E5B] hover:bg-[#E9E9E7] dark:bg-white/[0.06] dark:text-[#9B9B9B] dark:hover:bg-white/[0.09]",
             )}
-          />
-          {loading ? (
-            <LoaderIcon className="size-4 shrink-0 text-muted-foreground" />
-          ) : null}
-        </div>
+          >
+            Ask AI
+          </button>
+        ) : null}
       </div>
 
       {showPanel ? (
         <div
           id={listId}
           role="listbox"
-          className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-border/80 bg-popover p-1 shadow-lg dark:border-white/10"
+          className={cn(
+            "absolute top-full left-0 z-30 mt-1.5 overflow-hidden rounded-[10px] bg-popover p-1 shadow-[0_0_0_1px_rgba(15,15,15,0.05),0_3px_6px_rgba(15,15,15,0.1),0_9px_24px_rgba(15,15,15,0.2)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_9px_24px_rgba(0,0,0,0.5)]",
+            large ? "right-0" : "w-[22rem] max-w-[calc(100vw-2rem)]",
+          )}
         >
           {canAsk ? (
             <button
@@ -206,11 +200,11 @@ export function HelpSearch({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => choose({ kind: "ask" })}
               className={cn(
-                "flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left",
-                active === 0 && "bg-muted dark:bg-white/[0.06]",
+                "flex w-full cursor-pointer items-center gap-3 rounded-[6px] px-2.5 py-2 text-left",
+                active === 0 && "bg-[#37352F]/[0.06] dark:bg-white/[0.06]",
               )}
             >
-              <SparklesIcon className="size-4 shrink-0 text-primary" />
+              <SparklesIcon className={cn("size-4 shrink-0", notion.icon)} />
               <span className="min-w-0 flex-1 truncate text-sm text-foreground">
                 Ask AI: <span className="font-medium">{trimmed}</span>
               </span>
@@ -233,8 +227,8 @@ export function HelpSearch({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => choose({ kind: "article", result })}
                 className={cn(
-                  "flex w-full cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 text-left",
-                  index + offset === active && "bg-muted dark:bg-white/[0.06]",
+                  "flex w-full cursor-pointer items-start gap-3 rounded-[6px] px-2.5 py-2 text-left",
+                  index + offset === active && "bg-[#37352F]/[0.06] dark:bg-white/[0.06]",
                 )}
               >
                 <ArticleIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />

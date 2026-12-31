@@ -3,139 +3,159 @@ import type { JSONContent } from "@tiptap/core";
 import type { HelpArticleAuthor, HelpArticlePageData } from "@featul/api/help/queries";
 import { helpLocale } from "@featul/api/help/locales";
 import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avatar";
-import { DitherGradient } from "@featul/ui/components/gradient";
-import { modalCardInnerClass } from "@featul/ui/lib/overlay";
 import { cn } from "@featul/ui/lib/utils";
-import { ArrowLeft, ArrowRight } from "@/components/global/icons";
+import { DocsIcon, LanguagesIcon } from "@/components/global/icons";
 import RoleBadge from "@/components/global/RoleBadge";
+import { PeekDivider } from "@/components/global/peek/blocks";
+import { CalendarPropIcon, PersonPropIcon } from "@/components/requests/page/icons";
+import { longDate, notion, notionChip } from "@/components/requests/page/notion";
 import { getInitials } from "@/utils/user";
-import {
-  settingsSectionClass,
-  settingsSurfaceHeaderClass,
-} from "@/components/settings/global/SectionCard";
-import { PoweredBy } from "../PoweredBy";
 import { HelpArticleBody } from "./HelpArticleBody";
 import { HelpAskButton } from "./HelpAskButton";
 import { HelpFeedback } from "./HelpFeedback";
 import { HelpLanguageMenu } from "./HelpLanguageMenu";
-import { HelpSearch } from "./HelpSearch";
-import { HelpBreadcrumbs, HelpMobileArticleNav } from "./HelpSidebar";
-import { HelpNavTree } from "./HelpNavTree";
+import { HelpBreadcrumbs, HelpMobileArticleNav, HelpShell } from "./HelpSidebar";
 import { HelpToc } from "./HelpToc";
-import { extractHeadings, formatHelpDate, helpArticleHref, helpCollectionHref, readingMinutes } from "./content";
+import { extractHeadings, helpArticleHref, helpCollectionHref, helpIconColor, readingMinutes } from "./content";
 
+/**
+ * An article as a full Notion page: the collections on the left, then the title, its
+ * properties and the text; the outline, "Was this helpful?" and the way to ask sit on the right.
+ */
 export function HelpArticleView({ data, slug }: { data: HelpArticlePageData; slug: string }) {
   const { article, collection, siblings, tree, previous, next } = data;
   const content = article.content as JSONContent;
   const headings = extractHeadings(content);
   // Only the article's own words take its language; the page around it stays in English.
   const language = { lang: article.locale, dir: helpLocale(article.locale)?.rtl ? ("rtl" as const) : undefined };
-  const updated = formatHelpDate(article.updatedAt);
+  const updatedAt = article.updatedAt ? new Date(article.updatedAt) : null;
+  const updated = updatedAt && !Number.isNaN(updatedAt.getTime()) ? longDate.format(updatedAt) : null;
+  const minutes = readingMinutes(content);
+
+  const aside = (
+    <div className="flex flex-col gap-6">
+      <HelpToc headings={headings} />
+      {headings.length > 0 ? <PeekDivider /> : null}
+      <HelpFeedback slug={slug} articleId={article.id} layout="stack" />
+      <HelpAskButton />
+    </div>
+  );
 
   return (
-    <section className="flex flex-1 flex-col">
-      <div className="grid flex-1 grid-cols-1 gap-10 md:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)_13rem]">
-        <aside className="hidden md:block">
-          <div data-help-rail className="sticky top-20 max-h-[calc(100dvh-6rem)] space-y-6 overflow-y-auto pb-6 [scrollbar-width:none]">
-            <HelpSearch slug={slug} size="sm" askAi={data.workspace.askAi} />
-            <HelpNavTree tree={tree} currentCollectionId={article.collectionId} activeArticleId={article.id} />
-          </div>
-        </aside>
+    <HelpShell
+      slug={slug}
+      askAi={data.workspace.askAi}
+      tree={tree}
+      currentCollectionId={article.collectionId}
+      activeArticleId={article.id}
+      aside={aside}
+    >
+      <article className="max-w-[42rem]">
+        <HelpBreadcrumbs
+          items={[
+            { label: "Help", href: "/help" },
+            ...(collection ? [{ label: collection.name, href: helpCollectionHref(collection.slug) }] : []),
+            { label: article.title },
+          ]}
+        />
+        <h1
+          {...language}
+          className={cn("m-0 mt-6 text-[30px] font-bold leading-9 tracking-[-0.02em] wrap-break-word sm:text-[36px] sm:leading-[44px]", notion.text)}
+        >
+          {article.title}
+        </h1>
 
-        <article className="min-w-0 max-w-[42rem]">
-          <HelpBreadcrumbs
-            items={[
-              { label: "Help", href: "/help" },
-              ...(collection ? [{ label: collection.name, href: helpCollectionHref(collection.slug) }] : []),
-              { label: article.title },
-            ]}
-          />
-          <div {...language}>
-            <h1 className="mt-5 text-[1.75rem] font-semibold leading-tight tracking-tight text-foreground sm:mt-6 sm:text-[2.125rem]">
-              {article.title}
-            </h1>
-            {article.summary ? (
-              <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">{article.summary}</p>
-            ) : null}
-          </div>
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
-            <Authors authors={article.authors} />
-            {updated ? <span>Updated {updated}</span> : null}
-            <span>{readingMinutes(content)} min read</span>
-            {article.locales.length > 1 ? (
+        <dl aria-label="Properties" className="m-0 mt-5 flex flex-col">
+          {collection ? (
+            <Prop icon={<DocsIcon />} label="Collection">
+              <Link
+                href={helpCollectionHref(collection.slug)}
+                className={cn(
+                  "inline-flex h-[22px] max-w-full items-center rounded-[4px] px-[7px] text-[13px] leading-4 transition-opacity hover:opacity-80",
+                  notionChip[helpIconColor(collection.icon)].chip,
+                )}
+              >
+                <span className="truncate">{collection.name}</span>
+              </Link>
+            </Prop>
+          ) : null}
+          <Prop icon={<CalendarPropIcon />} label="Updated">
+            {[updated, `${minutes} min read`].filter(Boolean).join(" · ")}
+          </Prop>
+          {article.authors.length > 0 ? (
+            <Prop icon={<PersonPropIcon />} label="Written by">
+              <Authors authors={article.authors} />
+            </Prop>
+          ) : null}
+          {article.locales.length > 1 ? (
+            <Prop icon={<LanguagesIcon />} label="Language">
               <HelpLanguageMenu
                 articleSlug={article.slug}
                 addresses={article.addresses}
                 locale={article.locale}
                 locales={article.locales}
               />
-            ) : null}
-          </div>
-
-          <HelpMobileArticleNav
-            headings={headings}
-            collection={collection}
-            siblings={siblings}
-            activeArticleId={article.id}
-          />
-
-          <div className="mb-8 mt-6 border-t border-border/60 dark:border-white/[0.07]" />
-          <div {...language}>
-            <HelpArticleBody content={content} headings={headings} />
-          </div>
-
-          <div className="mt-12">
-            <HelpFeedback slug={slug} articleId={article.id} />
-          </div>
-
-          {previous || next ? (
-            <nav aria-label="More in this collection" className="mt-8 grid gap-x-10 gap-y-4 sm:grid-cols-2">
-              {previous ? (
-                <Link
-                  href={helpArticleHref(previous.slug)}
-                  className="group"
-                >
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <ArrowLeft className="size-3.5" /> Previous
-                  </span>
-                  <span className="mt-1 block truncate text-sm font-medium text-foreground group-hover:text-primary">
-                    {previous.title}
-                  </span>
-                </Link>
-              ) : null}
-              {next ? (
-                <Link
-                  href={helpArticleHref(next.slug)}
-                  className="group text-right sm:col-start-2"
-                >
-                  <span className="flex items-center justify-end gap-1.5 text-xs text-muted-foreground">
-                    Next <ArrowRight className="size-3.5" />
-                  </span>
-                  <span className="mt-1 block truncate text-sm font-medium text-foreground group-hover:text-primary">
-                    {next.title}
-                  </span>
-                </Link>
-              ) : null}
-            </nav>
+            </Prop>
           ) : null}
+        </dl>
 
-          <div className="mt-10 lg:hidden">
-            <StillStuck />
-          </div>
-        </article>
+        <HelpMobileArticleNav headings={headings} collection={collection} siblings={siblings} activeArticleId={article.id} />
 
-        <aside className="hidden lg:block">
-          <div className="sticky top-20 space-y-10">
-            <HelpToc headings={headings} />
-            <div>
-              <StillStuck />
-              <PoweredBy className="justify-start pt-4" />
-            </div>
-          </div>
-        </aside>
-      </div>
-      <PoweredBy className="mt-auto pt-12 lg:hidden" />
-    </section>
+        <PeekDivider className="mb-6 mt-4" />
+        <div {...language}>
+          {article.summary ? <p className={cn("m-0 mb-5 text-base leading-[26px]", notion.text)}>{article.summary}</p> : null}
+          <HelpArticleBody content={content} headings={headings} />
+        </div>
+
+        {/* The right column holds these on wide screens. */}
+        <div className="mt-12 flex flex-col gap-4 lg:hidden">
+          <HelpFeedback slug={slug} articleId={article.id} />
+          <HelpAskButton />
+        </div>
+
+        {previous || next ? (
+          <nav aria-label="More in this collection" className="mt-12 grid gap-2 sm:grid-cols-2">
+            {previous ? <StepLink article={previous} direction="previous" /> : null}
+            {next ? <StepLink article={next} direction="next" /> : null}
+          </nav>
+        ) : null}
+      </article>
+    </HelpShell>
+  );
+}
+
+function Prop({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-8 items-center">
+      <dt className={cn("flex w-32 shrink-0 items-center gap-2 text-sm leading-[18px] sm:w-[140px]", notion.label)}>
+        <span aria-hidden className={cn("flex [&_svg]:size-4", notion.icon)}>
+          {icon}
+        </span>
+        <span className="truncate">{label}</span>
+      </dt>
+      <dd className={cn("m-0 flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5 py-1 text-sm leading-[18px]", notion.text)}>
+        {children}
+      </dd>
+    </div>
+  );
+}
+
+/** Previous or next in the collection, as a quiet Notion block link. */
+function StepLink({ article, direction }: { article: { slug: string; title: string }; direction: "previous" | "next" }) {
+  const isNext = direction === "next";
+  return (
+    <Link
+      href={helpArticleHref(article.slug)}
+      className={cn(
+        "flex min-w-0 flex-col gap-0.5 rounded-[6px] px-3 py-2.5 transition-colors",
+        "bg-[#37352F]/[0.03] dark:bg-white/[0.035]",
+        notion.hover,
+        isNext && "items-end text-right sm:col-start-2",
+      )}
+    >
+      <span className={cn("text-xs leading-4", notion.faint)}>{isNext ? "Next" : "Previous"}</span>
+      <span className={cn("max-w-full truncate text-sm font-medium leading-5", notion.text)}>{article.title}</span>
+    </Link>
   );
 }
 
@@ -150,44 +170,20 @@ function Authors({ authors }: { authors: HelpArticleAuthor[] }) {
         : (names[0] ?? "Team");
 
   return (
-    <span className="inline-flex items-center gap-2">
-      <span className="flex -space-x-1.5">
+    <span className="inline-flex min-w-0 items-center gap-2">
+      <span className="flex shrink-0 -space-x-1.5">
         {authors.slice(0, 3).map((author) => (
-          <Avatar key={author.id} className="relative size-6 overflow-visible rounded-[999px] ring-2 ring-background">
+          <Avatar key={author.id} className="relative size-5 overflow-visible rounded-[999px] ring-2 ring-background">
             <AvatarImage src={author.image || undefined} alt="" />
-            <AvatarFallback className="bg-muted text-[9px]">{getInitials(author.name || "Team")}</AvatarFallback>
+            <AvatarFallback className="bg-muted text-[9px] text-muted-foreground">{getInitials(author.name || "Team")}</AvatarFallback>
             {/* A badge on overlapping faces would cover the next one. */}
             {authors.length === 1 ? (
-              <RoleBadge role={author.role} isOwner={author.isOwner} isFeatul={author.isFeatul} />
+              <RoleBadge role={author.role} isOwner={author.isOwner} isFeatul={author.isFeatul} className="bg-background" />
             ) : null}
           </Avatar>
         ))}
       </span>
-      <span className="font-medium text-foreground">{listed}</span>
+      <span className="truncate">{listed}</span>
     </span>
-  );
-}
-
-export function StillStuck() {
-  return (
-    <div className={settingsSectionClass}>
-      <header className={settingsSurfaceHeaderClass}>
-        <h2 className="text-sm font-medium leading-6 text-foreground">Still stuck?</h2>
-      </header>
-      <div className={cn(modalCardInnerClass, "relative isolate px-4 py-3")}>
-        {/* Same corner dither as the help home topic cards. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 opacity-70"
-          style={{ maskImage: "radial-gradient(ellipse 60% 55% at 100% 0%, black 0%, rgba(0,0,0,0.35) 45%, transparent 75%)" }}
-        >
-          <DitherGradient to="primary" direction="down" cell={3} opacity={0.35} />
-        </div>
-        <p className="text-[13px] leading-5 text-muted-foreground">
-          Post it on the board. The team answers there.
-        </p>
-        <HelpAskButton className="mt-3 h-8 w-full justify-between text-[13px]" />
-      </div>
-    </div>
   );
 }

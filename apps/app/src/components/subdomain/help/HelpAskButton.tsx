@@ -1,24 +1,30 @@
 "use client";
 
 import React from "react";
-import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
-import { ArrowRight } from "@/components/global/icons";
+import { CollectIcon } from "@/components/global/icons";
+import { notion } from "@/components/requests/page/notion";
 import CreatePostModal from "../CreatePostModal";
 import { usePortalData } from "../PortalDataProvider";
 
-/** Opens the post composer so an unanswered question can become a request. */
-export function HelpAskButton({ className }: { className?: string }) {
+/** A quiet link that opens the post composer, so an unanswered question can become a request. */
+export function HelpAskButton({ className, label = "Ask on the board" }: { className?: string; label?: string }) {
   const { subdomain } = usePortalData();
   const [open, setOpen] = React.useState(false);
   return (
     <>
-      <Button className={cn("gap-2 pl-3.5 pr-1.5", className)} onClick={() => setOpen(true)}>
-        Ask on the board
-        <span className="flex size-6 items-center justify-center rounded-md bg-primary-foreground/15">
-          <ArrowRight className="size-3.5" />
-        </span>
-      </Button>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={cn(
+          "inline-flex cursor-pointer items-center gap-2 text-sm leading-5 transition-colors hover:text-[#37352F] focus-visible:outline-2 focus-visible:outline-ring dark:hover:text-[#D4D4D4]",
+          notion.label,
+          className,
+        )}
+      >
+        <CollectIcon aria-hidden className={cn("size-4", notion.icon)} />
+        {label}
+      </button>
       <CreatePostModal open={open} onOpenChange={setOpen} workspaceSlug={subdomain} boardSlug={subdomain} />
     </>
   );

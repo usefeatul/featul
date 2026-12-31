@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@featul/db";
 import { getHelpHomeData } from "@featul/api/help/queries";
 import { createHelpMetadata } from "@/lib/seo";
-import { HelpHome } from "@/components/subdomain/help/HelpHome";
+import { HelpCenterHome } from "@/components/subdomain/help/HelpCenterHome";
 
 export const revalidate = 30;
 
@@ -18,5 +18,5 @@ export default async function HelpCenterPage({ params }: Props) {
   const { subdomain } = await params;
   const data = await getHelpHomeData(db, subdomain);
   if (!data) notFound();
-  return <HelpHome data={data} slug={subdomain} />;
+  return <HelpCenterHome data={data} slug={subdomain} />;
 }

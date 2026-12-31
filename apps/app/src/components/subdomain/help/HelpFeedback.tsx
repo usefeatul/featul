@@ -4,13 +4,26 @@ import React from "react";
 import { toast } from "sonner";
 import { client } from "@featul/api/client";
 import { cn } from "@featul/ui/lib/utils";
-import { DislikeIcon, LikeIcon } from "@/components/global/icons";
+import { notion } from "@/components/requests/page/notion";
 
 const storageKey = (articleId: string) => `featul_help_vote_${articleId}`;
 const viewedKey = (articleId: string) => `featul_help_viewed_${articleId}`;
 
-/** "Was this helpful?" with one remembered vote per browser; also counts one view per session. */
-export function HelpFeedback({ slug, articleId }: { slug: string; articleId: string }) {
+/**
+ * "Was this helpful?" with one remembered vote per browser; also counts one view per session.
+ * `stack` puts the question above the answers, for the narrow column beside an article.
+ */
+export function HelpFeedback({
+  slug,
+  articleId,
+  layout = "row",
+  className,
+}: {
+  slug: string;
+  articleId: string;
+  layout?: "row" | "stack";
+  className?: string;
+}) {
   const [vote, setVote] = React.useState<boolean | null>(null);
   const [pending, setPending] = React.useState(false);
 
@@ -47,12 +60,13 @@ export function HelpFeedback({ slug, articleId }: { slug: string; articleId: str
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-y border-border/60 py-4 dark:border-white/[0.07]">
-      <p className="text-sm font-medium text-foreground">Was this helpful?</p>
-      <div className="flex items-center gap-2">
+    <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2", className)}>
+      <p className={cn("m-0 text-xs leading-4", notion.faint, layout === "row" && "text-sm", layout === "stack" && "w-full")}>
+        Was this helpful?
+      </p>
+      <div className="flex items-center gap-1.5">
         {([true, false] as const).map((helpful) => {
           const selected = vote === helpful;
-          const Icon = helpful ? LikeIcon : DislikeIcon;
           return (
             <button
               key={String(helpful)}
@@ -61,13 +75,12 @@ export function HelpFeedback({ slug, articleId }: { slug: string; articleId: str
               disabled={pending}
               onClick={() => choose(helpful)}
               className={cn(
-                "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border px-4 text-sm font-medium sm:h-8 sm:px-3 transition-colors disabled:cursor-default",
+                "inline-flex h-7 cursor-pointer items-center rounded-[6px] px-2.5 text-sm transition-colors disabled:cursor-default",
                 selected
-                  ? "border-primary/50 bg-primary/10 text-primary"
-                  : "border-border/80 text-muted-foreground hover:bg-muted hover:text-foreground dark:border-white/10 dark:hover:bg-white/5",
+                  ? "bg-[#2383E2]/[0.12] font-medium text-[#1F6FC0] dark:bg-[#2383E2]/20 dark:text-[#7DB8F0]"
+                  : cn("bg-[#37352F]/[0.06] hover:bg-[#37352F]/[0.1] dark:bg-white/[0.06] dark:hover:bg-white/[0.1]", notion.text),
               )}
             >
-              <Icon className="size-4" />
               {helpful ? "Yes" : "No"}
             </button>
           );

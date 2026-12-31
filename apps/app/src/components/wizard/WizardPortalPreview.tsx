@@ -2,8 +2,7 @@
 
 import React from "react"
 import { Button } from "@featul/ui/components/button"
-import { DitherGradient } from "@featul/ui/components/gradient"
-import { modalCardInnerClass, modalCardShellClass, raisedSurfaceClass } from "@featul/ui/lib/overlay"
+import { raisedSurfaceClass } from "@featul/ui/lib/overlay"
 import { cn } from "@featul/ui/lib/utils"
 import { Avatar, AvatarFallback } from "@featul/ui/components/avatar"
 import {
@@ -20,11 +19,12 @@ import {
   SunIcon,
 } from "@/components/global/icons"
 import { ShortcutKey } from "@/components/global/keys"
-import { HelpCollectionTile } from "@/components/help/icons"
+import { HelpCollectionIcon } from "@/components/help/icons"
 import StatusIcon from "@/components/requests/StatusIcon"
-import { settingsSectionClass, settingsSurfaceHeaderClass } from "@/components/settings/global/SectionCard"
+import { notion, notionIcon } from "@/components/requests/page/notion"
 import { navLinkActiveClass, navLinkClass, navLinkIdleClass } from "@/components/subdomain/DomainHeader"
 import { StatusChip } from "@/components/subdomain/StatusChip"
+import { helpCoverTint, helpIconColor } from "@/components/subdomain/help/content"
 import { WebsiteFavicon } from "./WebsiteFavicon"
 
 /** Width of the preview card, and of the desktop window the portal is laid out in before zooming down. */
@@ -62,16 +62,10 @@ const STATUS_ROWS = [
 ]
 
 const HELP_TOPICS = [
-  { name: "Getting started", icon: "bolt", count: 4 },
-  { name: "Account and billing", icon: "card", count: 3 },
-  { name: "Integrations", icon: "puzzle", count: 2 },
-]
-
-const HELP_POPULAR = [
-  { title: "Post your first idea", summary: "Where to click, what makes a good title, and what happens after you post.", topic: "Getting started" },
-  { title: "How voting works", summary: "One vote per person, and what the team does with the totals.", topic: "Getting started" },
-  { title: "Sign in with a magic link", summary: "Get a one-time code by email instead of using a password.", topic: "Account and billing" },
-  { title: "Connect Slack", summary: "Get a message in your channel whenever a new request comes in.", topic: "Integrations" },
+  { name: "Getting started", icon: "sparkles", count: 4, description: "Post your first idea and see how voting works." },
+  { name: "Account and billing", icon: "card", count: 3, description: "Sign in, change your email and manage your plan." },
+  { name: "Integrations", icon: "puzzle", count: 2, description: "Connect Slack, GitHub and the tools you use." },
+  { name: "Privacy and data", icon: "shield", count: 2, description: "What we keep, who sees it and how to remove it." },
 ]
 
 /**
@@ -314,83 +308,56 @@ function RailRow({
   )
 }
 
-/** Desktop `HelpHome` with sample topics and articles: hero, topic tiles, numbered popular articles. */
+/** Desktop help center home with sample collections: the sidebar, the title and ask box, then the gallery. */
 export function HelpHomePreview({ name }: { name: string }) {
   return (
-    <div className={cn("flex flex-col gap-14 pb-12 pt-18", gutter)}>
-      <header className="relative isolate z-10 pt-6">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 -top-20 -z-10 h-[26rem]"
-          style={{ maskImage: "radial-gradient(ellipse 55% 75% at 50% 0%, black 0%, rgba(0,0,0,0.3) 45%, transparent 75%)" }}
-        >
-          <DitherGradient to="primary" direction="down" cell={4} opacity={0.28} />
+    <div className={cn("grid grid-cols-[15.5rem_minmax(0,1fr)] gap-12 pb-12 pt-20", gutter, notion.font)}>
+      <aside className="space-y-5">
+        <div className="flex h-8 items-center gap-2 rounded-[6px] bg-[#37352F]/[0.04] px-2.5 text-sm text-[#9B9A97] dark:bg-white/[0.05]">
+          <SearchIcon className="size-4" size={16} />
+          Search articles
         </div>
-        <div className="mx-auto flex max-w-xl flex-col items-center text-center">
-          <p className="text-xs font-medium uppercase tracking-[0.14em] text-primary">Help center</p>
-          <h1 className="mt-4 text-5xl font-semibold leading-[1.1] tracking-tight text-foreground">How can we help?</h1>
-          <p className="mt-4 text-[15px] text-muted-foreground">Guides and answers from the {name} team.</p>
-          <div className={cn(settingsSectionClass, "mt-9 w-full text-left")}>
-            <div className={settingsSurfaceHeaderClass}>
-              <div className="flex min-w-0 items-center gap-2.5">
-                <SearchIcon className="size-4 shrink-0 text-primary" />
-                <span className="text-sm font-medium leading-6 text-foreground">Search articles</span>
-              </div>
-            </div>
-            <div className={cn(modalCardInnerClass, "flex h-12 items-center px-4 text-[15px] text-muted-foreground")}>
-              Type a keyword
-            </div>
-          </div>
+        <div>
+          <p className={cn("mb-1.5 px-2 text-xs font-medium", notion.faint)}>Collections</p>
+          <ul className="flex flex-col gap-px">
+            {HELP_TOPICS.map((topic, i) => (
+              <li
+                key={topic.name}
+                className={cn("flex h-[30px] items-center gap-2 rounded-[6px] pl-7 pr-2 text-sm", notion.text, i === 0 && "bg-[#37352F]/[0.06] font-medium dark:bg-white/[0.07]")}
+              >
+                <HelpCollectionIcon icon={topic.icon} className={cn("size-4 shrink-0", notionIcon[helpIconColor(topic.icon)])} />
+                <span className="min-w-0 flex-1 truncate">{topic.name}</span>
+                <span className={cn("text-xs tabular-nums", notion.faint)}>{topic.count}</span>
+              </li>
+            ))}
+          </ul>
         </div>
-      </header>
-
-      <div>
-        <SectionHeading title="Browse by topic" hint={`${HELP_TOPICS.length} topics`} />
-        <ul className="grid grid-cols-5 gap-3">
-          {HELP_TOPICS.map((topic) => (
-            <li key={topic.name} className="flex">
-              <span className={cn(modalCardShellClass, "flex w-full")}>
-                <span className={cn(modalCardInnerClass, "flex flex-1 flex-col p-4")}>
-                  <HelpCollectionTile icon={topic.icon} />
-                  <span className="mt-6 line-clamp-2 text-sm font-medium leading-5 text-foreground">{topic.name}</span>
-                  <span className="mt-1 text-xs tabular-nums text-muted-foreground">{topic.count} articles</span>
+      </aside>
+      <div className="min-w-0">
+        <h1 className={cn("text-[40px] font-bold leading-[48px] tracking-[-0.02em]", notion.text)}>Help center</h1>
+        <p className={cn("mt-1.5 text-base", notion.label)}>Guides and answers from the {name} team.</p>
+        <div className="mt-6 flex h-11 items-center gap-2.5 rounded-[8px] bg-background px-3.5 text-[15px] text-[#9B9A97] shadow-[0_0_0_1px_rgba(15,15,15,0.1),0_2px_4px_rgba(15,15,15,0.04)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]">
+          <SearchIcon className="size-4" size={16} />
+          Search articles
+        </div>
+        <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-7">
+          {HELP_TOPICS.map((topic) => {
+            const color = helpIconColor(topic.icon)
+            return (
+              <li key={topic.name} className="min-w-0">
+                <span className={cn("flex h-[150px] items-center justify-center rounded-[8px]", helpCoverTint[color])}>
+                  <span className="flex size-16 items-center justify-center rounded-[14px] bg-white shadow-[0_1px_2px_rgba(15,15,15,0.06),0_0_0_1px_rgba(15,15,15,0.04)] dark:bg-[#252525]">
+                    <HelpCollectionIcon icon={topic.icon} className={cn("size-7", notionIcon[color])} />
+                  </span>
                 </span>
-              </span>
-            </li>
-          ))}
+                <span className={cn("mt-3 block text-[15px] font-semibold", notion.text)}>{topic.name}</span>
+                <span className={cn("mt-1 block text-sm", notion.label)}>{topic.description}</span>
+                <span className={cn("mt-1 block text-sm tabular-nums", notion.faint)}>{topic.count} articles</span>
+              </li>
+            )
+          })}
         </ul>
       </div>
-
-      <div>
-        <SectionHeading title="Popular articles" />
-        <ol className="grid grid-cols-2 gap-x-12">
-          {HELP_POPULAR.map((article, i) => (
-            <li key={article.title} className="min-w-0 border-t border-border/70 dark:border-white/[0.08]">
-              <span className="flex items-start gap-4 py-4.5">
-                <span className="mt-[1.375rem] w-5 shrink-0 text-xs leading-5 tabular-nums text-muted-foreground/60">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="mb-1 block h-4 truncate text-[11px] font-medium uppercase leading-4 tracking-[0.08em] text-primary/80">
-                    {article.topic}
-                  </span>
-                  <span className="line-clamp-1 text-[15px] font-medium leading-6 text-foreground">{article.title}</span>
-                  <span className="mt-0.5 line-clamp-1 text-sm leading-5 text-muted-foreground">{article.summary}</span>
-                </span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </div>
-  )
-}
-
-function SectionHeading({ title, hint }: { title: string; hint?: string }) {
-  return (
-    <div className="mb-4 flex items-baseline justify-between gap-3">
-      <h2 className="text-sm font-semibold text-foreground">{title}</h2>
-      {hint ? <span className="text-xs tabular-nums text-muted-foreground">{hint}</span> : null}
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import type { JSONContent } from "@tiptap/core";
+import type { NotionColor } from "@/components/requests/page/notion";
 
 export type HelpHeading = { id: string; text: string; level: number };
 
@@ -54,20 +55,38 @@ export function readingMinutes(doc: JSONContent | null | undefined) {
   return Math.max(1, Math.round(words / 200));
 }
 
-export function formatHelpDate(value: string | Date | null | undefined) {
-  if (!value) return "";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "";
-  const sameYear = d.getUTCFullYear() === new Date().getUTCFullYear();
-  return d.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    ...(sameYear ? {} : { year: "numeric" }),
-    timeZone: "UTC",
-  });
-}
-
 /** English is the article's own address; each translation sits under it. */
 export const helpArticleHref = (slug: string, locale = "en") =>
   `/help/articles/${encodeURIComponent(slug)}${locale === "en" ? "" : `/${locale}`}`;
 export const helpCollectionHref = (slug: string) => `/help/collections/${encodeURIComponent(slug)}`;
+
+/** Each collection icon keeps one Notion colour: the icon in that hue, its cover in that tint. */
+const ICON_COLOR = {
+  sparkles: "orange",
+  chat: "blue",
+  bulb: "purple",
+  book: "green",
+  bolt: "yellow",
+  settings: "gray",
+  puzzle: "pink",
+  user: "brown",
+  card: "blue",
+  shield: "red",
+} as const satisfies Record<string, NotionColor>;
+
+export function helpIconColor(icon: string | null | undefined): NotionColor {
+  return ICON_COLOR[(icon ?? "book") as keyof typeof ICON_COLOR] ?? "gray";
+}
+
+/** Notion's background tints, for a collection's cover. */
+export const helpCoverTint: Record<NotionColor, string> = {
+  gray: "bg-[#F1F1EF] dark:bg-[#2F2F2F]",
+  brown: "bg-[#F4EEEE] dark:bg-[#2F2723]",
+  orange: "bg-[#FBECDD] dark:bg-[#38281E]",
+  yellow: "bg-[#FBF3DB] dark:bg-[#392E1E]",
+  green: "bg-[#EDF3EC] dark:bg-[#222B26]",
+  blue: "bg-[#E7F3F8] dark:bg-[#1D282E]",
+  purple: "bg-[#F6F3F9] dark:bg-[#2B2431]",
+  pink: "bg-[#FAF1F5] dark:bg-[#302228]",
+  red: "bg-[#FDEBEC] dark:bg-[#362422]",
+};

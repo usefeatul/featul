@@ -2,9 +2,10 @@
 
 import React from "react";
 import { cn } from "@featul/ui/lib/utils";
+import { notion } from "@/components/requests/page/notion";
 import type { HelpHeading } from "./content";
 
-/** "On this page" outline that follows the reader's scroll position. */
+/** "On this page", as Notion's outline: the section being read is darker, nothing else marks it. */
 export function HelpToc({ headings }: { headings: HelpHeading[] }) {
   const [active, setActive] = React.useState(headings[0]?.id ?? "");
   const top = Math.min(...headings.map((h) => h.level));
@@ -42,8 +43,8 @@ export function HelpToc({ headings }: { headings: HelpHeading[] }) {
 
   return (
     <nav aria-label="On this page">
-      <p className="mb-3 text-xs font-medium text-foreground">On this page</p>
-      <ul className="space-y-0.5 border-l border-border/70 dark:border-white/10">
+      <p className={cn("m-0 mb-2 text-xs leading-4", notion.faint)}>On this page</p>
+      <ul className="m-0 flex list-none flex-col p-0">
         {headings.map((h) => {
           const isActive = h.id === active;
           return (
@@ -57,12 +58,10 @@ export function HelpToc({ headings }: { headings: HelpHeading[] }) {
                   history.replaceState(null, "", `#${h.id}`);
                   setActive(h.id);
                 }}
-                style={{ paddingLeft: `${0.75 + (h.level - top) * 0.75}rem` }}
+                style={{ paddingLeft: `${(h.level - top) * 0.75}rem` }}
                 className={cn(
-                  "-ml-px block border-l py-1 pr-2 text-[13px] leading-5 transition-colors",
-                  isActive
-                    ? "border-primary font-medium text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground",
+                  "block py-[5px] text-[13px] leading-[18px] transition-colors",
+                  isActive ? cn("font-medium", notion.text) : cn(notion.label, "hover:text-[#37352F] dark:hover:text-[#D4D4D4]"),
                 )}
               >
                 {h.text}
