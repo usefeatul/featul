@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { Drawer } from "vaul";
 import type { HelpAskEvent, HelpAskSource } from "@featul/api/help/ask";
 import { Button } from "@featul/ui/components/button";
 import { Input } from "@featul/ui/components/input";
@@ -13,7 +14,9 @@ import {
   DialogTitle,
 } from "@featul/ui/components/dialog";
 import { cn } from "@featul/ui/lib/utils";
-import { ArticleIcon, ArrowRight, LoaderIcon, SparklesIcon } from "@/components/global/icons";
+import { ArticleIcon, ArrowRight, ArrowUp, ChevronRightIcon, LoaderIcon, SparklesIcon } from "@/components/global/icons";
+import { notion } from "@/components/requests/page/notion";
+import { usePhone, useVisibleHeight } from "../CreatePostPage";
 import { HelpAskButton } from "./HelpAskButton";
 import { helpArticleHref } from "./content";
 
@@ -41,19 +44,10 @@ async function readEvents(res: Response, onEvent: (event: HelpAskEvent) => void)
   }
 }
 
-/** Ask AI: a grounded answer from the help articles, with the articles it used. */
-export function HelpAskDialog({
-  slug,
-  open,
-  onOpenChange,
-  initialQuestion,
-}: {
-  slug: string;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  initialQuestion: string;
-}) {
-  const [question, setQuestion] = React.useState(initialQuestion);
+type Previous = { question: string; answer: string };
+
+/** One Ask AI exchange: asks, streams the answer in, and keeps the articles it used. */
+function useHelpAsk(slug: string) {
   const [asked, setAsked] = React.useState("");
   const [answer, setAnswer] = React.useState("");
   const [sources, setSources] = React.useState<HelpAskSource[]>([]);
@@ -62,7 +56,7 @@ export function HelpAskDialog({
   const abortRef = React.useRef<AbortController | null>(null);
 
   const ask = React.useCallback(
-    async (text: string) => {
+    async (text: string, previous?: Previous) => {
       const q = text.trim();
       if (q.length < 3) return;
       abortRef.current?.abort();
@@ -77,7 +71,7 @@ export function HelpAskDialog({
         const res = await fetch("/api/help/ask", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ slug, question: q }),
+          body: JSON.stringify({ slug, question: q, previous }),
           signal: controller.signal,
         });
         if (!res.ok) {
@@ -105,22 +99,42 @@ export function HelpAskDialog({
     [slug],
   );
 
-  // Each time the dialog opens, ask whatever was typed into the search box.
-  React.useEffect(() => {
-    if (!open) {
-      abortRef.current?.abort();
-      return;
-    }
-    setQuestion(initialQuestion);
-    void ask(initialQuestion);
-  }, [open, initialQuestion, ask]);
-
+  const stop = React.useCallback(() => abortRef.current?.abort(), []);
   const busy = status === "thinking" || status === "answering";
   // Once the answer cites articles, list only those, keeping their citation numbers.
   const cited = new Set([...answer.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1])));
   const shownSources = sources
     .map((source, index) => ({ source, number: index + 1 }))
     .filter(({ number }) => cited.size === 0 || cited.has(number));
+
+  return { asked, answer, sources, shownSources, status, error, busy, ask, stop };
+}
+
+type AskProps = {
+  slug: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  initialQuestion: string;
+};
+
+/** Ask AI: a grounded answer from the help articles, with the articles it used. Phones get a full-page answer. */
+export function HelpAskDialog(props: AskProps) {
+  return usePhone() ? <HelpAskSheet {...props} /> : <HelpAskModal {...props} />;
+}
+
+function HelpAskModal({ slug, open, onOpenChange, initialQuestion }: AskProps) {
+  const [question, setQuestion] = React.useState(initialQuestion);
+  const { asked, answer, sources, shownSources, status, error, busy, ask, stop } = useHelpAsk(slug);
+
+  // Each time the dialog opens, ask whatever was typed into the search box.
+  React.useEffect(() => {
+    if (!open) {
+      stop();
+      return;
+    }
+    setQuestion(initialQuestion);
+    void ask(initialQuestion);
+  }, [open, initialQuestion, ask, stop]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -214,6 +228,153 @@ export function HelpAskDialog({
         </DialogInner>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Phones: the answer as a full page, its articles under it, and a follow-up box above the keyboard. */
+function HelpAskSheet({ slug, open, onOpenChange, initialQuestion }: AskProps) {
+  const [followUp, setFollowUp] = React.useState("");
+  const { asked, answer, sources, shownSources, status, error, busy, ask, stop } = useHelpAsk(slug);
+  const height = useVisibleHeight(open);
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    if (!open) {
+      stop();
+      return;
+    }
+    setFollowUp("");
+    void ask(initialQuestion);
+  }, [open, initialQuestion, ask, stop]);
+
+  const close = () => onOpenChange(false);
+  const canSend = !busy && followUp.trim().length >= 3;
+  const send = () => {
+    if (!canSend) return;
+    // A follow-up leans on the answer just given; after an error or no answer it is asked on its own.
+    const previous = status === "done" && answer ? { question: asked, answer: answer.slice(0, 2000) } : undefined;
+    void ask(followUp, previous);
+    setFollowUp("");
+    inputRef.current?.blur();
+    scrollRef.current?.scrollTo({ top: 0 });
+  };
+
+  return (
+    <Drawer.Root open={open} onOpenChange={onOpenChange} handleOnly repositionInputs={false}>
+      <Drawer.Portal>
+        <Drawer.Overlay className="fixed inset-0 z-50 bg-black/35" />
+        <Drawer.Content
+          aria-describedby={undefined}
+          style={height ? { height } : undefined}
+          className={cn("fixed inset-x-0 top-0 z-50 flex h-dvh flex-col bg-background outline-none", notion.font)}
+        >
+          <div className="flex shrink-0 items-center gap-2 px-4 pt-[calc(env(safe-area-inset-top)+8px)] pb-2">
+            <SparklesIcon aria-hidden className="size-4 shrink-0 text-primary" />
+            <Drawer.Title className={cn("m-0 flex-1 text-base font-semibold leading-[22px]", notion.text)}>Ask AI</Drawer.Title>
+            <button
+              type="button"
+              onClick={close}
+              className={cn("-mr-2 h-9 cursor-pointer rounded-md px-2 text-base font-medium focus-visible:outline-2 focus-visible:outline-ring", notion.label)}
+            >
+              Done
+            </button>
+          </div>
+
+          <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-8">
+            {asked ? (
+              <div aria-live="polite" className="space-y-4">
+                <h2 className={cn("text-[22px] font-bold leading-7 tracking-[-0.01em]", notion.text)}>{asked}</h2>
+
+                {status === "thinking" ? (
+                  <p className={cn("flex items-center gap-2 text-[15px]", notion.label)}>
+                    <LoaderIcon className="size-4" />
+                    Reading the help articles…
+                  </p>
+                ) : null}
+
+                {answer ? (
+                  <div className="[&>div]:text-base [&>div]:leading-[25px]">
+                    <AnswerText text={answer} sources={sources} onNavigate={close} />
+                  </div>
+                ) : null}
+
+                {status === "no_answer" ? (
+                  <div className="rounded-xl bg-[#F7F7F5] p-4 text-[15px] dark:bg-white/[0.05]">
+                    <p className={cn("m-0 font-medium", notion.text)}>The help articles don&apos;t cover this yet.</p>
+                    <p className={cn("m-0 mt-1", notion.label)}>Ask the team on the board and they&apos;ll get back to you.</p>
+                    <HelpAskButton className="mt-3" />
+                  </div>
+                ) : null}
+
+                {status === "error" ? <p className="text-[15px] text-destructive">{error}</p> : null}
+
+                {sources.length > 0 && (status === "done" || status === "answering") ? (
+                  <section aria-label="Sources" className="pt-1">
+                    <p className={cn("m-0 mb-1.5 text-[13px] font-medium leading-[17px]", notion.label)}>
+                      From {shownSources.length} {shownSources.length === 1 ? "article" : "articles"}
+                    </p>
+                    <ol className="m-0 flex list-none flex-col gap-1.5 p-0">
+                      {shownSources.map(({ source, number }) => (
+                        <li key={source.id}>
+                          <Link
+                            href={helpArticleHref(source.slug)}
+                            onClick={close}
+                            className="flex min-h-[46px] items-center gap-2.5 rounded-[10px] bg-[#F7F7F5] px-3 py-2 transition-colors active:bg-[#F1F1EF] focus-visible:outline-2 focus-visible:outline-ring dark:bg-white/[0.05] dark:active:bg-white/[0.08]"
+                          >
+                            <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-background text-[11px] font-semibold tabular-nums text-muted-foreground">
+                              {number}
+                            </span>
+                            <span className={cn("min-w-0 flex-1 text-[15px] font-medium leading-5", notion.text)}>{source.title}</span>
+                            <ChevronRightIcon aria-hidden className={cn("size-4 shrink-0", notion.faint)} />
+                          </Link>
+                        </li>
+                      ))}
+                    </ol>
+                  </section>
+                ) : null}
+
+                {status === "done" ? (
+                  <p className={cn("text-xs", notion.faint)}>AI answers can be wrong. Check the linked articles for the details.</p>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              send();
+            }}
+            className="shrink-0 border-t border-[#37352F]/[0.06] px-3 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+10px)] dark:border-white/[0.06]"
+          >
+            <div className="flex h-[46px] items-center gap-2 rounded-full bg-[#F1F1EF] pr-1.5 pl-4 dark:bg-white/[0.06]">
+              <input
+                ref={inputRef}
+                value={followUp}
+                onChange={(e) => setFollowUp(e.target.value)}
+                maxLength={300}
+                enterKeyHint="send"
+                placeholder="Ask a follow-up"
+                aria-label="Ask a follow-up"
+                className={cn("min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#9B9A97] dark:placeholder:text-[#7F7F7F]", notion.text)}
+              />
+              <button
+                type="submit"
+                disabled={!canSend}
+                aria-label="Ask"
+                className={cn(
+                  "flex size-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-default",
+                  canSend ? "bg-primary text-primary-foreground" : "bg-[#D9D8D4] text-white dark:bg-white/[0.12] dark:text-white/60",
+                )}
+              >
+                {busy ? <LoaderIcon className="size-4" /> : <ArrowUp className="size-4" />}
+              </button>
+            </div>
+          </form>
+        </Drawer.Content>
+      </Drawer.Portal>
+    </Drawer.Root>
   );
 }
 

@@ -109,6 +109,13 @@ export const helpTrackSearchSchema = z.object({
 export const helpAskSchema = z.object({
   slug,
   question: z.string().trim().min(3).max(300),
+  /** The question and answer just before this one, so a follow-up can lean on them. */
+  previous: z
+    .object({
+      question: z.string().trim().min(3).max(300),
+      answer: z.string().trim().min(1).max(2000),
+    })
+    .optional(),
 });
 
 export const helpArticleAnalyticsSchema = z.object({
