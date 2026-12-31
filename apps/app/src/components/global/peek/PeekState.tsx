@@ -153,6 +153,7 @@ function RetryGlyph({ spinning }: { spinning: boolean }) {
 /**
  * The whole state, centred in what's left of the panel under its bar. Give onRetry for errors
  * and onClose for pages that are gone; `name` overrides the noun ("idea" on the portal).
+ * onOpenMerged, for a page merged into another, says so and offers the way there.
  */
 export function PeekState({
   kind,
@@ -162,6 +163,7 @@ export function PeekState({
   onRetry,
   retrying = false,
   onClose,
+  onOpenMerged,
 }: {
   kind: PeekStateKind;
   reason: PeekStateReason;
@@ -170,21 +172,27 @@ export function PeekState({
   onRetry?: () => void;
   retrying?: boolean;
   onClose?: () => void;
+  onOpenMerged?: () => void;
 }) {
   const noun = NOUN[kind];
   const thing = name ?? noun.name;
+  const merged = reason === "gone" && Boolean(onOpenMerged);
   const title =
     reason === "error"
       ? `This ${thing} couldn't load`
-      : reason === "gone"
-        ? `This ${thing} isn't here any more`
-        : `You can't open this ${thing}`;
+      : merged
+        ? `This ${thing} was merged`
+        : reason === "gone"
+          ? `This ${thing} isn't here any more`
+          : `You can't open this ${thing}`;
   const body =
     reason === "error"
       ? "We couldn't reach it just now. Check your connection, then try again."
-      : reason === "gone"
-        ? (goneText ?? noun.gone)
-        : noun.denied;
+      : merged
+        ? `It was folded into another ${thing}, along with its votes.`
+        : reason === "gone"
+          ? (goneText ?? noun.gone)
+          : noun.denied;
   let actions: ReactNode = null;
   if (reason === "error" && onRetry) {
     actions = (
@@ -193,11 +201,20 @@ export function PeekState({
         Try again
       </button>
     );
-  } else if (onClose) {
+  } else {
     actions = (
-      <button type="button" onClick={onClose} className={quiet}>
-        Close
-      </button>
+      <>
+        {merged ? (
+          <button type="button" onClick={onOpenMerged} className={button}>
+            Open the merged {thing}
+          </button>
+        ) : null}
+        {onClose ? (
+          <button type="button" onClick={onClose} className={quiet}>
+            Close
+          </button>
+        ) : null}
+      </>
     );
   }
 
@@ -209,7 +226,9 @@ export function PeekState({
       <PeekStateIcon kind={kind} reason={reason} />
       <p className={cn("m-0 pt-4 text-base font-semibold", notion.text)}>{title}</p>
       <p className={cn("m-0 max-w-[320px] pt-1.5 text-sm text-balance", notion.label)}>{body}</p>
-      {actions ? <div className="flex items-center justify-center gap-2 pt-4">{actions}</div> : null}
+      {merged || onClose || (reason === "error" && onRetry) ? (
+        <div className="flex items-center justify-center gap-2 pt-4">{actions}</div>
+      ) : null}
     </div>
   );
 }

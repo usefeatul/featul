@@ -10,7 +10,7 @@ import { PeekState } from "@/components/global/peek/PeekState";
 import { BarTip, barButtonClass } from "@/components/requests/page/RequestBar";
 import { ClosePeekIcon, ExpandIcon } from "@/components/requests/page/icons";
 import { peekBodyClass } from "@/components/requests/page/notion";
-import { loadPortalRequest } from "@/app/[subdomain]/board/p/[slug]/peek";
+import { loadPortalMergedSlug, loadPortalRequest } from "@/app/[subdomain]/board/p/[slug]/peek";
 import type { RequestItemData } from "@/types/request";
 import type { SubdomainRequestDetailData } from "@/types/subdomain";
 import { usePortalData } from "../PortalDataProvider";
@@ -84,6 +84,13 @@ function Peek({
     queryFn: () => loadPortalRequest(subdomain, slug),
     staleTime: 30_000,
   });
+  // An idea merged away is archived, so it comes back empty: find where it went.
+  const { data: mergedSlug, isLoading: findingMerge } = useQuery({
+    queryKey: [...portalRequestKey(subdomain, slug), "merged-into"],
+    queryFn: () => loadPortalMergedSlug(subdomain, slug),
+    enabled: data === null,
+    staleTime: 60_000,
+  });
 
   const keys = React.useRef({ prevSlug, nextSlug, onOpen, onClose });
   keys.current = { prevSlug, nextSlug, onOpen, onClose };
@@ -154,7 +161,7 @@ function Peek({
       ) : (
         <>
           <PageBar leading={leading} prev={prev} next={next} position={position} slug={slug} workspaceSlug={subdomain} />
-          {isPending ? (
+          {isPending || findingMerge ? (
             <PeekSkeleton />
           ) : (
             <PeekState
@@ -165,6 +172,7 @@ function Peek({
               onRetry={() => void refetch()}
               retrying={isFetching}
               onClose={onClose}
+              onOpenMerged={mergedSlug ? () => onOpen(mergedSlug) : undefined}
             />
           )}
         </>
