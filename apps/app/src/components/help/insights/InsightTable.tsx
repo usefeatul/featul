@@ -84,12 +84,14 @@ function ToolMenu({
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button type="button" aria-pressed={active} className={cn(toolButton, "flex cursor-pointer items-center", active && toolOn)}>
-          {icon}
-          <span className="peek-label">{label}</span>
-        </button>
-      </PopoverTrigger>
+      <ActionTooltip label={label}>
+        <PopoverTrigger asChild>
+          <button type="button" aria-pressed={active} className={cn(toolButton, "flex cursor-pointer items-center", active && toolOn)}>
+            {icon}
+            <span className="peek-label">{label}</span>
+          </button>
+        </PopoverTrigger>
+      </ActionTooltip>
       <PopoverContent list align="end" className="w-fit min-w-0">
         <PopoverList>
           {options.map((option) => (

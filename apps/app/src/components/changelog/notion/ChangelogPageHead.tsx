@@ -35,20 +35,22 @@ function SortMenu() {
   const sorted = view.sort !== "newest";
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-pressed={sorted}
-          className={cn(
-            toolButton,
-            "flex cursor-pointer items-center",
-            sorted && cn("bg-[#37352F]/[0.06] dark:bg-white/[0.08]", notion.text),
-          )}
-        >
-          <ArrowUpDownIcon aria-hidden className="size-4" />
-          <span className="peek-label">Sort</span>
-        </button>
-      </PopoverTrigger>
+      <ActionTooltip label="Sort">
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            aria-pressed={sorted}
+            className={cn(
+              toolButton,
+              "flex cursor-pointer items-center",
+              sorted && cn("bg-[#37352F]/[0.06] dark:bg-white/[0.08]", notion.text),
+            )}
+          >
+            <ArrowUpDownIcon aria-hidden className="size-4" />
+            <span className="peek-label">Sort</span>
+          </button>
+        </PopoverTrigger>
+      </ActionTooltip>
       <PopoverContent list align="end" className="min-w-0 w-fit">
         <PopoverList>
           {(Object.keys(CHANGELOG_SORT_LABELS) as ChangelogSort[]).map((sort) => (
@@ -138,7 +140,7 @@ export default function ChangelogPageHead() {
           <ViewTab active icon={<TableViewIcon className="size-3.5" />} onClick={() => undefined}>
             Table
           </ViewTab>
-          <ViewTab active={false} external icon={<DomainIcon className="size-3.5" />} href={`https://${workspaceHost(slug)}/changelog`}>
+          <ViewTab active={false} external tooltip="Open the public page" icon={<DomainIcon className="size-3.5" />} href={`https://${workspaceHost(slug)}/changelog`}>
             <span className="peek-label">Public page</span>
           </ViewTab>
         </nav>
@@ -149,19 +151,21 @@ export default function ChangelogPageHead() {
             </button>
           ) : null}
           {/* Turns the table's column names into filter menus. */}
-          <button
-            type="button"
-            onClick={toggleMode}
-            aria-pressed={mode}
-            className={cn(
-              toolButton,
-              "flex cursor-pointer items-center",
-              filterOn && cn("bg-[#37352F]/[0.06] dark:bg-white/[0.08]", notion.text),
-            )}
-          >
-            <FilterIcon aria-hidden className="size-4" size={16} />
-            <span className="peek-label">Filter</span>
-          </button>
+          <ActionTooltip label="Filter">
+            <button
+              type="button"
+              onClick={toggleMode}
+              aria-pressed={mode}
+              className={cn(
+                toolButton,
+                "flex cursor-pointer items-center",
+                filterOn && cn("bg-[#37352F]/[0.06] dark:bg-white/[0.08]", notion.text),
+              )}
+            >
+              <FilterIcon aria-hidden className="size-4" size={16} />
+              <span className="peek-label">Filter</span>
+            </button>
+          </ActionTooltip>
           <SortMenu />
           <PageMenu />
           <NewEntryButton workspaceSlug={slug} />

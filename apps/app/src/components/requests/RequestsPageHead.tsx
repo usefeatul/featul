@@ -46,8 +46,15 @@ export function ViewTab({
   active,
   icon,
   children,
+  tooltip,
   ...props
-}: { active: boolean; icon: React.ReactNode; children: React.ReactNode } & (
+}: {
+  active: boolean;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+  /** Names the tab on hover, for tabs whose label folds away beside the peek. */
+  tooltip?: string;
+} & (
   | { href: string; onClick?: never; external?: boolean }
   | { href?: never; onClick: () => void; external?: never }
 )) {
@@ -64,7 +71,7 @@ export function ViewTab({
       {children}
     </>
   );
-  return "href" in props && props.href ? (
+  const tab = "href" in props && props.href ? (
     <Link
       href={props.href}
       className={className}
@@ -78,6 +85,7 @@ export function ViewTab({
       {inner}
     </button>
   );
+  return tooltip ? <ActionTooltip label={tooltip}>{tab}</ActionTooltip> : tab;
 }
 
 /** Notion's split "New" button: the left half creates a request, the caret picks its status first. */
