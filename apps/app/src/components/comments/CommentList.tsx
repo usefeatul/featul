@@ -9,7 +9,8 @@ import CommentThread from "./CommentThread";
 import { useSession } from "@featul/auth/client";
 import type { CommentData } from "../../types/comment";
 import { getBrowserFingerprint } from "@/utils/fingerprint";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { LoadMore } from "@/components/global/LoadMore";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import CommentsDisabledState from "./CommentsDisabledState";
 import {
@@ -346,33 +347,29 @@ function InlineComposer({
 }
 
 const PAGE_COMMENT_LIMIT = 3;
+/** Threads added each time the end of the comments scrolls into view. */
+const PAGE_COMMENT_STEP = 10;
 
-/** The first few threads, replies folded, with the rest a click away. */
+/** The first few threads, replies folded, and more as you scroll down to them. */
 function PageComments({
   comments,
   ...props
 }: Omit<React.ComponentProps<typeof CommentThread>, "compact" | "initialCollapsedIds" | "parentId">) {
-  const [showAll, setShowAll] = useState(false);
+  const [limit, setLimit] = useState(PAGE_COMMENT_LIMIT);
   const roots = comments.filter((comment) => !comment.parentId);
-  const hidden = showAll ? 0 : Math.max(0, roots.length - PAGE_COMMENT_LIMIT);
+  const hidden = Math.max(0, roots.length - limit);
   const shown = hidden > 0
-    ? [...roots.slice(0, PAGE_COMMENT_LIMIT), ...comments.filter((comment) => comment.parentId)]
+    ? [...roots.slice(0, limit), ...comments.filter((comment) => comment.parentId)]
     : comments;
   // Replies start folded so a busy request still reads like a page.
   const [collapsed] = useState(() => comments.filter((comment) => comment.replyCount > 0 || comments.some((c) => c.parentId === comment.id)).map((comment) => comment.id));
+  // A new callback after each step, so the marker checks again whether the end is still in view.
+  const showMore = useCallback(() => setLimit(limit + PAGE_COMMENT_STEP), [limit]);
 
   return (
     <div className="flex flex-col">
       <CommentThread {...props} comments={shown} initialCollapsedIds={collapsed} compact />
-      {hidden > 0 ? (
-        <button
-          type="button"
-          onClick={() => setShowAll(true)}
-          className="flex h-8 w-fit cursor-pointer items-center rounded-[4px] text-sm text-[#787774] underline decoration-[#D3D1CB] underline-offset-[3px] hover:text-[#37352F] focus-visible:outline-2 focus-visible:outline-ring dark:text-[#9B9B9B]"
-        >
-          {hidden} more {hidden === 1 ? "comment" : "comments"}
-        </button>
-      ) : null}
+      <LoadMore hasMore={hidden > 0} onLoad={showMore} className="min-h-6 py-0" />
     </div>
   );
 }

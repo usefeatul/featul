@@ -6,9 +6,11 @@ import { cn } from "@featul/ui/lib/utils";
 import StatusIcon from "@/components/requests/StatusIcon";
 import { longDate, notion } from "@/components/requests/page/notion";
 import { canPeek, useRequestPeek } from "@/hooks/useRequestPeek";
-import { changelogEntryHref, shippedSummary, type PortalChangelogEntry } from "@/lib/changelog/portal";
+import { client } from "@featul/api/client";
+import { changelogEntryHref, shippedSummary, toPortalEntry, type PortalChangelogEntry } from "@/lib/changelog/portal";
 import { extractTextFromTiptap, type TiptapContent } from "@/types/changelog";
 import { ChangelogEntryPeek } from "./EntryPeek";
+import { LoadMore } from "@/components/global/LoadMore";
 import { EntryAuthor, EntryTag } from "./EntryPage";
 
 function Entry({
@@ -107,8 +109,61 @@ function Entry({
 }
 
 /** Updates down a dashed timeline, each opening in the side peek where there is room for it. */
-export function ChangelogTimeline({ entries, totalCount, offset }: { entries: PortalChangelogEntry[]; totalCount: number; offset: number }) {
+export function ChangelogTimeline({
+  slug,
+  entries: firstPage,
+  totalCount,
+  offset,
+  pageSize,
+}: {
+  slug: string;
+  entries: PortalChangelogEntry[];
+  totalCount: number;
+  offset: number;
+  pageSize: number;
+}) {
   const { peekSlug, openPeek, closePeek } = useRequestPeek();
+  // Older entries load as the end of the list comes into view.
+  const [more, setMore] = React.useState<PortalChangelogEntry[]>([]);
+  const [loading, setLoading] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
+  const [ended, setEnded] = React.useState(false);
+  const loadingRef = React.useRef(false);
+  React.useEffect(() => {
+    setMore([]);
+    setFailed(false);
+    setEnded(false);
+  }, [firstPage]);
+
+  const entries = React.useMemo(() => {
+    const seen = new Set(firstPage.map((e) => e.id));
+    return [...firstPage, ...more.filter((e) => !seen.has(e.id))];
+  }, [firstPage, more]);
+  const hasMore = !ended && offset + entries.length < totalCount;
+
+  const load = React.useCallback(async () => {
+    if (loadingRef.current || !hasMore) return;
+    loadingRef.current = true;
+    setLoading(true);
+    try {
+      const res = await client.changelog.entriesList.$get({ slug, limit: pageSize, offset: offset + entries.length });
+      const d = (await res.json()) as { entries?: Array<Record<string, unknown>> };
+      const next = (d.entries || []).map(toPortalEntry);
+      setMore((current) => [...current, ...next]);
+      if (next.length === 0) setEnded(true);
+    } catch {
+      setFailed(true);
+    } finally {
+      loadingRef.current = false;
+      setLoading(false);
+    }
+  }, [entries.length, hasMore, offset, pageSize, slug]);
+  const onLoad = React.useCallback(() => void load(), [load]);
+  const retry = React.useCallback(() => {
+    setFailed(false);
+    void load();
+  }, [load]);
+
   const index = peekSlug ? entries.findIndex((entry) => entry.slug === peekSlug) : -1;
 
   return (
@@ -118,6 +173,7 @@ export function ChangelogTimeline({ entries, totalCount, offset }: { entries: Po
           <Entry key={entry.id} entry={entry} peeked={entry.slug === peekSlug} onOpen={openPeek} />
         ))}
       </div>
+      <LoadMore hasMore={hasMore} onLoad={onLoad} loading={loading} failed={failed} onRetry={retry} label="Loading older updates" />
       <ChangelogEntryPeek
         slug={peekSlug}
         entry={index >= 0 ? entries[index] : undefined}

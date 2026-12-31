@@ -8,7 +8,6 @@ import { ChangelogSubscribeBar } from "@/components/subdomain/changelog/Changelo
 import { ChangelogTimeline } from "@/components/subdomain/changelog/ChangelogTimeline"
 import { toPortalEntry } from "@/lib/changelog/portal"
 import { SubdomainListLayout } from "@/components/subdomain/SubdomainListLayout"
-import { PublicRequestPagination } from "@/components/subdomain/PublicRequestPagination"
 import { SubdomainListEmptyState } from "@/components/subdomain/SubdomainListEmptyState"
 import {
   parsePositiveIntSearchParam,
@@ -59,16 +58,8 @@ export default async function ChangelogPage({
             />
           </div>
         ) : (
-          <ChangelogTimeline entries={entries} totalCount={totalCount} offset={offset} />
+          <ChangelogTimeline slug={slug} entries={entries} totalCount={totalCount} offset={offset} pageSize={PAGE_SIZE} />
         )}
-
-        <PublicRequestPagination
-          page={page}
-          pageSize={PAGE_SIZE}
-          totalCount={totalCount}
-          basePath="/changelog"
-          keepParams={[]}
-        />
       </div>
     </SubdomainListLayout>
   )

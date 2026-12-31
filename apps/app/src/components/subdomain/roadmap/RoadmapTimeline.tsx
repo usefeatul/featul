@@ -13,6 +13,7 @@ import type { RoadmapTimelineData, TimelineBar, TimelineStatus } from "@/lib/roa
 import type { RequestItemData } from "@/types/request";
 import { boardDotClass } from "../DomainSidebar";
 import { usePortalData } from "../PortalDataProvider";
+import { LoadMore } from "@/components/global/LoadMore";
 import { PortalRequestPeek } from "../portal/RequestPeek";
 import { RoadmapFilterSheet } from "./RoadmapFilterSheet";
 import { RoadmapMobileList } from "./RoadmapMobileList";
@@ -22,7 +23,7 @@ const ROW = 36;
 const HEAD = 36;
 /** Short ideas still get a bar you can see and hit. */
 const MIN_BAR = 48;
-/** Ideas listed before "Show more". */
+/** Ideas added each time the end of the list scrolls into view. */
 const PAGE = 25;
 /** The idea column: narrower on a phone so some of the timeline still shows. */
 const LIST = "w-[180px] sm:w-[300px]";
@@ -238,6 +239,9 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
   const peekIndex = peekSlug ? sorted.findIndex(({ item }) => item.slug === peekSlug) : -1;
   // The one open in the peek always shows, even past the page.
   const shown = sorted.slice(0, Math.max(limit, peekIndex + 1));
+  const hasMore = shown.length < sorted.length;
+  // A new callback after each step, so the marker checks again whether the end is still in view.
+  const showMore = React.useCallback(() => setLimit((current) => Math.max(current, shown.length) + PAGE), [shown.length]);
 
   // Votes cast in the peek show in the list.
   const [votes, setVotes] = React.useState<Record<string, { upvotes: number; hasVoted: boolean }>>({});
@@ -367,6 +371,7 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
           onOpen={open}
           empty={emptyText}
         />
+        <LoadMore hasMore={hasMore} onLoad={showMore} />
       </div>
 
       <RoadmapFilterSheet
@@ -579,6 +584,7 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
               );
             })}
           </ol>
+          <LoadMore hasMore={hasMore} onLoad={showMore} className="min-h-6 py-0" />
 
           {shown.length === 0 ? (
             <p className={cn("sticky left-0 m-0 w-fit px-3.5 py-6 text-[13px]", notion.faint)}>
@@ -592,21 +598,6 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
         <p className={cn("m-0 text-[13px] leading-4", notion.faint)}>
           {sorted.length > 0 ? `Showing ${shown.length} of ${sorted.length}. ` : ""}Dates are estimates and can move.
         </p>
-        {shown.length < sorted.length ? (
-          <button
-            type="button"
-            onClick={() => setLimit((current) => current + PAGE)}
-            className={cn(
-              "flex h-7 cursor-pointer items-center rounded-md border px-3 text-[13px] leading-4 font-medium transition-colors",
-              "focus-visible:outline-2 focus-visible:outline-ring",
-              notion.divider,
-              notion.text,
-              notion.hover,
-            )}
-          >
-            Show {Math.min(PAGE, sorted.length - shown.length)} more
-          </button>
-        ) : null}
       </div>
 
       <PortalRequestPeek

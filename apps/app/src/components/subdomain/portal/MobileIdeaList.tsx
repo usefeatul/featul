@@ -2,15 +2,14 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Avatar as UiAvatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avatar";
 import { cn } from "@featul/ui/lib/utils";
-import { CommentsIcon, LoaderIcon, PinIcon, SearchIcon, StarIcon } from "@/components/global/icons";
+import { CommentsIcon, PinIcon, SearchIcon, StarIcon } from "@/components/global/icons";
 import StatusIcon from "@/components/requests/StatusIcon";
 import { notion } from "@/components/requests/page/notion";
 import { UpvoteButton } from "@/components/upvote/UpvoteButton";
 import { ROADMAP_STATUSES, normalizeRoadmapStatus, type RoadmapStatus } from "@/lib/roadmap";
-import { loadPortalIdeas } from "@/lib/portal-ideas.actions";
 import { parseRoadmapStatusFilter } from "@/utils/subdomain/status";
 import { encodeArray } from "@/utils/request";
 import type { RequestItemData } from "@/types/request";
@@ -20,6 +19,8 @@ import { usePortalData } from "../PortalDataProvider";
 import { RoadmapFilterSheet } from "../roadmap/RoadmapFilterSheet";
 import CreatePostModal from "../CreatePostModal";
 import { MobileSearchSheet } from "./MobileSearchSheet";
+import { LoadMore } from "@/components/global/LoadMore";
+import type { IdeaPages } from "./useIdeaPages";
 
 type Board = { id: string; name: string; slug: string; postCount?: number; hidePublicMemberIdentity?: boolean };
 type Order = "likes" | "newest" | "oldest";
@@ -147,11 +148,6 @@ function MobileIdeaRow({
   );
 }
 
-/** Where the extra pages of this exact list are kept, so going back to it finds them again. */
-function memoryKey(path: string, query: string) {
-  return `portal-ideas:${path}?${query}`;
-}
-
 /**
  * The feedback list on a phone: search and one Filter button that opens a bottom sheet (as on
  * the roadmap), the count and sort, and rows that load more as you reach the end.
@@ -160,28 +156,25 @@ export function MobileIdeaList({
   workspaceSlug,
   items,
   totalCount,
-  page,
-  pageSize,
   boards,
   fixedBoard,
   linkPrefix,
   onVoteChange,
+  pages,
 }: {
   workspaceSlug: string;
   items: RequestItemData[];
   totalCount: number;
-  page: number;
-  pageSize: number;
   boards: Board[];
   /** The board in the address (`/board/x`), which the filter moves between. */
   fixedBoard?: string;
   linkPrefix: string;
   onVoteChange?: (id: string, upvotes: number, hasVoted: boolean) => void;
+  /** The pages after the first, shared with the desktop list (useIdeaPages). */
+  pages: IdeaPages;
 }) {
   const router = useRouter();
-  const pathname = usePathname() || "/";
   const search = useSearchParams();
-  const query = search.toString();
 
   const order: Order = (["newest", "oldest"].includes(String(search.get("order"))) ? search.get("order") : "likes") as Order;
   const statuses = parseRoadmapStatusFilter(search.get("status"));
@@ -218,82 +211,7 @@ export function MobileIdeaList({
     [board, filter, fixedBoard, order, router, searchQuery],
   );
 
-  // ---- More pages, as the end comes into view.
-  const key = memoryKey(pathname, query);
-  const [more, setMore] = React.useState<RequestItemData[]>([]);
-  const [loading, setLoading] = React.useState(false);
-  const [failed, setFailed] = React.useState(false);
-  // The server ran out before the count said it would (ideas removed meanwhile).
-  const [ended, setEnded] = React.useState(false);
-  const loadingRef = React.useRef(false);
-
-  // A new list (another filter, or fresh data) starts from its first page, or from what was
-  // loaded before when coming back to it.
-  React.useLayoutEffect(() => {
-    let kept: RequestItemData[] = [];
-    try {
-      const raw = window.sessionStorage.getItem(key);
-      if (raw) kept = JSON.parse(raw) as RequestItemData[];
-    } catch {
-      kept = [];
-    }
-    setMore(Array.isArray(kept) ? kept : []);
-    setFailed(false);
-    setEnded(false);
-  }, [key, items]);
-
-  const seen = React.useMemo(() => new Set(items.map((i) => i.id)), [items]);
-  const extra = React.useMemo(() => more.filter((i) => !seen.has(i.id)), [more, seen]);
-  const shown = items.length + extra.length;
-  const offset = (page - 1) * pageSize;
-  const hasMore = !ended && offset + shown < totalCount;
-
-  const loadMore = React.useCallback(async () => {
-    if (loadingRef.current || !hasMore) return;
-    loadingRef.current = true;
-    setLoading(true);
-    try {
-      const nextPage = page + Math.ceil(shown / pageSize);
-      const next = await loadPortalIdeas({
-        workspaceSlug,
-        page: nextPage,
-        board: board === "all" ? undefined : board,
-        order,
-        search: searchQuery || undefined,
-        status: search.get("status") || undefined,
-      });
-      setMore((current) => {
-        const have = new Set(current.map((i) => i.id));
-        const merged = [...current, ...next.filter((i) => !have.has(i.id))];
-        try {
-          window.sessionStorage.setItem(key, JSON.stringify(merged));
-        } catch {
-          // Storage full or blocked: the list still works, it just won't be kept.
-        }
-        return merged;
-      });
-      if (next.length === 0) setEnded(true);
-    } catch {
-      setFailed(true);
-    } finally {
-      loadingRef.current = false;
-      setLoading(false);
-    }
-  }, [board, hasMore, key, order, page, pageSize, search, searchQuery, shown, workspaceSlug]);
-
-  const sentinel = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
-    const el = sentinel.current;
-    if (!el || !hasMore || failed) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) void loadMore();
-      },
-      { rootMargin: "600px 0px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasMore, failed, loadMore]);
+  const { extra, hasMore, loading, failed, load, retry } = pages;
 
   // ---- The filter sheet.
   const data = usePortalData();
@@ -384,20 +302,7 @@ export function MobileIdeaList({
         ))}
       </div>
 
-      {hasMore ? (
-        <div ref={sentinel} className={cn("flex items-center justify-center gap-2 py-4 text-[13px] leading-4", notion.faint)}>
-          {failed ? (
-            <button type="button" onClick={() => { setFailed(false); void loadMore(); }} className="cursor-pointer underline-offset-2 hover:underline">
-              Couldn&apos;t load more. Try again
-            </button>
-          ) : (
-            <>
-              <LoaderIcon aria-hidden className={cn("size-3.5", loading ? "animate-spin" : "opacity-60")} />
-              Loading more ideas
-            </>
-          )}
-        </div>
-      ) : null}
+      <LoadMore hasMore={hasMore} onLoad={load} loading={loading} failed={failed} onRetry={retry} label="Loading more ideas" />
 
       <RoadmapFilterSheet
         open={sheetOpen}

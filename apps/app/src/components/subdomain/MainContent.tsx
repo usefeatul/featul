@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import type { RequestItemData } from "@/types/request";
 
 import { BoardsDropdown } from "./BoardsDropdown";
-import { PublicRequestPagination } from "./PublicRequestPagination";
 import { SubdomainListLayout } from "./SubdomainListLayout";
 import { SubdomainListEmptyState } from "./SubdomainListEmptyState";
 import { SubdomainActiveSearchHeader } from "./SubdomainActiveSearchHeader";
@@ -18,6 +17,8 @@ import { IdeaRow } from "./portal/IdeaRow";
 import { PortalRequestPeek } from "./portal/RequestPeek";
 import { MobileIdeaList } from "./portal/MobileIdeaList";
 import { ShareIdeaButton } from "./ShareIdeaButton";
+import { LoadMore } from "@/components/global/LoadMore";
+import { useIdeaPages } from "./portal/useIdeaPages";
 
 type Item = RequestItemData;
 
@@ -49,18 +50,25 @@ export function MainContent({
   const searchQuery = (search.get("search") || "").trim();
   const selectedStatuses = parseRoadmapStatusFilter(search.get("status"));
   const paginationBasePath = selectedBoard ? `/board/${selectedBoard}` : "/";
-  const paginationKeepParams = selectedBoard
-    ? ["order", "search", "status"]
-    : ["board", "order", "search", "status"];
-  const sortKeepParams = selectedBoard
-    ? ["page", "search", "status"]
-    : ["page", "board", "search", "status"];
+  // A new sort starts the list from the top again.
+  const sortKeepParams = selectedBoard ? ["search", "status"] : ["board", "search", "status"];
   const [listItems, setListItems] = React.useState<Item[]>(items || []);
   React.useEffect(() => {
     setListItems(items || []);
   }, [items]);
   const orderParam = String(search.get("order") || "likes").toLowerCase();
+  // Later pages load as the end of the list comes into view, on phones and desktop alike.
+  const pages = useIdeaPages({
+    workspaceSlug: slug,
+    items: items || [],
+    totalCount,
+    page,
+    pageSize,
+    board: selectedBoard || boardParam,
+  });
+  const { updateItem, removeItem } = pages;
   const handleVoteChange = React.useCallback((id: string, upvotes: number, hasVoted: boolean) => {
+    updateItem(id, { upvotes, hasVoted });
     setListItems((prev) => {
       const next = prev.map((p) => (p.id === id ? { ...p, upvotes, hasVoted } : p));
       if (orderParam === "likes") {
@@ -73,27 +81,29 @@ export function MainContent({
       }
       return next;
     });
-  }, [orderParam]);
+  }, [orderParam, updateItem]);
 
   React.useEffect(() => {
     const handlePostDeleted = (event: Event) => {
       const detail = (event as CustomEvent).detail;
       if (detail?.postId) {
         setListItems((prev) => prev.filter((p) => p.id !== detail.postId));
+        removeItem(detail.postId);
       }
     };
     window.addEventListener("post:deleted", handlePostDeleted);
     return () => {
       window.removeEventListener("post:deleted", handlePostDeleted);
     };
-  }, []);
+  }, [removeItem]);
 
   const activeBoard = selectedBoard || boardParam;
 
   // The idea open in the side peek, kept in `?peek=`.
   const { peekSlug, openPeek, closePeek } = useRequestPeek();
-  const peekIndex = peekSlug ? listItems.findIndex((p) => p.slug === peekSlug) : -1;
-  const peekItem = peekIndex >= 0 ? listItems[peekIndex] : undefined;
+  const allItems = React.useMemo(() => [...listItems, ...pages.extra], [listItems, pages.extra]);
+  const peekIndex = peekSlug ? allItems.findIndex((p) => p.slug === peekSlug) : -1;
+  const peekItem = peekIndex >= 0 ? allItems[peekIndex] : undefined;
   // A vote in the peek remounts that row's button, so it shows the new count.
   const [voteRevisions, setVoteRevisions] = React.useState<Record<string, number>>({});
   const handlePeekVote = React.useCallback(
@@ -142,12 +152,11 @@ export function MainContent({
             workspaceSlug={slug}
             items={listItems}
             totalCount={totalCount}
-            page={page}
-            pageSize={pageSize}
             boards={initialBoards ?? []}
             fixedBoard={selectedBoard}
             linkPrefix={linkPrefix || "/board/p"}
             onVoteChange={handleVoteChange}
+            pages={pages}
           />
         </div>
 
@@ -175,7 +184,7 @@ export function MainContent({
             )
           ) : (
             <div className="flex flex-col max-md:hidden">
-              {listItems.map((p) => {
+              {allItems.map((p) => {
                 const postBoard = initialBoards?.find((b) => b.slug === p.boardSlug);
                 return (
                   <IdeaRow
@@ -193,22 +202,25 @@ export function MainContent({
             </div>
           )}
         </div>
-        <div className="max-md:hidden">
-          <PublicRequestPagination
-            page={page}
-            pageSize={pageSize}
-            totalCount={totalCount}
-            basePath={paginationBasePath}
-            keepParams={paginationKeepParams}
-          />
-        </div>
+        {items.length > 0 ? (
+          <div className="max-md:hidden">
+            <LoadMore
+              hasMore={pages.hasMore}
+              onLoad={pages.load}
+              loading={pages.loading}
+              failed={pages.failed}
+              onRetry={pages.retry}
+              label="Loading more ideas"
+            />
+          </div>
+        ) : null}
       </div>
 
       <PortalRequestPeek
         slug={peekSlug}
         item={peekItem}
-        prevSlug={peekIndex > 0 ? listItems[peekIndex - 1]?.slug : undefined}
-        nextSlug={peekIndex >= 0 ? listItems[peekIndex + 1]?.slug : undefined}
+        prevSlug={peekIndex > 0 ? allItems[peekIndex - 1]?.slug : undefined}
+        nextSlug={peekIndex >= 0 ? allItems[peekIndex + 1]?.slug : undefined}
         position={
           peekIndex >= 0
             ? `${((page - 1) * pageSize + peekIndex + 1).toLocaleString("en-US")} of ${totalCount.toLocaleString("en-US")}`
