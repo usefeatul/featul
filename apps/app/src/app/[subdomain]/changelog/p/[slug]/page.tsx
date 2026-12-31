@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { JSONContent } from "@tiptap/core";
 
 import SubdomainChangelogDetail from "@/components/subdomain/changelog/SubdomainChangelogDetail";
 import { createPageMetadata } from "@/lib/seo";
 import { client } from "@featul/api/client";
-import type { RelatedPost } from "@featul/api/changelog/related";
-import type { Role } from "@/types/team";
+import { toPortalEntry } from "@/lib/changelog/portal";
 
 export const revalidate = 60;
 
@@ -62,53 +60,9 @@ export default async function ChangelogEntryPage({ params }: Props) {
     notFound();
   }
 
-  const rawAuthor = rawEntry.author as
-    | {
-        name?: string | null;
-        image?: string | null;
-        role?: string | null;
-        isOwner?: boolean;
-      }
-    | undefined;
-  const rawAuthors = Array.isArray(rawEntry.authors)
-    ? (rawEntry.authors as NonNullable<typeof rawAuthor>[])
-    : [];
-  const content =
-    rawEntry.content && typeof rawEntry.content === "object"
-      ? (rawEntry.content as JSONContent)
-      : null;
-
-  const entry = {
-    id: rawEntry.id as string,
-    title: rawEntry.title as string,
-    slug: rawEntry.slug as string,
-    content,
-    summary: rawEntry.summary as string | null,
-    coverImage: rawEntry.coverImage as string | null,
-    publishedAt: rawEntry.publishedAt as string | null,
-    author: rawAuthor
-      ? {
-          name: rawAuthor.name,
-          image: rawAuthor.image,
-          role: rawAuthor.role as Role | null,
-          isOwner: rawAuthor.isOwner,
-        }
-      : undefined,
-    authors: rawAuthors.map((author) => ({
-      name: author.name,
-      image: author.image,
-      role: author.role as Role | null,
-      isOwner: author.isOwner,
-    })),
-    relatedPosts: (rawEntry.relatedPosts || []) as RelatedPost[],
-    tags: rawEntry.tags as Array<{ id: string; name: string }> | undefined,
-  };
+  const entry = toPortalEntry(rawEntry);
 
   return (
-    <SubdomainChangelogDetail
-      entry={entry}
-      subdomain={subdomain}
-      backLink="/changelog"
-    />
+    <SubdomainChangelogDetail entry={entry} />
   );
 }

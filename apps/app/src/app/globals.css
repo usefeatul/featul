@@ -333,6 +333,10 @@ body .drag-handle::after {
     & .portal-columns {
       grid-template-columns: minmax(0, 1fr);
     }
+    /* The changelog's date gutter narrows, so the updates keep their measure. */
+    & .changelog-gutter {
+      width: 12rem;
+    }
     /* A folded label stays readable to screen readers. */
     & .peek-label {
       position: absolute;

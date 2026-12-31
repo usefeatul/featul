@@ -4,9 +4,9 @@ import type { Metadata } from "next"
 import { createWorkspaceSectionMetadata } from "@/lib/seo"
 import { getSidebarPositionBySlug } from "@/lib/workspace"
 import { client } from "@featul/api/client"
-import { ChangelogCard } from "@/components/subdomain/ChangelogCard"
 import { ChangelogSubscribeBar } from "@/components/subdomain/changelog/ChangelogSubscribeBar"
-import type { ChangelogEntriesListResponse, ChangelogEntry } from "@/types/changelog"
+import { ChangelogTimeline } from "@/components/subdomain/changelog/ChangelogTimeline"
+import { toPortalEntry } from "@/lib/changelog/portal"
 import { SubdomainListLayout } from "@/components/subdomain/SubdomainListLayout"
 import { PublicRequestPagination } from "@/components/subdomain/PublicRequestPagination"
 import { SubdomainListEmptyState } from "@/components/subdomain/SubdomainListEmptyState"
@@ -36,18 +36,8 @@ export default async function ChangelogPage({
   const slug = subdomain
   const sidebarPosition = await getSidebarPositionBySlug(slug)
   const res = await client.changelog.entriesList.$get({ slug, limit: PAGE_SIZE, offset })
-  const d = await res.json() as ChangelogEntriesListResponse
-  const entries: ChangelogEntry[] = (d.entries || []).map((e) => ({
-    id: e.id,
-    title: e.title,
-    slug: e.slug,
-    summary: e.summary,
-    content: e.content,
-    coverImage: e.coverImage,
-    publishedAt: e.publishedAt,
-    author: e.author,
-    tags: Array.isArray(e.tags) ? e.tags : []
-  }))
+  const d = (await res.json()) as { entries?: Array<Record<string, unknown>>; total?: number }
+  const entries = (d.entries || []).map(toPortalEntry)
   const totalCount = Number(d.total || entries.length)
 
   return (
@@ -57,10 +47,9 @@ export default async function ChangelogPage({
       sidebarPosition={sidebarPosition}
       hideBoards
       hideSidebar
+      headerActions={<ChangelogSubscribeBar slug={slug} />}
     >
-      <div className="flex flex-1 flex-col">
-        <ChangelogSubscribeBar slug={slug} totalCount={totalCount} />
-
+      <div className="flex flex-1 flex-col pt-6">
         {entries.length === 0 ? (
           <div className="flex flex-1 flex-col">
             <SubdomainListEmptyState
@@ -70,11 +59,7 @@ export default async function ChangelogPage({
             />
           </div>
         ) : (
-          <div className="flex flex-col [&>*]:py-12 [&>*:first-child]:pt-0">
-            {entries.map((entry) => (
-              <ChangelogCard key={entry.id} item={entry} linkPrefix="/changelog/p" />
-            ))}
-          </div>
+          <ChangelogTimeline entries={entries} totalCount={totalCount} offset={offset} />
         )}
 
         <PublicRequestPagination

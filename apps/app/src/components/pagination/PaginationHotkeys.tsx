@@ -11,6 +11,9 @@ type Props = {
 export default function PaginationHotkeys({ onPrev, onNext, isFirstPage, isLastPage }: Props) {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return
+      // An open side peek steps through its own list with these keys.
+      if (document.querySelector('[data-peek-door="open"]')) return
       const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase()
       const editable = (e.target as HTMLElement | null)?.isContentEditable
       if (editable) return

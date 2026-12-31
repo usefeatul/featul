@@ -817,7 +817,11 @@ export function createChangelogRouter() {
           await loadEntryAuthors(ctx.db, ws, authorIds),
         );
 
-        const relatedPosts = await getRelatedPosts(ctx.db, ws.id, { ids: entry.relatedPostIds, publicOnly: true });
+        const relatedPosts = await getRelatedPosts(ctx.db, ws.id, {
+          ids: entry.relatedPostIds,
+          publicOnly: true,
+          withVotes: true,
+        });
         const allTags = getChangelogTags(b.changelogTags);
         const entryTags = findTagsByIds(allTags, entry.tags);
 
@@ -1074,11 +1078,29 @@ export function createChangelogRouter() {
           entries.flatMap((e: EntryWithAuthor) => getEntryAuthorIds(e)),
         );
 
+        // The ideas each entry shipped, with their votes, for the list's "Ships 3 ideas" line.
+        const relatedIds = [
+          ...new Set<string>(entries.flatMap((e: EntryWithAuthor) => e.relatedPostIds ?? [])),
+        ];
+        const relatedById = new Map(
+          (
+            await getRelatedPosts(ctx.db, ws.id, {
+              ids: relatedIds,
+              publicOnly: true,
+              withVotes: true,
+            })
+          ).map((related) => [related.id, related]),
+        );
+
         const allTags = getChangelogTags(b.changelogTags);
         const tagsMap = createTagsMap(allTags);
         const entriesWithTags = entries.map((e: EntryWithAuthor) => ({
           ...e,
           relatedPostIds: undefined,
+          relatedPosts: (e.relatedPostIds ?? []).flatMap((id: string) => {
+            const related = relatedById.get(id);
+            return related ? [related] : [];
+          }),
           tags: e.tags
             .map((id: string) => tagsMap.get(id))
             .filter(

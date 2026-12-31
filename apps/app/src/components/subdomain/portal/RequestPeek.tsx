@@ -91,6 +91,8 @@ function Peek({
       if (event.key === "Escape") onClose();
       else if (event.key === "z" && prevSlug) onOpen(prevSlug);
       else if (event.key === "x" && nextSlug) onOpen(nextSlug);
+      else return;
+      event.preventDefault();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);

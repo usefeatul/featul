@@ -21,7 +21,7 @@ export const barTextClass = cn(
   notion.hover,
 );
 
-function Step({ step, label, shortcut, children }: { step?: BarStep; label: string; shortcut: string; children: React.ReactNode }) {
+export function Step({ step, label, shortcut, children }: { step?: BarStep; label: string; shortcut: string; children: React.ReactNode }) {
   return (
     <BarTip label={step?.onClick ? label : `No ${label.toLowerCase()}`} shortcut={shortcut}>
       <span className="inline-flex" tabIndex={step?.onClick ? -1 : 0}>

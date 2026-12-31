@@ -1,53 +1,47 @@
 "use client";
 
 import React from "react";
-import { ChangelogHeader } from "./ChangelogHeader";
-import { subdomainColumns } from "../layout";
-import { useDomainBranding } from "../DomainBrandingProvider";
-import { ChangelogContent, type ChangelogEntryData } from "./ChangelogContent";
-import { ChangelogSidebar } from "./ChangelogSidebar";
+import Link from "next/link";
+import { cn } from "@featul/ui/lib/utils";
+import { SidePeekIcon } from "@/components/requests/page/icons";
+import { notion } from "@/components/requests/page/notion";
+import type { PortalChangelogEntry } from "@/lib/changelog/portal";
+import { barTextClass } from "../portal/PageBar";
+import { ChangelogEntryPage, EntryBar } from "./EntryPage";
 
-export default function SubdomainChangelogDetail({
-    entry,
-    backLink = "/changelog",
-}: {
-    entry: ChangelogEntryData;
-    /** Kept for callers; the rail no longer needs it. */
-    subdomain?: string;
-    backLink?: string;
-}) {
-    const { sidebarPosition = "right" } = useDomainBranding();
+/** An update on a page of its own: the same Notion page as the side peek, centred. */
+export default function SubdomainChangelogDetail({ entry }: { entry: PortalChangelogEntry }) {
+  const crumb = cn("truncate rounded-[4px] px-1 py-0.5 transition-colors", notion.hover);
 
-    return (
-        <section className="min-w-0 mb-12">
-            <div
-                className={subdomainColumns(sidebarPosition)}
-            >
-                {/* Left Sidebar */}
-                {sidebarPosition === "left" ? (
-                    <ChangelogSidebar
-                        title={entry.title}
-                        author={entry.author}
-                        authors={entry.authors}
-                        publishedAt={entry.publishedAt}
-                    />
-                ) : null}
+  const leading = (
+    <nav aria-label="Breadcrumb" className={cn("flex min-w-0 flex-1 items-center gap-0.5 text-sm leading-[18px]", notion.label)}>
+      <Link href="/changelog" className={cn(crumb, "shrink-0")}>
+        Changelog
+      </Link>
+      <span aria-hidden className={cn("max-sm:hidden", notion.placeholder)}>
+        /
+      </span>
+      <span aria-current="page" className={cn("min-w-0 truncate px-1 max-sm:hidden", notion.text)}>
+        {entry.title}
+      </span>
+    </nav>
+  );
 
-                <div className="flex min-w-0 flex-col">
-                    <ChangelogHeader backLink={backLink} />
-                    <ChangelogContent entry={entry} />
-                </div>
-
-                {/* Right Sidebar */}
-                {sidebarPosition === "right" ? (
-                    <ChangelogSidebar
-                        title={entry.title}
-                        author={entry.author}
-                        authors={entry.authors}
-                        publishedAt={entry.publishedAt}
-                    />
-                ) : null}
-            </div>
-        </section>
-    );
+  return (
+    <section className="mb-12 min-w-0">
+      <ChangelogEntryPage
+        entry={entry}
+        bar={
+          <div className="flex min-w-0 items-center gap-1">
+            {leading}
+            <Link href={`/changelog?peek=${encodeURIComponent(entry.slug)}`} className={cn(barTextClass, "max-lg:hidden")}>
+              <SidePeekIcon />
+              Open in side peek
+            </Link>
+            <EntryBar leading={null} entry={entry} slug={entry.slug} className="h-9 bg-transparent px-0 sm:px-0" />
+          </div>
+        }
+      />
+    </section>
+  );
 }
