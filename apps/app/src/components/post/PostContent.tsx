@@ -22,6 +22,11 @@ export interface PostContentProps {
   contentPlaceholder?: string
   autoFocusTitle?: boolean
   className?: string
+  titlePlaceholder?: string
+  /** Replaces the title's text styles, such as the larger title on a phone. */
+  titleClassName?: string
+  /** Replaces the details' text styles. */
+  contentClassName?: string
 }
 
 export function PostContent({
@@ -35,6 +40,9 @@ export function PostContent({
   contentPlaceholder = "Add post contents",
   autoFocusTitle,
   className = "px-3 md:px-4",
+  titlePlaceholder = "Post title",
+  titleClassName = "py-2 text-lg font-semibold text-foreground placeholder:text-accent md:text-xl",
+  contentClassName = "max-h-[32dvh] py-2 text-base text-foreground placeholder:text-accent",
 }: PostContentProps) {
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   const pendingCaretRef = React.useRef<number | null>(null)
@@ -130,14 +138,14 @@ export function PostContent({
   return (
     <div className={`flex min-h-0 flex-1 flex-col gap-2 ${className}`}>
       <input
-        placeholder="Post title"
+        placeholder={titlePlaceholder}
         autoFocus={autoFocusTitle}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         onKeyDown={handleTitleKeyDown}
         required
         maxLength={100}
-        className="h-auto w-full bg-transparent py-2 text-lg font-semibold text-foreground outline-none placeholder:text-accent md:text-xl"
+        className={`h-auto w-full bg-transparent outline-none ${titleClassName}`}
       />
       <div
         className="flex min-h-0 flex-1 cursor-text flex-col"
@@ -151,7 +159,7 @@ export function PostContent({
           onKeyDown={handleContentKeyDown}
           minRows={2}
           maxRows={10}
-          className="w-full min-h-[72px] max-h-[32dvh] resize-none overflow-y-auto border-none bg-transparent py-2 text-base text-foreground outline-none placeholder:text-accent wrap-break-word"
+          className={`w-full min-h-[72px] resize-none overflow-y-auto border-none bg-transparent outline-none wrap-break-word ${contentClassName}`}
         />
       </div>
       

@@ -15,6 +15,7 @@ import { useSubdomainAuthModal } from "@/hooks/useSubdomainAuthModal"
 import { useCloseThenOpenAuth } from "@/hooks/useCloseThenOpenAuth"
 import { createPostImageTransferHandlers } from "@/lib/post/transfer"
 import { useDraft } from "@/hooks/useDraft"
+import { CreatePostPage, usePhone } from "./CreatePostPage"
 
 interface CreatePostModalProps {
   open: boolean
@@ -117,8 +118,36 @@ export default function CreatePostModal({
     maxImages: maxFiles,
   })
 
+  const phone = usePhone()
+
   return (
     <>
+      {phone ? (
+        <CreatePostPage
+          open={open}
+          onOpenChange={onOpenChange}
+          user={user}
+          boards={boards}
+          selectedBoard={selectedBoard}
+          onSelectBoard={setSelectedBoard}
+          similar={similarPosts}
+          title={title}
+          setTitle={setTitle}
+          content={content}
+          setContent={setContent}
+          uploadedImages={uploadedImages}
+          uploadingImage={uploadingImage}
+          handleRemoveImage={handleRemoveImage}
+          fileInputRef={fileInputRef}
+          handleFileSelect={handleFileSelect}
+          ALLOWED_IMAGE_TYPES={ALLOWED_IMAGE_TYPES}
+          maxImages={maxFiles}
+          isPending={isPending}
+          canSubmit={canSubmit}
+          onSubmit={handleSubmit}
+          formProps={imageTransfer}
+        />
+      ) : (
       <SettingsDialogShell
         open={open}
         onOpenChange={onOpenChange}
@@ -164,6 +193,7 @@ export default function CreatePostModal({
           />
         </form>
       </SettingsDialogShell>
+      )}
 
       <SubdomainAuthModal
         open={isAuthOpen}

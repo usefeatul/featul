@@ -16,6 +16,8 @@ import { useRequestPeek } from "@/hooks/useRequestPeek";
 import { IdeaComposer, IdeaListHeader } from "./portal/ListTop";
 import { IdeaRow } from "./portal/IdeaRow";
 import { PortalRequestPeek } from "./portal/RequestPeek";
+import { MobileIdeaList } from "./portal/MobileIdeaList";
+import { ShareIdeaButton } from "./ShareIdeaButton";
 
 type Item = RequestItemData;
 
@@ -114,21 +116,46 @@ export function MainContent({
       hideSubmitButton
     >
       <div>
-        <IdeaComposer selectedBoard={activeBoard} />
-        <IdeaListHeader
-          total={totalCount}
-          basePath={paginationBasePath}
-          keepParams={sortKeepParams}
-          leading={
-            <Toolbar size="sm" className="w-fit md:hidden">
-              <BoardsDropdown slug={slug} initialBoards={initialBoards} selectedBoard={activeBoard} />
-            </Toolbar>
-          }
-        />
+        <div className="max-md:hidden">
+          <IdeaComposer selectedBoard={activeBoard} />
+          <IdeaListHeader
+            total={totalCount}
+            basePath={paginationBasePath}
+            keepParams={sortKeepParams}
+            leading={
+              <Toolbar size="sm" className="w-fit md:hidden">
+                <BoardsDropdown slug={slug} initialBoards={initialBoards} selectedBoard={activeBoard} />
+              </Toolbar>
+            }
+          />
+        </div>
+
+        {/* On a phone (Paper "Share 2" + "Feed 1e"): one big button to share, search with a
+            Filter sheet, and a list that keeps loading as you scroll. */}
+        <div className="md:hidden">
+          <ShareIdeaButton
+            boardSlug={activeBoard}
+            className="mb-4 h-12 w-full gap-2 rounded-xl text-base font-semibold"
+            iconClassName="size-[18px]"
+          />
+          <MobileIdeaList
+            workspaceSlug={slug}
+            items={listItems}
+            totalCount={totalCount}
+            page={page}
+            pageSize={pageSize}
+            boards={initialBoards ?? []}
+            fixedBoard={selectedBoard}
+            linkPrefix={linkPrefix || "/board/p"}
+            onVoteChange={handleVoteChange}
+          />
+        </div>
 
         <div className="has-[[data-page-empty]]:flex has-[[data-page-empty]]:flex-1 has-[[data-page-empty]]:flex-col">
           {searchQuery ? (
-            <SubdomainActiveSearchHeader query={searchQuery} totalCount={totalCount} />
+            <div className="max-md:hidden">
+              <SubdomainActiveSearchHeader query={searchQuery} totalCount={totalCount} />
+            </div>
           ) : null}
           {items.length === 0 ? (
             searchQuery ? (
@@ -147,7 +174,7 @@ export function MainContent({
               <EmptyDomainPosts subdomain={subdomain} slug={slug} />
             )
           ) : (
-            <div className="flex flex-col">
+            <div className="flex flex-col max-md:hidden">
               {listItems.map((p) => {
                 const postBoard = initialBoards?.find((b) => b.slug === p.boardSlug);
                 return (
@@ -166,13 +193,15 @@ export function MainContent({
             </div>
           )}
         </div>
-        <PublicRequestPagination
-          page={page}
-          pageSize={pageSize}
-          totalCount={totalCount}
-          basePath={paginationBasePath}
-          keepParams={paginationKeepParams}
-        />
+        <div className="max-md:hidden">
+          <PublicRequestPagination
+            page={page}
+            pageSize={pageSize}
+            totalCount={totalCount}
+            basePath={paginationBasePath}
+            keepParams={paginationKeepParams}
+          />
+        </div>
       </div>
 
       <PortalRequestPeek

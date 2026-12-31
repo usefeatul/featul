@@ -86,7 +86,8 @@ export function RoadmapFilterSheet<F extends string, S extends string>({
   filters: Array<Option<F>>;
   filter: F;
   onFilter: (value: F) => void;
-  counts: Record<F, number>;
+  /** How many in each status; left out where the list doesn't know. */
+  counts?: Record<F, number>;
   boards: BoardOption[];
   board: string;
   onBoard: (value: string) => void;
@@ -177,7 +178,7 @@ export function RoadmapFilterSheet<F extends string, S extends string>({
                       <StatusIcon status={value} className="size-4 shrink-0" />
                     )}
                     <span className={cn("flex-1", notion.text, filter === value && "font-medium")}>{label}</span>
-                    <span className={cn("text-sm tabular-nums", notion.faint)}>{counts[value]}</span>
+                    {counts ? <span className={cn("text-sm tabular-nums", notion.faint)}>{counts[value]}</span> : null}
                     <Radio on={filter === value} />
                   </button>
                 ))}
