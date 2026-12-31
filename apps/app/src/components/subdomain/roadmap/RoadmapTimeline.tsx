@@ -14,6 +14,8 @@ import type { RequestItemData } from "@/types/request";
 import { boardDotClass } from "../DomainSidebar";
 import { usePortalData } from "../PortalDataProvider";
 import { PortalRequestPeek } from "../portal/RequestPeek";
+import { RoadmapFilterSheet } from "./RoadmapFilterSheet";
+import { RoadmapMobileList } from "./RoadmapMobileList";
 
 const MONTH = 160;
 const ROW = 36;
@@ -170,6 +172,7 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
   const [board, setBoard] = React.useState("all");
   const [sort, setSort] = React.useState<Sort>("votes");
   const [limit, setLimit] = React.useState(PAGE);
+  const [sheetOpen, setSheetOpen] = React.useState(false);
 
   const entries = React.useMemo<Entry[]>(
     () => [
@@ -201,6 +204,18 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
     for (const { status } of matching) out[status] += 1;
     return out;
   }, [matching]);
+
+  // What each board would show with the search and status as they are.
+  const boardCounts = React.useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    const out: Record<string, number> = {};
+    for (const { item, status } of entries) {
+      if (filter !== "all" && status !== filter) continue;
+      if (needle && !item.title.toLowerCase().includes(needle)) continue;
+      out[item.boardSlug] = (out[item.boardSlug] ?? 0) + 1;
+    }
+    return out;
+  }, [entries, query, filter]);
 
   const sorted = React.useMemo(() => {
     const list = filter === "all" ? [...matching] : matching.filter((entry) => entry.status === filter);
@@ -274,6 +289,10 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
     openPeek(slug);
   };
 
+  const activeFilters = (filter !== "all" ? 1 : 0) + (board !== "all" ? 1 : 0);
+  const emptyText = entries.length === 0 ? "Nothing on the roadmap yet." : "No ideas match. Try another search or filter.";
+  const searchPlaceholder = `Search ${entries.length} ${entries.length === 1 ? "idea" : "ideas"}`;
+
   const fromDate = dayToDate(from);
   const todayMonth = today.slice(0, 7);
   const monthLabels = Array.from({ length: months }, (_, i) => {
@@ -294,8 +313,87 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-3", notion.font)}>
+      {/* On a phone: search, and one Filter button that opens a bottom sheet. */}
+      <div className="flex items-center gap-2 md:hidden">
+        <label
+          className={cn(
+            "flex h-[34px] min-w-0 flex-1 items-center gap-2 rounded-lg bg-[#F1F1EF] px-3 dark:bg-white/[0.055]",
+            "focus-within:shadow-[inset_0_0_0_1px_#2383E2]",
+          )}
+        >
+          <SearchIcon className={cn("size-3.5 shrink-0", notion.icon)} />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => narrow(setQuery)(event.target.value)}
+            placeholder={searchPlaceholder}
+            aria-label="Search the roadmap"
+            className={cn(
+              "h-full min-w-0 flex-1 bg-transparent text-[15px] leading-5 outline-none [&::-webkit-search-cancel-button]:hidden",
+              "placeholder:text-[#9B9A97] dark:placeholder:text-[#7F7F7F]",
+              notion.text,
+            )}
+          />
+        </label>
+        <button
+          type="button"
+          onClick={() => setSheetOpen(true)}
+          aria-haspopup="dialog"
+          className={cn(
+            "flex h-[34px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-[#F1F1EF] px-3 text-[15px] leading-5 font-medium dark:bg-white/[0.055]",
+            "focus-visible:outline-2 focus-visible:outline-ring",
+            notion.text,
+          )}
+        >
+          <svg aria-hidden viewBox="0 0 16 16" className={cn("size-3.5", notion.icon)}>
+            <path d="M2 4h12M4.5 8h7M7 12h2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+          Filter
+          {activeFilters > 0 ? (
+            <span className="flex size-[18px] items-center justify-center rounded-full bg-[#2383E2] text-[11px] font-semibold leading-none text-white">
+              {activeFilters}
+              <span className="sr-only"> on</span>
+            </span>
+          ) : null}
+        </button>
+      </div>
+
+      <div className="md:hidden">
+        <RoadmapMobileList
+          entries={shown.map((entry) => ({ ...entry, item: withVotes(entry.item) }))}
+          today={today}
+          sortLabel={SORTS.find((s) => s.value === sort)?.label ?? ""}
+          hrefFor={pageHref}
+          onOpen={open}
+          empty={emptyText}
+        />
+      </div>
+
+      <RoadmapFilterSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        filters={FILTERS}
+        filter={filter}
+        onFilter={narrow(setFilter)}
+        counts={counts}
+        boards={boards}
+        board={board}
+        onBoard={narrow(setBoard)}
+        boardCounts={boardCounts}
+        sorts={SORTS}
+        sort={sort}
+        onSort={narrow(setSort)}
+        canReset={filter !== "all" || board !== "all" || sort !== "votes"}
+        onReset={() => {
+          setFilter("all");
+          setBoard("all");
+          setSort("votes");
+          setLimit(PAGE);
+        }}
+      />
+
       {/* Sized by the space it has, which the side peek takes half of. */}
-      <div className="@container">
+      <div className="@container hidden md:block">
       <div className="flex flex-wrap items-center gap-2">
         <label
           className={cn(
@@ -308,7 +406,7 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
             type="search"
             value={query}
             onChange={(event) => narrow(setQuery)(event.target.value)}
-            placeholder={`Search ${entries.length} ${entries.length === 1 ? "idea" : "ideas"}`}
+            placeholder={searchPlaceholder}
             aria-label="Search the roadmap"
             className={cn(
               "h-full min-w-0 flex-1 bg-transparent text-[13px] leading-4 outline-none [&::-webkit-search-cancel-button]:hidden",
@@ -364,7 +462,7 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
         role="region"
         aria-label="Roadmap timeline"
         className={cn(
-          "relative max-h-[min(560px,calc(100dvh-240px))] min-h-[220px] overflow-auto overscroll-contain rounded-xl [scrollbar-width:thin]",
+          "relative hidden max-h-[min(560px,calc(100dvh-240px))] min-h-[220px] overflow-auto overscroll-contain rounded-xl [scrollbar-width:thin] md:block",
           "[--roadmap-grid:#EFEFED] dark:[--roadmap-grid:rgba(255,255,255,0.045)]",
           WELL,
         )}
@@ -484,7 +582,7 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
 
           {shown.length === 0 ? (
             <p className={cn("sticky left-0 m-0 w-fit px-3.5 py-6 text-[13px]", notion.faint)}>
-              {entries.length === 0 ? "Nothing on the roadmap yet." : "No ideas match. Try another search or status."}
+              {emptyText}
             </p>
           ) : null}
         </div>
