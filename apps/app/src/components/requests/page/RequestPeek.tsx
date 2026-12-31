@@ -22,7 +22,8 @@ import RequestPage from "./RequestPage";
 import { peekColumn } from "@/components/global/peek/blocks";
 import RequestBar, { BarTip, barButtonClass } from "./RequestBar";
 import { ClosePeekIcon, ExpandIcon } from "./icons";
-import { notion, peekBodyClass } from "./notion";
+import { PeekState } from "@/components/global/peek/PeekState";
+import { peekBodyClass } from "./notion";
 
 type RequestPeekProps = {
   workspaceSlug: string;
@@ -81,7 +82,7 @@ export default function RequestPeek({
   const backHref = `/workspaces/${workspaceSlug}/${listPath}${listQuery ? `?${listQuery}` : ""}`;
 
   const queryClient = useQueryClient();
-  const { data, isPending, isError } = useQuery({
+  const { data, isPending, isError, refetch, isFetching } = useQuery({
     ...requestPageQuery(workspaceSlug, slug, listQuery),
     staleTime: REQUEST_PAGE_FRESH_MS,
     initialData: initialPeek?.slug === slug ? initialPeek.data : undefined,
@@ -181,12 +182,13 @@ export default function RequestPeek({
           {isPending ? (
             <PeekSkeleton />
           ) : (
-            <div className={cn("flex flex-col items-start gap-2 px-14 pt-16 text-sm", notion.font, notion.label)}>
-              <p className={cn("font-medium", notion.text)}>
-                {isError ? "This request couldn't load" : "This request isn't here any more"}
-              </p>
-              <p>It may have been deleted or merged.</p>
-            </div>
+            <PeekState
+              kind="request"
+              reason={isError ? "error" : "gone"}
+              onRetry={() => void refetch()}
+              retrying={isFetching}
+              onClose={onClose}
+            />
           )}
         </>
       )}

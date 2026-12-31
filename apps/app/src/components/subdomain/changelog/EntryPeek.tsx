@@ -7,9 +7,10 @@ import { client } from "@featul/api/client";
 import { cn } from "@featul/ui/lib/utils";
 import PeekDoor from "@/components/global/PeekDoor";
 import { peekColumn } from "@/components/global/peek/blocks";
+import { PeekState } from "@/components/global/peek/PeekState";
 import { BarTip, barButtonClass } from "@/components/requests/page/RequestBar";
 import { ClosePeekIcon, ExpandIcon } from "@/components/requests/page/icons";
-import { notion, peekBodyClass } from "@/components/requests/page/notion";
+import { peekBodyClass } from "@/components/requests/page/notion";
 import { changelogEntryHref, toPortalEntry, type PortalChangelogEntry } from "@/lib/changelog/portal";
 import { usePortalData } from "../PortalDataProvider";
 import { barTextClass } from "../portal/PageBar";
@@ -45,7 +46,7 @@ function Peek({
 }) {
   const { subdomain } = usePortalData();
   // Opened from a link to an entry on another page of the list, it loads on its own.
-  const { data, isPending, isError } = useQuery({
+  const { data, isPending, isError, refetch, isFetching } = useQuery({
     queryKey: ["portal-changelog-entry", subdomain, slug],
     queryFn: async () => {
       const res = await client.changelog.entriesGet.$get({ slug: subdomain, entrySlug: slug });
@@ -109,10 +110,13 @@ function Peek({
           {isPending ? (
             <PeekSkeleton />
           ) : (
-            <div className={cn("flex flex-col items-start gap-2 px-14 pt-16 text-sm", notion.font, notion.label)}>
-              <p className={cn("m-0 font-medium", notion.text)}>{isError ? "This update couldn't load" : "This update isn't here any more"}</p>
-              <p className="m-0">It may have been unpublished.</p>
-            </div>
+            <PeekState
+              kind="update"
+              reason={isError ? "error" : "gone"}
+              onRetry={() => void refetch()}
+              retrying={isFetching}
+              onClose={onClose}
+            />
           )}
         </>
       )}

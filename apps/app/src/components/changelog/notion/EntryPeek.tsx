@@ -4,13 +4,13 @@ import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "@featul/auth/client";
 import { client } from "@featul/api/client";
-import { cn } from "@featul/ui/lib/utils";
 import type {
   ChangelogEntryData,
   ChangelogEntryWithTags,
   WorkspaceTag,
 } from "@/app/workspaces/[slug]/changelog/data";
-import { notion, peekBodyClass } from "@/components/requests/page/notion";
+import { peekBodyClass } from "@/components/requests/page/notion";
+import { PeekLoadError, PeekState, peekReason } from "@/components/global/peek/PeekState";
 import { waitForPendingSave } from "@/hooks/useChangelogEntry";
 import type { ChangelogDeletedEventDetail } from "@/types/events";
 import { ChangelogEditor } from "../ChangelogEditor";
@@ -67,12 +67,12 @@ export default function EntryPeek({
   onSaved,
 }: EntryPeekProps) {
   // The editor takes these as its starting point, so fetch afresh unless the page just brought them.
-  const { data, isError } = useQuery<PeekEntryData>({
+  const { data, isError, error, refetch, isFetching } = useQuery<PeekEntryData>({
     queryKey: ["changelog-entry", workspaceSlug, entryId],
     queryFn: async () => {
       await waitForPendingSave(entryId);
       const response = await client.changelog.entriesGetForEdit.$get({ slug: workspaceSlug, entryId });
-      if (!response.ok) throw new Error("Could not load the entry");
+      if (!response.ok) throw new PeekLoadError("Could not load the entry", response.status);
       return (await response.json()) as PeekEntryData;
     },
     initialData,
@@ -80,7 +80,8 @@ export default function EntryPeek({
     gcTime: 0,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
-    retry: 1,
+    // A missing entry or one you can't edit won't turn up on a second try.
+    retry: (count, failure) => count < 1 && peekReason(failure) === "error",
   });
   const { data: session } = useSession();
 
@@ -156,10 +157,13 @@ export default function EntryPeek({
             <PeekLeading {...controls} />
           </div>
           {isError ? (
-            <div className={cn("flex flex-col items-start gap-2 px-14 pt-16 text-sm", notion.font, notion.label)}>
-              <p className={cn("font-medium", notion.text)}>This entry couldn&apos;t load</p>
-              <p>It may have been deleted, or you may not be able to edit the changelog.</p>
-            </div>
+            <PeekState
+              kind="update"
+              reason={peekReason(error)}
+              onRetry={() => void refetch()}
+              retrying={isFetching}
+              onClose={onClose}
+            />
           ) : null}
         </>
       )}

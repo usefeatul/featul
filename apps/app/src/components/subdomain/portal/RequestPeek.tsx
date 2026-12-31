@@ -6,9 +6,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { cn } from "@featul/ui/lib/utils";
 import PeekDoor from "@/components/global/PeekDoor";
 import { peekColumn } from "@/components/global/peek/blocks";
+import { PeekState } from "@/components/global/peek/PeekState";
 import { BarTip, barButtonClass } from "@/components/requests/page/RequestBar";
 import { ClosePeekIcon, ExpandIcon } from "@/components/requests/page/icons";
-import { notion, peekBodyClass } from "@/components/requests/page/notion";
+import { peekBodyClass } from "@/components/requests/page/notion";
 import { loadPortalRequest } from "@/app/[subdomain]/board/p/[slug]/peek";
 import type { RequestItemData } from "@/types/request";
 import type { SubdomainRequestDetailData } from "@/types/subdomain";
@@ -78,7 +79,7 @@ function Peek({
 }) {
   const { subdomain } = usePortalData();
   const queryClient = useQueryClient();
-  const { data, isPending, isError } = useQuery({
+  const { data, isPending, isError, refetch, isFetching } = useQuery({
     queryKey: portalRequestKey(subdomain, slug),
     queryFn: () => loadPortalRequest(subdomain, slug),
     staleTime: 30_000,
@@ -156,10 +157,15 @@ function Peek({
           {isPending ? (
             <PeekSkeleton />
           ) : (
-            <div className={cn("flex flex-col items-start gap-2 px-14 pt-16 text-sm", notion.font, notion.label)}>
-              <p className={cn("m-0 font-medium", notion.text)}>{isError ? "This idea couldn't load" : "This idea isn't here any more"}</p>
-              <p className="m-0">It may have been deleted or merged.</p>
-            </div>
+            <PeekState
+              kind="request"
+              name="idea"
+              reason={isError ? "error" : "gone"}
+              goneText="It was deleted, or merged into another idea."
+              onRetry={() => void refetch()}
+              retrying={isFetching}
+              onClose={onClose}
+            />
           )}
         </>
       )}

@@ -10,6 +10,7 @@ import type { HelpAdminTree, HelpArticleRecord } from "@/components/help/types";
 import type { SaveStatus } from "@/components/requests/page/autosave";
 import { expectOk, helpTreeKey, useRefreshHelpTree } from "./useHelpTree";
 import { helpVersionsKey } from "./useHelpVersions";
+import { PeekLoadError } from "@/lib/peek-load-error";
 
 /** Typing pauses this long before a save goes out. */
 const SAVE_DELAY = 1200;
@@ -49,7 +50,7 @@ export function trackArticleSave(key: string, save: Promise<unknown>) {
 export async function fetchArticleRecord(workspaceSlug: string, articleId: string): Promise<HelpArticleRecord> {
   await waitForArticleSave(articleId);
   const res = await client.help.articlesGetForEdit.$get({ slug: workspaceSlug, articleId });
-  if (!res.ok) throw new Error("Could not load the article");
+  if (!res.ok) throw new PeekLoadError("Could not load the article", res.status);
   return ((await res.json()) as { article: HelpArticleRecord }).article;
 }
 

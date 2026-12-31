@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { cn } from "@featul/ui/lib/utils";
-import { notion, peekBodyClass } from "@/components/requests/page/notion";
+import { peekBodyClass } from "@/components/requests/page/notion";
+import { PeekState, peekReason } from "@/components/global/peek/PeekState";
 import { fetchArticleRecord } from "@/hooks/useArticleEditor";
 import { usePeekKeys } from "@/hooks/usePeekKeys";
 import type { HelpAdminArticle, HelpAdminCollection, HelpArticleRecord } from "../types";
@@ -44,7 +44,7 @@ export default function ArticlePeek({
   const router = useRouter();
   const editHref = `/workspaces/${workspaceSlug}/help/${articleId}/edit`;
   // The editor takes this as its starting point, so fetch afresh unless the page just brought it.
-  const { data: record, isError } = useQuery<HelpArticleRecord>({
+  const { data: record, isError, error, refetch, isFetching } = useQuery<HelpArticleRecord>({
     queryKey: ["help-article", workspaceSlug, articleId],
     queryFn: () => fetchArticleRecord(workspaceSlug, articleId),
     initialData: initialRecord,
@@ -52,7 +52,8 @@ export default function ArticlePeek({
     gcTime: 0,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
-    retry: 1,
+    // A missing article or one you can't edit won't turn up on a second try.
+    retry: (count, failure) => count < 1 && peekReason(failure) === "error",
   });
 
   const steps: ArticleSteps = {
@@ -105,10 +106,13 @@ export default function ArticlePeek({
             <ArticlePeekLeading {...steps} onClose={onClose} onExpand={() => router.push(editHref)} />
           </div>
           {isError ? (
-            <div className={cn("flex flex-col items-start gap-2 px-14 pt-16 text-sm", notion.font, notion.label)}>
-              <p className={cn("font-medium", notion.text)}>This article couldn&apos;t load</p>
-              <p>It may have been deleted, or you may not be able to edit the help center.</p>
-            </div>
+            <PeekState
+              kind="article"
+              reason={peekReason(error)}
+              onRetry={() => void refetch()}
+              retrying={isFetching}
+              onClose={onClose}
+            />
           ) : item ? (
             // The row already knows nearly everything, so it stands in while the text loads.
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
