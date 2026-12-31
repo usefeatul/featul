@@ -7,6 +7,7 @@ import { PostImageGallery } from "@/components/post/PostImageGallery"
 
 export interface UploadedImage {
   url: string
+  previewUrl?: string
   name: string
   type: string
 }
@@ -27,6 +28,8 @@ export interface PostContentProps {
   titleClassName?: string
   /** Replaces the details' text styles. */
   contentClassName?: string
+  /** Leaves the images out, for screens that show them somewhere else. */
+  hideImages?: boolean
 }
 
 export function PostContent({
@@ -43,6 +46,7 @@ export function PostContent({
   titlePlaceholder = "Post title",
   titleClassName = "py-2 text-lg font-semibold text-foreground placeholder:text-accent md:text-xl",
   contentClassName = "max-h-[32dvh] py-2 text-base text-foreground placeholder:text-accent",
+  hideImages = false,
 }: PostContentProps) {
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   const pendingCaretRef = React.useRef<number | null>(null)
@@ -163,7 +167,7 @@ export function PostContent({
         />
       </div>
       
-      {uploadedImages.length > 0 ? (
+      {!hideImages && uploadedImages.length > 0 ? (
         <PostImageGallery
           items={uploadedImages}
           alt="Post image"

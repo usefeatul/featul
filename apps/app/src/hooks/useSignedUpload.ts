@@ -49,6 +49,11 @@ export function getImageUploadValidationError(file: File): string | null {
   return null;
 }
 
+/** What one upload ended as; `kind` says whether trying the same file again can help. */
+export type ImageUploadResult =
+  | { ok: true }
+  | { ok: false; kind: "too-large" | "type" | "limit" | "failed"; message: string };
+
 /** PUT the file to a pre-signed URL. */
 async function uploadFileToSignedUrl(uploadUrl: string, file: File) {
   const response = await fetch(uploadUrl, {
@@ -83,26 +88,35 @@ export function useSignedUpload({
     setUploadedImages(next);
   }, []);
 
-  const handleImageUpload = async (file: File) => {
+  /** Uploads one image. `quiet` skips the toasts, for screens that show the outcome themselves. */
+  const handleImageUpload = async (
+    file: File,
+    { quiet = false }: { quiet?: boolean } = {},
+  ): Promise<ImageUploadResult> => {
+    const fail = (
+      kind: "too-large" | "type" | "limit" | "failed",
+      message: string,
+    ): ImageUploadResult => {
+      if (!quiet) toast.error(message);
+      return { ok: false, kind, message };
+    };
+
     const preUploadError = getPreUploadError?.(file);
     if (preUploadError) {
-      toast.error(preUploadError);
-      return;
+      return fail("failed", preUploadError);
     }
 
     const validationError = getImageUploadValidationError(file);
     if (validationError) {
-      toast.error(validationError);
-      return;
+      return fail(file.size > MAX_IMAGE_SIZE ? "too-large" : "type", validationError);
     }
 
     if (imagesRef.current.length >= maxFiles) {
-      toast.error(`You can add up to ${maxFiles} images.`);
-      return;
+      return fail("limit", `You can add up to ${maxFiles} images.`);
     }
 
     setUploadingImage(true);
-    const toastId = toast.loading(loadingMessage);
+    const toastId = quiet ? undefined : toast.loading(loadingMessage);
 
     try {
       const { uploadUrl, publicUrl, previewUrl } = await getUploadTarget(file);
@@ -127,11 +141,13 @@ export function useSignedUpload({
       } catch (analyticsError) {
         console.error("Failed to track uploaded image:", analyticsError);
       }
-      toast.success(successMessage, { id: toastId });
+      if (toastId !== undefined) toast.success(successMessage, { id: toastId });
+      return { ok: true };
     } catch (error: unknown) {
       const message =
         error instanceof Error ? error.message : defaultErrorMessage;
-      toast.error(message, { id: toastId });
+      if (toastId !== undefined) toast.error(message, { id: toastId });
+      return { ok: false, kind: "failed", message };
     } finally {
       setUploadingImage(false);
     }

@@ -6,10 +6,11 @@ import { Drawer } from "vaul"
 import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avatar"
 import { cn } from "@featul/ui/lib/utils"
 import BoardDot from "@/components/global/BoardDot"
-import { ImageIcon, LoaderIcon, SearchIcon } from "@/components/global/icons"
+import { ImageIcon, LoaderIcon, RetryIcon, SearchIcon, XMarkIcon } from "@/components/global/icons"
 import { notion } from "@/components/requests/page/notion"
 import { PostContent, type PostContentProps } from "../post/PostContent"
 import type { BoardSummary, SimilarPost } from "@/types/post"
+import type { ImageUploadResult } from "@/hooks/useSignedUpload"
 
 /** True on a phone, where the composer takes the whole screen. */
 export function usePhone() {
@@ -47,7 +48,7 @@ type Props = Omit<PostContentProps, "className" | "autoFocusTitle"> & {
   onSelectBoard: (board: BoardSummary) => void
   similar: SimilarPost[]
   fileInputRef: React.RefObject<HTMLInputElement | null>
-  handleFileSelect: (e: React.ChangeEvent<HTMLInputElement>) => void
+  uploadImage: (file: File, options?: { quiet?: boolean }) => Promise<ImageUploadResult>
   ALLOWED_IMAGE_TYPES: string[]
   maxImages: number
   isPending: boolean
@@ -70,7 +71,7 @@ export function CreatePostPage({
   onSelectBoard,
   similar,
   fileInputRef,
-  handleFileSelect,
+  uploadImage,
   ALLOWED_IMAGE_TYPES,
   maxImages,
   isPending,
@@ -82,7 +83,6 @@ export function CreatePostPage({
   const [boardsOpen, setBoardsOpen] = React.useState(false)
   const height = useVisibleHeight(open)
   const name = user?.name || "Guest"
-  const atLimit = content.uploadedImages.length >= maxImages
 
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} handleOnly repositionInputs={false}>
@@ -142,6 +142,7 @@ export function CreatePostPage({
 
               <PostContent
                 {...content}
+                hideImages
                 autoFocusTitle
                 className="flex-none px-4"
                 titlePlaceholder="Give your idea a short title"
@@ -177,30 +178,16 @@ export function CreatePostPage({
               ) : null}
             </div>
 
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept={ALLOWED_IMAGE_TYPES.join(",")}
-              onChange={handleFileSelect}
-              className="hidden"
-              disabled={content.uploadingImage || atLimit}
-              multiple={maxImages > 1}
+            <ImageTray
+              open={open}
+              images={content.uploadedImages}
+              uploading={content.uploadingImage}
+              onRemove={content.handleRemoveImage}
+              uploadImage={uploadImage}
+              fileInputRef={fileInputRef}
+              accept={ALLOWED_IMAGE_TYPES}
+              max={maxImages}
             />
-            <div className="flex h-11 shrink-0 items-center gap-2 px-4 pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_#E9E9E7] dark:shadow-[0_-1px_0_rgba(255,255,255,0.08)]">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={content.uploadingImage || atLimit}
-                className={cn("-ml-1.5 flex h-9 cursor-pointer items-center gap-2 rounded-lg px-1.5 text-[13px] leading-4 disabled:cursor-default disabled:opacity-50", notion.faint)}
-              >
-                {content.uploadingImage ? (
-                  <LoaderIcon className="size-5 animate-spin" />
-                ) : (
-                  <ImageIcon aria-hidden className="size-5 text-[#529CCA]" />
-                )}
-                {content.uploadedImages.length > 0 ? `${content.uploadedImages.length}/${maxImages} images` : "Add images"}
-              </button>
-            </div>
           </form>
 
           <Drawer.NestedRoot open={boardsOpen} onOpenChange={setBoardsOpen}>
@@ -252,5 +239,202 @@ export function CreatePostPage({
         </Drawer.Content>
       </Drawer.Portal>
     </Drawer.Root>
+  )
+}
+
+/** A file the browser can't draw (HEIC, a broken file) leaves the tile plain instead of a broken image. */
+const hideBroken = (event: React.SyntheticEvent<HTMLImageElement>) => {
+  event.currentTarget.hidden = true
+}
+
+type Tile = {
+  id: number
+  file: File
+  preview: string
+  failed?: Extract<ImageUploadResult, { ok: false }>
+}
+
+/** The line under the tray: what went wrong with the first image that didn't make it. */
+function trayError(tiles: Tile[], notice: string | null) {
+  const failed = tiles.filter((tile) => tile.failed)
+  const first = failed[0]?.failed
+  if (!first) return notice
+  if (first.kind === "too-large") {
+    const big = failed.filter((tile) => tile.failed?.kind === "too-large").length
+    return big > 1
+      ? `${big} images are over 5 MB. Tap one to try a smaller one.`
+      : "One image is over 5 MB. Tap it to try a smaller one."
+  }
+  if (first.kind === "type") return "That file type isn't supported. Tap it to pick a PNG, JPEG, WebP or GIF."
+  return failed.length > 1 ? `${failed.length} images didn't upload. Tap one to try again.` : "One image didn't upload. Tap it to try again."
+}
+
+/**
+ * Images on a phone (Paper "Upload 3"): a tray kept above the keyboard. The first tile adds
+ * images, each image shows as a thumbnail with a remove badge, one on its way is dimmed with a
+ * spinner, and one that failed keeps a red ring and a retry icon with a line saying why.
+ */
+function ImageTray({
+  open,
+  images,
+  uploading,
+  onRemove,
+  uploadImage,
+  fileInputRef,
+  accept,
+  max,
+}: {
+  open: boolean
+  images: PostContentProps["uploadedImages"]
+  uploading: boolean
+  onRemove: (index: number) => void
+  uploadImage: Props["uploadImage"]
+  fileInputRef: React.RefObject<HTMLInputElement | null>
+  accept: string[]
+  max: number
+}) {
+  const [tiles, setTiles] = React.useState<Tile[]>([])
+  const [notice, setNotice] = React.useState<string | null>(null)
+  const nextId = React.useRef(0)
+  const tilesRef = React.useRef(tiles)
+  tilesRef.current = tiles
+  const used = images.length + tiles.length
+  const full = used >= max
+
+  const drop = React.useCallback((id: number) => {
+    setTiles((current) => {
+      const tile = current.find((item) => item.id === id)
+      if (tile) URL.revokeObjectURL(tile.preview)
+      return current.filter((item) => item.id !== id)
+    })
+  }, [])
+
+  // A failed image doesn't outlive the composer.
+  React.useEffect(() => {
+    if (open) return
+    for (const tile of tilesRef.current) if (tile.failed) URL.revokeObjectURL(tile.preview)
+    setTiles((current) => current.filter((tile) => !tile.failed))
+    setNotice(null)
+  }, [open])
+
+  React.useEffect(() => () => tilesRef.current.forEach((tile) => URL.revokeObjectURL(tile.preview)), [])
+
+  const send = async (batch: Tile[]) => {
+    for (const tile of batch) {
+      const result = await uploadImage(tile.file, { quiet: true })
+      if (result.ok) drop(tile.id)
+      else setTiles((current) => current.map((item) => (item.id === tile.id ? { ...item, failed: result } : item)))
+    }
+  }
+
+  const pick = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files ?? [])
+    event.target.value = ""
+    if (files.length === 0) return
+    const room = Math.max(0, max - used)
+    setNotice(files.length > room ? `You can add up to ${max} images.` : null)
+    const batch = files.slice(0, room).map((file) => ({ id: nextId.current++, file, preview: URL.createObjectURL(file) }))
+    if (batch.length === 0) return
+    setTiles((current) => [...current, ...batch])
+    void send(batch)
+  }
+
+  const retry = (tile: Tile) => {
+    if (tile.failed?.kind === "failed") {
+      setTiles((current) => current.map((item) => (item.id === tile.id ? { ...item, failed: undefined } : item)))
+      void send([tile])
+      return
+    }
+    // The same file would fail again, so let them choose another in its place.
+    drop(tile.id)
+    fileInputRef.current?.click()
+  }
+
+  const error = trayError(tiles, notice)
+  const badge =
+    "absolute -top-1.5 -right-1.5 flex size-5 cursor-pointer items-center justify-center rounded-full bg-[#37352F] text-white ring-2 ring-background focus-visible:outline-2 focus-visible:outline-ring dark:bg-[#E6E6E5] dark:text-[#191919]"
+
+  return (
+    <div className="shrink-0 pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_#E9E9E7] dark:shadow-[0_-1px_0_rgba(255,255,255,0.08)]">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept={accept.join(",")}
+        onChange={pick}
+        className="hidden"
+        disabled={full}
+        multiple={max > 1}
+      />
+      {used === 0 ? (
+        <div className="flex h-11 items-center px-4">
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className={cn("-ml-1.5 flex h-9 cursor-pointer items-center gap-2 rounded-lg px-1.5 text-[13px] leading-4 focus-visible:outline-2 focus-visible:outline-ring", notion.faint)}
+          >
+            <ImageIcon aria-hidden className="size-5 text-[#529CCA]" />
+            Add images
+          </button>
+          {notice ? <span className="ml-auto text-xs leading-4 text-[#C4554D]">{notice}</span> : null}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-1.5 pt-2 pb-2">
+          <div className="flex items-center">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-x-auto px-4 pt-1.5 pb-0.5 scrollbar-hide">
+              {!full ? (
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  aria-label="Add images"
+                  className="flex size-[52px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-dashed border-[#D3D1CB] bg-[#F9F9F8] focus-visible:outline-2 focus-visible:outline-ring dark:border-white/15 dark:bg-white/[0.04]"
+                >
+                  <ImageIcon aria-hidden className="size-5 text-[#529CCA]" />
+                </button>
+              ) : null}
+              {images.map((image, index) => (
+                <div key={`${image.url}-${index}`} className="relative size-[52px] shrink-0">
+                  {/* A thumbnail of the image they just picked: a plain img keeps the signed URL as is. */}
+                  <img src={image.previewUrl || image.url} alt={image.name} className="size-full rounded-xl bg-[#F1F1EF] object-cover dark:bg-white/[0.06]" />
+                  <button type="button" onClick={() => onRemove(index)} disabled={uploading} aria-label={`Remove ${image.name}`} className={cn(badge, "disabled:opacity-50")}>
+                    <XMarkIcon aria-hidden className="size-3" strokeWidth={3} />
+                  </button>
+                </div>
+              ))}
+              {tiles.map((tile) =>
+                tile.failed ? (
+                  <div key={tile.id} className="relative size-[52px] shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => retry(tile)}
+                      aria-label={tile.failed.kind === "failed" ? `Try ${tile.file.name} again` : `Choose another image for ${tile.file.name}`}
+                      className="relative size-full cursor-pointer overflow-hidden rounded-xl bg-[#FBE4E4] shadow-[inset_0_0_0_1.5px_#E9A6A1] focus-visible:outline-2 focus-visible:outline-ring dark:bg-[#C4554D]/15"
+                    >
+                      <img src={tile.preview} alt="" onError={hideBroken} className="absolute inset-0 size-full object-cover opacity-25" />
+                      <RetryIcon aria-hidden className="relative mx-auto size-5 text-[#C4554D]" strokeWidth={2.4} />
+                    </button>
+                    <button type="button" onClick={() => drop(tile.id)} aria-label={`Remove ${tile.file.name}`} className={badge}>
+                      <XMarkIcon aria-hidden className="size-3" strokeWidth={3} />
+                    </button>
+                  </div>
+                ) : (
+                  <div key={tile.id} className="relative flex size-[52px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F1F1EF] dark:bg-white/[0.06]">
+                    <img src={tile.preview} alt="" onError={hideBroken} className="absolute inset-0 size-full object-cover opacity-45" />
+                    <LoaderIcon aria-label={`Uploading ${tile.file.name}`} className="relative size-5 animate-spin text-[#37352F] dark:text-white" />
+                  </div>
+                ),
+              )}
+            </div>
+            <span className={cn("shrink-0 pr-4 pl-2 text-[13px] tabular-nums leading-4", notion.faint)}>
+              {used}/{max}
+            </span>
+          </div>
+          {error ? (
+            <p role="alert" className="m-0 px-4 text-[13px] leading-[18px] text-[#C4554D]">
+              {error}
+            </p>
+          ) : null}
+        </div>
+      )}
+    </div>
   )
 }

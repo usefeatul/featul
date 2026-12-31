@@ -57,6 +57,7 @@ export default function CreatePostModal({
     setUploadedImages,
     handleFileSelect,
     handleImageFiles,
+    handleImageUpload,
     handleRemoveImage,
     maxFiles,
     ALLOWED_IMAGE_TYPES,
@@ -139,7 +140,7 @@ export default function CreatePostModal({
           uploadingImage={uploadingImage}
           handleRemoveImage={handleRemoveImage}
           fileInputRef={fileInputRef}
-          handleFileSelect={handleFileSelect}
+          uploadImage={handleImageUpload}
           ALLOWED_IMAGE_TYPES={ALLOWED_IMAGE_TYPES}
           maxImages={maxFiles}
           isPending={isPending}
