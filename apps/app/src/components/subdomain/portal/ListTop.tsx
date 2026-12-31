@@ -126,7 +126,7 @@ export function IdeaListHeader({
             </svg>
           </button>
         </PopoverTrigger>
-        <PopoverContent align="end" list className="w-fit min-w-36">
+        <PopoverContent align="end" list className="w-fit min-w-0">
           <PopoverList>
             {SORTS.map((sort) => (
               <PopoverListItem

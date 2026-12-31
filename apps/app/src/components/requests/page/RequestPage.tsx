@@ -187,7 +187,7 @@ export default function RequestPage({
       ref={commentsRef}
       aria-label="Comments"
       role="region"
-      className="scroll-mt-4 py-4"
+      className="scroll-mt-4 pt-4 pb-6"
     >
       <CommentList
         inlineComposer
@@ -240,8 +240,7 @@ export default function RequestPage({
             onVoteChange={onVoteChange}
           />
 
-          <PeekDivider />
-          {comments}
+          {/* The request first, then the conversation about it. */}
           <PeekDivider />
           {description}
 
@@ -274,6 +273,9 @@ export default function RequestPage({
               />
             </section>
           ) : null}
+
+          <PeekDivider />
+          {comments}
 
           <PageActivity postId={post.id} initialActivity={initialActivity} mergedSources={post.mergedSources} />
         </article>

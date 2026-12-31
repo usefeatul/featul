@@ -114,7 +114,7 @@ export default function SubdomainUserDropdown({
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          className="w-36 max-w-[85vw]"
+          className="w-max min-w-0 max-w-[85vw]"
           side="bottom"
           align="center"
           sideOffset={8}

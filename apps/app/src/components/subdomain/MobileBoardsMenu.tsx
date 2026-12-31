@@ -70,7 +70,7 @@ export function MobileBoardsMenu({
         }}
       >
         <div className="px-3 pb-1 pt-2.5 text-xs font-medium text-accent">Browse</div>
-        <PopoverList className="min-w-40">
+        <PopoverList>
           {items.filter((item) => item.visible).map(({ href, label, icon: Icon }) => {
             const current = href === activeHref
             return (

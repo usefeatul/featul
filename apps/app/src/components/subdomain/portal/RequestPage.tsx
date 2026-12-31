@@ -222,24 +222,8 @@ export function PortalRequestPage({
         </Row>
       </dl>
 
+      {/* The request first, then the conversation about it. */}
       <PeekDivider />
-      <div aria-label="Comments" role="region" className="py-4">
-        <CommentList
-          inlineComposer
-          plain
-          hideHeading
-          postId={post.id}
-          initialCount={post.commentCount}
-          workspaceSlug={workspaceSlug}
-          surface="public"
-          allowComments={post.allowComments}
-          initialComments={initialComments}
-          initialCollapsedIds={initialCollapsedIds}
-          hidePublicMemberIdentity={post.hidePublicMemberIdentity && !isGuest}
-        />
-      </div>
-      <PeekDivider />
-
       <div className={cn("flex flex-col gap-3 pt-5 pb-6", notion.text)}>
         {content ? (
           onboarding ? (
@@ -260,6 +244,22 @@ export function PortalRequestPage({
           mergedCount={post.mergedCount}
           sourceHref={(slug) => `/board/p/${slug}`}
           hidePublicMemberIdentity={post.hidePublicMemberIdentity}
+        />
+      </div>
+      <PeekDivider />
+      <div aria-label="Comments" role="region" className="pt-4 pb-6">
+        <CommentList
+          inlineComposer
+          plain
+          hideHeading
+          postId={post.id}
+          initialCount={post.commentCount}
+          workspaceSlug={workspaceSlug}
+          surface="public"
+          allowComments={post.allowComments}
+          initialComments={initialComments}
+          initialCollapsedIds={initialCollapsedIds}
+          hidePublicMemberIdentity={post.hidePublicMemberIdentity && !isGuest}
         />
       </div>
     </article>

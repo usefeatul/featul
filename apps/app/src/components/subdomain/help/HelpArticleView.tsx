@@ -14,7 +14,7 @@ import { HelpArticleBody } from "./HelpArticleBody";
 import { HelpAskButton } from "./HelpAskButton";
 import { HelpFeedback } from "./HelpFeedback";
 import { HelpLanguageMenu } from "./HelpLanguageMenu";
-import { HelpBreadcrumbs, HelpMobileArticleNav, HelpShell } from "./HelpSidebar";
+import { HelpMobileArticleNav, HelpShell } from "./HelpSidebar";
 import { HelpToc } from "./HelpToc";
 import { extractHeadings, helpArticleHref, helpCollectionHref, helpIconColor, readingMinutes } from "./content";
 
@@ -51,16 +51,9 @@ export function HelpArticleView({ data, slug }: { data: HelpArticlePageData; slu
       aside={aside}
     >
       <article className="max-w-[42rem]">
-        <HelpBreadcrumbs
-          items={[
-            { label: "Help", href: "/help" },
-            ...(collection ? [{ label: collection.name, href: helpCollectionHref(collection.slug) }] : []),
-            { label: article.title },
-          ]}
-        />
         <h1
           {...language}
-          className={cn("m-0 mt-6 text-[30px] font-bold leading-9 tracking-[-0.02em] wrap-break-word sm:text-[36px] sm:leading-[44px]", notion.text)}
+          className={cn("m-0 text-[30px] font-bold leading-9 tracking-[-0.02em] wrap-break-word sm:text-[36px] sm:leading-[44px]", notion.text)}
         >
           {article.title}
         </h1>

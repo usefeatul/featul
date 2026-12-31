@@ -55,7 +55,7 @@ function PageMenu({ post, workspaceSlug, url }: { post: SubdomainRequestDetailDa
             </button>
           </PopoverTrigger>
         </BarTip>
-        <PopoverContent align="end" list className="w-fit min-w-44">
+        <PopoverContent align="end" list className="w-fit min-w-0">
           <PopoverList>
             <PopoverListItem onClick={run(() => void copyPostLink(url))}>
               <Copy className="size-4" />
