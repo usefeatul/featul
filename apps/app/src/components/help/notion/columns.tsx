@@ -14,15 +14,17 @@ import {
 } from "@/components/requests/page/icons";
 import { notion } from "@/components/requests/page/notion";
 import { RowLead, TableCheckbox, gridLine, tableInset } from "@/components/requests/table";
+import type { HelpArticleTrend } from "@featul/api/help/analytics";
 import type { HelpAdminArticle } from "../types";
 import { ArticleAuthor, ArticleStatusChip } from "./bits";
+import { Change, totalsOf } from "./trends";
 import { ARTICLE_STATUS_LABELS, useArticleViewState } from "./view";
 
 export const ARTICLE_COLUMNS = {
   article: "min-w-0 flex-1",
   status: "peek-fold hidden w-[124px] shrink-0 md:flex",
-  views: "peek-fold hidden w-[96px] shrink-0 justify-end sm:flex",
-  helpful: "peek-fold hidden w-[150px] shrink-0 lg:flex",
+  views: "peek-fold hidden w-[176px] shrink-0 sm:flex",
+  helpful: "peek-fold hidden w-[196px] shrink-0 lg:flex",
   author: "peek-fold hidden w-[170px] shrink-0 xl:flex",
   languages: "peek-fold hidden w-[132px] shrink-0 min-[1400px]:flex",
   updated: "flex w-[90px] shrink-0 sm:w-[110px]",
@@ -136,11 +138,14 @@ const HEADINGS: {
 /** The row of column names. Status and Author turn into filter menus once Filter is on. */
 export function ArticleTableHeader({
   articles,
+  trendDays,
   isSelecting,
   allSelected,
   onToggleAll,
 }: {
   articles: HelpAdminArticle[];
+  /** Set when the Views column shows recent views rather than all-time ones. */
+  trendDays?: number;
   isSelecting: boolean;
   allSelected: boolean;
   onToggleAll: () => void;
@@ -157,7 +162,7 @@ export function ArticleTableHeader({
     >
       <div className="flex min-w-0 flex-1 rounded-[7px] bg-[#37352F]/[0.035] dark:bg-white/[0.035]">
         {HEADINGS.map(({ column, label, Icon }) => (
-          <ArticleCell key={column} column={column} last className={cn(column === "views" && "justify-end")}>
+          <ArticleCell key={column} column={column} last>
             {column === "status" && (mode || view.status) ? (
               <StatusFilter />
             ) : column === "author" && (mode || view.author) ? (
@@ -180,11 +185,58 @@ export function ArticleTableHeader({
                 ) : (
                   <Icon className={cn("size-3.5 shrink-0", notion.icon)} />
                 )}
-                <span className="truncate">{label}</span>
+                <span className="truncate">
+                  {label}
+                  {column === "views" && trendDays ? <span className={notion.faint}> · {trendDays} days</span> : null}
+                </span>
               </>
             )}
           </ArticleCell>
         ))}
+      </div>
+    </li>
+  );
+}
+
+const calcLabel = "text-[11px] font-medium tracking-[0.06em] uppercase";
+
+/** Sums under the table, like Notion's Calculate row: the articles shown, their views and how helpful they are. */
+export function ArticleTableTotals({
+  articles,
+  trends,
+}: {
+  articles: HelpAdminArticle[];
+  /** Recent views by article id; without them the views are all-time. */
+  trends?: Record<string, HelpArticleTrend>;
+}) {
+  const totals = totalsOf(articles, trends);
+  return (
+    <li aria-label="Totals" className={cn("flex h-9 list-none text-[13px]", tableInset, notion.font, notion.label)}>
+      <div className="flex min-w-0 flex-1">
+        <ArticleCell column="article" last className="gap-1.5 pl-[30px]">
+          <span className={cn(calcLabel, notion.faint)}>Count</span>
+          <span className="tabular-nums">{totals.count}</span>
+        </ArticleCell>
+        <ArticleCell column="status" last />
+        <ArticleCell column="views" last className="gap-1.5">
+          <span className={cn(calcLabel, notion.faint)}>Sum</span>
+          <span className={cn("tabular-nums", notion.text)}>{totals.views.toLocaleString("en-US")}</span>
+          {trends ? <Change now={totals.views} before={totals.previous} className="text-xs" /> : null}
+        </ArticleCell>
+        <ArticleCell column="helpful" last className="gap-1.5">
+          {totals.helpful === null ? null : (
+            <>
+              <span className={cn(calcLabel, notion.faint)}>Average</span>
+              <span className={cn("tabular-nums", notion.text)}>{totals.helpful}%</span>
+              <span className={cn("truncate tabular-nums", notion.faint)}>
+                {totals.votes.toLocaleString("en-US")} {totals.votes === 1 ? "vote" : "votes"}
+              </span>
+            </>
+          )}
+        </ArticleCell>
+        <ArticleCell column="author" last />
+        <ArticleCell column="languages" last />
+        <ArticleCell column="updated" last />
       </div>
     </li>
   );

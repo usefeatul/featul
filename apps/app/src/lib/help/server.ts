@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { db, workspace, workspaceMember } from "@featul/db";
-import { getHelpAnalytics, helpAnalyticsAccess } from "@featul/api/help/analytics";
+import { helpAnalyticsAccess } from "@featul/api/help/analytics";
 import {
   getHelpFeedbackDetail,
   getHelpReaderFeedback,
@@ -96,12 +96,3 @@ export const seedBrokenLinks = (slug: string) =>
     const report = await findBrokenHelpLinks(db, ws.id, { external: false });
     return [insight(slug, "links", report, report.partial ? 1 : undefined)];
   });
-
-/** The range the analytics page opens on. */
-export const seedAnalytics = (slug: string, days = 30) =>
-  seed(slug, async (ws) => [
-    {
-      queryKey: ["help-analytics", slug, days],
-      data: await getHelpAnalytics(db, ws.id, await getWorkspaceAccessPlan(ws.id), days),
-    },
-  ]);

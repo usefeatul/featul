@@ -29,9 +29,11 @@ import { dragSlotClass } from "@/components/roadmap/RowDrag";
 import { useContextMenuPosition } from "@/hooks/useContextMenuPosition";
 import { canPeek } from "@/hooks/useRequestPeek";
 import { HelpCollectionIcon } from "../icons";
+import type { HelpArticleTrend } from "@featul/api/help/analytics";
 import type { HelpAdminArticle, HelpAdminCollection, HelpArticleLanguage } from "../types";
 import { AuthorFaces, authorNames } from "./authors";
 import { ArticleStatusChip, ArticleStatusIcon, Helpful, ShortDay } from "./bits";
+import { ViewsCell } from "./trends";
 import { LanguageFlag } from "./flags";
 import { ArticleCell } from "./columns";
 import { ARTICLE_STATUS_LABELS } from "./view";
@@ -69,6 +71,8 @@ const fullMenu = "max-h-[70vh] sm:max-h-[70vh]";
 
 type ArticleRowProps = {
   article: HelpAdminArticle;
+  /** Recent views, on plans with help center analytics. */
+  trend?: HelpArticleTrend;
   href: string;
   selectionIndex: number;
   isSelecting?: boolean;
@@ -89,6 +93,7 @@ type ArticleRowProps = {
 
 export function ArticleRow({
   article,
+  trend,
   href,
   selectionIndex,
   isSelecting = false,
@@ -246,15 +251,11 @@ export function ArticleRow({
           <ArticleCell column="status">
             <ArticleStatusChip status={article.status} />
           </ArticleCell>
-          <ArticleCell column="views" className="tabular-nums">
-            {article.viewCount === 0 && !published ? (
-              <span className={notion.placeholder}>–</span>
-            ) : (
-              article.viewCount.toLocaleString("en-US")
-            )}
+          <ArticleCell column="views">
+            <ViewsCell article={article} trend={trend} />
           </ArticleCell>
           <ArticleCell column="helpful">
-            <Helpful article={article} />
+            <Helpful article={article} votes />
           </ArticleCell>
           <ArticleCell column="author" className="gap-2">
             <AuthorFaces people={article.authors} />

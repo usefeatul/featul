@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { client } from "@featul/api/client";
 import type { HelpFeedbackDetail, HelpReaderFeedback } from "@featul/api/help/insights";
 import { cn } from "@featul/ui/lib/utils";
-import { AlertCircle, AnalyticsIcon, Copy, DomainIcon, EditIcon, ExternalLink, LikeIcon } from "@/components/global/icons";
+import { AlertCircle, Copy, DomainIcon, EditIcon, ExternalLink, LikeIcon } from "@/components/global/icons";
 import {
   Callout,
   Heading,
@@ -23,7 +23,7 @@ import { CalendarPropIcon, DocPropIcon, EyePropIcon, StatusPropIcon, VotesPropIc
 import { longDate, notion, notionChip } from "@/components/requests/page/notion";
 import { Meter, articleUrl, helpfulColor } from "../notion/bits";
 import { InsightPeek } from "./InsightPeek";
-import { FooterCount, InsightHead, InsightTable, quietToolClass, type InsightRow, type PeekControls } from "./InsightTable";
+import { FooterCount, InsightHead, InsightTable, type InsightRow, type PeekControls } from "./InsightTable";
 import { Empty, editArticleHref, failed, shortDay, insightQuery, useInsight } from "./data";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 
@@ -128,7 +128,6 @@ function FeedbackPeek({ slug, item, controls }: { slug: string; item: HelpReader
         </>
       }
       menu={[
-        { label: "View analytics", icon: <AnalyticsIcon className="size-4" />, href: `/workspaces/${slug}/help/analytics` },
         publicUrl
           ? { label: "Copy link", icon: <Copy className="size-4" />, copy: publicUrl }
           : { label: "Open article", icon: <ExternalLink className="size-4" />, href: editArticleHref(slug, item.id) },
@@ -176,16 +175,10 @@ export default function Feedback({ workspaceSlug }: { workspaceSlug: string }) {
     client.help.readerFeedback.$get({ slug: workspaceSlug }),
   );
   const items = query.data?.items ?? [];
-  const action = (
-    <Link href={`/workspaces/${workspaceSlug}/help/analytics`} className={quietToolClass}>
-      View analytics
-    </Link>
-  );
-
   if (!query.data || items.length === 0) {
     return (
       <>
-        <InsightHead title="Feedback" action={action} />
+        <InsightHead title="Feedback" />
         {query.data ? (
           <Empty
             illustration="feedback"
@@ -229,7 +222,6 @@ export default function Feedback({ workspaceSlug }: { workspaceSlug: string }) {
   return (
     <InsightTable
       title="Feedback"
-      action={action}
       column={{ label: "Article", Icon: DocPropIcon }}
       columns={[
         { label: "Helpful", Icon: LikeIcon, className: "flex w-[160px] shrink-0 sm:w-[190px]" },

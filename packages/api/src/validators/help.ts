@@ -111,9 +111,14 @@ export const helpAskSchema = z.object({
   question: z.string().trim().min(3).max(300),
 });
 
-export const helpAnalyticsSchema = z.object({
+export const helpArticleSeriesSchema = z.object({
   slug,
-  days: z.coerce.number().int().refine((d) => [7, 30, 90].includes(d)).default(30),
+  articleId: z.string().min(1).max(64),
+  days: z.coerce
+    .number()
+    .int()
+    .refine((d): d is 7 | 30 | 90 => [7, 30, 90].includes(d))
+    .default(30),
 });
 
 /** Proposal items the user kept after an import scan; bodies are Markdown. */

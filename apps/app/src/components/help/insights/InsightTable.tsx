@@ -116,11 +116,6 @@ function ToolMenu({
 export const primaryToolClass =
   "ml-1.5 flex h-7 shrink-0 cursor-pointer items-center rounded-[7px] bg-[#2383E2] px-2.5 text-sm font-medium text-white shadow-[inset_0_-1px_0_rgba(0,0,0,0.12)] transition-colors hover:bg-[#0077D4] disabled:cursor-default disabled:opacity-60";
 
-export const quietToolClass = cn(
-  "ml-1.5 flex h-7 shrink-0 cursor-pointer items-center rounded-[7px] bg-[#37352F]/[0.06] px-2.5 text-sm font-medium transition-colors hover:bg-[#37352F]/[0.1] dark:bg-white/[0.08] dark:hover:bg-white/[0.12]",
-  notion.text,
-);
-
 /** The title and toolbar of one of the help center's lists, as on a Notion database. */
 export function InsightHead({
   title,

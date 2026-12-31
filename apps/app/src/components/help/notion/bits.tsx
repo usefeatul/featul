@@ -58,13 +58,22 @@ export function Meter({ value, color, className }: { value: number; color: strin
   );
 }
 
-export function Helpful({ article }: { article: Pick<HelpAdminArticle, "helpfulCount" | "notHelpfulCount"> }) {
+export function Helpful({
+  article,
+  votes = false,
+}: {
+  article: Pick<HelpAdminArticle, "helpfulCount" | "notHelpfulCount">;
+  /** Also say how many votes the share is from. */
+  votes?: boolean;
+}) {
   const ratio = helpfulRatio(article);
   if (ratio === null) return <span className={cn("truncate", notion.placeholder)}>No votes</span>;
+  const total = article.helpfulCount + article.notHelpfulCount;
   return (
-    <span className="flex items-center gap-2 tabular-nums" title={`${article.helpfulCount} helpful, ${article.notHelpfulCount} not helpful`}>
-      <Meter value={ratio} color={helpfulColor(ratio)} className="w-16" />
-      {ratio}%
+    <span className="flex min-w-0 items-center gap-2 tabular-nums" title={`${article.helpfulCount} helpful, ${article.notHelpfulCount} not helpful`}>
+      <Meter value={ratio} color={helpfulColor(ratio)} className="w-14" />
+      <span className={cn(ratio < 40 && "text-[#C4554D] dark:text-[#E16F64]")}>{ratio}%</span>
+      {votes ? <span className={cn("truncate text-xs", notion.faint)}>{total} {total === 1 ? "vote" : "votes"}</span> : null}
     </span>
   );
 }

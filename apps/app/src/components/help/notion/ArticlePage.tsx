@@ -145,7 +145,7 @@ function Article({
         const name = tree.collections.find((c) => c.id === collectionId)?.name;
         return (
           <>
-            <ReaderFeedback workspaceSlug={workspaceSlug} stats={item} />
+            <ReaderFeedback stats={item} />
             {history}
             <MoreArticles
               heading={name ? `More in ${name}` : "More without a collection"}

@@ -391,6 +391,7 @@ export function ArticleEditor({
       collectionId={collectionId}
       collections={collections}
       slug={article.slug}
+      articleId={id ?? undefined}
       createdAt={record?.createdAt ?? (id ? article.updatedAt : undefined)}
       authors={
         <AuthorsValue

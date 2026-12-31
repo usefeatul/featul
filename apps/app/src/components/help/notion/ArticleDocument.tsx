@@ -28,6 +28,7 @@ import { Tag, peekColumn, peekTitleClass } from "@/components/global/peek/blocks
 import { HelpCollectionIcon } from "../icons";
 import { helpfulRatio, type HelpAdminArticle, type HelpAdminCollection } from "../types";
 import { ArticleStatusChip, Meter, ShortDay, articleUrl } from "./bits";
+import { HelpfulProperty, ViewsProperty } from "./trends";
 import { ARTICLE_STATUS_LABELS, type ArticleStatus } from "./view";
 
 export type ArticleDocumentProps = {
@@ -39,6 +40,8 @@ export type ArticleDocumentProps = {
   collections: HelpAdminCollection[];
   /** Unset until a new article is first saved. */
   slug?: string;
+  /** Unset until a new article is first saved; the Views and Helpful trends need it. */
+  articleId?: string;
   createdAt?: string | Date;
   /** The "Authors" property. */
   authors: ReactNode;
@@ -193,6 +196,7 @@ export function ArticleDocument({
   collectionId,
   collections,
   slug,
+  articleId,
   createdAt,
   authors,
   languages,
@@ -209,7 +213,6 @@ export function ArticleDocument({
   after,
 }: ArticleDocumentProps) {
   const titleClass = cn(peekTitleClass, "[field-sizing:content]", notion.text);
-  const ratio = helpfulRatio(stats);
   const url = slug ? articleUrl(workspaceSlug, slug) : null;
   const address = url?.replace(/^https?:\/\//, "");
 
@@ -280,16 +283,10 @@ export function ArticleDocument({
           </span>
         </Row>
         <Row icon={EyePropIcon} label="Views">
-          <span className={cn(staticClass, "tabular-nums")}>{stats.viewCount.toLocaleString("en-US")}</span>
+          <ViewsProperty workspaceSlug={workspaceSlug} articleId={articleId} viewCount={stats.viewCount} />
         </Row>
         <Row icon={LikeIcon} label="Helpful">
-          {ratio === null ? (
-            <span className={cn(staticClass, notion.placeholder)}>No votes</span>
-          ) : (
-            <span className={cn(staticClass, "tabular-nums")}>
-              {ratio}% · {stats.helpfulCount} of {stats.helpfulCount + stats.notHelpfulCount}
-            </span>
-          )}
+          <HelpfulProperty workspaceSlug={workspaceSlug} articleId={articleId} stats={stats} />
         </Row>
         <Row icon={DomainIcon} label="Address" top={Boolean(addressValue)}>
           {addressValue ? (
@@ -317,10 +314,8 @@ const sectionHeading = cn("m-0 text-xl font-semibold leading-7 tracking-[-0.01em
 
 /** What readers said about the article. */
 export function ReaderFeedback({
-  workspaceSlug,
   stats,
 }: {
-  workspaceSlug: string;
   stats: Pick<HelpAdminArticle, "helpfulCount" | "notHelpfulCount">;
 }) {
   const ratio = helpfulRatio(stats);
@@ -338,12 +333,6 @@ export function ReaderFeedback({
             {votes} {votes === 1 ? "vote" : "votes"} · {ratio}% helpful
           </span>
         )}
-        <Link
-          href={`/workspaces/${workspaceSlug}/help/analytics`}
-          className={cn("ml-auto text-sm transition-colors hover:text-[#37352F] dark:hover:text-[#D4D4D4]", notion.label)}
-        >
-          Open analytics
-        </Link>
       </div>
       {ratio === null ? (
         <p className={cn("m-0 py-2 text-sm", notion.faint)}>No votes yet. Readers are asked at the end of the article.</p>

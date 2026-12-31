@@ -121,6 +121,7 @@ export default function ArticlePeek({
                 collectionId={item.collectionId}
                 collections={collections}
                 slug={item.slug}
+                articleId={item.id}
                 authors={<AuthorsValue authors={item.authors} />}
                 stats={item}
               />

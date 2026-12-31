@@ -59,7 +59,6 @@ function GapPeek({ slug, gap, controls }: { slug: string; gap: HelpSearchGap; co
       }
       menu={[
         { label: "Copy search", icon: <Copy className="size-4" />, copy: gap.query },
-        { label: "View analytics", icon: <AnalyticsIcon className="size-4" />, href: `/workspaces/${slug}/help/analytics` },
       ]}
     >
       <PropList label="Search properties">

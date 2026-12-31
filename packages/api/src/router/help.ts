@@ -27,7 +27,7 @@ import {
   helpReorderSchema,
   helpSearchSchema,
   helpTrackSearchSchema,
-  helpAnalyticsSchema,
+  helpArticleSeriesSchema,
   helpImportApplySchema,
 } from "../validators/help";
 import { articleColumns, requireArticle } from "../help/article";
@@ -53,7 +53,7 @@ import {
   nextHelpPosition,
   uniqueHelpSlug,
 } from "../help/queries";
-import { getHelpAnalytics, helpAnalyticsAccess } from "../help/analytics";
+import { getHelpArticleSeries, getHelpArticleTrends, helpAnalyticsAccess } from "../help/analytics";
 import {
   getHelpFeedbackDetail,
   getHelpReaderFeedback,
@@ -242,12 +242,22 @@ export function createHelpRouter() {
         return c.superjson({ ok: true });
       }),
 
-    analytics: privateProcedure
-      .input(helpAnalyticsSchema)
+    /** Each article's views per day over the last 30 days, for the table and the Views property. */
+    articleTrends: privateProcedure
+      .input(bySlugSchema)
       .get(async ({ ctx, input, c }) => {
         const ws = await requireActiveWorkspaceMemberBySlug(ctx, input.slug);
-        const plan = await getWorkspaceAccessPlan(ws.id);
-        return c.superjson(await getHelpAnalytics(ctx.db, ws.id, plan, input.days));
+        const { trends } = helpAnalyticsAccess(await getWorkspaceAccessPlan(ws.id));
+        return c.superjson(await getHelpArticleTrends(ctx.db, ws.id, trends));
+      }),
+
+    /** One article's views per day over 7, 30 or 90 days, for the chart behind its Views property. */
+    articleSeries: privateProcedure
+      .input(helpArticleSeriesSchema)
+      .get(async ({ ctx, input, c }) => {
+        const ws = await requireActiveWorkspaceMemberBySlug(ctx, input.slug);
+        const { trends } = helpAnalyticsAccess(await getWorkspaceAccessPlan(ws.id));
+        return c.superjson(await getHelpArticleSeries(ctx.db, ws.id, input.articleId, input.days, trends));
       }),
 
     suggestions: privateProcedure

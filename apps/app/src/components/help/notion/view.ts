@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import type { HelpArticleTrend } from "@featul/api/help/analytics";
 import { getSlugFromPath } from "@/config/nav";
 import { useFilterPopover } from "@/lib/filter/store";
 import { helpfulRatio, type HelpAdminArticle, type HelpAdminCollection, type HelpAdminTree } from "../types";
@@ -48,15 +49,31 @@ function matches(article: HelpAdminArticle, view: ArticleView) {
 
 const time = (value: string | Date) => new Date(value).getTime();
 
-const SORTS: Record<Exclude<ArticleSort, "order">, (a: HelpAdminArticle, b: HelpAdminArticle) => number> = {
+type Compare = (a: HelpAdminArticle, b: HelpAdminArticle) => number;
+
+const SORTS: Record<Exclude<ArticleSort, "order">, Compare> = {
   views: (a, b) => b.viewCount - a.viewCount,
   // Articles nobody has voted on say nothing yet, so they go last.
   helpful: (a, b) => (helpfulRatio(a) ?? 101) - (helpfulRatio(b) ?? 101),
   updated: (a, b) => time(b.updatedAt) - time(a.updatedAt),
 };
 
-/** Collections in order, then the articles without one. */
-export function groupArticles(tree: HelpAdminTree, view: ArticleView): ArticleGroup[] {
+/** Most viewed lately, as the Views column shows; all-time views settle ties. */
+function byRecentViews(trends: Record<string, HelpArticleTrend>): Compare {
+  const recent = (article: HelpAdminArticle) => trends[article.id]?.views ?? 0;
+  return (a, b) => recent(b) - recent(a) || SORTS.views(a, b);
+}
+
+/**
+ * Collections in order, then the articles without one. With `trends` (recent views by article),
+ * Most viewed goes by those, as the Views column does.
+ */
+export function groupArticles(
+  tree: HelpAdminTree,
+  view: ArticleView,
+  trends?: Record<string, HelpArticleTrend>,
+): ArticleGroup[] {
+  const compare = view.sort === "views" && trends ? byRecentViews(trends) : view.sort === "order" ? undefined : SORTS[view.sort];
   const byCollection = new Map<string, HelpAdminArticle[]>();
   for (const article of tree.articles) {
     const key = groupKeyOf(article);
@@ -68,7 +85,7 @@ export function groupArticles(tree: HelpAdminTree, view: ArticleView): ArticleGr
     const all = byCollection.get(collection?.id ?? NO_COLLECTION) ?? [];
     const shown = all.filter((article) => matches(article, view));
     // Sorting is stable, so ties keep the help center's order.
-    if (view.sort !== "order") shown.sort(SORTS[view.sort]);
+    if (compare) shown.sort(compare);
     return { key: collection?.id ?? NO_COLLECTION, collection, all, shown };
   };
   return [...tree.collections.map(group), group(null)];

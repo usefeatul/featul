@@ -19,6 +19,7 @@ import { useRowMotion } from "@/components/roadmap/rowMotion";
 import { SelectableListShell } from "@/components/selection/SelectableListShell";
 import { pluralizeItemLabel } from "@/components/selection/pluralize";
 import { expectOk, helpTreeKey, useHelpTree, useRefreshHelpTree } from "@/hooks/useHelpTree";
+import { useHelpArticleTrends } from "@/hooks/useHelpTrends";
 import { useInBrowser } from "@/hooks/useInBrowser";
 import { useRequestDragSelection } from "@/hooks/useRequestDragSelection";
 import { useRequestPeek } from "@/hooks/useRequestPeek";
@@ -27,7 +28,8 @@ import { getSelectedIds, removeSelectedIds, setSelecting } from "@/lib/selection
 import { CollectionDialog } from "../CollectionDialog";
 import type { HelpAdminArticle, HelpAdminCollection, HelpAdminTree, HelpArticleRecord } from "../types";
 import ArticlePeek from "./ArticlePeek";
-import { ArticleTableHeader } from "./columns";
+import { ArticleTableHeader, ArticleTableTotals } from "./columns";
+import { emptyTrend } from "./trends";
 import { placed, useArticleDrag, type DropTarget } from "./drag";
 import { EmptyArticles } from "./EmptyArticles";
 import { ArticleRow, CollectionHeader, NewArticleRow, type Edges, type Move } from "./rows";
@@ -99,7 +101,10 @@ export default function ArticlesTable({
 
   const { view, isFiltering, clearAll } = useArticleViewState();
   const listRef = useRef<HTMLUListElement>(null);
-  const groups = useMemo(() => groupArticles(tree, view), [tree, view]);
+  const { data: trendData } = useHelpArticleTrends(workspaceSlug);
+  // Recent views, once loaded and only on plans that include them.
+  const trends = trendData?.allowed ? trendData.articles : undefined;
+  const groups = useMemo(() => groupArticles(tree, view, trends), [tree, view, trends]);
   const capture = useRowMotion(listRef);
 
   /** Puts an article into a collection, whose articles are then in the order `ids`. */
@@ -386,6 +391,7 @@ export default function ArticlesTable({
   const header = (
     <ArticleTableHeader
       articles={tree.articles}
+      trendDays={trends ? trendData?.days : undefined}
       isSelecting={isSelectingForRender}
       allSelected={selection.allSelected}
       onToggleAll={() => {
@@ -458,6 +464,7 @@ export default function ArticlesTable({
                             {dropping && line.before === article.id ? <DropLine /> : null}
                             <ArticleRow
                               article={article}
+                              trend={trends ? (trends[article.id] ?? emptyTrend(trendData!.days)) : undefined}
                               href={pageHref(article.id)}
                               selectionIndex={itemIndex.get(article.id) ?? 0}
                               onStartSelecting={startSelecting}
@@ -488,8 +495,9 @@ export default function ArticlesTable({
                 </li>
               );
             })}
+            <ArticleTableTotals articles={visible.flatMap((group) => group.shown)} trends={trends} />
             {isFiltering ? null : (
-              <li className={cn("mt-2 flex h-10 list-none", tableInset, notion.font)}>
+              <li className={cn("flex h-10 list-none", tableInset, notion.font)}>
                 <button
                   type="button"
                   onClick={() => setCreating(true)}

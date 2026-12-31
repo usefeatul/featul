@@ -133,28 +133,17 @@ export function HelpReaderVotes({ workspaceSlug }: { workspaceSlug: string }) {
     client.help.readerFeedback.$get({ slug: workspaceSlug }),
   );
   if (!query.data) return failed(query, "feedback");
-  const analytics = (
-    <Link
-      href={`/workspaces/${workspaceSlug}/help/analytics`}
-      className="font-medium text-foreground underline underline-offset-2"
-    >
-      View analytics
-    </Link>
-  );
   if (query.data.items.length === 0) {
     return (
       <Empty
         illustration="feedback"
         title="No feedback yet"
         description="When readers rate an article as helpful or not, it shows up here."
-      >
-        <span className="text-[13px]">{analytics}</span>
-      </Empty>
+      />
     );
   }
   return (
-    <>
-      <List intro="How readers rated your articles, least helpful first.">
+    <List intro="How readers rated your articles, least helpful first.">
         {query.data.items.map((item) => (
           <Row key={item.id} href={editHref(workspaceSlug, item.id)} title={item.title}>
             <span className="hidden sm:inline">{`${item.views} ${item.views === 1 ? "view" : "views"}`}</span>
@@ -165,8 +154,6 @@ export function HelpReaderVotes({ workspaceSlug }: { workspaceSlug: string }) {
           </Row>
         ))}
       </List>
-      <p className="px-4 pb-10 text-xs sm:px-6">{analytics}</p>
-    </>
   );
 }
 
