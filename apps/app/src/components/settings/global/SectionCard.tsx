@@ -66,6 +66,11 @@ export const settingsCardShellClass = `${modalCardShellClass} flex flex-col`;
 
 export const settingsCardInnerClass = `${modalCardInnerClass} flex flex-1 flex-col px-4 py-3`;
 
+/**
+ * One settings section: a card on the settings page. Inside the settings window
+ * (`data-settings-plain`, styled in globals.css) it drops the card for a plain
+ * heading over a thin line, like a Notion page.
+ */
 export default function SectionCard({
   title,
   description,
@@ -89,8 +94,8 @@ export default function SectionCard({
   const StatusIcon = statusStyle?.icon;
 
   return (
-    <section className={cn(settingsSectionClass, className)}>
-      <header className={settingsSurfaceHeaderClass}>
+    <section data-settings-section className={cn(settingsSectionClass, className)}>
+      <header data-settings-header className={settingsSurfaceHeaderClass}>
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           {icon ? (
             <div className="flex size-5 shrink-0 items-center justify-center">
@@ -116,7 +121,7 @@ export default function SectionCard({
         ) : null}
       </header>
       {description || children || status?.message ? (
-        <div className={cn(modalCardInnerClass, "min-w-0")}>
+        <div data-settings-body className={cn(modalCardInnerClass, "min-w-0")}>
           <div className={cn("min-w-0 px-5 py-4", contentClassName)}>
             {description ? (
               <div
@@ -133,6 +138,7 @@ export default function SectionCard({
           {status?.message && StatusIcon ? (
             <div
               role="status"
+              data-settings-status
               className={cn(
                 "flex items-start gap-2 border-t border-border/30 px-5 py-3 text-xs leading-5 text-muted-foreground",
                 statusStyle?.footer,

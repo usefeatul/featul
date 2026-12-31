@@ -29,6 +29,7 @@ import { redirect } from "next/navigation";
 import UnauthorizedWorkspace from "@/components/global/Unauthorized";
 import { EditorHeaderProvider } from "@/components/changelog/EditorHeaderContext";
 import { WelcomeTourGate } from "@/components/onboarding/WelcomeTourGate";
+import SettingsWindow from "@/components/settings/window/SettingsWindow";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { parseSidebarPins, sidebarPinsCookieName } from "@/lib/sidebar/pins";
@@ -165,6 +166,9 @@ export default async function WorkspaceLayout({
               </EditorHeaderProvider>
               {dock}
             </main>
+            <Suspense fallback={null}>
+              <SettingsWindow slug={slug} workspaceName={ws?.name ?? slug} workspaceLogo={ws?.logo} />
+            </Suspense>
           </>
         )}
         <MobileSidebar

@@ -1,0 +1,231 @@
+"use client";
+
+import React from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@featul/ui/components/dialog";
+import { cn } from "@featul/ui/lib/utils";
+import { buildSettingsNavGroups } from "@/config/nav";
+import { getSectionMeta, SECTIONS } from "@/config/sections";
+import { loadSettingsSection } from "@/lib/settings.actions";
+import {
+  SETTINGS_PARAM,
+  canOpenSettingsWindow,
+  closeSettingsWindow,
+  openSettingsWindow,
+  settingsSectionFromPath,
+} from "@/lib/settings/window";
+import SettingsServer from "@/components/settings/global/SettingsServer";
+import AccountServer from "@/components/account/AccountServer";
+import Appearance from "@/components/account/Appearance";
+import { LoadingSpinner } from "@/components/settings/global/LoadingSpinner";
+import { notion } from "@/components/requests/page/notion";
+
+const SECTION_KEYS = new Set(SECTIONS.map((s) => s.value));
+
+/**
+ * Settings as a window over whatever page you are on (Paper "Settings · Notion
+ * options", 3b), kept in `?settings=` so a refresh or a shared link reopens it.
+ * Settings links anywhere in the app open it instead of leaving the page, unless
+ * the person picked full-page settings in Appearance.
+ */
+export default function SettingsWindow({
+  slug,
+  workspaceName,
+  workspaceLogo,
+}: {
+  slug: string;
+  workspaceName: string;
+  workspaceLogo?: string | null;
+}) {
+  const searchParams = useSearchParams();
+  const param = searchParams.get(SETTINGS_PARAM);
+  const section = param && SECTION_KEYS.has(param) ? param : null;
+
+  // Catch settings links before Next follows them, so they open here.
+  React.useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as Element | null)?.closest?.("a[href]");
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+      if (anchor.target && anchor.target !== "_self") return;
+      if (anchor.hasAttribute("download")) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      const target = settingsSectionFromPath(url.pathname, slug);
+      if (!target || !SECTION_KEYS.has(target) || !canOpenSettingsWindow()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      openSettingsWindow(target);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [slug]);
+
+  return (
+    <Dialog
+      open={section !== null}
+      onOpenChange={(open) => {
+        if (!open) closeSettingsWindow();
+      }}
+      scaleBackground={false}
+    >
+      <DialogContent
+        showCloseButton={false}
+        fluid
+        aria-describedby={undefined}
+        overlayClassName="backdrop-blur-none bg-black/25 dark:bg-black/55"
+        className={cn(
+          notion.font,
+          "flex h-[min(720px,calc(100dvh-4rem))] w-[min(1080px,calc(100vw-4rem))] gap-0 overflow-hidden rounded-xl border-0 bg-background bg-none p-0",
+          "shadow-[0_0_0_1px_rgba(15,15,15,0.06),0_24px_64px_rgba(15,15,15,0.18)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.07),0_24px_64px_rgba(0,0,0,0.6)]",
+        )}
+      >
+        {section ? (
+          <>
+            <Rail slug={slug} section={section} workspaceName={workspaceName} workspaceLogo={workspaceLogo} />
+            <Pane slug={slug} section={section} />
+          </>
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function Rail({
+  slug,
+  section,
+  workspaceName,
+  workspaceLogo,
+}: {
+  slug: string;
+  section: string;
+  workspaceName: string;
+  workspaceLogo?: string | null;
+}) {
+  const groups = React.useMemo(() => buildSettingsNavGroups(slug), [slug]);
+  return (
+    <nav aria-label="Settings" className="flex w-60 shrink-0 flex-col overflow-y-auto bg-sidebar px-2 pt-3.5 pb-4">
+      <div className="flex h-10 shrink-0 items-start gap-2 px-2 pt-1">
+        {workspaceLogo ? (
+          <img src={workspaceLogo} alt="" className="size-5 shrink-0 rounded-[5px] object-cover" />
+        ) : (
+          <span className="flex size-5 shrink-0 items-center justify-center rounded-[5px] bg-primary text-[11px] font-bold text-white">
+            {workspaceName.slice(0, 1).toUpperCase()}
+          </span>
+        )}
+        <span className={cn("truncate text-sm font-semibold", notion.text)}>{workspaceName} settings</span>
+      </div>
+      {groups.map((group, index) => (
+        <div key={group.title} role="group" aria-label={group.title} className={cn("flex flex-col gap-px", index > 0 && "pt-3")}>
+          <div className={cn("px-2 pb-1.5 text-xs font-semibold", notion.faint)}>{group.title}</div>
+          {group.items.map((item) => {
+            const key = item.href.split("/").pop() ?? "";
+            const active = key === section;
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.href}
+                type="button"
+                aria-current={active ? "page" : undefined}
+                onClick={() => openSettingsWindow(key)}
+                className={cn(
+                  "flex h-[29px] cursor-pointer items-center gap-2.5 rounded-md px-2 text-left text-sm font-medium",
+                  active ? cn("bg-sidebar-accent dark:bg-white/[0.07]", notion.text) : cn(notion.label, notion.hover),
+                )}
+              >
+                <Icon className={cn("size-[17px] shrink-0", active ? notion.text : notion.icon)} />
+                <span className="truncate">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+function Pane({ slug, section }: { slug: string; section: string }) {
+  const router = useRouter();
+  const meta = getSectionMeta(section);
+  // Fresh each time a section opens: the sections keep their own state from what loads here.
+  const { data, isError, refetch } = useQuery({
+    queryKey: ["settings-window", slug, section],
+    queryFn: () => loadSettingsSection(slug, section),
+    staleTime: 0,
+    gcTime: 0,
+    retry: 1,
+  });
+
+  return (
+    <div className="relative min-w-0 flex-1 overflow-y-auto">
+      <div className="absolute top-3.5 right-3.5 z-10 flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => {
+            closeSettingsWindow();
+            router.push(`/workspaces/${slug}/settings/${section}`);
+          }}
+          className={cn("flex h-7 cursor-pointer items-center rounded-md px-2 text-[13px]", notion.label, notion.hover)}
+        >
+          Open as page
+        </button>
+        <button
+          type="button"
+          aria-label="Close settings"
+          onClick={closeSettingsWindow}
+          className={cn("flex size-7 cursor-pointer items-center justify-center rounded-md", notion.icon, notion.hover)}
+        >
+          <svg aria-hidden width="16" height="16" viewBox="0 0 24 24">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div data-settings-plain className="mx-auto w-full max-w-[720px] px-10 pt-11 pb-16">
+        <div className="pb-7">
+          <DialogTitle className={cn("text-[26px] leading-8 font-bold tracking-[-0.02em]", notion.text)}>
+            {meta.label}
+          </DialogTitle>
+          <DialogDescription className={cn("mt-1.5 text-sm", notion.label)}>{meta.desc}</DialogDescription>
+        </div>
+        {data ? (
+          <SectionBody slug={slug} section={section} data={data} />
+        ) : isError ? (
+          <div className={cn("flex flex-col items-start gap-2 py-6 text-sm", notion.label)}>
+            This section couldn&apos;t load.
+            <button type="button" onClick={() => refetch()} className={cn("cursor-pointer font-medium", notion.text, notion.link)}>
+              Try again
+            </button>
+          </div>
+        ) : (
+          <LoadingSpinner className="py-16" />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SectionBody({
+  slug,
+  section,
+  data,
+}: {
+  slug: string;
+  section: string;
+  data: Awaited<ReturnType<typeof loadSettingsSection>>;
+}) {
+  if (data.kind === "appearance") return <Appearance />;
+  if (data.kind === "account") {
+    return (
+      <AccountServer
+        initialUser={data.user}
+        twoFactorEnabled={data.twoFactorEnabled}
+        initialSessions={data.sessions}
+        initialAccounts={data.accounts}
+        initialPasskeys={data.passkeys}
+      />
+    );
+  }
+  return <SettingsServer slug={slug} selectedSection={section} {...data.data} />;
+}

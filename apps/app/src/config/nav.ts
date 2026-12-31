@@ -1,5 +1,6 @@
 import {
   AccountIcon as WorkspaceAccountIcon,
+  AppearanceIcon as WorkspaceAppearanceIcon,
   BookIcon,
   BrokenLinkIcon,
   BulbIcon,
@@ -138,6 +139,7 @@ export function buildBottomNav(): NavItem[] {
 
 const SETTINGS_ICONS: Record<string, NavItem["icon"]> = {
   account: WorkspaceAccountIcon,
+  appearance: WorkspaceAppearanceIcon,
   branding: WorkspaceImageIcon,
   team: WorkspaceMembersIcon,
   feedback: WorkspaceFeedbackIcon,

@@ -3,6 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { fetchUserWorkspaces } from "@/lib/workspace/client";
+import { canOpenSettingsWindow, openSettingsWindow } from "@/lib/settings/window";
 
 /** Trim and drop empty workspace slugs. */
 function mapWorkspaceSlugs(slugs: Array<string | undefined>): string[] {
@@ -35,13 +36,19 @@ export function useWorkspaceNavigation(currentSlug: string) {
     async (path: "settings/account" | "settings/branding") => {
       const targetSlug = await resolveWorkspaceSlug();
 
+      // Inside the same workspace, settings open as a window over the page when that's the person's pick.
+      if (targetSlug && targetSlug === currentSlug && canOpenSettingsWindow()) {
+        openSettingsWindow(path.replace("settings/", ""));
+        return;
+      }
+
       if (targetSlug) {
         router.push(`/workspaces/${targetSlug}/${path}`);
       } else {
         router.push("/workspaces/new");
       }
     },
-    [resolveWorkspaceSlug, router],
+    [currentSlug, resolveWorkspaceSlug, router],
   );
 
   const navigateToAccountProfile = React.useCallback(async () => {

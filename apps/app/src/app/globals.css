@@ -397,3 +397,37 @@ body .drag-handle::after {
     --peek-width: max(22rem, min(var(--peek-container) * 0.55, var(--peek-container) - 26rem));
   }
 }
+
+/* Settings window: sections lose their card and become a plain heading over a thin
+   line, with rows straight on the page (Paper "Settings · Notion options", 3). */
+[data-settings-plain] [data-settings-section] {
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+[data-settings-plain] [data-settings-header] {
+  padding: 0 0 10px;
+  border-bottom: 1px solid #e9e9e7;
+}
+.dark [data-settings-plain] [data-settings-header] {
+  border-bottom-color: rgb(255 255 255 / 0.09);
+}
+[data-settings-plain] [data-settings-header] h2 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+[data-settings-plain] [data-settings-body] {
+  overflow: visible;
+  margin-inline: -1.25rem;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+[data-settings-plain] [data-settings-status] {
+  border-top: 0;
+  background: transparent;
+}

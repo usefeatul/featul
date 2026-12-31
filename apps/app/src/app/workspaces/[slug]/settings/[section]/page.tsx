@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import SettingsServer from "@/components/settings/global/SettingsServer"
 import AccountServer from "@/components/account/AccountServer"
+import Appearance from "@/components/account/Appearance"
 import { createPageMetadata } from "@/lib/seo"
 import { getSectionMeta } from "@/config/sections"
 import { getSettingsInitialData } from "@/lib/workspace"
@@ -24,6 +25,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SettingsSectionPage({ params }: Props) {
   const { slug, section } = await params
   const session = await getServerSession()
+
+  if (section === "appearance") return <Appearance />
 
   if (section === "account") {
     if (!session?.user) {

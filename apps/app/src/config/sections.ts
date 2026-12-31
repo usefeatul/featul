@@ -10,7 +10,13 @@ export const SECTIONS: SettingsSection[] = [
     value: "account",
     group: "Personal",
     label: "Account",
-    desc: "Manage your profile, security, and appearance",
+    desc: "Manage your profile and security",
+  },
+  {
+    value: "appearance",
+    group: "Personal",
+    label: "Appearance",
+    desc: "Pick your interface and theme",
   },
   {
     value: "branding",
