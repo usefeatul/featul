@@ -5,7 +5,6 @@ import Image from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
-import { MobileBoardsMenu } from "./MobileBoardsMenu";
 import React from "react";
 import SubdomainUserDropdown from "@/components/subdomain/SubdomainUserDropdown";
 import { client } from "@featul/api/client";
@@ -21,6 +20,7 @@ import { getWorkspaceDashboardUrl } from "@/utils/urls";
 import { Container } from "@/components/global/container";
 import type { PortalMaxWidth } from "./SubdomainLayoutShell";
 import { notePortalPath } from "@/lib/portal-history";
+import { BulbIcon, RoadmapIcon, ChangelogIcon, HelpCenterIcon } from "@/components/global/icons";
 
 type WorkspaceInfo = {
   id: string;
@@ -114,10 +114,10 @@ export function DomainHeader({
   }, [isSignedIn, isAuthOpen, setAuthOpen]);
 
   const navItems = [
-    { href: "/", label: "Feedback", active: isFeedback, visible: true },
-    { href: "/roadmap", label: "Roadmap", active: isRoadmap, visible: roadmapVisible },
-    { href: "/changelog", label: "Changelog", active: isChangelog, visible: changelogVisible },
-    { href: "/help", label: "Help", active: isHelp, visible: helpVisible },
+    { href: "/", label: "Feedback", icon: BulbIcon, active: isFeedback, visible: true },
+    { href: "/roadmap", label: "Roadmap", icon: RoadmapIcon, active: isRoadmap, visible: roadmapVisible },
+    { href: "/changelog", label: "Changelog", icon: ChangelogIcon, active: isChangelog, visible: changelogVisible },
+    { href: "/help", label: "Help", icon: HelpCenterIcon, active: isHelp, visible: helpVisible },
   ].filter((x) => x.visible);
 
   const brand = (
@@ -201,26 +201,41 @@ export function DomainHeader({
   return (
     <header
       className={cn(
-        // Solid, the same as the page under it; a line shows only once the page has scrolled beneath.
-        "sticky top-0 z-40 border-b bg-background transition-colors duration-150",
-        scrolled ? "border-[#E9E9E7] dark:border-white/[0.08]" : "border-transparent",
+        // Phone: a grey folder strip whose open tab is the page itself; the bar scrolls away and the tabs stay.
+        "sticky top-0 z-40 bg-background max-md:top-[-56px] max-md:bg-[#F1F1EF] max-md:dark:bg-[#202020]",
+        // Desktop: solid, the same as the page under it; a line shows only once the page has scrolled beneath.
+        "md:border-b md:transition-colors md:duration-150",
+        scrolled ? "md:border-[#E9E9E7] md:dark:border-white/[0.08]" : "md:border-transparent",
       )}
     >
-      <Container maxWidth={maxWidth} className="flex h-16 w-full items-center gap-3">
-        {/* Mobile: menu, brand, actions */}
-        <div className="flex w-full items-center gap-2 md:hidden">
-          <MobileBoardsMenu
-            slug={workspace.slug}
-            subdomain={subdomain}
-            roadmapVisible={roadmapVisible}
-            changelogVisible={changelogVisible}
-            helpVisible={helpVisible}
-          />
+      <Container maxWidth={maxWidth} className="flex w-full flex-col md:h-16 md:flex-row md:items-center md:gap-3">
+        {/* Phone: brand and actions, then the sections as folder tabs */}
+        <div className="flex h-14 w-full items-center gap-2 md:hidden">
           <div className="min-w-0 flex-1">{brand}</div>
           <SearchAction slug={workspace.slug} appearance="toolbar" variant="ghost" className={headerIconClass} />
-          <ThemeToggle className={headerIconClass} />
           {mobileAuthActions}
         </div>
+        <nav
+          aria-label="Portal"
+          className="-mx-1.5 flex items-end overflow-x-auto [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
+        >
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={item.active ? "page" : undefined}
+              className={cn(
+                "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-lg text-sm leading-[18px] focus-visible:outline-2 focus-visible:outline-ring",
+                item.active
+                  ? "h-10 bg-background px-3.5 font-semibold text-[#37352F] shadow-[0_-1px_0_rgba(0,0,0,0.06),1px_0_0_rgba(0,0,0,0.04),-1px_0_0_rgba(0,0,0,0.04)] dark:text-[#D4D4D4] dark:shadow-[0_-1px_0_rgba(255,255,255,0.06),1px_0_0_rgba(255,255,255,0.04),-1px_0_0_rgba(255,255,255,0.04)]"
+                  : "h-9 px-3 font-medium text-[#787774] active:text-[#37352F] dark:text-[#9B9B9B]",
+              )}
+            >
+              {item.active ? <item.icon size={14} className="shrink-0 text-primary" /> : null}
+              {item.label}
+            </Link>
+          ))}
+        </nav>
 
         {/* Desktop */}
         <div className="hidden h-full w-full items-center gap-7 md:flex">
