@@ -6,16 +6,16 @@ import type { RequestItemData } from "@/types/request";
 
 import { BoardsDropdown } from "./BoardsDropdown";
 import { PublicRequestPagination } from "./PublicRequestPagination";
-import { FeedbackListHeader } from "./FeedbackListHeader";
 import { SubdomainListLayout } from "./SubdomainListLayout";
-import { SubdomainListCard } from "./SubdomainListCard";
-import { SubdomainListItems } from "./SubdomainListItems";
-import PostCard from "@/components/subdomain/PostCard";
 import { SubdomainListEmptyState } from "./SubdomainListEmptyState";
 import { SubdomainActiveSearchHeader } from "./SubdomainActiveSearchHeader";
 import EmptyDomainPosts from "./EmptyPosts";
 import { Toolbar } from "@featul/ui/components/toolbar";
 import { parseRoadmapStatusFilter } from "@/utils/subdomain/status";
+import { useRequestPeek } from "@/hooks/useRequestPeek";
+import { IdeaComposer, IdeaListHeader } from "./portal/ListTop";
+import { IdeaRow } from "./portal/IdeaRow";
+import { PortalRequestPeek } from "./portal/RequestPeek";
 
 type Item = RequestItemData;
 
@@ -88,6 +88,20 @@ export function MainContent({
 
   const activeBoard = selectedBoard || boardParam;
 
+  // The idea open in the side peek, kept in `?peek=`.
+  const { peekSlug, openPeek, closePeek } = useRequestPeek();
+  const peekIndex = peekSlug ? listItems.findIndex((p) => p.slug === peekSlug) : -1;
+  const peekItem = peekIndex >= 0 ? listItems[peekIndex] : undefined;
+  // A vote in the peek remounts that row's button, so it shows the new count.
+  const [voteRevisions, setVoteRevisions] = React.useState<Record<string, number>>({});
+  const handlePeekVote = React.useCallback(
+    (id: string, upvotes: number, hasVoted: boolean) => {
+      handleVoteChange(id, upvotes, hasVoted);
+      setVoteRevisions((current) => ({ ...current, [id]: (current[id] ?? 0) + 1 }));
+    },
+    [handleVoteChange],
+  );
+
   return (
     <SubdomainListLayout
       subdomain={subdomain}
@@ -97,9 +111,12 @@ export function MainContent({
       selectedBoard={activeBoard}
       sortBasePath={paginationBasePath}
       sortKeepParams={sortKeepParams}
+      hideSubmitButton
     >
       <div>
-        <FeedbackListHeader
+        <IdeaComposer selectedBoard={activeBoard} />
+        <IdeaListHeader
+          total={totalCount}
           basePath={paginationBasePath}
           keepParams={sortKeepParams}
           leading={
@@ -109,7 +126,7 @@ export function MainContent({
           }
         />
 
-        <SubdomainListCard className="border-t-0">
+        <div className="has-[[data-page-empty]]:flex has-[[data-page-empty]]:flex-1 has-[[data-page-empty]]:flex-col">
           {searchQuery ? (
             <SubdomainActiveSearchHeader query={searchQuery} totalCount={totalCount} />
           ) : null}
@@ -130,24 +147,25 @@ export function MainContent({
               <EmptyDomainPosts subdomain={subdomain} slug={slug} />
             )
           ) : (
-            <SubdomainListItems>
+            <div className="flex flex-col">
               {listItems.map((p) => {
                 const postBoard = initialBoards?.find((b) => b.slug === p.boardSlug);
-                const hideIdentity = postBoard?.hidePublicMemberIdentity ?? false;
                 return (
-                  <PostCard
-                    key={p.id}
+                  <IdeaRow
+                    key={`${p.id}:${voteRevisions[p.id] ?? 0}`}
                     item={p}
-                    onVoteChange={handleVoteChange}
-                    linkPrefix={linkPrefix}
-                    hidePublicMemberIdentity={hideIdentity}
+                    href={`${linkPrefix || "/board/p"}/${p.slug}`}
+                    peeked={p.slug === peekSlug}
                     showBoard={!activeBoard}
+                    hidePublicMemberIdentity={postBoard?.hidePublicMemberIdentity ?? false}
+                    onOpen={openPeek}
+                    onVoteChange={handleVoteChange}
                   />
                 );
               })}
-            </SubdomainListItems>
+            </div>
           )}
-        </SubdomainListCard>
+        </div>
         <PublicRequestPagination
           page={page}
           pageSize={pageSize}
@@ -156,6 +174,21 @@ export function MainContent({
           keepParams={paginationKeepParams}
         />
       </div>
+
+      <PortalRequestPeek
+        slug={peekSlug}
+        item={peekItem}
+        prevSlug={peekIndex > 0 ? listItems[peekIndex - 1]?.slug : undefined}
+        nextSlug={peekIndex >= 0 ? listItems[peekIndex + 1]?.slug : undefined}
+        position={
+          peekIndex >= 0
+            ? `${((page - 1) * pageSize + peekIndex + 1).toLocaleString("en-US")} of ${totalCount.toLocaleString("en-US")}`
+            : undefined
+        }
+        onOpen={openPeek}
+        onClose={closePeek}
+        onVoteChange={handlePeekVote}
+      />
     </SubdomainListLayout>
   );
 }

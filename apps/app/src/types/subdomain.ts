@@ -1,3 +1,4 @@
+import type { RecentVoter } from "@featul/api/post/voters";
 import type { MergedRequestSummary } from "@/types/request";
 
 /** Public board post; viewerCanEdit is session-derived, not stored. */
@@ -39,4 +40,6 @@ export type SubdomainRequestDetailData = {
     color?: string | null;
   }>;
   metadata?: Record<string, unknown> | null;
+  /** The latest upvoters, shown beside the upvote button. */
+  publicVoters?: RecentVoter[];
 };

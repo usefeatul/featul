@@ -2,6 +2,7 @@ import { db, board, post, postTag, tag, user, widgetUser, workspaceMember } from
 import { and, eq, sql } from "drizzle-orm";
 import { getServerSession } from "@featul/auth/session";
 import { readHasVotedForPost } from "@/lib/vote.server";
+import { listPublicVoters } from "@featul/api/post/voters";
 import {
   buildPostSelect,
   ensureAuthorAvatar,
@@ -117,7 +118,10 @@ export async function loadPublicBoardRequestDetailPageData({
   const isOwner = !!rawPost.authorId && rawPost.authorId === ws.ownerId;
 
   const tags = await loadPostTags(rawPost.id);
-  const hasVoted = await readHasVotedForPost(rawPost.id);
+  const [hasVoted, voters] = await Promise.all([
+    readHasVotedForPost(rawPost.id),
+    listPublicVoters(db, [rawPost.id]),
+  ]);
   const { initialComments, initialCollapsedIds } = await loadPostComments(
     rawPost.id,
     "public",
@@ -153,6 +157,7 @@ export async function loadPublicBoardRequestDetailPageData({
     isFeatul: rawPost.authorId === "featul-founder",
     viewerCanEdit,
     tags,
+    publicVoters: voters[rawPost.id] ?? [],
   };
 
   return {

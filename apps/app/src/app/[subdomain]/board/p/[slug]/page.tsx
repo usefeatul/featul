@@ -40,6 +40,7 @@ export default async function PublicBoardRequestDetailPage({ params, searchParam
   return (
     <SubdomainRequestDetail
       post={data.post}
+      slug={postSlug}
       workspaceSlug={data.workspaceSlug}
       initialComments={data.initialComments}
       initialCollapsedIds={data.initialCollapsedIds}

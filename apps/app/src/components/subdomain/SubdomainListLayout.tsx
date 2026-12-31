@@ -26,6 +26,7 @@ type SubdomainListLayoutProps = {
 export function SubdomainListLayout({
   sidebarPosition = "right",
   children,
+  hideSubmitButton,
   hideBoards,
   hideSidebar,
   selectedBoard,
@@ -41,7 +42,7 @@ export function SubdomainListLayout({
   }
   const grid = subdomainColumns(sidebarPosition)
   const rail = (
-    <aside className="hidden min-w-0 md:block md:pt-1">
+    <aside className="peek-fold hidden min-w-0 md:block md:pt-1">
       <DomainSidebar selectedBoard={selectedBoard} hideBoards={hideBoards} />
     </aside>
   )
@@ -51,7 +52,8 @@ export function SubdomainListLayout({
         {sidebarPosition === "left" ? rail : null}
         <div className="flex min-w-0 flex-col self-stretch">
           <PortalPageHeader />
-          <ShareIdeaButton className="mb-4 w-full md:hidden" />
+          {/* The feedback list has its own composer, so it goes without. */}
+          {!hideSubmitButton ? <ShareIdeaButton className="mb-4 w-full md:hidden" /> : null}
           <div className="flex flex-1 flex-col has-[[data-page-empty]]:flex-1 [&>div:has([data-page-empty])]:flex [&>div:has([data-page-empty])]:flex-1 [&>div:has([data-page-empty])]:flex-col">
             {children}
           </div>

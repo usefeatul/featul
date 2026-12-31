@@ -19,6 +19,8 @@ export interface SearchActionProps {
    */
   appearance?: "toolbar" | "field";
   placeholder?: string;
+  /** `ghost` drops the raised surface, for a bare icon in the header. */
+  variant?: "card" | "ghost";
 }
 
 export function SearchAction({
@@ -26,6 +28,7 @@ export function SearchAction({
   className = "",
   appearance = "toolbar",
   placeholder = "Search feedback…",
+  variant = "card",
 }: SearchActionProps) {
   const router = useRouter();
   const pathname = usePathname() || "/";
@@ -54,7 +57,8 @@ export function SearchAction({
         currentSearch &&
           "bg-primary/10 ring-1 ring-primary/30 dark:bg-primary/15",
       )}
-      buttonVariant="card"
+      buttonVariant={variant}
+      compact={variant === "ghost"}
       publicOnly
       placeholder={placeholder}
       showLabel={isField}

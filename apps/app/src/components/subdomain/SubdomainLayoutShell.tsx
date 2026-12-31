@@ -1,3 +1,4 @@
+import type React from "react";
 import type { ReactNode } from "react";
 import { DomainHeader } from "@/components/subdomain/DomainHeader";
 import BrandVarsEffect from "@/components/global/BrandVarsEffect";
@@ -93,7 +94,12 @@ export function SubdomainLayoutShell({
         >
           <style>{themeVars}</style>
           <BrandVarsEffect primary={branding.primary} />
-          <div className="flex min-h-screen flex-col bg-background text-foreground">
+          {/* The frame makes room for the side peek, as the workspace does (globals.css, data-peek-frame). */}
+          <div
+            data-peek-frame
+            className="flex min-h-screen flex-col bg-background text-foreground"
+            style={{ "--peek-width": "min(640px, 50vw)", "--workspace-frame-height": "100dvh" } as React.CSSProperties}
+          >
             <DomainHeader
               workspace={workspace}
               subdomain={subdomain}

@@ -1,4 +1,4 @@
-import type { VoterSummary } from "@featul/api/post/voters"
+import type { RecentVoter, VoterSummary } from "@featul/api/post/voters"
 import type { TagSummary } from "@/types/post"
 import type { OnboardingPostKind } from "@/lib/onboarding/post"
 
@@ -86,6 +86,8 @@ export interface RequestItemData extends RequestFlags {
   onboardingKind?: OnboardingPostKind | null
   tags?: TagSummary[]
   reportCount?: number
+  /** The latest upvoters, shown beside the row on the public portal. */
+  publicVoters?: RecentVoter[]
 }
 
 /** Merged request shown in detail hover cards. */

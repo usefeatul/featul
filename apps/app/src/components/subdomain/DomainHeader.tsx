@@ -29,8 +29,16 @@ type WorkspaceInfo = {
   logo: string | null;
 };
 
+/** A section tab: a soft fill marks the open one, as in Notion. No underline. */
 export const navLinkClass =
-  "relative inline-flex h-full items-center px-3 text-sm font-medium transition-colors after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity hover:text-foreground";
+  "inline-flex h-[30px] items-center rounded-md px-2.5 text-sm leading-[18px] transition-colors focus-visible:outline-2 focus-visible:outline-ring";
+export const navLinkActiveClass = "bg-[#F1F1EF] font-medium text-[#37352F] dark:bg-white/[0.07] dark:text-[#D4D4D4]";
+export const navLinkIdleClass =
+  "text-[#787774] hover:bg-[#37352F]/[0.05] hover:text-[#37352F] dark:text-[#9B9B9B] dark:hover:bg-white/[0.05] dark:hover:text-[#D4D4D4]";
+
+/** The header's quiet icon buttons: search and theme. */
+const headerIconClass =
+  "size-[30px] rounded-md px-0 text-[#37352F] hover:bg-[#37352F]/[0.06] hover:text-[#37352F] dark:text-[#D4D4D4] dark:hover:bg-white/[0.06] dark:hover:text-[#D4D4D4] [&_svg]:size-4";
 
 export function DomainHeader({
   workspace,
@@ -104,7 +112,7 @@ export function DomainHeader({
     <Link
       href="/"
       aria-label="Home"
-      className="flex min-w-0 items-center gap-2.5 transition-opacity hover:opacity-90"
+      className="flex min-w-0 shrink-0 items-center gap-2.5 transition-opacity hover:opacity-90"
     >
       {workspace.logo ? (
         <Image
@@ -122,7 +130,7 @@ export function DomainHeader({
           {workspace.name?.[0]?.toUpperCase()}
         </span>
       )}
-      <span className="truncate text-[15px] font-semibold tracking-tight">
+      <span className="max-w-32 truncate text-[15px] font-semibold tracking-tight sm:max-w-48">
         {workspace.name}
       </span>
     </Link>
@@ -154,7 +162,7 @@ export function DomainHeader({
         asChild
         variant="ghost"
         size="sm"
-        className="hidden text-muted-foreground hover:text-foreground md:inline-flex dark:bg-transparent"
+        className="peek-fold hidden text-muted-foreground hover:text-foreground md:inline-flex dark:bg-transparent"
       >
         <Link href={dashboardUrl} target="_blank" rel="noopener noreferrer">
           Dashboard
@@ -167,7 +175,7 @@ export function DomainHeader({
       <Button
         size="sm"
         variant="ghost"
-        className="text-muted-foreground hover:text-foreground dark:bg-transparent"
+        className="h-8 rounded-md bg-[#F1F1EF] px-3 font-medium text-[#37352F] hover:bg-[#E9E9E7] dark:bg-white/[0.07] dark:text-[#D4D4D4] dark:hover:bg-white/[0.1]"
         onClick={() => openAuth("sign-in")}
       >
         Sign in
@@ -179,8 +187,8 @@ export function DomainHeader({
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-md dark:border-white/[0.07]">
-      <Container maxWidth={maxWidth} className="flex h-14 w-full items-center gap-3">
+    <header className="sticky top-0 z-40 bg-background/90 backdrop-blur-md">
+      <Container maxWidth={maxWidth} className="flex h-16 w-full items-center gap-3">
         {/* Mobile: menu, brand, actions */}
         <div className="flex w-full items-center gap-2 md:hidden">
           <MobileBoardsMenu
@@ -191,37 +199,29 @@ export function DomainHeader({
             helpVisible={helpVisible}
           />
           <div className="min-w-0 flex-1">{brand}</div>
-          <SearchAction slug={workspace.slug} appearance="toolbar" className="rounded-lg px-2" />
-          <ThemeToggle />
+          <SearchAction slug={workspace.slug} appearance="toolbar" variant="ghost" className={headerIconClass} />
+          <ThemeToggle className={headerIconClass} />
           {mobileAuthActions}
         </div>
 
         {/* Desktop */}
-        <div className="hidden h-full w-full items-center gap-6 md:flex">
+        <div className="hidden h-full w-full items-center gap-7 md:flex">
           {brand}
-          <nav className="flex h-full items-center" aria-label="Portal">
+          <nav className="flex items-center gap-0.5" aria-label="Portal">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={item.active ? "page" : undefined}
-                className={cn(
-                  navLinkClass,
-                  item.active
-                    ? "text-foreground after:opacity-100"
-                    : "text-muted-foreground"
-                )}
+                className={cn(navLinkClass, item.active ? navLinkActiveClass : navLinkIdleClass)}
               >
                 {item.label}
               </Link>
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-1.5">
-            <div className="hidden w-56 lg:block">
-              <SearchAction slug={workspace.slug} appearance="field" className="h-8.5" />
-            </div>
-            <SearchAction slug={workspace.slug} appearance="toolbar" className="rounded-lg px-2 lg:hidden" />
-            <ThemeToggle />
+            <SearchAction slug={workspace.slug} appearance="toolbar" variant="ghost" className={headerIconClass} />
+            <ThemeToggle className={headerIconClass} />
             {authActions}
           </div>
         </div>

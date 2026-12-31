@@ -329,6 +329,10 @@ body .drag-handle::after {
     & .peek-search {
       width: 7rem;
     }
+    /* The portal's rail folds away, so its list takes the whole width. */
+    & .portal-columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
     /* A folded label stays readable to screen readers. */
     & .peek-label {
       position: absolute;

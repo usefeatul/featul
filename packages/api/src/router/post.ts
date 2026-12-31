@@ -2,7 +2,7 @@ import { requireImageReferenceAccess } from "../storage/delivery"
 import { listPostActivity } from "../post/activity"
 import { postActivitySchema } from "../validators/post"
 import { setPostVote, togglePostVote } from "../post/voting"
-import { listRecentVoters } from "../post/voters"
+import { listPublicVoters, listRecentVoters } from "../post/voters"
 import { requirePostAccess, findSimilarVisiblePosts } from "../post/access"
 import { eq, and, sql, isNull, ilike, or, inArray, type SQL } from "drizzle-orm"
 import { j, privateProcedure, publicProcedure } from "../jstack"
@@ -745,6 +745,17 @@ export function createPostRouter() {
       .get(async ({ ctx, input, c }) => {
         c.header("Cache-Control", "private, no-store")
         return c.superjson(await listRecentVoters(ctx.db, input.postId, String(ctx.session.user.id)))
+      }),
+
+    // The latest upvoters of a public post, shown beside its upvote button on the portal.
+    publicVoters: publicProcedure
+      .input(byIdSchema)
+      .get(async ({ ctx, input, c }) => {
+        const userId = await getOptionalSessionUserId(c)
+        await requirePostAccess(ctx.db, input.postId, userId)
+        c.header("Cache-Control", "private, no-store")
+        const voters = await listPublicVoters(ctx.db, [input.postId])
+        return c.superjson({ voters: voters[input.postId] ?? [] })
       }),
 
     // The team adding or removing a member's upvote for them.

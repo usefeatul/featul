@@ -12,10 +12,16 @@ const TEXT: Record<string, string> = {
   pending: "text-[#8C8A36]",
 }
 
+/** "In progress" and "In review" read as the portal's rail does; the rest as usual. */
+export function portalStatusLabel(status?: string | null) {
+  const key = (status || "pending").toLowerCase()
+  return key === "progress" ? "In progress" : key === "review" ? "In review" : statusLabel(key)
+}
+
 /** Roadmap status as the status icon plus a coloured label, no pill. */
 export function StatusChip({ status, className }: { status?: string | null; className?: string }) {
   const key = (status || "pending").toLowerCase()
-  const label = key === "progress" ? "In progress" : key === "review" ? "In review" : statusLabel(key)
+  const label = portalStatusLabel(key)
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium", TEXT[key] || TEXT.pending, className)}>
       <StatusIcon status={key} className="size-3.5 shrink-0" />

@@ -6,6 +6,7 @@ import { createWorkspaceSectionMetadata } from "@/lib/seo"
 import { getWorkspacePosts, getWorkspacePostsCount, getSidebarPositionBySlug, getWorkspaceBoards } from "@/lib/workspace"
 import { readHasVotedForPost } from "@/lib/vote.server"
 import { toRequestItemData } from "@/lib/request/item"
+import { withPublicVoters } from "@/lib/request/public-voters"
 import { MainContent } from "@/components/subdomain/MainContent"
 import {
   parsePositiveIntSearchParam,
@@ -58,14 +59,14 @@ export default async function SitePage({
     publicOnly: true,
   })
 
-  const items: RequestItemData[] = await Promise.all(
+  const items: RequestItemData[] = await withPublicVoters(await Promise.all(
     rows.map(async (r) =>
       toRequestItemData({
         ...r,
         hasVoted: await readHasVotedForPost(r.id),
       })
     )
-  )
+  ))
 
   const totalCount = await getWorkspacePostsCount(slug, {
     statuses,

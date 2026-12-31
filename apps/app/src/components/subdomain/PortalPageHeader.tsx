@@ -2,6 +2,8 @@
 
 import * as React from "react"
 import { usePathname } from "next/navigation"
+import { cn } from "@featul/ui/lib/utils"
+import { notion } from "@/components/requests/page/notion"
 import { usePortalData } from "./PortalDataProvider"
 
 type Section = "feedback" | "roadmap" | "changelog"
@@ -27,16 +29,16 @@ const copy: Record<Section, { title: string; description: (name: string) => stri
   },
 }
 
-/** Compact section heading above the content column: title and one-liner. */
+/** The section's heading, as a Notion page title, with its one-liner below. */
 export function PortalPageHeader() {
   const pathname = usePathname() || "/"
   const data = usePortalData()
   const { title, description } = copy[sectionFromPath(pathname)]
 
   return (
-    <div className="mb-5 min-w-0">
-      <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{title}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{description(data.workspaceName)}</p>
+    <div className={cn("mb-5 min-w-0", notion.font)}>
+      <h1 className={cn("m-0 text-[32px] font-bold leading-10 tracking-[-0.02em] sm:text-[40px] sm:leading-12", notion.text)}>{title}</h1>
+      <p className={cn("mt-1.5 text-[15px] leading-[22px]", notion.label)}>{description(data.workspaceName)}</p>
     </div>
   )
 }

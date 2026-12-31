@@ -6,6 +6,7 @@ import { createWorkspaceSectionMetadata } from "@/lib/seo"
 import { getWorkspacePosts, getWorkspacePostsCount, getSidebarPositionBySlug, getWorkspaceBoards } from "@/lib/workspace"
 import { readHasVotedForPost } from "@/lib/vote.server"
 import { toRequestItemData } from "@/lib/request/item"
+import { withPublicVoters } from "@/lib/request/public-voters"
 import { MainContent } from "@/components/subdomain/MainContent"
 import {
   parsePositiveIntSearchParam,
@@ -58,7 +59,7 @@ export default async function BoardPage({
     publicOnly: true,
   })
 
-  const items: RequestItemData[] = await Promise.all(
+  const items: RequestItemData[] = await withPublicVoters(await Promise.all(
     rows.map(async (r) =>
       toRequestItemData({
         ...r,
@@ -67,7 +68,7 @@ export default async function BoardPage({
         isFeatul: r.authorId === "featul-founder",
       })
     )
-  )
+  ))
 
   const totalCount = await getWorkspacePostsCount(subdomain, {
     statuses,

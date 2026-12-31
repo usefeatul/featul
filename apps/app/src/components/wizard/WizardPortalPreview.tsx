@@ -23,7 +23,7 @@ import { ShortcutKey } from "@/components/global/keys"
 import { HelpCollectionTile } from "@/components/help/icons"
 import StatusIcon from "@/components/requests/StatusIcon"
 import { settingsSectionClass, settingsSurfaceHeaderClass } from "@/components/settings/global/SectionCard"
-import { navLinkClass } from "@/components/subdomain/DomainHeader"
+import { navLinkActiveClass, navLinkClass, navLinkIdleClass } from "@/components/subdomain/DomainHeader"
 import { StatusChip } from "@/components/subdomain/StatusChip"
 import { WebsiteFavicon } from "./WebsiteFavicon"
 
@@ -114,7 +114,7 @@ export function PortalHeaderPreview({
   active: "Feedback" | "Help"
 }) {
   return (
-    <header className="relative z-20 border-b border-border/60 bg-background/85 backdrop-blur-md dark:border-white/[0.07]">
+    <header className="relative z-20 bg-background/85 backdrop-blur-md">
       <div className={cn("flex h-14 w-full items-center gap-6", gutter)}>
         <span className="flex min-w-0 items-center gap-2.5">
           {domain.trim() ? (
@@ -126,13 +126,13 @@ export function PortalHeaderPreview({
           )}
           <span className="truncate text-[15px] font-semibold tracking-tight">{name}</span>
         </span>
-        <nav className="flex h-full items-center">
+        <nav className="flex items-center gap-0.5">
           {(["Feedback", "Roadmap", "Changelog", "Help"] as const).map((tab) => (
             <span
               key={tab}
               className={cn(
                 navLinkClass,
-                tab === active ? "text-foreground after:opacity-100" : "text-muted-foreground",
+                tab === active ? navLinkActiveClass : navLinkIdleClass,
               )}
             >
               {tab}
