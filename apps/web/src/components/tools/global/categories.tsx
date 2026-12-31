@@ -1,5 +1,5 @@
 import { TOOL_CATEGORIES } from "@/types/tools";
-import { DirectoryList } from "@/components/shared/directory-list";
+import { PrintList } from "./print-list";
 
 export default function CategoryList() {
   const items = [...TOOL_CATEGORIES]
@@ -11,5 +11,5 @@ export default function CategoryList() {
       meta: `${category.tools.length} tool${category.tools.length === 1 ? "" : "s"}`,
     }));
 
-  return <DirectoryList idPrefix="tool-category" items={items} />;
+  return <PrintList idPrefix="tool-category" items={items} />;
 }

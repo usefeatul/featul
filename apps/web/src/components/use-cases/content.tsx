@@ -45,7 +45,7 @@ export function UseCaseHeroContent({
           asChild
           size="lg"
           variant="default"
-          className={cn(heroButtonClassName, heroPrimaryCtaClass)}
+          className={cn(heroButtonClassName, heroPrimaryCtaClass, "rounded-[10px]")}
         >
           <Link
             href={AUTH_SIGN_IN_URL}
@@ -59,7 +59,7 @@ export function UseCaseHeroContent({
           asChild
           size="lg"
           variant="nav"
-          className={cn(heroButtonClassName, heroSecondaryCtaClass)}
+          className={cn(heroButtonClassName, heroSecondaryCtaClass, "rounded-[10px]")}
         >
           <Link href="/use-cases" className="font-heading">
             All use cases

@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { PromoCard } from "@/components/landing/promo-card";
 import { cn } from "@featul/ui/lib/utils";
+import { cardClass } from "@/components/landing/shared";
 
-/** Product screenshot window, framed like the one in the landing hero. */
+/** A framed-print mat around a screenshot or a grid of cards, like the landing page cards. */
 export function SkyDashboardFrame({
   children,
   className,
@@ -21,7 +22,8 @@ export function SkyDashboardFrame({
     >
       <div
         className={cn(
-          "overflow-hidden rounded-[18px] border-[5px] border-white/50 bg-card [box-shadow:#05193C26_0_2px_6px,#05193C40_0_24px_60px]",
+          cardClass,
+          "overflow-hidden",
           fill && "flex h-full flex-1 flex-col",
         )}
       >

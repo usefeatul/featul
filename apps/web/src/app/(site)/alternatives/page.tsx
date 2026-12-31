@@ -63,7 +63,7 @@ export default function AlternativesIndexPage() {
       <FolderSection label="All comparisons">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeading title="Every Featul vs page" />
-          <span className="rounded-full border border-[#DDD3BC] bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground">
+          <span className="rounded-lg border border-[#DDD3BC] bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground">
             {allAlternatives.length} comparisons
           </span>
         </div>

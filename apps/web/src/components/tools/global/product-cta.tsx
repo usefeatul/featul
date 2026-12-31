@@ -23,7 +23,7 @@ export default function ToolProductCta({
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
-        <Button asChild variant="plain" className={cn(yellowButtonClass, focusRingClass, "h-12 rounded-[14px] px-6 text-base text-[#2A1D00] hover:bg-[#FFD86B] hover:text-[#2A1D00]")}>
+        <Button asChild variant="plain" className={cn(yellowButtonClass, focusRingClass, "h-12 rounded-[10px] px-6 text-base text-[#2A1D00] hover:bg-[#FFD86B] hover:text-[#2A1D00]")}>
           <Link href={APP_URL} data-sln-event="cta: tool signup clicked">
             Start for free
           </Link>

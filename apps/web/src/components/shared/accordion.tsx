@@ -6,6 +6,10 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@featul/ui/components/accordion";
+import { printClass, printStyle } from "@/components/landing/print";
+import { Sand } from "@/components/landing/sand";
+import { displayClass } from "@/components/landing/shared";
+import { cn } from "@featul/ui/lib/utils";
 
 export type FaqItem = {
   id: string;
@@ -31,7 +35,7 @@ export function FaqAccordion({
   return (
     <>
       <div className="text-left">
-        <h2 className="font-heading text-balance text-4xl font-bold leading-none sm:text-5xl">
+        <h2 className={cn(displayClass, "text-balance text-4xl leading-[1.02] tracking-[-0.025em] text-[#0B1E40] sm:text-5xl")}>
           {title}
         </h2>
       </div>
@@ -40,26 +44,34 @@ export function FaqAccordion({
         {description && (
           <p className="max-w-2xl text-accent text-md">{description}</p>
         )}
-        <Accordion type="single" collapsible className="w-full">
-          {visibleItems.map((item) => (
-            <div className="group" key={item.id}>
-              <AccordionItem value={item.id} className="border-b border-border px-0 py-2 last:border-b">
-                <AccordionTrigger className="font-heading group cursor-pointer justify-between gap-6 text-left text-lg font-semibold !no-underline hover:!no-underline sm:text-xl [&>svg]:hidden">
+        {/* One framed card, like the landing FAQ; the open question sits on a sky plate. */}
+        <div className={cn(printClass, "mt-6 p-2")} style={printStyle("#DDD3BC", "#5C4A2A40")}>
+          <Accordion type="single" collapsible className="w-full">
+            {visibleItems.map((item) => (
+              <AccordionItem
+                key={item.id}
+                value={item.id}
+                className="group/item relative rounded-[4px] border-b border-[#EFE8D8] last:border-b-0 data-[open]:border-transparent data-[open]:bg-[#BFDEFF] data-[open]:[box-shadow:#FFFFFFA6_0_1.5px_0_inset,#7FB0E8_0_0_0_1px_inset]"
+              >
+                <div className="hidden group-data-[open]/item:block">
+                  <Sand grain="light" />
+                </div>
+                <AccordionTrigger className="group relative cursor-pointer justify-between gap-6 rounded-[4px] px-4 py-5 text-left text-[17px] font-semibold leading-6 text-[#0B1E40] !no-underline hover:!no-underline sm:px-6 sm:text-lg [&>svg]:hidden">
                   <span>{item.question}</span>
-                  <span aria-hidden className="shrink-0 text-2xl leading-none font-normal">
+                  <span aria-hidden className="shrink-0 text-2xl leading-6 font-light">
                     <span className="group-data-[panel-open]:hidden">+</span>
                     <span className="hidden group-data-[panel-open]:inline">−</span>
                   </span>
                 </AccordionTrigger>
-                <AccordionContent className="max-w-2xl">
-                  <p className="text-left text-accent text-md leading-relaxed">
+                <AccordionContent className="relative max-w-190 px-4 sm:px-6">
+                  <p className="pb-2 text-left text-base leading-6.5 text-[#27406E]">
                     {item.answer}
                   </p>
                 </AccordionContent>
               </AccordionItem>
-            </div>
-          ))}
-        </Accordion>
+            ))}
+          </Accordion>
+        </div>
       </div>
     </>
   );

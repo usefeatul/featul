@@ -8,6 +8,7 @@ import { TOOL_CATEGORIES } from "@/types/tools"
 import { FolderSection } from "@/components/landing/folder-section"
 import { PageHero } from "@/components/landing/page-hero"
 import {
+  displayClass,
   focusRingClass,
   yellowButtonClass,
 } from "@/components/landing/shared"
@@ -99,11 +100,11 @@ export default async function SearchPage({ searchParams }: Props) {
               type="search"
               defaultValue={q ?? ""}
               placeholder="Search definitions and tools…"
-              className="h-13 w-full min-w-0 rounded-[14px] border-[1.5px] border-[#1F5699] bg-white px-4 text-base text-[#0B1E40] placeholder:text-[#4A5670] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex-1"
+              className="h-13 w-full min-w-0 rounded-[10px] border-[1.5px] border-[#1F5699] bg-white px-4 text-base text-[#0B1E40] placeholder:text-[#4A5670] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex-1"
             />
             <button
               type="submit"
-              className={cn(yellowButtonClass, "h-13 shrink-0 cursor-pointer rounded-[14px] px-7 text-base", focusRingClass)}
+              className={cn(yellowButtonClass, "h-13 shrink-0 cursor-pointer rounded-[10px] px-7 text-base", focusRingClass)}
             >
               Search
             </button>
@@ -123,7 +124,7 @@ export default async function SearchPage({ searchParams }: Props) {
 
       {definitionResults.length > 0 ? (
         <FolderSection label="Glossary" className="mt-0">
-          <h2 className="mb-6 text-3xl font-bold leading-tight">Definitions</h2>
+          <h2 className={cn(displayClass, "mb-6 text-3xl leading-tight tracking-[-0.02em] text-[#0B1E40] sm:text-4xl")}>Definitions</h2>
           <CardGrid>
             {definitionResults.map((def) => (
               <li key={def.slug} className={cellClass}>
@@ -136,7 +137,7 @@ export default async function SearchPage({ searchParams }: Props) {
 
       {toolResults.length > 0 ? (
         <FolderSection label="Free tools" surface="mint" className={definitionResults.length > 0 ? undefined : "mt-0"}>
-          <h2 className="mb-6 text-3xl font-bold leading-tight">Tools &amp; Calculators</h2>
+          <h2 className={cn(displayClass, "mb-6 text-3xl leading-tight tracking-[-0.02em] text-[#0B1E40] sm:text-4xl")}>Tools &amp; Calculators</h2>
           <CardGrid>
             {toolResults.map(({ categorySlug, tool }) => (
               <li key={`${categorySlug}-${tool.slug}`} className={cellClass}>

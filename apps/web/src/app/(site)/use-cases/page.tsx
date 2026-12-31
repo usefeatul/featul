@@ -1,5 +1,5 @@
 import { FolderSection } from "@/components/landing/folder-section";
-import { CountPill, SectionHeading } from "@/components/seo/section";
+import { SectionHeading } from "@/components/seo/section";
 import type { Metadata } from "next";
 import { getAllUseCasesForIndex } from "@/types/scenarios";
 import { UseCasesIndexHero } from "@/components/use-cases/index";
@@ -24,9 +24,9 @@ export default function UseCasesIndexPage() {
           title="Guides for real product teams"
           description="Scenario-based walkthroughs for feedback, roadmaps, growth, and customer success."
           aside={
-            <CountPill>
+            <span className="rounded-lg bg-white/70 px-3 py-1.5 text-sm font-semibold text-[#0B1E40] [box-shadow:#FFFFFF_0_1.5px_0_inset,#DDD3BC_0_0_0_1px]">
               {useCases.length} guide{useCases.length === 1 ? "" : "s"}
-            </CountPill>
+            </span>
           }
         />
         <div className="mt-10">

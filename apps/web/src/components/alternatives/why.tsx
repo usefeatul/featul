@@ -1,5 +1,7 @@
-import { CardGrid, cellBodyClass, cellClass, cellTextClass, cellTitleClass } from "@/components/landing/card-grid";
 import { FolderSection } from "@/components/landing/folder-section";
+import { Plate } from "@/components/landing/print";
+import { cardClass } from "@/components/landing/shared";
+import type { ToneName } from "@/components/landing/tones";
 import type { ComponentType, SVGProps } from "react";
 import type { Alternative } from "@/config/alternatives";
 import { ShieldIcon } from "@featul/ui/icons/shield";
@@ -22,6 +24,9 @@ const POINT_ICONS: IconComponent[] = [
   BookmarkIcon,
 ];
 
+/** Print colours in turn; lilac is left out because the section itself is lilac. */
+const PLATE_TONES: Exclude<ToneName, "blue" | "lilac">[] = ["sky", "apricot", "mint", "yellow"];
+
 const DEFAULT_VICTORY_POINTS = [
   "EU hosting and GDPR-friendly defaults out of the box",
   "Unified feedback boards, public roadmap, and changelog",
@@ -42,22 +47,24 @@ export default function WhyBetter({ alt }: { alt: Alternative }) {
         }
       />
 
-      <CardGrid cols={victoryPoints.length === 3 ? 3 : 2}>
+      <ul className={cn("grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-4 lg:gap-6", victoryPoints.length === 3 && "lg:grid-cols-3")}>
         {victoryPoints.map((point, index) => {
           const Icon = POINT_ICONS[index % POINT_ICONS.length]!;
           return (
-            <li key={point} className={cellClass}>
-              <div className={cellBodyClass}>
-                <Icon className="size-6 text-primary" opacity={1} />
-                <h3 className={cn("mt-4", cellTitleClass)}>{point.replace(/\.$/, "").trim()}</h3>
-                <p className={cellTextClass}>
+            <li key={point} className={cn(cardClass, "flex min-w-0 flex-col p-6")}>
+              <Plate tone={PLATE_TONES[index % PLATE_TONES.length]!} className="flex size-12 shrink-0 items-center justify-center">
+                <Icon className="relative size-6 text-[#0B1E40]" opacity={1} />
+              </Plate>
+              <div className="flex flex-col gap-2 pt-5">
+                <h3 className="text-[19px] font-semibold leading-6 tracking-[-0.01em] text-[#0B1E40]">{point.replace(/\.$/, "").trim()}</h3>
+                <p className="text-base leading-6.25 text-[#5B6477]">
                   Compared with {alt.name}, this helps product teams move from raw feedback to shipped updates without juggling separate tools.
                 </p>
               </div>
             </li>
           );
         })}
-      </CardGrid>
+      </ul>
     </FolderSection>
   );
 }

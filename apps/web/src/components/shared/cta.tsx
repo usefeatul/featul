@@ -5,10 +5,10 @@ import { LiveDemo } from "@/components/global/demo";
 import { cn } from "@featul/ui/lib/utils";
 
 export const heroPrimaryCtaClass =
-  "rounded-xl border border-transparent bg-primary bg-none px-6 text-base font-semibold text-primary-foreground shadow-none ring-0 hover:bg-primary/90 hover:text-primary-foreground";
+  "rounded-[10px] border border-transparent bg-primary bg-none px-6 text-base font-semibold text-primary-foreground shadow-none ring-0 hover:bg-primary/90 hover:text-primary-foreground";
 
 export const heroSecondaryCtaClass =
-  "rounded-xl border border-foreground/30 bg-transparent bg-none px-6 text-base font-semibold text-foreground shadow-none ring-0 hover:bg-foreground/10 hover:text-foreground";
+  "rounded-[10px] border border-foreground/30 bg-transparent bg-none px-6 text-base font-semibold text-foreground shadow-none ring-0 hover:bg-foreground/10 hover:text-foreground";
 
 export const heroKbdClassName = "bg-primary-foreground/20 text-primary-foreground";
 

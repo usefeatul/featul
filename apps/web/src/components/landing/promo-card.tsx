@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@featul/ui/lib/utils";
-import { FolderTab } from "./folder-tab";
+import { PageStack } from "./print";
 import { Sand } from "./sand";
 
 /** Inside the blue folder the theme flips: white text, white primary buttons. */
@@ -13,9 +13,12 @@ const blueFolderVars = {
   "--border": "#ffffff55",
 } as CSSProperties;
 
-/** The blue call-to-action folder used at the bottom of inner pages. */
+/**
+ * The blue call-to-action at the bottom of inner pages: a square card with sheets of colour
+ * under it, like the landing page's closing card. `tab` shows as a small label inside.
+ */
 export function PromoCard({
-  tab = "Get started",
+  tab,
   children,
   className,
   "data-component": dataComponent,
@@ -27,18 +30,19 @@ export function PromoCard({
 }) {
   return (
     <div className={cn("relative w-full", className)} data-component={dataComponent}>
-      <div className="relative z-10 -mb-1 ml-3 flex max-w-full overflow-hidden text-white sm:ml-6">
-        <FolderTab color="blue" className="relative pb-1">
-          <span className="relative whitespace-nowrap text-base font-semibold">{tab}</span>
-        </FolderTab>
-      </div>
       <div
-        className="relative overflow-clip rounded-[28px] border-[1.5px] border-[#79B3F7] bg-[#2F7BD8] text-white [box-shadow:#FFFFFF59_0_1.5px_0_inset,#061E3C40_0_24px_60px]"
+        className="relative overflow-clip border-[1.5px] border-[#79B3F7] bg-[#2F7BD8] text-white [box-shadow:#FFFFFF59_0_1.5px_0_inset]"
         style={blueFolderVars}
       >
         <Sand grain="mid" dunes="card" tone="#5AA2EE" />
-        <div className="relative px-6 py-10 sm:px-12 sm:py-14">{children}</div>
+        <div className="relative px-6 py-10 sm:px-12 sm:py-14">
+          {tab ? (
+            <p className="mb-4 font-[family-name:var(--font-geist-mono)] text-[13px] uppercase tracking-[0.08em] text-[#D6E8FF]">{tab}</p>
+          ) : null}
+          {children}
+        </div>
       </div>
+      <PageStack />
     </div>
   );
 }

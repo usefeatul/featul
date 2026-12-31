@@ -51,7 +51,7 @@ export function SectionHeading({
 
 export function CountPill({ children }: { children: ReactNode }) {
   return (
-    <span className="rounded-full border-[1.5px] border-border bg-card px-3.5 py-1.5 text-sm font-semibold text-foreground">
+    <span className="rounded-lg bg-white/70 px-3 py-1.5 text-sm font-semibold text-[#0B1E40] [box-shadow:#DDD3BC_0_0_0_1px_inset]">
       {children}
     </span>
   );

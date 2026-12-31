@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cn } from "@featul/ui/lib/utils";
 import { focusRingClass } from "@/components/landing/shared";
 
-/** Pill link back to the index of a section. */
+/** Underlined link back to the index of a section, like the landing page's section links. */
 export function BackToIndexLink({
   href,
   children,
@@ -14,12 +14,12 @@ export function BackToIndexLink({
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-2 rounded-full border-[1.5px] border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/60 hover:text-primary",
+        "group inline-flex items-center gap-1.5 rounded-sm text-base font-semibold text-[#0B1E40] underline decoration-[1.5px] underline-offset-[5px]",
         focusRingClass,
       )}
     >
       {children}
-      <span aria-hidden>→</span>
+      <span aria-hidden className="transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none">→</span>
     </Link>
   );
 }

@@ -191,7 +191,6 @@ export const landingFaqs: FaqItem[] = [
 ];
 
 export const landingClosing = {
-  tab: "Get started",
   title: ["Get your first", "vote today"] as [string, string],
   description:
     "Put up a board, share the link and let your customers tell you what to build.",

@@ -1,6 +1,6 @@
 import type { ToolItem } from "@/types/tools";
 import { isToolNew } from "@/config/toolsFlags";
-import { DirectoryList } from "@/components/shared/directory-list";
+import { PrintList } from "./print-list";
 
 export default function ToolList({
   categorySlug,
@@ -18,5 +18,5 @@ export default function ToolList({
       meta: tool.isNew || isToolNew(tool.slug) ? "New" : undefined,
     }));
 
-  return <DirectoryList idPrefix="tool" items={items} />;
+  return <PrintList idPrefix="tool" items={items} />;
 }

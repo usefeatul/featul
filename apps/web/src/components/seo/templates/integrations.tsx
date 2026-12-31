@@ -4,9 +4,10 @@
  * Folder hero on top, then folder sections that line up with it.
  */
 
-import { CardGrid, cellBodyClass, cellClass, cellTextClass, cellTitleClass } from "@/components/landing/card-grid";
+import Link from "next/link";
 import { FolderSection } from "@/components/landing/folder-section";
-import { columnClass } from "@/components/landing/shared";
+import { Plate } from "@/components/landing/print";
+import { cardClass, columnClass, focusRingClass } from "@/components/landing/shared";
 import { serializeJsonLd } from "@/lib/security";
 import {
   buildFaqPageSchema,
@@ -18,7 +19,6 @@ import { SITE_URL } from "@/config/seo";
 import { IntegrationHero } from "@/components/integrations/hero";
 import { Promotion } from "@/components/shared/promotion";
 import { RelatedLinks } from "@/components/seo/links";
-import { BackToIndexLink } from "@/components/seo/back";
 import { SeoFaq } from "@/components/seo/faq";
 import { SectionHeading, } from "@/components/seo/section";
 import { cn } from "@featul/ui/lib/utils";
@@ -26,6 +26,28 @@ import { cn } from "@featul/ui/lib/utils";
 interface Props {
   data: IntegrationPageData;
   relatedLinks: RelatedLink[];
+}
+
+const printTitleClass = "text-[19px] font-semibold leading-6 tracking-[-0.01em] text-[#0B1E40]";
+const printTextClass = "text-pretty text-base leading-6.25 text-[#5B6477]";
+const stepTones = ["sky", "apricot", "mint", "lilac", "yellow"] as const;
+
+/** Underlined link with an arrow, like the "learn more" links on the home page. */
+function IndexLink({ href, children }: { href: string; children: string }) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "group inline-flex items-center gap-1.5 rounded-sm text-[17px] font-semibold text-[#0B1E40] underline decoration-[1.5px] underline-offset-[5px]",
+        focusRingClass,
+      )}
+    >
+      {children}
+      <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" className="transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none">
+        <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </Link>
+  );
 }
 
 export function IntegrationsTemplate({ data, relatedLinks }: Props) {
@@ -84,20 +106,23 @@ export function IntegrationsTemplate({ data, relatedLinks }: Props) {
           title={`Why connect ${integration.name}`}
           description={`What your team gets when Featul and ${integration.name} work together.`}
         />
-        <CardGrid cols={sections.benefits.length % 3 === 0 ? 3 : 2} className="mt-10">
+        <ul
+          className={cn(
+            "mt-10 grid gap-4 sm:grid-cols-2 lg:gap-5",
+            sections.benefits.length % 3 === 0 && "lg:grid-cols-3",
+          )}
+        >
           {sections.benefits.map((benefit, i) => {
             const showTitle = benefit.title !== `Benefit ${i + 1}`;
 
             return (
-              <li key={i} className={cellClass}>
-                <div className={cellBodyClass}>
-                  {showTitle ? <h3 className={cellTitleClass}>{benefit.title}</h3> : null}
-                  <p className={showTitle ? cellTextClass : cellTitleClass}>{benefit.description}</p>
-                </div>
+              <li key={i} className={cn(cardClass, "flex min-w-0 flex-col gap-2 p-6")}>
+                {showTitle ? <h3 className={printTitleClass}>{benefit.title}</h3> : null}
+                <p className={showTitle ? printTextClass : printTitleClass}>{benefit.description}</p>
               </li>
             );
           })}
-        </CardGrid>
+        </ul>
       </FolderSection>
 
       <FolderSection
@@ -110,21 +135,21 @@ export function IntegrationsTemplate({ data, relatedLinks }: Props) {
           title="How to connect"
           description={`A short setup path from Featul into ${integration.name}.`}
         />
-        <CardGrid as="ol" cols={1}>
+        <ol className="flex flex-col gap-4">
           {sections.howItWorks.map((step, i) => (
-            <li key={i} className={cellClass}>
-              <div className={cn(cellBodyClass, "flex-row items-center gap-4")}>
-                <span
-                  aria-hidden
-                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground text-sm font-bold text-background"
-                >
+            <li key={i} className={cn(cardClass, "flex min-w-0 items-center gap-4 p-3.5 pr-6")}>
+              <Plate
+                tone={stepTones[i % stepTones.length]!}
+                className="flex size-12 shrink-0 items-center justify-center"
+              >
+                <span aria-hidden className="relative text-lg font-bold text-[#0B1E40]">
                   {i + 1}
                 </span>
-                <span className="text-pretty text-sm leading-6 text-accent">{step}</span>
-              </div>
+              </Plate>
+              <span className="text-pretty text-base leading-6.25 text-[#0B1E40]">{step}</span>
             </li>
           ))}
-        </CardGrid>
+        </ol>
       </FolderSection>
 
       {sections.extra?.length ? (
@@ -177,9 +202,7 @@ export function IntegrationsTemplate({ data, relatedLinks }: Props) {
           title="Related resources"
           className="mb-8 border-t-0 !py-0"
         />
-        <BackToIndexLink href="/integrations">
-          View all integrations
-        </BackToIndexLink>
+        <IndexLink href="/integrations">View all integrations</IndexLink>
       </FolderSection>
     </main>
   );

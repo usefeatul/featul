@@ -93,7 +93,7 @@ export function DocsSearch({
         <h2 className="px-2 pb-1.5 pt-1 text-sm font-semibold leading-5 text-foreground [font-family:var(--font-sans)]!">Search docs</h2>
         <div
           className={cn(
-            "flex items-center gap-2.5 rounded-xl bg-secondary",
+            "flex items-center gap-2.5 rounded-[4px] bg-secondary",
             large ? "h-12 px-4" : "h-10 px-3",
           )}
         >
@@ -161,7 +161,7 @@ export function DocsSearch({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => choose(result)}
                 className={cn(
-                  "flex w-full cursor-pointer items-start gap-2 rounded-xl px-2.5 py-2.5 text-left",
+                  "flex w-full cursor-pointer items-start gap-2 rounded-md px-2.5 py-2.5 text-left",
                   index === active && "bg-muted",
                 )}
               >

@@ -1,8 +1,6 @@
-import type { TAB_COLORS } from "./folder-tab";
-
-/** A folder colourway: the card, its dunes and the text that sits on it. */
+/** A colourway: the panel, its dunes and the text that sits on it. */
 export type Tone = {
-  tab: keyof typeof TAB_COLORS;
+  tab: "blue" | "sky" | "apricot" | "mint" | "lilac" | "yellow";
   panel: string;
   line: string;
   dune: string;

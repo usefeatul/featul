@@ -10,7 +10,7 @@ export function DocsAskButton({ className }: { className?: string }) {
     <Button
       asChild
       className={cn(
-        "gap-2 rounded-xl border-0 bg-[#0B1E40] bg-none pl-3.5 pr-1.5 font-semibold text-white shadow-none ring-0 hover:bg-[#0B1E40]/90 hover:text-white",
+        "gap-2 rounded-[10px] border-0 bg-[#0B1E40] bg-none pl-3.5 pr-1.5 font-semibold text-white shadow-none ring-0 hover:bg-[#0B1E40]/90 hover:text-white",
         className,
       )}
     >

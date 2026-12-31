@@ -11,7 +11,7 @@ export const tileClasses = [
 ];
 
 export const tileClass =
-  "flex size-10 shrink-0 items-center justify-center rounded-xl border-[1.5px] text-base font-semibold";
+  "flex size-10 shrink-0 items-center justify-center rounded-lg border-[1.5px] text-base font-semibold";
 
 export const leadClass =
   "max-w-3xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8";

@@ -32,7 +32,7 @@ export function SkyMarketingHero({
         <div
           data-component={`${dataComponent}Banner`}
           className={cn(
-            "relative -mb-10 mt-6 w-full max-w-5xl self-center overflow-hidden rounded-t-[18px] border-x-[5px] border-t-[5px] border-white/50 bg-white [box-shadow:#05193C40_0_2px_6px,#05193C59_0_24px_60px] sm:-mb-14",
+            "relative -mb-10 mt-6 w-full max-w-5xl self-center overflow-hidden rounded-t-xl border-x-[1.5px] border-t-[1.5px] border-white bg-white [box-shadow:#05193C40_0_2px_6px,#05193C59_0_24px_60px] sm:-mb-14",
             bannerClassName,
           )}
         >

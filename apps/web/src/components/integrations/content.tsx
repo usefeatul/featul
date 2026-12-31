@@ -18,7 +18,7 @@ const heroButtonClassName =
   "h-12 min-h-[48px] w-full min-w-[40px] sm:w-auto";
 
 const iconTileClass =
-  "flex size-16 shrink-0 items-center justify-center rounded-2xl bg-white [box-shadow:#05193C40_0_2px_6px,#05193C40_0_14px_30px_-12px] sm:size-[4.5rem]";
+  "flex size-16 shrink-0 items-center justify-center rounded-[4px] bg-white [box-shadow:#FFFFFF_0_1.5px_0_inset,#05193C29_0_0_0_1px,#05193C40_0_2px_6px,#05193C40_0_14px_30px_-12px] sm:size-[4.5rem]";
 
 type IconProps = { className?: string; size?: number };
 
@@ -73,7 +73,7 @@ export function IntegrationHeroContent({
           asChild
           size="lg"
           variant="default"
-          className={cn(heroButtonClassName, heroPrimaryCtaClass)}
+          className={cn(heroButtonClassName, heroPrimaryCtaClass, "rounded-[10px]")}
         >
           <Link
             href={AUTH_SIGN_IN_URL}
@@ -89,7 +89,7 @@ export function IntegrationHeroContent({
             asChild
             size="lg"
             variant="nav"
-            className={cn(heroButtonClassName, heroSecondaryCtaClass)}
+            className={cn(heroButtonClassName, heroSecondaryCtaClass, "rounded-[10px]")}
           >
             <Link
               href={website}

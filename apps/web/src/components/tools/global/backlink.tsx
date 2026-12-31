@@ -2,7 +2,6 @@
 
 import Link from "next/link"
 import { useParams } from "next/navigation"
-import { ArrowLeft } from "lucide-react"
 
 type BackLinkProps = {
   text?: string
@@ -19,9 +18,12 @@ export default function BackLink({ text = "View our other tools", className = "m
       <Link
         href={href}
         aria-label="Back to our tools categories"
-        className="inline-flex h-10 items-center gap-1.5 rounded-full border-[1.5px] border-[#68BF97] bg-white pl-3.5 pr-4.5 text-sm font-semibold text-[#06301F] transition-colors hover:bg-[#ABE8CB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#06301F]"
+        className="group inline-flex min-h-10 items-center gap-1.5 rounded-sm text-[17px] font-semibold text-[#0B1E40] underline decoration-[1.5px] underline-offset-[5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1E40]"
       >
-        <ArrowLeft className="h-4 w-4" /> {text}
+        <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" className="transition-transform group-hover:-translate-x-0.5 motion-reduce:transform-none">
+          <path d="M13 8H3M7 4L3 8l4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        {text}
       </Link>
     </div>
   )

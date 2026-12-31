@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { cn } from "@featul/ui/lib/utils";
-import { FolderTab, type TAB_COLORS } from "./folder-tab";
 import { Sand } from "./sand";
 import { columnClass } from "./shared";
+import { SquareTab } from "./square-tab";
 
 /** Calm, light versions of the folder colours, for whole sections of reading. */
 const surfaces = {
@@ -17,8 +17,8 @@ const surfaces = {
 export type SectionSurface = keyof typeof surfaces;
 
 /**
- * A full-width page section with a folder tab on its top edge, like the landing page's sections.
- * The tab sits over the bottom of whatever is above and lines up with the content column.
+ * A full-width page section with a square tab on its top edge, like the landing page's sections.
+ * The tab rises into whatever is above and lines up with the content column.
  */
 export function FolderSection({
   label,
@@ -40,7 +40,6 @@ export function FolderSection({
   "data-component"?: string;
 }) {
   const colors = surfaces[surface];
-  const tab = surface as keyof typeof TAB_COLORS;
 
   return (
     <section
@@ -52,16 +51,11 @@ export function FolderSection({
     >
       <Sand grain="light" dunes="faq" tone={colors.dune} size="max(100%, 1440px) 100%" />
 
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[-63.5px]">
-        <div className={cn(columnClass, "flex text-[#0B1E40]")}>
-          <FolderTab
-            color={tab}
-            surfaceColor={colors.bg}
-            lineColor={colors.line}
-            className="relative -mx-3.5 pb-1"
-          >
-            <span className="relative whitespace-nowrap text-base font-semibold">{label}</span>
-          </FolderTab>
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[-52px]">
+        <div className={columnClass}>
+          <SquareTab fill={colors.bg} line={colors.line} className="w-fit max-w-full">
+            {label}
+          </SquareTab>
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import { FolderSection } from "@/components/landing/folder-section";
-import { CountPill, SectionHeading } from "@/components/seo/section";
+import { SectionHeading } from "@/components/seo/section";
 import type { Metadata } from "next";
 import { createPageMetadata } from "@/lib/seo";
 import { INTEGRATIONS } from "@/lib/data/programmatic/matrix";
@@ -23,7 +23,7 @@ export default function IntegrationsIndexPage() {
         <SectionHeading
           title="All available connections"
           description="Open any integration for setup steps, benefits, and how it fits into your Featul workflow."
-          aside={<CountPill>{items.length} integrations</CountPill>}
+          aside={<span className="rounded-lg bg-white/70 px-3 py-1.5 text-sm font-semibold text-[#0B1E40] [box-shadow:#FFFFFF_0_1.5px_0_inset,#DDD3BC_0_0_0_1px]">{items.length} integrations</span>}
         />
         <div className="mt-10">
           <IntegrationsList items={items} />

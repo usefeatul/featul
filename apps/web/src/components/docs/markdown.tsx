@@ -39,18 +39,28 @@ function extractTextFromChildren(children: React.ReactNode): string {
 // reading container. Tables use the marketing site's shared table style instead.
 const proseClass = "ProseMirror prose dark:prose-invert max-w-none focus:outline-none"
 
+// The site's card shapes over editor.css (unlayered, so these need `!`): code frames are 8px
+// mats with a 4px inset, and quotes are calm sky callouts.
+const chromeClass = cn(
+  "[&_pre]:rounded-lg! [&_pre]:border-white! [&_pre]:[box-shadow:#FFFFFF_0_1.5px_0_inset,#E6DCC6_0_-1px_0_inset,#DDD3BC_0_0_0_1px,#5C4A2A1F_0_2px_4px_-2px]!",
+  "[&_pre_code]:rounded-[4px]!",
+  "[&_blockquote]:border-[#BFDEFF]! [&_blockquote]:border-l-[#2F7BD8]! [&_blockquote]:bg-[#EEF6FF]!",
+)
+
 // Code blocks use the docs' JetBrains Mono (loaded in the docs layout).
 const contentStyle = {
   "--content-mono": "var(--font-docs-code), ui-monospace, SFMono-Regular, Menlo, monospace",
   // The code frame is drawn from --sidebar: warm it to the cream palette.
   "--sidebar": "#F4EFE1",
   "--content-rule": "#E2DAC5",
+  // Callouts and images get the 8px card corner.
+  "--content-radius": "0.5rem",
 } as React.CSSProperties
 
 export function DocsMarkdown({ markdown }: { markdown: string }) {
   return (
     <div className="min-w-0 max-w-full">
-      <div className={proseClass} contentEditable={false} style={contentStyle}>
+      <div className={cn(proseClass, chromeClass)} contentEditable={false} style={contentStyle}>
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           rehypePlugins={[rehypeHighlight]}

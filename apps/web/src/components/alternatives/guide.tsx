@@ -14,7 +14,7 @@ export default function AlternativeGuide({ alt }: { alt: Alternative }) {
     >
       <p className={leadClass}>Direct answers before you switch from {alt.name}.</p>
 
-      <div className="divide-y divide-[#0B1E4026] border-t border-[#0B1E4026]">
+      <div className="divide-y divide-[#DDD3BC] border-t border-[#DDD3BC]">
         {alt.guide.map((section) => (
           <article
             key={section.title}

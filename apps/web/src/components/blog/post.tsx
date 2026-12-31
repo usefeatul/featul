@@ -7,6 +7,8 @@ import { PreferredSourceCard } from "@/components/preferred-source/card";
 import type { MarblePost } from "@/types/marble";
 import { ReadingProgress } from "@/components/blog/progress";
 import Image from "next/image";
+import { cn } from "@featul/ui/lib/utils";
+import { cardClass } from "@/components/landing/shared";
 
 type SinglePostProps = {
   post: MarblePost;
@@ -113,15 +115,17 @@ export function SinglePost({ post, showHeader = true }: SinglePostProps) {
 
           <div className="max-w-[46rem]">
             {post.coverImage ? (
-              <Image
-                src={post.coverImage}
-                alt={`${post.title} – cover image`}
-                width={1200}
-                height={675}
-                placeholder="blur"
-                blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAGCAYAAAD68A/GAAAACXBIWXMAAAsTAAALEwEAmpwYAAAA40lEQVR4nGNgQAJmVta/bWxs/zMwMDAwMjL+Z2Rk/M/IyPifmZn5PxMT039WVtb/7Ozs/zk4OP5zcnL+5+Li+s/Nzf2fh4fnPy8v739+fv7/AgIC/4WEhP4LCwv/FxER+S8qKvpfTEzsv7i4+H8JCYn/kpKS/6WkpP5LS0v/l5GR+S8rK/tfTk7uv7y8/H8FBYX/ioqK/5WUlP4rKyv/V1FR+a+qqvpfTU3tv7q6+n8NDY3/mpqa/7W0tP5ra2v/19HR+a+rq/tfT0/vv76+/n8DA4P/hoaG/42Mjf4bGxv/BwB2mFqQvpnLTAAAAABJRU5ErkJggg=="
-                className="mb-10 w-full rounded-2xl border border-border object-cover"
-              />
+              <div className={cn(cardClass, "mb-10 p-2")}>
+                <Image
+                  src={post.coverImage}
+                  alt={`${post.title} – cover image`}
+                  width={1200}
+                  height={675}
+                  placeholder="blur"
+                  blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAGCAYAAAD68A/GAAAACXBIWXMAAAsTAAALEwEAmpwYAAAA40lEQVR4nGNgQAJmVta/bWxs/zMwMDAwMjL+Z2Rk/M/IyPifmZn5PxMT039WVtb/7Ozs/zk4OP5zcnL+5+Li+s/Nzf2fh4fnPy8v739+fv7/AgIC/4WEhP4LCwv/FxER+S8qKvpfTEzsv7i4+H8JCYn/kpKS/6WkpP5LS0v/l5GR+S8rK/tfTk7uv7y8/H8FBYX/ioqK/5WUlP4rKyv/V1FR+a+qqvpfTU3tv7q6+n8NDY3/mpqa/7W0tP5ra2v/19HR+a+rq/tfT0/vv76+/n8DA4P/hoaG/42Mjf4bGxv/BwB2mFqQvpnLTAAAAABJRU5ErkJggg=="
+                  className="w-full rounded-[4px] object-cover"
+                />
+              </div>
             ) : null}
 
             {items.length > 0 ? (

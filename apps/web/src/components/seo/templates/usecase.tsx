@@ -4,11 +4,10 @@
  * Folder hero on top, then folder sections that line up with it.
  */
 
-import { CardGrid, cellBodyClass, cellClass, cellTextClass, cellTitleClass } from "@/components/landing/card-grid";
+import Link from "next/link";
 import { FolderSection } from "@/components/landing/folder-section";
-import { columnClass } from "@/components/landing/shared";
+import { cardClass, columnClass, focusRingClass } from "@/components/landing/shared";
 import { RelatedLinks } from "@/components/seo/links";
-import { BackToIndexLink } from "@/components/seo/back";
 import { SeoFaq } from "@/components/seo/faq";
 import { SectionHeading, } from "@/components/seo/section";
 import { UseCaseHero } from "@/components/use-cases/hero";
@@ -26,6 +25,28 @@ import {
 interface Props {
   data: UseCasePageData;
   relatedLinks: RelatedLink[];
+}
+
+const printGridClass = "mt-10 grid gap-4 sm:grid-cols-2 lg:gap-5";
+const printTitleClass = "text-[19px] font-semibold leading-6 tracking-[-0.01em] text-[#0B1E40]";
+const printTextClass = "text-pretty text-base leading-6.25 text-[#5B6477]";
+
+/** Underlined link with an arrow, like the "learn more" links on the home page. */
+function IndexLink({ href, children }: { href: string; children: string }) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "group inline-flex items-center gap-1.5 rounded-sm text-[17px] font-semibold text-[#0B1E40] underline decoration-[1.5px] underline-offset-[5px]",
+        focusRingClass,
+      )}
+    >
+      {children}
+      <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" className="transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none">
+        <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </Link>
+  );
 }
 
 export function UseCaseTemplate({ data, relatedLinks }: Props) {
@@ -61,16 +82,14 @@ export function UseCaseTemplate({ data, relatedLinks }: Props) {
           title="The challenge"
           description="Common friction points this use case is built to solve."
         />
-        <CardGrid cols={sections.painPoints.length % 3 === 0 ? 3 : 2} className="mt-10">
+        <ul className={cn(printGridClass, sections.painPoints.length % 3 === 0 && "lg:grid-cols-3")}>
           {sections.painPoints.map((item, i) => (
-            <li key={i} className={cellClass}>
-              <div className={cellBodyClass}>
-                <h3 className={cellTitleClass}>{item.problem}</h3>
-                <p className={cellTextClass}>{item.impact}</p>
-              </div>
+            <li key={i} className={cn(cardClass, "flex min-w-0 flex-col gap-2 p-6")}>
+              <h3 className={printTitleClass}>{item.problem}</h3>
+              <p className={printTextClass}>{item.impact}</p>
             </li>
           ))}
-        </CardGrid>
+        </ul>
       </FolderSection>
 
       <FolderSection
@@ -82,16 +101,14 @@ export function UseCaseTemplate({ data, relatedLinks }: Props) {
           title="How Featul helps"
           description="A clearer workflow from feedback intake to shipped updates."
         />
-        <CardGrid cols={sections.solutions.length % 3 === 0 ? 3 : 2} className="mt-10">
+        <ul className={cn(printGridClass, sections.solutions.length % 3 === 0 && "lg:grid-cols-3")}>
           {sections.solutions.map((item, i) => (
-            <li key={i} className={cellClass}>
-              <div className={cellBodyClass}>
-                <h3 className={cellTitleClass}>{item.solution}</h3>
-                <p className={cellTextClass}>{item.benefit}</p>
-              </div>
+            <li key={i} className={cn(cardClass, "flex min-w-0 flex-col gap-2 p-6")}>
+              <h3 className={printTitleClass}>{item.solution}</h3>
+              <p className={printTextClass}>{item.benefit}</p>
             </li>
           ))}
-        </CardGrid>
+        </ul>
       </FolderSection>
 
       <div
@@ -120,7 +137,7 @@ export function UseCaseTemplate({ data, relatedLinks }: Props) {
           title="Related resources"
           className="mb-8 border-t-0 !py-0"
         />
-        <BackToIndexLink href="/use-cases">View all use cases</BackToIndexLink>
+        <IndexLink href="/use-cases">View all use cases</IndexLink>
       </FolderSection>
     </main>
   );

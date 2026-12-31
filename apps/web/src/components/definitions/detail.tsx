@@ -7,7 +7,8 @@ import { cn } from "@featul/ui/lib/utils";
 import { FaqAccordion } from "@/components/shared/accordion";
 import { FolderSection } from "@/components/landing/folder-section";
 import { PageHero } from "@/components/landing/page-hero";
-import { cardClass, } from "@/components/landing/shared";
+import { Plate } from "@/components/landing/print";
+import { cardClass } from "@/components/landing/shared";
 import {
   getDefinitionBySlug,
   getDefinitionContent,
@@ -123,22 +124,29 @@ export default function DefinitionDetail({ def }: { def: Definition }) {
                   <p>{def.essay.formulaContext}</p>
                 ) : null}
               </div>
-              {def.formula.code ? (
-                <pre className="mt-5 whitespace-pre-wrap break-words rounded-2xl bg-[#0B1E40] px-5 py-5 text-sm leading-7 text-[#EAF3FF] sm:px-6">
-                  <code>{def.formula.code}</code>
-                </pre>
-              ) : null}
-              {relatedToolHref ? (
-                <p className={cn(cardClass, "mt-4 p-5 text-sm leading-6 text-muted-foreground")}>
-                  Use the{" "}
-                  <Link
-                    href={relatedToolHref}
-                    className="font-semibold underline decoration-2 underline-offset-4 hover:text-primary"
-                  >
-                    {relatedTool?.tool.name}
-                  </Link>{" "}
-                  to run this formula with your own numbers.
-                </p>
+              {def.formula.code || relatedToolHref ? (
+                // The formula on a sky print, with the calculator link on the mat under it.
+                <div className={cn(cardClass, "mt-5 flex flex-col p-2")}>
+                  {def.formula.code ? (
+                    <Plate tone="sky">
+                      <pre className="relative whitespace-pre-wrap break-words px-5 py-5 font-[family-name:var(--font-geist-mono)] text-sm leading-7 text-[#0B1E40] sm:px-6">
+                        <code>{def.formula.code}</code>
+                      </pre>
+                    </Plate>
+                  ) : null}
+                  {relatedToolHref ? (
+                    <p className="px-3 py-3.5 text-sm leading-6 text-[#5B6477] sm:px-4">
+                      Use the{" "}
+                      <Link
+                        href={relatedToolHref}
+                        className="font-semibold text-[#0B1E40] underline decoration-[1.5px] underline-offset-4 hover:text-primary"
+                      >
+                        {relatedTool?.tool.name}
+                      </Link>{" "}
+                      to run this formula with your own numbers.
+                    </p>
+                  ) : null}
+                </div>
               ) : null}
             </Section>
           ) : null}
