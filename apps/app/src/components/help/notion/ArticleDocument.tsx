@@ -57,6 +57,8 @@ export type ArticleDocumentProps = {
   onSummaryChange?: (summary: string) => void;
   onStatusChange?: (status: ArticleStatus) => void;
   onCollectionChange?: (collectionId: string | null) => void;
+  /** Opens the analytics panel from the Views property. */
+  onOpenAnalytics?: () => void;
   autoFocusTitle?: boolean;
   /** The text. */
   children?: ReactNode;
@@ -208,6 +210,7 @@ export function ArticleDocument({
   onSummaryChange,
   onStatusChange,
   onCollectionChange,
+  onOpenAnalytics,
   autoFocusTitle,
   children,
   after,
@@ -283,7 +286,7 @@ export function ArticleDocument({
           </span>
         </Row>
         <Row icon={EyePropIcon} label="Views">
-          <ViewsProperty workspaceSlug={workspaceSlug} articleId={articleId} viewCount={stats.viewCount} />
+          <ViewsProperty workspaceSlug={workspaceSlug} articleId={articleId} viewCount={stats.viewCount} onOpen={onOpenAnalytics} />
         </Row>
         <Row icon={LikeIcon} label="Helpful">
           <HelpfulProperty workspaceSlug={workspaceSlug} articleId={articleId} stats={stats} />

@@ -111,7 +111,7 @@ export const helpAskSchema = z.object({
   question: z.string().trim().min(3).max(300),
 });
 
-export const helpArticleSeriesSchema = z.object({
+export const helpArticleAnalyticsSchema = z.object({
   slug,
   articleId: z.string().min(1).max(64),
   days: z.coerce

@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { client } from "@featul/api/client";
-import type { HelpArticleSeries, HelpArticleTrends, HelpSeriesDays } from "@featul/api/help/analytics";
+import type { HelpArticleAnalytics, HelpArticleTrends, HelpSeriesDays } from "@featul/api/help/analytics";
 import { expectOk } from "./useHelpTree";
 
 export function helpTrendsKey(slug: string) {
@@ -22,18 +22,17 @@ export function useHelpArticleTrends(slug: string) {
   });
 }
 
-/** One article's views per day, for the chart behind its Views property. */
-export function useHelpArticleSeries(slug: string, articleId: string, days: HelpSeriesDays, enabled: boolean) {
-  return useQuery<HelpArticleSeries>({
-    queryKey: ["help-article-series", slug, articleId, days],
+/** One article's views, votes, changes and searches, for its analytics panel. */
+export function useHelpArticleAnalytics(slug: string, articleId: string, days: HelpSeriesDays) {
+  return useQuery<HelpArticleAnalytics>({
+    queryKey: ["help-article-analytics", slug, articleId, days],
     queryFn: async () => {
-      const res = await client.help.articleSeries.$get({ slug, articleId, days });
-      await expectOk(res, "Couldn't load article views");
-      return (await res.json()) as HelpArticleSeries;
+      const res = await client.help.articleAnalytics.$get({ slug, articleId, days });
+      await expectOk(res, "Couldn't load the article's analytics");
+      return (await res.json()) as HelpArticleAnalytics;
     },
-    enabled,
     staleTime: 60_000,
-    // While another range loads, keep this article's chart rather than flashing empty.
+    // While another range loads, keep this article's numbers rather than flashing empty.
     placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[2] === articleId ? previous : undefined),
   });
 }

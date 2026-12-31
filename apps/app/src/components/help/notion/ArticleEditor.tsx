@@ -34,6 +34,7 @@ import { AuthorsValue } from "./authors";
 import { ArticleAddresses } from "./addresses";
 import { articleUrl } from "./bits";
 import { LanguageFlag } from "./flags";
+import { ArticleAnalyticsDoor } from "./analytics";
 import { HistoryPanel, HistorySection, sameHistoryView, type HistoryView, type RestoreResult } from "./history";
 import { LanguageMenu, LanguagesValue, type TranslateFrom } from "./languages";
 import { TranslationEditor } from "./TranslationEditor";
@@ -130,6 +131,7 @@ export function ArticleEditor({
   /** The language on screen. */
   const [locale, setLocale] = useState<string>(HELP_ORIGINAL_LOCALE);
   const [history, setHistory] = useState<{ locale: string; view: HistoryView } | null>(null);
+  const [analyticsOpen, setAnalyticsOpen] = useState(false);
   /** Counts restores of a translation, so its editor starts over. */
   const [restores, setRestores] = useState(0);
   const translationFlush = useRef<() => Promise<unknown>>(() => Promise.resolve());
@@ -320,6 +322,29 @@ export function ArticleEditor({
     </PeekDoor>
   );
 
+  const analyticsPanel = id ? (
+    <ArticleAnalyticsDoor
+      open={analyticsOpen}
+      workspaceSlug={workspaceSlug}
+      articleId={id}
+      title={article.title}
+      onClose={() => setAnalyticsOpen(false)}
+      // The version history only opens on the full page.
+      onSeeVersion={
+        compact
+          ? undefined
+          : (versionId) => {
+              setAnalyticsOpen(false);
+              void toggleHistory({ kind: "version", id: versionId }, HELP_ORIGINAL_LOCALE);
+            }
+      }
+      onOpenLanguage={(next) => {
+        setAnalyticsOpen(false);
+        openLanguage(next);
+      }}
+    />
+  ) : null;
+
   if (id && locale !== HELP_ORIGINAL_LOCALE) {
     const published = status === "published" && languages.some((l) => l.locale === locale && l.status === "published");
     return (
@@ -364,6 +389,7 @@ export function ArticleEditor({
           {children}
         </TranslationEditor>
         {historyPanel}
+        {analyticsPanel}
       </>
     );
   }
@@ -430,6 +456,7 @@ export function ArticleEditor({
       onSummaryChange={article.setSummary}
       onStatusChange={article.setStatus}
       onCollectionChange={article.setCollectionId}
+      onOpenAnalytics={id ? () => setAnalyticsOpen(true) : undefined}
       autoFocusTitle={!record && !article.revision}
       after={after?.({
         collectionId,
@@ -482,6 +509,7 @@ export function ArticleEditor({
     <>
       {children({ bar, page })}
       {historyPanel}
+      {analyticsPanel}
     </>
   );
 }
