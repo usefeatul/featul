@@ -132,7 +132,7 @@ export default function WizardLivePreview({
           </DesktopViewport>
         ) : (
           <DesktopViewport key="feedback" page>
-            <FeedbackHomePreview name={displayName} />
+            <FeedbackHomePreview />
           </DesktopViewport>
         )}
       </div>

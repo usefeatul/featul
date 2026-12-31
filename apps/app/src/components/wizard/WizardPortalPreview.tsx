@@ -168,15 +168,12 @@ export function PortalHeaderPreview({
 }
 
 /** Desktop feedback home (`SubdomainListLayout`): heading, sort links, post rows, and the rail. */
-export function FeedbackHomePreview({ name }: { name: string }) {
+export function FeedbackHomePreview() {
   return (
     <div className={cn("grid grid-cols-[minmax(0,1fr)_236px] items-start gap-10 py-8", gutter)}>
       <div className="flex min-w-0 flex-col">
         <div className="mb-5 min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">Feedback</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Share ideas, vote on what matters to you, and follow along as {name} builds.
-          </p>
         </div>
         <div className="mb-2 flex items-center gap-4">
           {["Top", "New", "Oldest"].map((sort) => (

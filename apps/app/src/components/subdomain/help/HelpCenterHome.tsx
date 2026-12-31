@@ -20,7 +20,6 @@ export function HelpCenterHome({ data, slug }: { data: HelpHomeData; slug: strin
         <h1 className={cn("m-0 text-[32px] font-bold leading-10 tracking-[-0.02em] sm:text-[40px] sm:leading-[48px]", notion.text)}>
           Help center
         </h1>
-        <p className={cn("m-0 mt-1.5 text-base leading-6", notion.label)}>Guides and answers from the {workspace.name} team.</p>
         <HelpSearch slug={slug} className="mt-6" askAi={workspace.askAi} />
       </header>
 
