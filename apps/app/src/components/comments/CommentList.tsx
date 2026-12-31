@@ -10,6 +10,7 @@ import { useSession } from "@featul/auth/client";
 import type { CommentData } from "../../types/comment";
 import { getBrowserFingerprint } from "@/utils/fingerprint";
 import { useEffect, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import CommentsDisabledState from "./CommentsDisabledState";
 import {
   getCommentsQueryKey,
@@ -222,6 +223,10 @@ export default function CommentList({
   );
 }
 
+/** The plain line's height, where the box grows from and folds back to. */
+const COMPOSER_LINE = 24;
+const COMPOSER_EASE = { duration: 0.2, ease: [0.2, 0, 0, 1] } as const;
+
 /** "Add a comment…" beside your avatar; the full box opens once you click it. */
 function InlineComposer({
   postId,
@@ -240,6 +245,33 @@ function InlineComposer({
 }) {
   // The team writes on a plain line ("ghost line"); the portal keeps its click-to-open box.
   const [open, setOpen] = useState(false);
+  const boxRef = React.useRef<HTMLDivElement>(null);
+
+  // A click anywhere else, or Escape, folds an empty box back to the plain line. A draft stays open.
+  useEffect(() => {
+    if (!open) return;
+    const isEmpty = () => {
+      const box = boxRef.current;
+      return !box?.querySelector("textarea")?.value.trim() && !box?.querySelector("img");
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (!target || boxRef.current?.contains(target)) return;
+      // Menus the box opens, such as the emoji picker, sit outside it.
+      if (target.closest("[data-radix-popper-content-wrapper], [role=dialog], [role=menu], [role=listbox]")) return;
+      if (isEmpty()) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && boxRef.current?.contains(document.activeElement) && isEmpty()) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
   if (surface === "workspace") {
     return (
       <RichCommentForm
@@ -258,37 +290,58 @@ function InlineComposer({
     </Avatar>
   );
 
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex w-full cursor-text items-center gap-2.5 rounded-md text-left text-sm leading-[18px] text-[#9B9A97] focus-visible:outline-2 focus-visible:outline-ring dark:text-[#7F7F7F]"
-      >
-        {avatar}
-        Add a comment…
-      </button>
-    );
-  }
-
+  // The line and the box trade places: the box grows out of the line and folds back into it.
   return (
-    <div className="flex items-start gap-2.5">
-      <span className="pt-2">{avatar}</span>
-      <div className="min-w-0 flex-1 rounded-[10px] border border-[#E9E9E7] bg-background px-3 pb-2.5 pt-1 has-[[data-dictation=recording]]:ring-1 has-[[data-dictation=recording]]:ring-primary/50 dark:border-white/[0.09]">
-        <CommentForm
-          postId={postId}
-          onSuccess={() => {
-            onSuccess();
-            setOpen(false);
-          }}
-          workspaceSlug={workspaceSlug}
-          surface={surface}
-          placeholder="Add a comment, @ to mention a teammate…"
-          autoFocus
-          compact
-        />
+    <MotionConfig reducedMotion="user">
+      <div className="relative">
+        <AnimatePresence initial={false} mode="popLayout">
+          {open ? (
+            <motion.div
+              key="box"
+              className="flex items-start gap-2.5"
+              style={{ overflow: "hidden" }}
+              initial={{ opacity: 0, height: COMPOSER_LINE }}
+              animate={{ opacity: 1, height: "auto", transitionEnd: { overflow: "visible" } }}
+              exit={{ opacity: 0, height: COMPOSER_LINE, overflow: "hidden" }}
+              transition={COMPOSER_EASE}
+            >
+              <span className="pt-2">{avatar}</span>
+              <div
+                ref={boxRef}
+                className="min-w-0 flex-1 rounded-[10px] border border-[#E9E9E7] bg-background px-3 pb-2.5 pt-1 has-[[data-dictation=recording]]:ring-1 has-[[data-dictation=recording]]:ring-primary/50 dark:border-white/[0.09]"
+              >
+                <CommentForm
+                  postId={postId}
+                  onSuccess={() => {
+                    onSuccess();
+                    setOpen(false);
+                  }}
+                  workspaceSlug={workspaceSlug}
+                  surface={surface}
+                  placeholder="Add a comment, @ to mention a teammate…"
+                  autoFocus
+                  compact
+                />
+              </div>
+            </motion.div>
+          ) : (
+            <motion.button
+              key="line"
+              type="button"
+              onClick={() => setOpen(true)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={COMPOSER_EASE}
+              className="flex w-full cursor-text items-center gap-2.5 rounded-md text-left text-sm leading-[18px] text-[#9B9A97] focus-visible:outline-2 focus-visible:outline-ring dark:text-[#7F7F7F]"
+            >
+              {avatar}
+              Add a comment…
+            </motion.button>
+          )}
+        </AnimatePresence>
       </div>
-    </div>
+    </MotionConfig>
   );
 }
 
