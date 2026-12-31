@@ -65,6 +65,13 @@ export function DomainHeader({
   const isChangelog = pathname.startsWith("/changelog");
   const isHelp = pathname === "/help" || pathname.startsWith("/help/");
   const isFeedback = !isRoadmap && !isChangelog && !isHelp;
+  const [scrolled, setScrolled] = React.useState(false);
+  React.useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 0);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
   const { data: session } = useSession();
   const sessionUser = session?.user ?? null;
   const user: AuthUser | null = sessionUser ?? initialUser ?? null;
@@ -190,7 +197,13 @@ export function DomainHeader({
   );
 
   return (
-    <header className="sticky top-0 z-40 bg-background/90 backdrop-blur-md">
+    <header
+      className={cn(
+        // Solid, the same as the page under it; a line shows only once the page has scrolled beneath.
+        "sticky top-0 z-40 border-b bg-background transition-colors duration-150",
+        scrolled ? "border-[#E9E9E7] dark:border-white/[0.08]" : "border-transparent",
+      )}
+    >
       <Container maxWidth={maxWidth} className="flex h-16 w-full items-center gap-3">
         {/* Mobile: menu, brand, actions */}
         <div className="flex w-full items-center gap-2 md:hidden">
