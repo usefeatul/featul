@@ -17,10 +17,11 @@ export function HelpCenterHome({ data, slug }: { data: HelpHomeData; slug: strin
   return (
     <HelpShell slug={slug} askAi={workspace.askAi} tree={data}>
       <header className="relative z-10">
-        <h1 className={cn("m-0 text-[32px] font-bold leading-10 tracking-[-0.02em] sm:text-[40px] sm:leading-[48px]", notion.text)}>
+        {/* On phones the folder tab already names the page. */}
+        <h1 className={cn("m-0 text-[32px] font-bold leading-10 tracking-[-0.02em] max-md:sr-only sm:text-[40px] sm:leading-[48px]", notion.text)}>
           Help center
         </h1>
-        <HelpSearch slug={slug} className="mt-6" askAi={workspace.askAi} />
+        <HelpSearch slug={slug} className="mt-6 max-md:mt-0" askAi={workspace.askAi} />
       </header>
 
       <HelpCollectionChips collections={collections} className="mt-4" />
