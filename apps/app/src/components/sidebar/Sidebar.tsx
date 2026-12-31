@@ -38,7 +38,7 @@ import SidebarItem from "./SidebarItem";
 import SidebarSection from "./SidebarSection";
 import Timezone from "./Timezone";
 import Upgrade, { UpgradeRow } from "./upgrade";
-import SidebarToggle from "./toggle";
+import SidebarEdge from "./edge";
 import { InboxPanel, InboxRoot, InboxTrigger } from "@/components/notifications/Inbox";
 import UserDropdown from "@/components/account/UserDropdown";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
@@ -199,7 +199,7 @@ export default function Sidebar({
       aria-label="Workspace sidebar"
       data-collapsed={collapsed ? "true" : "false"}
       className={cn(
-        "hidden h-dvh shrink-0 bg-sidebar text-sidebar-foreground lg:flex",
+        "relative hidden h-dvh shrink-0 bg-sidebar text-sidebar-foreground lg:flex",
         className,
       )}
     >
@@ -222,7 +222,6 @@ export default function Sidebar({
             initialWorkspaces={initialWorkspaces}
             collapsed={collapsed}
           />
-          <SidebarToggle collapsed={collapsed} onToggle={toggleCollapsed} />
           <ActionTooltip label="Create post" side={collapsed ? "right" : "bottom"}>
             <button
               type="button"
@@ -494,6 +493,7 @@ export default function Sidebar({
           />
         </div>
       </div>
+      <SidebarEdge collapsed={collapsed} onToggle={toggleCollapsed} />
       <CreatePostModal
         open={createPostOpen}
         onOpenChange={setCreatePostOpen}
