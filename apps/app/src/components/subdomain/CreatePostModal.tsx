@@ -22,6 +22,8 @@ interface CreatePostModalProps {
   onOpenChange: (open: boolean) => void
   workspaceSlug: string
   boardSlug: string
+  /** A title to start with, such as a search that found nothing. */
+  initialTitle?: string
 }
 
 export default function CreatePostModal({
@@ -29,6 +31,7 @@ export default function CreatePostModal({
   onOpenChange,
   workspaceSlug,
   boardSlug,
+  initialTitle,
 }: CreatePostModalProps) {
   const {
     isOpen: isAuthOpen,
@@ -93,6 +96,11 @@ export default function CreatePostModal({
     setImages: setUploadedImages,
   })
   clearDraftRef.current = clearDraft
+
+  // Runs after the draft is restored, so the title they asked for wins over an old one.
+  React.useEffect(() => {
+    if (open && initialTitle) setTitle(initialTitle)
+  }, [open, initialTitle, setTitle])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

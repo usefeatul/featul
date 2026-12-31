@@ -26,7 +26,7 @@ export function usePhone() {
 }
 
 /** The height left above the on-screen keyboard, so the bottom bar sits on top of it. */
-function useVisibleHeight(active: boolean) {
+export function useVisibleHeight(active: boolean) {
   const [height, setHeight] = React.useState<number | null>(null)
   React.useEffect(() => {
     const viewport = window.visualViewport

@@ -1,6 +1,6 @@
 "use server";
 
-import { getWorkspacePosts } from "@/lib/workspace";
+import { getWorkspacePosts, getWorkspacePostsCount } from "@/lib/workspace";
 import { readHasVotedForPost } from "@/lib/vote.server";
 import { toRequestItemData } from "@/lib/request/item";
 import { withPublicVoters } from "@/lib/request/public-voters";
@@ -47,4 +47,36 @@ export async function loadPortalIdeas(input: {
       rows.map(async (r) => toRequestItemData({ ...r, hasVoted: await readHasVotedForPost(r.id) })),
     ),
   );
+}
+
+/** Ideas found for a search on a phone, how many there are, and, when a status filter hides
+ * them all, how many the other statuses hold. */
+export type PortalIdeaSearch = { items: RequestItemData[]; total: number; elsewhere: number | null };
+
+/**
+ * The phone search sheet's live results: the most voted public ideas that match, across every
+ * board (as the list's search is), within one status when one is chosen.
+ */
+export async function searchPortalIdeas(input: {
+  workspaceSlug: string;
+  search: string;
+  status?: string;
+}): Promise<PortalIdeaSearch> {
+  const empty: PortalIdeaSearch = { items: [], total: 0, elsewhere: null };
+  const workspaceSlug = typeof input?.workspaceSlug === "string" ? input.workspaceSlug : "";
+  const search = typeof input?.search === "string" ? input.search.trim().slice(0, 200) : "";
+  if (!workspaceSlug || workspaceSlug.length > 100 || !search) return empty;
+  const statuses = parseRoadmapStatusFilter(typeof input.status === "string" ? input.status : undefined);
+
+  const [rows, total] = await Promise.all([
+    getWorkspacePosts(workspaceSlug, { statuses, order: "likes", limit: PORTAL_IDEAS_PAGE, search, publicOnly: true }),
+    getWorkspacePostsCount(workspaceSlug, { statuses, search, publicOnly: true }),
+  ]);
+  const elsewhere =
+    total === 0 && statuses.length > 0 ? await getWorkspacePostsCount(workspaceSlug, { search, publicOnly: true }) : null;
+
+  const items = await withPublicVoters(
+    await Promise.all(rows.map(async (r) => toRequestItemData({ ...r, hasVoted: await readHasVotedForPost(r.id) }))),
+  );
+  return { items, total, elsewhere };
 }

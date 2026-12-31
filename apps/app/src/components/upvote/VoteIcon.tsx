@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowBigDown, ArrowBigUp } from "@/components/global/icons";
 import { cn } from "@featul/ui/lib/utils";
@@ -9,6 +10,14 @@ interface VoteIconProps {
 
 export function VoteIcon({ hasVoted, direction = "up" }: VoteIconProps) {
   const Icon = direction === "down" ? ArrowBigDown : ArrowBigUp;
+  // The burst plays only when a vote is cast here, then leaves, so a voted idea doesn't keep
+  // an invisible ring around its button (it used to push the page wider than a phone screen).
+  const [wasVoted, setWasVoted] = useState(hasVoted);
+  const [burst, setBurst] = useState(false);
+  if (hasVoted !== wasVoted) {
+    setWasVoted(hasVoted);
+    setBurst(hasVoted);
+  }
 
   return (
     <span className="relative inline-flex items-center">
@@ -29,7 +38,7 @@ export function VoteIcon({ hasVoted, direction = "up" }: VoteIconProps) {
         />
       </motion.span>
       <AnimatePresence>
-        {hasVoted && (
+        {burst && (
           <>
             <motion.span
               key="burst"
@@ -47,6 +56,7 @@ export function VoteIcon({ hasVoted, direction = "up" }: VoteIconProps) {
               animate={{ scale: 2.3, opacity: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.45 }}
+              onAnimationComplete={() => setBurst(false)}
               aria-hidden
             />
           </>

@@ -71,8 +71,8 @@ export function RoadmapMobileList({
   const now = at(today);
 
   return (
-    <div className="-mx-4 flex flex-col">
-      <div className="flex h-7 items-center gap-3 bg-[#F9F9F8] pr-4 pl-10 dark:bg-[#202020]">
+    <div className="-mx-3 flex flex-col sm:-mx-4">
+      <div className="flex h-7 items-center gap-3 bg-[#F9F9F8] pr-3 pl-9 dark:bg-[#202020] sm:pr-4 sm:pl-10">
         <div aria-hidden className="relative h-full flex-1">
           {months.map(({ key, label, at: left, current }) => (
             <span
@@ -101,7 +101,7 @@ export function RoadmapMobileList({
               <Link
                 href={hrefFor(item.slug)}
                 onClick={(event) => onOpen(event, item.slug)}
-                className="flex flex-col gap-2 px-4 py-[11px] transition-colors active:bg-[#F7F7F5] dark:active:bg-white/[0.04]"
+                className="flex flex-col gap-2 px-3 py-[11px] sm:px-4 transition-colors active:bg-[#F7F7F5] dark:active:bg-white/[0.04]"
               >
                 <span className="flex items-start gap-2.5">
                   <StatusIcon status={status} className="mt-[3px] size-3.5 shrink-0" />
@@ -147,7 +147,7 @@ export function RoadmapMobileList({
           );
         })}
       </ol>
-      {entries.length === 0 ? <p className={cn("m-0 px-4 py-6 text-sm", notion.faint)}>{empty}</p> : null}
+      {entries.length === 0 ? <p className={cn("m-0 px-3 py-6 text-sm sm:px-4", notion.faint)}>{empty}</p> : null}
     </div>
   );
 }

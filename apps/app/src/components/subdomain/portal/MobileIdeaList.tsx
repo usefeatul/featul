@@ -18,6 +18,8 @@ import { boardDotClass } from "../DomainSidebar";
 import { portalStatusLabel } from "../StatusChip";
 import { usePortalData } from "../PortalDataProvider";
 import { RoadmapFilterSheet } from "../roadmap/RoadmapFilterSheet";
+import CreatePostModal from "../CreatePostModal";
+import { MobileSearchSheet } from "./MobileSearchSheet";
 
 type Board = { id: string; name: string; slug: string; postCount?: number; hidePublicMemberIdentity?: boolean };
 type Order = "likes" | "newest" | "oldest";
@@ -187,9 +189,10 @@ export function MobileIdeaList({
   const board = fixedBoard || search.get("board") || "all";
   const searchQuery = search.get("search") || "";
 
-  // ---- The search box, sent to the address a moment after typing stops.
-  const [text, setText] = React.useState(searchQuery);
-  React.useEffect(() => setText(searchQuery), [searchQuery]);
+  // ---- Search opens as its own full page (MobileSearchSheet); a search that finds nothing can
+  // become a new idea with that title.
+  const [searchOpen, setSearchOpen] = React.useState(false);
+  const [shareTitle, setShareTitle] = React.useState<string | null>(null);
 
   const go = React.useCallback(
     (changes: { board?: string; order?: Order; status?: Filter; search?: string }) => {
@@ -214,12 +217,6 @@ export function MobileIdeaList({
     },
     [board, filter, fixedBoard, order, router, searchQuery],
   );
-
-  React.useEffect(() => {
-    if (text.trim() === searchQuery.trim()) return;
-    const timer = window.setTimeout(() => go({ search: text }), 350);
-    return () => window.clearTimeout(timer);
-  }, [text, searchQuery, go]);
 
   // ---- More pages, as the end comes into view.
   const key = memoryKey(pathname, query);
@@ -314,34 +311,36 @@ export function MobileIdeaList({
   return (
     <div className={cn("flex flex-col", notion.font)}>
       <div className="flex items-center gap-2 pb-2.5">
-        <label
-          className={cn(
-            "flex h-[34px] min-w-0 flex-1 items-center gap-2 rounded-lg bg-[#F1F1EF] px-2.5 dark:bg-white/[0.055]",
-            "focus-within:shadow-[inset_0_0_0_1px_#2383E2]",
-          )}
-        >
-          <SearchIcon className={cn("size-3.5 shrink-0", notion.icon)} />
-          <input
-            type="search"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                go({ search: text });
-                event.currentTarget.blur();
-              }
-            }}
-            enterKeyHint="search"
-            placeholder={`Search ${totalCount.toLocaleString("en-US")} ${totalCount === 1 ? "idea" : "ideas"}`}
-            aria-label="Search ideas"
+        <div className="relative flex h-[34px] min-w-0 flex-1">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-haspopup="dialog"
+            aria-label={searchQuery ? `Search ideas, now showing “${searchQuery}”` : "Search ideas"}
             className={cn(
-              "h-full min-w-0 flex-1 bg-transparent text-[15px] leading-5 outline-none [&::-webkit-search-cancel-button]:hidden",
-              "placeholder:text-[#9B9A97] dark:placeholder:text-[#7F7F7F]",
-              notion.text,
+              "flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg bg-[#F1F1EF] px-2.5 text-left text-[15px] leading-5 dark:bg-white/[0.055]",
+              "focus-visible:outline-2 focus-visible:outline-ring",
+              searchQuery && "pr-9",
             )}
-          />
-        </label>
+          >
+            <SearchIcon aria-hidden className={cn("size-3.5 shrink-0", notion.icon)} />
+            <span className={cn("min-w-0 truncate", searchQuery ? notion.text : "text-[#9B9A97] dark:text-[#7F7F7F]")}>
+              {searchQuery || `Search ${totalCount.toLocaleString("en-US")} ${totalCount === 1 ? "idea" : "ideas"}`}
+            </span>
+          </button>
+          {searchQuery ? (
+            <button
+              type="button"
+              onClick={() => go({ search: "" })}
+              aria-label="Clear search"
+              className="absolute top-1/2 right-2 flex size-[18px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#B4B4B0] text-white focus-visible:outline-2 focus-visible:outline-ring dark:bg-white/30"
+            >
+              <svg aria-hidden viewBox="0 0 10 10" className="size-2">
+                <path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            </button>
+          ) : null}
+        </div>
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
@@ -366,7 +365,7 @@ export function MobileIdeaList({
       </div>
 
       {/* The count and sort, as a grey band like the roadmap's months. */}
-      <div className="-mx-4 flex h-7 items-center justify-between bg-[#F9F9F8] px-4 text-[13px] leading-4 dark:bg-white/[0.03] sm:-mx-6 sm:px-6">
+      <div className="-mx-3 flex h-7 items-center justify-between bg-[#F9F9F8] px-3 text-[13px] leading-4 dark:bg-white/[0.03] sm:-mx-4 sm:px-4">
         <span className={cn("tabular-nums", notion.faint)}>
           {totalCount.toLocaleString("en-US")} {totalCount === 1 ? "idea" : "ideas"}
         </span>
@@ -416,6 +415,30 @@ export function MobileIdeaList({
         onSort={(value) => go({ order: value })}
         canReset={filter !== "all" || board !== "all" || order !== "likes"}
         onReset={() => go({ status: "all", board: "all", order: "likes" })}
+      />
+
+      <MobileSearchSheet
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        workspaceSlug={workspaceSlug}
+        initialQuery={searchQuery}
+        status={filter === "all" ? null : filter}
+        statusCounts={data.statusCounts}
+        totalCount={statusTotal || totalCount}
+        linkPrefix={linkPrefix}
+        onSubmit={(value, status) => go({ search: value, status: status ?? "all" })}
+        onBrowse={(status) => go({ status, search: "" })}
+        onShare={setShareTitle}
+        onVoteChange={onVoteChange}
+      />
+      <CreatePostModal
+        open={shareTitle !== null}
+        onOpenChange={(open) => {
+          if (!open) setShareTitle(null);
+        }}
+        workspaceSlug={data.subdomain}
+        boardSlug={fixedBoard || (board !== "all" ? board : data.subdomain)}
+        initialTitle={shareTitle ?? undefined}
       />
     </div>
   );

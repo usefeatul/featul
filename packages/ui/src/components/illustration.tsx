@@ -112,6 +112,18 @@ const ART = {
       </Slab>
     </>
   ),
+  /** A lens over an empty card: a search that found nothing. */
+  noMatch: (
+    <>
+      <Slab d={box(0, 0, 30, 30, 5)} at={floor(30, 30)} depth={[0, 6]}>
+        <path d="M7 10H23M7 16H19M7 22H14" fill="none" {...LINE} strokeDasharray="0.1 4.5" />
+      </Slab>
+      <Rod d="M26 13L14 6" />
+      <Slab d={circle(0, 0, 11)} at={floor(36, 20)} depth={[0, 6]}>
+        <path d={circle(0, 0, 7)} {...LINE} style={{ fill: FACE }} />
+      </Slab>
+    </>
+  ),
   search: (
     <>
       <Rod d="M39 39L51 51" />
