@@ -20,6 +20,7 @@ import { useSubdomainAuthModal } from "@/hooks/useSubdomainAuthModal";
 import { getWorkspaceDashboardUrl } from "@/utils/urls";
 import { Container } from "@/components/global/container";
 import type { PortalMaxWidth } from "./SubdomainLayoutShell";
+import { notePortalPath } from "@/lib/portal-history";
 
 type WorkspaceInfo = {
   id: string;
@@ -65,6 +66,7 @@ export function DomainHeader({
   const isChangelog = pathname.startsWith("/changelog");
   const isHelp = pathname === "/help" || pathname.startsWith("/help/");
   const isFeedback = !isRoadmap && !isChangelog && !isHelp;
+  React.useEffect(() => notePortalPath(pathname), [pathname]);
   const [scrolled, setScrolled] = React.useState(false);
   React.useEffect(() => {
     const update = () => setScrolled(window.scrollY > 0);
