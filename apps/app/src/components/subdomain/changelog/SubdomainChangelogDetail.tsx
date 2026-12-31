@@ -10,11 +10,19 @@ import { BarTip, barButtonClass } from "@/components/requests/page/RequestBar";
 import { SidePeekIcon } from "@/components/requests/page/icons";
 import type { PortalChangelogEntry } from "@/lib/changelog/portal";
 import { hasPortalHistory } from "@/lib/portal-history";
+import { useRequestPeek } from "@/hooks/useRequestPeek";
+import { PortalRequestPeek } from "../portal/RequestPeek";
 import { ChangelogEntryPage, EntryBar } from "./EntryPage";
 
-/** An update on a page of its own: the same Notion page as the side peek, centred, with the idea page's bar. */
+/**
+ * An update on a page of its own: the same Notion page as the side peek, centred, with the idea
+ * page's bar. The ideas it shipped open in the idea side peek beside it, kept in `?peek=`.
+ */
 export default function SubdomainChangelogDetail({ entry }: { entry: PortalChangelogEntry }) {
   const router = useRouter();
+  const { peekSlug, openPeek, closePeek } = useRequestPeek();
+  const ideas = entry.relatedPosts;
+  const peekIndex = peekSlug ? ideas.findIndex((post) => post.slug === peekSlug) : -1;
 
   // Back to where they were, scroll included; a fresh changelog when they arrived here first.
   const goBack = (event: React.MouseEvent) => {
@@ -28,6 +36,8 @@ export default function SubdomainChangelogDetail({ entry }: { entry: PortalChang
     <section className="mb-12 min-w-0">
       <ChangelogEntryPage
         entry={entry}
+        peekedIdea={peekSlug}
+        onOpenIdea={openPeek}
         bar={
           // One block with the text: the way back and the side peek on its left edge, share and more on its right.
           <div className={cn(peekColumn, "flex min-w-0 items-center gap-0.5")}>
@@ -59,6 +69,14 @@ export default function SubdomainChangelogDetail({ entry }: { entry: PortalChang
             />
           </div>
         }
+      />
+      <PortalRequestPeek
+        slug={peekSlug}
+        prevSlug={peekIndex > 0 ? ideas[peekIndex - 1]?.slug : undefined}
+        nextSlug={peekIndex >= 0 ? ideas[peekIndex + 1]?.slug : undefined}
+        position={peekIndex >= 0 ? `${peekIndex + 1} of ${ideas.length} shipped` : undefined}
+        onOpen={openPeek}
+        onClose={closePeek}
       />
     </section>
   );

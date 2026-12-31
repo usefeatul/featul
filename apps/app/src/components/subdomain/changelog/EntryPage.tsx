@@ -11,8 +11,9 @@ import StatusIcon from "@/components/requests/StatusIcon";
 import { ChangelogRenderer } from "@/components/changelog/ChangelogRenderer";
 import { PeekDivider, peekColumn, peekTitleClass } from "@/components/global/peek/blocks";
 import { BarTip, barButtonClass, type BarStep } from "@/components/requests/page/RequestBar";
-import { CalendarPropIcon, DotsIcon, DownIcon, LinkPropIcon, PersonPropIcon, TagsPropIcon, UpIcon } from "@/components/requests/page/icons";
-import { longDate, notion, notionChip, tagColor } from "@/components/requests/page/notion";
+import { CalendarPropIcon, DotsIcon, DownIcon, LinkPropIcon, PersonPropIcon, SidePeekIcon, TagsPropIcon, UpIcon } from "@/components/requests/page/icons";
+import { longDate, notion, notionChip, peekedRowClass, rowButtonClass, tagColor } from "@/components/requests/page/notion";
+import { canPeek } from "@/hooks/useRequestPeek";
 import { changelogEntryHref, shippedSummary, type PortalChangelogAuthor, type PortalChangelogEntry } from "@/lib/changelog/portal";
 import { getInitials } from "@/utils/user";
 import { Step, barTextClass } from "../portal/PageBar";
@@ -72,33 +73,72 @@ export function EntryAuthor({ author, size = "sm" }: { author?: PortalChangelogA
 
 const CompletedIcon = () => <StatusIcon status="completed" className="size-4" />;
 
-/** The ideas an update shipped, each opening its request. */
-function ShippedIdeas({ entry }: { entry: PortalChangelogEntry }) {
+/** A plain click, not one that asks for a new tab or window. */
+function isPlainClick(event: React.MouseEvent) {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
+/**
+ * The ideas an update shipped. Given onOpenIdea, a click opens the idea in the side peek where
+ * there is room (with Open on hover, as on the feedback list); otherwise each goes to its page.
+ */
+function ShippedIdeas({
+  entry,
+  peekedIdea,
+  onOpenIdea,
+}: {
+  entry: PortalChangelogEntry;
+  peekedIdea?: string | null;
+  onOpenIdea?: (slug: string) => void;
+}) {
   if (entry.relatedPosts.length === 0) return null;
   return (
     <section aria-label="Shipped from your ideas" className="rounded-lg bg-[#37352F]/[0.035] pt-2.5 pb-1.5 dark:bg-white/[0.04]">
       <h2 className={cn("m-0 px-3 pb-1 text-[13px] font-medium leading-4", notion.label)}>Shipped from your ideas</h2>
       <ul className="m-0 list-none p-0 px-1">
-        {entry.relatedPosts.map((post) => (
-          <li key={post.id}>
-            <Link
-              href={`/board/p/${encodeURIComponent(post.slug)}`}
+        {entry.relatedPosts.map((post) => {
+          const open = (event: React.MouseEvent) => {
+            if (!onOpenIdea || !isPlainClick(event) || !canPeek()) return;
+            event.preventDefault();
+            onOpenIdea(post.slug);
+          };
+          return (
+            <li
+              key={post.id}
               className={cn(
-                "flex h-[34px] min-w-0 items-center gap-2.5 rounded-[6px] px-2 text-sm leading-[18px] transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                "group relative flex h-[34px] min-w-0 items-center gap-2.5 rounded-[6px] px-2 text-sm leading-[18px] transition-colors",
                 notion.text,
                 notion.hover,
+                peekedIdea === post.slug && peekedRowClass,
               )}
             >
+              <Link
+                href={`/board/p/${encodeURIComponent(post.slug)}`}
+                onClick={open}
+                aria-label={post.title}
+                className="absolute inset-0 rounded-[6px] focus-visible:outline-2 focus-visible:outline-ring"
+              />
               <StatusIcon status={post.roadmapStatus ?? "completed"} className="size-4 shrink-0" />
               <span className="min-w-0 flex-1 truncate">{post.title}</span>
+              {onOpenIdea ? (
+                <button
+                  type="button"
+                  aria-label={`Open ${post.title} in side peek`}
+                  onClick={() => onOpenIdea(post.slug)}
+                  className={cn(rowButtonClass, "ml-0 max-lg:hidden! group-hover:flex", notion.label)}
+                >
+                  <SidePeekIcon className="size-[11px]" />
+                  Open
+                </button>
+              ) : null}
               {typeof post.upvotes === "number" ? (
                 <span className={cn("shrink-0 text-[13px] tabular-nums", notion.label)}>
                   {post.upvotes.toLocaleString("en-US")} {post.upvotes === 1 ? "vote" : "votes"}
                 </span>
               ) : null}
-            </Link>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
@@ -197,11 +237,17 @@ export function ChangelogEntryPage({
   entry,
   bar,
   contained = false,
+  peekedIdea,
+  onOpenIdea,
 }: {
   entry: PortalChangelogEntry;
   bar: React.ReactNode;
   /** In the side peek the page scrolls inside the panel; on its own page the window scrolls. */
   contained?: boolean;
+  /** The shipped idea open in the side peek beside the page. */
+  peekedIdea?: string | null;
+  /** Opens a shipped idea in the side peek; without it each idea links to its page. */
+  onOpenIdea?: (slug: string) => void;
 }) {
   const shipped = shippedSummary(entry.relatedPosts);
 
@@ -251,7 +297,7 @@ export function ChangelogEntryPage({
         ) : entry.summary ? (
           <p className="m-0 text-base leading-[26px]">{entry.summary}</p>
         ) : null}
-        <ShippedIdeas entry={entry} />
+        <ShippedIdeas entry={entry} peekedIdea={peekedIdea} onOpenIdea={onOpenIdea} />
       </div>
     </article>
   );
