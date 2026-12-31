@@ -90,7 +90,8 @@ export async function expireAccountCheckouts(userId: string) {
 export async function getAccountTrialCheckoutParams(userId: string, referenceId: string, subscriptionId: string, days?: number) {
   const eligible = Boolean(days) && await isAccountTrialEligible(userId)
   return {
-    payment_method_collection: eligible ? "if_required" as const : "always" as const,
+    // Every checkout takes a card, trials included; the trial converts to paid when it ends.
+    payment_method_collection: "always" as const,
     // Trial policy belongs to the account, not the individual workspace.
     subscription_data: {
       ...(eligible ? { trial_period_days: days } : {}),

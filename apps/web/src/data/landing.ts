@@ -151,7 +151,7 @@ export const landingFaqs: FaqItem[] = [
     id: "trial",
     question: "Do paid plans include a free trial?",
     answer:
-      "Yes. Starter and Professional each have a 14-day free trial with no credit card required. Each account can use one trial across all workspaces and both plans.",
+      "Yes. Starter and Professional each have a 14-day free trial. You add a card to start it, and you're only charged if you keep the plan after the trial ends. Each account can use one trial across all workspaces and both plans.",
   },
   {
     id: "import",

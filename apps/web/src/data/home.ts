@@ -143,6 +143,6 @@ export const pricingCopy = {
   highlight: "with your team.",
   description:
     "Start free, then move into simple flat-workspace plans for early and growing product teams.",
-  trialNote: "One trial per account. No credit card required.",
+  trialNote: "One trial per account. Card required; cancel before the trial ends and you won't be charged.",
   yearlyNote: "2 months free. Billed annually. Cancel anytime.",
 }

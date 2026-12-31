@@ -1,6 +1,6 @@
 # Trial behavior
 
-Starter and Professional both have a 14-day trial. Each account gets one trial total across all workspaces and both plans. Eligible checkout uses `payment_method_collection: "if_required"`; accounts that used a trial get a paid checkout with payment collection required.
+Starter and Professional both have a 14-day trial. Each account gets one trial total across all workspaces and both plans. Every checkout uses `payment_method_collection: "always"`, so a trial needs a card up front and becomes a paid subscription when it ends unless it is canceled first. Accounts that used a trial get a paid checkout without one.
 
 The app overrides Better Auth Stripe's workspace-scoped trial parameters. Eligibility checks the owner's durable `billing_account.trial_used_at`, subscription history across owned workspaces, and live Stripe customer history (including canceled subscriptions). Synchronization records trial use permanently at the account level, so deleting a workspace cannot restore eligibility. Migration `0025_account_trial.sql` backfills existing recorded trials. Existing subscriptions and trials are not shortened or canceled by this policy change.
 
@@ -12,4 +12,6 @@ The billing page checks account eligibility and the current workspace's subscrip
 
 A trial that moves to `paused`, `unpaid`, `canceled`, or `incomplete_expired` loses paid access after synchronization. `past_due` retains access under the existing dunning policy. See [Stripe billing](stripe.md) for cache freshness, outage grace, webhook events and deployment instructions.
 
-Verify trial expiry and missing-payment-method behavior in Stripe test mode with your actual account settings before rollout.
+`trial_settings.end_behavior.missing_payment_method: "cancel"` stays as a safeguard: if the card is removed during the trial, the subscription cancels at the end instead of going unpaid.
+
+Verify trial expiry and payment collection in Stripe test mode with your actual account settings before rollout.

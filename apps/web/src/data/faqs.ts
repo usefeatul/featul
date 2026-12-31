@@ -9,7 +9,7 @@ export const faqItems: FaqItem[] = [
     id: "free-trial",
     question: "Do Starter and Professional include a free trial?",
     answer:
-      "Yes. Both Starter and Professional offer a 14-day free trial with no credit card required. Each account can use one trial across all workspaces and both plans. Trials are available with monthly or yearly billing.",
+      "Yes. Both Starter and Professional offer a 14-day free trial. You add a card to start it, and you're only charged if you keep the plan after the trial ends. Each account can use one trial across all workspaces and both plans. Trials are available with monthly or yearly billing.",
   },
   {
     id: "item-1",
