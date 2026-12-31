@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { useId } from "react";
+import type { ReactNode, RefObject } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
 import type { PeekStateReason } from "@/lib/peek-load-error";
@@ -151,6 +151,44 @@ function RetryGlyph({ spinning }: { spinning: boolean }) {
 }
 
 /**
+ * The vertical shift that puts the state level with the page's own empty state beside the
+ * panel, when there is one in view, so the two read as one line. Without one it stays at 0
+ * and the state sits in the middle of the panel.
+ */
+function useLevelWithPage(ref: RefObject<HTMLDivElement | null>) {
+  const [shift, setShift] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const panel = el.closest("[data-peek-door]");
+    const measure = () => {
+      const empty = [...document.querySelectorAll<HTMLElement>("[data-page-empty]")].find(
+        (node) => !panel?.contains(node),
+      );
+      const page = empty?.getBoundingClientRect();
+      const edge = panel?.getBoundingClientRect().left ?? 0;
+      // Only beside the panel: where it covers the page (phones) there is nothing to line up with.
+      if (!page || page.height === 0 || page.right > edge + 1) return setShift(0);
+      const box = el.getBoundingClientRect();
+      // Where the block sits before it is moved, read off the element so repeat measures don't add up.
+      const moved = el.style.transform ? new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 : 0;
+      setShift(Math.round(page.top + page.height / 2 - (box.top - moved + box.height / 2)));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el.parentElement ?? el);
+    const empty = document.querySelector("[data-page-empty]");
+    if (empty) observer.observe(empty);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [ref]);
+  return shift;
+}
+
+/**
  * The whole state, centred in what's left of the panel under its bar. Give onRetry for errors
  * and onClose for pages that are gone; `name` overrides the noun ("idea" on the portal).
  * onOpenMerged, for a page merged into another, says so and offers the way there.
@@ -174,6 +212,8 @@ export function PeekState({
   onClose?: () => void;
   onOpenMerged?: () => void;
 }) {
+  const block = useRef<HTMLDivElement>(null);
+  const shift = useLevelWithPage(block);
   const noun = NOUN[kind];
   const thing = name ?? noun.name;
   const merged = reason === "gone" && Boolean(onOpenMerged);
@@ -223,12 +263,18 @@ export function PeekState({
       role={reason === "error" ? "alert" : "status"}
       className={cn("flex min-h-0 flex-1 flex-col items-center justify-center px-6 pb-12 text-center", notion.font)}
     >
-      <PeekStateIcon kind={kind} reason={reason} />
-      <p className={cn("m-0 pt-4 text-base font-semibold", notion.text)}>{title}</p>
-      <p className={cn("m-0 max-w-[320px] pt-1.5 text-sm text-balance", notion.label)}>{body}</p>
-      {merged || onClose || (reason === "error" && onRetry) ? (
-        <div className="flex items-center justify-center gap-2 pt-4">{actions}</div>
-      ) : null}
+      <div
+        ref={block}
+        className="flex flex-col items-center"
+        style={shift ? { transform: `translateY(${shift}px)` } : undefined}
+      >
+        <PeekStateIcon kind={kind} reason={reason} />
+        <p className={cn("m-0 pt-4 text-base font-semibold", notion.text)}>{title}</p>
+        <p className={cn("m-0 max-w-[320px] pt-1.5 text-sm text-balance", notion.label)}>{body}</p>
+        {merged || onClose || (reason === "error" && onRetry) ? (
+          <div className="flex items-center justify-center gap-2 pt-4">{actions}</div>
+        ) : null}
+      </div>
     </div>
   );
 }
