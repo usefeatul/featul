@@ -14,7 +14,7 @@ import type { PlanKey } from "@/lib/plan";
 import { cn } from "@featul/ui/lib/utils";
 import BillingCycleSegment from "./BillingCycleSegment";
 import PlanCheckoutButton from "./PlanCheckoutButton";
-import Comparison from "./comparison";
+import Comparison, { folderQuietButtonClass } from "./comparison";
 import { plansDialogSurfaceClass } from "./styles";
 import { getPlan, type BillingCycle } from "./data";
 
@@ -42,24 +42,38 @@ export default function Plans(props: Props) {
       </DialogTrigger>
       <DialogContent
         className={cn(
-          "flex max-h-[82dvh] w-[calc(100%-2rem)] max-w-[56rem] flex-col gap-0 overflow-hidden bg-background p-0 sm:max-w-[56rem] dark:bg-background",
+          "flex max-h-[86dvh] w-[calc(100%-2rem)] max-w-[60rem] flex-col gap-0 overflow-hidden bg-background p-0 sm:max-w-[60rem] dark:bg-background",
           plansDialogSurfaceClass,
         )}
       >
-        <DialogHeader className="shrink-0 px-5 pb-5 pt-6 text-left sm:px-7 sm:pt-7">
-          <DialogTitle className="pr-6 text-xl font-semibold tracking-tight">
-            A little more room to grow
-          </DialogTitle>
-          <DialogDescription>
-            Compare plans and find the right fit for your workspace.
-          </DialogDescription>
-        </DialogHeader>
-        <div
-          className="min-h-0 overflow-y-auto overscroll-contain"
-        >
+        <div className="min-h-0 overflow-auto overscroll-contain">
           <Comparison
             currentPlan={props.currentPlan}
             billingCycle={billingCycle}
+            intro={
+              <>
+                <DialogHeader className="gap-1.5 text-left">
+                  <DialogTitle className="text-lg font-semibold tracking-tight sm:text-xl">
+                    A little more room to grow
+                  </DialogTitle>
+                  <DialogDescription>
+                    One flat price. No per-seat bill.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-4">
+                  <BillingCycleSegment
+                    billingCycle={billingCycle}
+                    onChange={setBillingCycle}
+                  />
+                  <span className="text-xs text-muted-foreground">
+                    Yearly gets{" "}
+                    <strong className="font-semibold text-foreground">
+                      2 months free
+                    </strong>
+                  </span>
+                </div>
+              </>
+            }
             renderAction={(key) => (
               <PlanCheckoutButton
                 {...props}
@@ -69,42 +83,22 @@ export default function Plans(props: Props) {
                   key === props.currentPlan &&
                   (key === "free" || billingCycle === props.currentBillingCycle)
                 }
-                className="w-full text-xs"
+                className="h-10 w-full rounded-[10px] text-[13px] font-semibold"
+                quietClassName={folderQuietButtonClass}
               />
             )}
           />
-          <p className="px-5 pb-5 text-xs leading-relaxed text-muted-foreground sm:px-7">
-            Every plan includes a feedback portal, roadmap, changelog, voting,
-            and an in-app widget.
-          </p>
         </div>
-        <div className="flex shrink-0 flex-wrap items-end justify-between gap-3 border-t border-border/50 bg-muted/20 px-5 py-4 text-xs leading-relaxed text-muted-foreground sm:px-7">
-          <div className="min-w-0 flex-1 basis-52">
-            <p>
-              {billingCycle === "monthly" ? "Switch to yearly for " : null}
-              <strong className="font-semibold text-foreground">
-                2 months free
-              </strong>
-              {billingCycle === "yearly" ? " with yearly billing" : null}
-            </p>
+        {!props.canManageBilling || props.currentPlan !== "free" ? (
+          <div className="shrink-0 space-y-1 border-t border-border/50 bg-muted/20 px-7 py-3.5 text-xs leading-relaxed text-muted-foreground">
             {!props.canManageBilling ? (
-              <p className="mt-2">
-                Only the workspace owner can change the subscription.
-              </p>
+              <p>Only the workspace owner can change the subscription.</p>
             ) : null}
             {props.currentPlan !== "free" ? (
-              <p className="mt-2">
-                To move to Free, cancel your subscription in Manage billing.
-              </p>
+              <p>To move to Free, cancel your subscription in Manage billing.</p>
             ) : null}
           </div>
-          <div className="ml-auto shrink-0">
-            <BillingCycleSegment
-              billingCycle={billingCycle}
-              onChange={setBillingCycle}
-            />
-          </div>
-        </div>
+        ) : null}
       </DialogContent>
     </Dialog>
   );

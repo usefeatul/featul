@@ -3,8 +3,9 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Bricolage_Grotesque } from "next/font/google";
 import { cn } from "@featul/ui/lib/utils";
-import { FolderTab } from "@/components/brand/folder-tab";
 import { Sand } from "@/components/brand/sand";
+import { SquareTab } from "@/components/brand/square-tab";
+import { TONES as BRAND_TONES } from "@/components/brand/tones";
 import { X } from "@/components/global/icons";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 
@@ -16,16 +17,13 @@ const bricolage = Bricolage_Grotesque({
   preload: false,
 });
 
-/** The website's folder colourways. They look the same in light and dark mode. */
-const TONES = {
-  blue: { panel: "#2F7BD8", line: "#79B3F7", dune: "#5AA2EE", grain: "mid", shine: 0.22, ink: "#FFFFFF", sub: "#EAF3FF" },
-  lilac: { panel: "#CDC0FA", line: "#9A87DF", dune: "#AE9BF4", grain: "light", shine: 0.55, ink: "#1F1450", sub: "#3B2F78" },
-} as const;
+/** The website's colourways for the two kinds of card. They look the same in light and dark mode. */
+const TONES = { blue: BRAND_TONES.blue, lilac: BRAND_TONES.lilac };
 
 const buttonClass =
-  "flex h-9 w-full cursor-pointer items-center justify-center rounded-[11px] text-[13px] font-semibold transition-transform hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current motion-reduce:transform-none";
+  "flex h-9 w-full cursor-pointer items-center justify-center rounded-[10px] text-[13px] font-semibold transition-transform hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current motion-reduce:transform-none";
 
-/** The button on each card: white on the blue folder, navy on the pale one. */
+/** The button on each card: white on the blue sheet, navy on the pale one. */
 export const cardActionClass = {
   blue: cn(buttonClass, "bg-white text-[#0E1726]"),
   lilac: cn(buttonClass, "bg-[#0B1E40] text-white"),
@@ -33,7 +31,7 @@ export const cardActionClass = {
 
 export type StackCard = {
   id: string;
-  /** The word on the folder tab. */
+  /** The word on the card's tab. */
   label: string;
   tone: keyof typeof TONES;
   title: string;
@@ -44,13 +42,12 @@ export type StackCard = {
 
 const CARD_HEIGHT = 130;
 const TAB_HEIGHT = 30;
-/** How much of each folder shows above the one in front. */
+/** How much of each sheet shows above the one in front. */
 const PEEK = 24;
-/** How much narrower each folder is than the one in front, per side. */
+/** How much narrower each sheet is than the one in front, per side. */
 const INSET = 7;
-/** Tab positions from front to back. They clear the card's rounded corners at both ends. */
+/** Tab positions from front to back, far enough apart that each tab stays visible. */
 const TAB_LEFT = [16, 88, 156];
-const TAB_CORNERS = { slant: 4, leftRadius: 11, rightRadius: 13 };
 
 export default function Stack({ cards }: { cards: StackCard[] }) {
   const titleId = useId();
@@ -85,7 +82,7 @@ export default function Stack({ cards }: { cards: StackCard[] }) {
   return (
     <section aria-label="Workspace tips" className="shrink-0 px-3 pt-3">
       <div className="relative" style={{ height: TAB_HEIGHT + layers * PEEK + CARD_HEIGHT }}>
-        {/* Rendered in a stable order, so a folder slides to its new place rather than remounting. */}
+        {/* Rendered in a stable order, so a sheet slides to its new place rather than remounting. */}
         {cards.map((card) => {
           const depth = ordered.indexOf(card);
           const isFront = depth === 0;
@@ -115,25 +112,19 @@ export default function Stack({ cards }: { cards: StackCard[] }) {
                 type="button"
                 aria-label={`Show the ${card.label} tip`}
                 aria-current={isFront || undefined}
-                className="absolute z-10 rounded-t-xl text-[11.5px] font-semibold transition-all duration-200 ease-out focus-visible:outline-2 focus-visible:outline-current motion-reduce:transition-none"
-                style={{ top: -TAB_HEIGHT, left: (TAB_LEFT[depth] ?? 0) - depth * INSET }}
+                className="absolute z-10 rounded-t-md transition-all duration-200 ease-out focus-visible:outline-2 focus-visible:outline-current motion-reduce:transition-none"
+                // The tab's feet meet the card's top border 5.5px below its top edge.
+                style={{ top: 5.5 - TAB_HEIGHT, left: (TAB_LEFT[depth] ?? 0) - depth * INSET }}
               >
-                <FolderTab
-                  color={card.tone}
-                  width={48}
-                  height={TAB_HEIGHT}
-                  flare={10}
-                  corners={TAB_CORNERS}
-                  className="relative pb-0.5"
-                >
-                  <span className="relative">{card.label}</span>
-                </FolderTab>
+                <SquareTab tone={tone} size="sm">
+                  {card.label}
+                </SquareTab>
               </button>
 
               <div
-                className="relative h-full rounded-[16px] border-[1.5px]"
+                className="relative h-full border-[1.5px]"
                 style={{
-                  backgroundColor: tone.panel,
+                  backgroundColor: tone.fill,
                   borderColor: tone.line,
                   boxShadow: `inset 0 1.5px 0 rgba(255,255,255,${tone.shine}), 0 -5px 14px rgba(0,0,0,0.22)`,
                 }}

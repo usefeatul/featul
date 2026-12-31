@@ -17,6 +17,8 @@ type PlanCheckoutButtonProps = {
   trialEligible: boolean
   currentSubscriptionId?: string
   className?: string
+  /** When set, the current and Free plans show a plain disabled button with these classes. */
+  quietClassName?: string
 }
 
 export default function PlanCheckoutButton({
@@ -29,6 +31,7 @@ export default function PlanCheckoutButton({
   trialEligible,
   currentSubscriptionId,
   className,
+  quietClassName,
 }: PlanCheckoutButtonProps) {
   const [isCheckingOut, setIsCheckingOut] = React.useState(false)
   const isFreePlan = plan.id === "free"
@@ -85,6 +88,14 @@ export default function PlanCheckoutButton({
     } finally {
       setIsCheckingOut(false)
     }
+  }
+
+  if (quietClassName && (isCurrent || isFreePlan)) {
+    return (
+      <button type="button" disabled className={quietClassName}>
+        {isCurrent ? "Current plan" : "Free plan"}
+      </button>
+    )
   }
 
   if (isCurrent) {
