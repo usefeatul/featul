@@ -31,7 +31,7 @@ export default function MobileBottomBar({ onCreate }: { onCreate: () => void }) 
             type="button"
             aria-label="Open menu"
             onClick={() => inbox.setOpen(false)}
-            className={cn(tabClassName, inbox.open ? notion.icon : notion.text)}
+            className={cn(tabClassName, inbox.door ? notion.icon : notion.text)}
           >
             <HomeIcon size={22} />
           </button>

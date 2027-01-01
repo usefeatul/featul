@@ -16,6 +16,7 @@ import {
 import MobileBottomBar from "./MobileBottomBar";
 import MobileDrawerContent from "./MobileDrawerContent";
 import { InboxPanel, InboxRoot } from "@/components/notifications/Inbox";
+import { RequestInboxBody } from "@/components/request-inbox/RequestInbox";
 import { CreatePostModal } from "../post/CreatePostModal";
 import type { DeviceAccount, UserIdentity } from "@/components/account/types";
 
@@ -100,7 +101,7 @@ export default function MobileSidebar({
         />
       </Drawer>
     </div>
-    <InboxPanel viewer={initialUser} />
+    <InboxPanel viewer={initialUser} requests={<RequestInboxBody />} />
     <CreatePostModal
       open={createPostOpen}
       onOpenChange={setCreatePostOpen}

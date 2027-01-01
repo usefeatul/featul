@@ -14,6 +14,7 @@ import SidebarSection from "./SidebarSection";
 import WorkspaceSwitcher from "./WorkspaceSwitcher";
 import Timezone from "./Timezone";
 import UserDropdown from "@/components/account/UserDropdown";
+import { RequestInboxMenuRow } from "@/components/request-inbox/RequestInbox";
 
 import {
   getSlugFromPath,
@@ -98,12 +99,12 @@ export default function MobileDrawerContent({
             initialWorkspace={initialWorkspace}
             initialWorkspaces={initialWorkspaces}
           />
+          <RequestInboxMenuRow className="mt-4" onOpen={onLinkClick} />
           {boardItem ? (
             <SidebarItem
               item={boardItem}
               pathname={pathname}
               mutedIcon
-              className="mt-4"
               onClick={onLinkClick}
             />
           ) : null}

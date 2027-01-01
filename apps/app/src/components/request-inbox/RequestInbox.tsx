@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@featul/ui/lib/utils";
 import { buildTopNav, requestsBase } from "@/config/nav";
 import {
@@ -17,16 +17,18 @@ import {
   SearchIcon,
 } from "@/components/global/icons";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
+import { SidebarBadge } from "@/components/sidebar/badge";
 import { BarTip } from "@/components/requests/page/RequestBar";
 import { notion, rowButtonClass } from "@/components/requests/page/notion";
 import { SidePeekIcon } from "@/components/requests/page/icons";
 import { PANEL_ID, useInboxDoor } from "@/components/notifications/Inbox";
-import { REQUEST_PEEK_PARAM } from "@/hooks/useRequestPeek";
+import { REQUEST_PEEK_PARAM, canPeek } from "@/hooks/useRequestPeek";
 import {
   sidebarActionRowClassName,
   sidebarChipActiveClassName,
   sidebarChipClassName,
   sidebarHeaderActionClassName,
+  sidebarLeadSlotClassName,
   sidebarRailRowClassName,
   sidebarRowClassName,
   sidebarRowIconClassName,
@@ -142,6 +144,52 @@ export function RequestInboxRow({
   );
 }
 
+/** The phone menu's Inbox row: closes the menu and opens the inbox over the page. */
+export function RequestInboxMenuRow({
+  onOpen,
+  className,
+}: {
+  onOpen?: () => void;
+  className?: string;
+}) {
+  const { setDoor, workspaceSlug } = useInboxDoor();
+  const { data } = useRequestInbox(workspaceSlug);
+  const count = data ? inboxCount(data) : 0;
+  return (
+    <button
+      type="button"
+      suppressHydrationWarning
+      aria-label={count > 0 ? `Inbox, ${count} waiting` : "Inbox"}
+      onClick={() => {
+        onOpen?.();
+        setDoor("requests");
+      }}
+      className={cn(
+        sidebarRowClassName,
+        "cursor-pointer border-0 bg-transparent text-left text-foreground",
+        className,
+      )}
+    >
+      <span className={sidebarLeadSlotClassName}>
+        <InboxTrayIcon
+          aria-hidden
+          className="size-5 text-neutral-600 dark:text-neutral-300"
+        />
+      </span>
+      <span className="relative z-[1] min-w-0 flex-1 truncate">Inbox</span>
+      {count > 0 ? (
+        <SidebarBadge
+          className="relative z-[1] ml-auto shrink-0"
+          innerClassName="font-medium text-muted-foreground/70"
+          fixedWidth={count < 10}
+        >
+          {formatCount(count)}
+        </SidebarBadge>
+      ) : null}
+    </button>
+  );
+}
+
 type Row = { kind: Kind; item: InboxRequest; meta?: string | null };
 
 type Section = {
@@ -228,6 +276,18 @@ export function RequestInboxBody() {
   const { data, isPending } = useRequestInbox(workspaceSlug);
   const [filter, setFilter] = React.useState("");
   const close = React.useCallback(() => setDoor(null), [setDoor]);
+  const router = useRouter();
+  // On phones the inbox covers the page, so it steps aside for wherever a row goes.
+  const leave = React.useCallback(() => {
+    if (!window.matchMedia("(min-width: 64rem)").matches) setDoor(null);
+  }, [setDoor]);
+  // Without room for the peek (a phone, or pages set to open full page), a row opens the page.
+  const openRequest = (event: React.MouseEvent, slug: string) => {
+    leave();
+    if (canPeek()) return;
+    event.preventDefault();
+    router.push(`${requestsBase(workspaceSlug)}/${slug}`);
+  };
 
   const links = React.useMemo(() => {
     const byLabel = Object.fromEntries(
@@ -304,7 +364,7 @@ export function RequestInboxBody() {
                 : "Filter requests"
             }
             aria-label="Filter the inbox"
-            className="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-foreground outline-none placeholder:text-muted-foreground/70 [&::-webkit-search-cancel-button]:hidden"
+            className="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-foreground max-lg:text-base outline-none placeholder:text-muted-foreground/70 [&::-webkit-search-cancel-button]:hidden"
           />
         </label>
       </div>
@@ -337,6 +397,7 @@ export function RequestInboxBody() {
                     key={`${row.kind}-${row.item.id}`}
                     row={row}
                     href={peekHref(row.item.slug)}
+                    onOpen={(event) => openRequest(event, row.item.slug)}
                     active={openSlug === row.item.slug}
                   />
                 ))}
@@ -344,6 +405,7 @@ export function RequestInboxBody() {
                   <li>
                     <Link
                       href={links.pending ?? requestsBase(workspaceSlug)}
+                      onClick={leave}
                       className={lineClassName}
                     >
                       <PlusCircleIcon
@@ -365,6 +427,7 @@ export function RequestInboxBody() {
                   <li>
                     <Link
                       href={section.more.href}
+                      onClick={leave}
                       className={cn(lineClassName, notion.label)}
                     >
                       <span aria-hidden className="size-4 shrink-0" />
@@ -385,6 +448,7 @@ export function RequestInboxBody() {
         <ActionTooltip label="Completed requests" side="top">
           <Link
             href={links.completed ?? requestsBase(workspaceSlug)}
+            onClick={leave}
             className={sidebarActionRowClassName}
           >
             <ArchiveIcon aria-hidden className={sidebarRowIconClassName} />
@@ -405,16 +469,21 @@ const lineClassName = cn(
   sidebarRowClassName,
   sidebarChipClassName,
   "text-foreground no-underline",
+  // Big enough to tap on phones, where the inbox fills the screen.
+  "max-lg:h-11 max-lg:gap-3 max-lg:text-[15px] max-lg:[&>svg]:size-[18px]",
 );
 
 function InboxLine({
   row,
   href,
+  onOpen,
   active,
 }: {
   row: Row;
   /** The row, and its OPEN chip, open the request in the side peek. */
   href: string;
+  /** Opens the full page instead where there is no peek. */
+  onOpen: (event: React.MouseEvent) => void;
   active: boolean;
 }) {
   const { Icon, tone, label } = KINDS[row.kind];
@@ -423,6 +492,7 @@ function InboxLine({
     <li className="group/line relative">
       <Link
         href={href}
+        onClick={onOpen}
         title={`${label}: ${row.item.title}`}
         aria-current={active ? "page" : undefined}
         className={cn(
@@ -462,11 +532,12 @@ function InboxLine({
       {/* The request list's OPEN chip: it opens the side peek, as the row does. */}
       <Link
         href={href}
+        onClick={onOpen}
         tabIndex={-1}
         aria-hidden
         className={cn(
           rowButtonClass,
-          "absolute right-1.5 top-1/2 ml-0 -translate-y-1/2 group-hover/line:flex",
+          "absolute right-1.5 top-1/2 ml-0 -translate-y-1/2 group-hover/line:flex max-lg:hidden!",
           notion.label,
         )}
       >
