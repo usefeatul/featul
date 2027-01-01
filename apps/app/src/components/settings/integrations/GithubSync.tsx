@@ -24,14 +24,12 @@ import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
 import { notion, notionChip } from "@/components/requests/page/notion";
-import { FeatureRing } from "../billing/usage";
 import {
   PropertyEmpty,
   PropertyList,
   PropertyMuted,
   PropertyRow,
   propertyActionClass,
-  propertyDangerActionClass,
   propertyTextClass,
 } from "../global/properties";
 import { PlainEmptyTable } from "../global/empty";
@@ -284,17 +282,8 @@ function GithubSetupToast() {
   return null;
 }
 
-/** Connects GitHub and sets how linked issues move requests along the roadmap. */
-export default function GithubSync({
-  slug,
-  allowed,
-  part,
-}: {
-  slug: string;
-  allowed: boolean;
-  /** "row" is GitHub's property in the tool list, "rules" how issues move requests, "settings" the linked issues table. */
-  part: "row" | "rules" | "settings";
-}) {
+/** GitHub's connection and sync settings, with what changes them. Each caller keeps its own busy state. */
+export function useGithubSync(slug: string) {
   const { data, refetch } = useQuery<GithubSettings | null>({
     queryKey: ["github-sync-settings", slug],
     queryFn: async () => {
@@ -376,147 +365,159 @@ export default function GithubSync({
     }
   };
 
-  if (part === "row") {
+  return { data, settings, connected, busy, connect, disconnect, saveNow };
+}
+
+/**
+ * GitHub in Integrations (Paper "Settings · Integrations options", 4 · By event):
+ * "events" is "When a GitHub issue changes", with the rules as properties, or a
+ * Connect row before GitHub is linked; "settings" is the linked issues table.
+ */
+export default function GithubSync({
+  slug,
+  allowed,
+  part,
+}: {
+  slug: string;
+  allowed: boolean;
+  part: "events" | "settings";
+}) {
+  const { data, settings, connected, busy, connect, saveNow } = useGithubSync(slug);
+
+  if (part === "events") {
     if (!connected || !settings) {
       const unavailable = allowed && data && !data.configured;
       return (
         <>
           <GithubSetupToast />
-          <PropertyRow
-            icon={GitHubIcon}
-            label="GitHub"
-            action={
-              !allowed ? (
-                <ConnectAction href={`/workspaces/${slug}/settings/billing`}>Upgrade</ConnectAction>
-              ) : unavailable ? (
-                <ActionTooltip label="GitHub isn't set up on this server">
-                  <span>
-                    <ConnectAction disabled>Connect</ConnectAction>
-                  </span>
-                </ActionTooltip>
-              ) : (
-                <ConnectAction onClick={() => void connect()} disabled={!data?.configured || busy !== null}>
-                  {busy === "connect" ? "Connecting…" : "Connect"}
-                </ConnectAction>
-              )
-            }
-          >
-            <PropertyEmpty />
-          </PropertyRow>
+          <SectionCard title="When a GitHub issue changes" description="Connect GitHub and linked requests follow their issue.">
+            <PropertyList label="GitHub">
+              <PropertyRow
+                icon={GitHubIcon}
+                label="GitHub"
+                action={
+                  !allowed ? (
+                    <ConnectAction href={`/workspaces/${slug}/settings/billing`}>Upgrade</ConnectAction>
+                  ) : unavailable ? (
+                    <ActionTooltip label="GitHub isn't set up on this server">
+                      <span>
+                        <ConnectAction disabled>Connect</ConnectAction>
+                      </span>
+                    </ActionTooltip>
+                  ) : (
+                    <ConnectAction onClick={() => void connect()} disabled={!data?.configured || busy !== null}>
+                      {busy === "connect" ? "Connecting…" : "Connect"}
+                    </ConnectAction>
+                  )
+                }
+              >
+                <PropertyEmpty />
+              </PropertyRow>
+            </PropertyList>
+          </SectionCard>
         </>
       );
     }
+    const paused = !settings.autoStatus;
+    const rule = cn("flex min-w-0 flex-wrap items-center gap-1.5", propertyTextClass, paused && "opacity-50");
     return (
       <>
         <GithubSetupToast />
-        <PropertyRow
-          icon={GitHubIcon}
-          label="GitHub"
-          action={
-            <button type="button" onClick={() => void disconnect()} disabled={busy !== null} className={propertyDangerActionClass}>
-              {busy === "disconnect" ? "Disconnecting…" : "Disconnect"}
-            </button>
+        <SectionCard
+          title="When a GitHub issue changes"
+          description={
+            <>
+              Linked requests follow their issue. Connected as{" "}
+              <span className={notion.text}>{data?.accountLogin ?? "GitHub"}</span>
+              <LinkedCount slug={slug} />.
+            </>
           }
         >
-          <ConnectedValue>
-            {data?.accountLogin ?? "Connected"}
-            <LinkedCount slug={slug} />
-          </ConnectedValue>
-        </PropertyRow>
+          <PropertyList label="How GitHub moves requests">
+            <PropertyRow
+              icon={BoltIcon}
+              label="Sync status"
+              action={
+                <Switch
+                  checked={settings.autoStatus}
+                  disabled={busy !== null}
+                  onCheckedChange={(checked) => void saveNow({ autoStatus: checked })}
+                  aria-label="Update roadmap status from GitHub"
+                />
+              }
+            >
+              {paused ? (
+                <PropertyMuted>Paused, requests keep their status</PropertyMuted>
+              ) : (
+                <span className={cn("truncate", propertyTextClass)}>Requests move when their issue does</span>
+              )}
+            </PropertyRow>
+            <PropertyRow icon={IssueOpenIcon} label="Issue opened">
+              <span className={rule}>
+                <span className={notion.label}>Moves to</span>
+                <SentencePicker
+                  label="Status for open issues"
+                  value={settings.openStatus}
+                  options={[
+                    { key: "planned", label: "Planned" },
+                    { key: "review", label: "Review" },
+                  ]}
+                  disabled={busy !== null || paused}
+                  onPick={(openStatus) => void saveNow({ openStatus })}
+                  className={chipButtonClass}
+                >
+                  <StatusTag status={settings.openStatus} />
+                </SentencePicker>
+              </span>
+            </PropertyRow>
+            <PropertyRow icon={TagIcon} label="Labelled">
+              <span className={rule}>
+                <SentenceText
+                  label="In progress labels"
+                  value={settings.progressLabels.join(", ")}
+                  placeholder="any label you name"
+                  help="Open issues with any of these labels are In progress. Separate with commas."
+                  disabled={busy !== null || paused}
+                  onSave={(text) =>
+                    void saveNow({
+                      progressLabels: text
+                        .split(",")
+                        .map((label) => label.trim())
+                        .filter(Boolean),
+                    })
+                  }
+                  className={chipButtonClass}
+                >
+                  {settings.progressLabels.length > 0 ? (
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      {settings.progressLabels.map((label) => (
+                        <Tag key={label} className={notionChip.gray.chip}>
+                          {label}
+                        </Tag>
+                      ))}
+                    </span>
+                  ) : (
+                    <PropertyEmpty>Add a label</PropertyEmpty>
+                  )}
+                </SentenceText>
+                <span className={notion.label}>moves to</span>
+                <StatusTag status="progress" />
+              </span>
+            </PropertyRow>
+            <PropertyRow icon={IssueClosedIcon} label="Issue closed">
+              <span className={rule}>
+                <span className={notion.label}>Moves to</span>
+                <StatusTag status="completed" />
+                <span className={notion.faint}>or Closed if not planned</span>
+              </span>
+            </PropertyRow>
+          </PropertyList>
+        </SectionCard>
       </>
     );
   }
 
   if (!connected || !settings) return null;
-
-  if (part === "rules") {
-    const paused = !settings.autoStatus;
-    const rule = cn("flex min-w-0 flex-wrap items-center gap-1.5", propertyTextClass, paused && "opacity-50");
-    return (
-      <SectionCard title="Roadmap from GitHub" description="Linked requests follow their issue.">
-        <PropertyList label="How GitHub moves requests">
-          <PropertyRow
-            icon={BoltIcon}
-            label="Sync status"
-            action={
-              <Switch
-                checked={settings.autoStatus}
-                disabled={busy !== null}
-                onCheckedChange={(checked) => void saveNow({ autoStatus: checked })}
-                aria-label="Update roadmap status from GitHub"
-              />
-            }
-          >
-            {paused ? (
-              <PropertyMuted>Paused, requests keep their status</PropertyMuted>
-            ) : (
-              <span className={cn("truncate", propertyTextClass)}>Requests move when their issue does</span>
-            )}
-          </PropertyRow>
-          <PropertyRow icon={IssueOpenIcon} label="Issue opened">
-            <span className={rule}>
-              <span className={notion.label}>Moves to</span>
-              <SentencePicker
-                label="Status for open issues"
-                value={settings.openStatus}
-                options={[
-                  { key: "planned", label: "Planned" },
-                  { key: "review", label: "Review" },
-                ]}
-                disabled={busy !== null || paused}
-                onPick={(openStatus) => void saveNow({ openStatus })}
-                className={chipButtonClass}
-              >
-                <StatusTag status={settings.openStatus} />
-              </SentencePicker>
-            </span>
-          </PropertyRow>
-          <PropertyRow icon={TagIcon} label="Labelled">
-            <span className={rule}>
-              <SentenceText
-                label="In progress labels"
-                value={settings.progressLabels.join(", ")}
-                placeholder="any label you name"
-                help="Open issues with any of these labels are In progress. Separate with commas."
-                disabled={busy !== null || paused}
-                onSave={(text) =>
-                  void saveNow({
-                    progressLabels: text
-                      .split(",")
-                      .map((label) => label.trim())
-                      .filter(Boolean),
-                  })
-                }
-                className={chipButtonClass}
-              >
-                {settings.progressLabels.length > 0 ? (
-                  <span className="flex flex-wrap items-center gap-1.5">
-                    {settings.progressLabels.map((label) => (
-                      <Tag key={label} className={notionChip.gray.chip}>
-                        {label}
-                      </Tag>
-                    ))}
-                  </span>
-                ) : (
-                  <PropertyEmpty>Add a label</PropertyEmpty>
-                )}
-              </SentenceText>
-              <span className={notion.label}>moves to</span>
-              <StatusTag status="progress" />
-            </span>
-          </PropertyRow>
-          <PropertyRow icon={IssueClosedIcon} label="Issue closed">
-            <span className={rule}>
-              <span className={notion.label}>Moves to</span>
-              <StatusTag status="completed" />
-              <span className={notion.faint}>or Closed if not planned</span>
-            </span>
-          </PropertyRow>
-        </PropertyList>
-      </SectionCard>
-    );
-  }
-
   // Linked issues follow as their own table.
   return <LinkedIssues slug={slug} allowed={allowed} />;
 }
@@ -526,16 +527,6 @@ const chipButtonClass = cn(
   "-mx-1 inline-flex min-h-[26px] cursor-pointer items-center rounded-[4px] px-1 transition-colors disabled:cursor-default",
   notion.hover,
 );
-
-/** A connected tool's value: a green tick, then what it is or does. */
-export function ConnectedValue({ children }: { children: React.ReactNode }) {
-  return (
-    <span className={cn("flex min-w-0 items-center gap-2", propertyTextClass)}>
-      <FeatureRing on />
-      <span className="truncate">{children}</span>
-    </span>
-  );
-}
 
 /** Connect, or Upgrade on a plan without integrations, in link blue at a row's right edge. */
 export function ConnectAction({
