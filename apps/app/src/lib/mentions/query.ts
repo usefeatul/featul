@@ -1,16 +1,20 @@
 import { client } from "@featul/api/client"
 import type { NotificationItem } from "@/components/subdomain/NotificationsPanel"
 
-/** React Query keys for mention notifications. */
-export const mentionsQueryKeys = {
-  all: ["mentions"] as const,
-  count: ["mentions", "count"] as const,
-  list: ["mentions", "list"] as const,
-  view: (view: MentionsView) => ["mentions", "list", view] as const,
-}
-
 /** The inbox, or what was archived from it. */
 export type MentionsView = "inbox" | "archived"
+
+/**
+ * React Query keys for mention notifications. Each workspace has its own inbox, so every key
+ * carries the workspace; `all` still reaches every workspace's cache.
+ */
+export const mentionsQueryKeys = {
+  all: ["mentions"] as const,
+  workspace: (slug: string) => ["mentions", slug] as const,
+  count: (slug: string) => ["mentions", slug, "count"] as const,
+  list: (slug: string) => ["mentions", slug, "list"] as const,
+  view: (slug: string, view: MentionsView) => ["mentions", slug, "list", view] as const,
+}
 
 /** Unwraps jstack `{ json }` envelopes from mention APIs. */
 function unwrapPayload<T extends Record<string, unknown>>(raw: unknown): T | null {
@@ -21,17 +25,22 @@ function unwrapPayload<T extends Record<string, unknown>>(raw: unknown): T | nul
   return raw as T
 }
 
-/** Unread mention count for the current user. */
-export async function fetchMentionsUnreadCount(): Promise<number> {
-  const res = await client.comment.mentionsCount.$get()
+/** Unread mentions for the current user in one workspace. */
+export async function fetchMentionsUnreadCount(workspaceSlug: string): Promise<number> {
+  const res = await client.comment.mentionsCount.$get({ workspaceSlug })
   const raw = await res.json().catch(() => null)
   const payload = unwrapPayload<{ unread?: number }>(raw)
   return Number(payload?.unread ?? 0)
 }
 
-/** Mention notification list for the current user. */
-export async function fetchMentionsList(view: MentionsView = "inbox"): Promise<NotificationItem[]> {
-  const res = await client.comment.mentionsList.$get(view === "inbox" ? undefined : { view })
+/** The current user's mentions in one workspace. */
+export async function fetchMentionsList(
+  workspaceSlug: string,
+  view: MentionsView = "inbox",
+): Promise<NotificationItem[]> {
+  const res = await client.comment.mentionsList.$get(
+    view === "inbox" ? { workspaceSlug } : { workspaceSlug, view },
+  )
   const raw = await res.json().catch(() => null)
   const payload = unwrapPayload<{ notifications?: NotificationItem[] }>(raw)
   return Array.isArray(payload?.notifications) ? payload.notifications : []

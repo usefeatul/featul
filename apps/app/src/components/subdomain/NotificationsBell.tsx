@@ -26,6 +26,8 @@ import {
 } from "@/lib/mentions/query";
 
 type NotificationsBellProps = {
+  /** Each workspace has its own notifications: only this one's show. */
+  workspaceSlug: string;
   linkMode?: NotificationLinkMode;
   side?: "top" | "bottom" | "left" | "right";
   sideOffset?: number;
@@ -38,6 +40,7 @@ type NotificationsBellProps = {
 };
 
 export default function NotificationsBell({
+  workspaceSlug,
   linkMode = "public",
   side = "top",
   sideOffset,
@@ -46,13 +49,21 @@ export default function NotificationsBell({
   variant = "nav",
   size = "xs",
   renderTrigger,
-}: NotificationsBellProps = {}) {
+}: NotificationsBellProps) {
   const queryClient = useQueryClient();
   const [open, setOpen] = React.useState(false);
+  const countKey = React.useMemo(
+    () => mentionsQueryKeys.count(workspaceSlug),
+    [workspaceSlug],
+  );
+  const listKey = React.useMemo(
+    () => mentionsQueryKeys.list(workspaceSlug),
+    [workspaceSlug],
+  );
 
   const { data: unread = 0 } = useQuery({
-    queryKey: mentionsQueryKeys.count,
-    queryFn: fetchMentionsUnreadCount,
+    queryKey: countKey,
+    queryFn: () => fetchMentionsUnreadCount(workspaceSlug),
     refetchInterval: 15_000,
     refetchOnWindowFocus: true,
     refetchIntervalInBackground: false,
@@ -60,8 +71,8 @@ export default function NotificationsBell({
   });
 
   const { data: notifications = [], refetch: refetchList } = useQuery({
-    queryKey: mentionsQueryKeys.list,
-    queryFn: () => fetchMentionsList(),
+    queryKey: listKey,
+    queryFn: () => fetchMentionsList(workspaceSlug),
     enabled: open,
     staleTime: 0,
   });
@@ -89,67 +100,67 @@ export default function NotificationsBell({
       if (v) {
         void refetchList();
         void queryClient.invalidateQueries({
-          queryKey: mentionsQueryKeys.count,
+          queryKey: countKey,
         });
       }
     },
-    [queryClient, refetchList],
+    [countKey, queryClient, refetchList],
   );
 
   const markRead = React.useCallback(
     async (id: string) => {
       const previous = queryClient.getQueryData<NotificationItem[]>(
-        mentionsQueryKeys.list,
+        listKey,
       );
       const previousUnread =
-        queryClient.getQueryData<number>(mentionsQueryKeys.count) ?? 0;
+        queryClient.getQueryData<number>(countKey) ?? 0;
 
       queryClient.setQueryData<NotificationItem[]>(
-        mentionsQueryKeys.list,
+        listKey,
         (prev) =>
           (prev || []).map((n) => (n.id === id ? { ...n, isRead: true } : n)),
       );
-      queryClient.setQueryData<number>(mentionsQueryKeys.count, (prev) =>
+      queryClient.setQueryData<number>(countKey, (prev) =>
         Math.max(0, (prev ?? previousUnread) - 1),
       );
 
       try {
         await client.comment.mentionsMarkRead.$post({ id });
         void queryClient.invalidateQueries({
-          queryKey: mentionsQueryKeys.count,
+          queryKey: countKey,
         });
       } catch {
         if (previous) {
-          queryClient.setQueryData(mentionsQueryKeys.list, previous);
+          queryClient.setQueryData(listKey, previous);
         }
-        queryClient.setQueryData(mentionsQueryKeys.count, previousUnread);
+        queryClient.setQueryData(countKey, previousUnread);
       }
     },
-    [queryClient],
+    [countKey, listKey, queryClient],
   );
 
   const markAllRead = React.useCallback(async () => {
     const previous = queryClient.getQueryData<NotificationItem[]>(
-      mentionsQueryKeys.list,
+      listKey,
     );
     const previousUnread =
-      queryClient.getQueryData<number>(mentionsQueryKeys.count) ?? 0;
+      queryClient.getQueryData<number>(countKey) ?? 0;
 
     queryClient.setQueryData<NotificationItem[]>(
-      mentionsQueryKeys.list,
+      listKey,
       (prev) => (prev || []).map((n) => ({ ...n, isRead: true })),
     );
-    queryClient.setQueryData<number>(mentionsQueryKeys.count, 0);
+    queryClient.setQueryData<number>(countKey, 0);
 
     try {
-      await client.comment.mentionsMarkAllRead.$post();
+      await client.comment.mentionsMarkAllRead.$post({ workspaceSlug });
     } catch {
       if (previous) {
-        queryClient.setQueryData(mentionsQueryKeys.list, previous);
+        queryClient.setQueryData(listKey, previous);
       }
-      queryClient.setQueryData(mentionsQueryKeys.count, previousUnread);
+      queryClient.setQueryData(countKey, previousUnread);
     }
-  }, [queryClient]);
+  }, [countKey, listKey, queryClient, workspaceSlug]);
 
   const trigger = (
     <PopoverTrigger asChild>

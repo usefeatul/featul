@@ -91,6 +91,12 @@ export const mentionsListInputSchema = z.object({
   limit: z.coerce.number().min(1).max(100).optional(),
   /** The inbox, or what was archived from it. */
   view: z.enum(["inbox", "archived"]).optional(),
+  /** Only this workspace's notifications; each workspace has its own inbox. */
+  workspaceSlug: z.string().min(1).optional(),
+})
+
+export const mentionsWorkspaceInputSchema = z.object({
+  workspaceSlug: z.string().min(1).optional(),
 })
 
 export const mentionsArchiveInputSchema = z.object({

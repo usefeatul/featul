@@ -78,7 +78,7 @@ export default function MobileSidebar({
   const [createPostOpen, setCreatePostOpen] = React.useState(false);
 
   return (
-    <InboxRoot>
+    <InboxRoot workspaceSlug={slug}>
     <div className={cn("lg:hidden", className)}>
       <Drawer direction="right" open={open} onOpenChange={setOpen}>
         <MobileBottomBar onCreate={() => setCreatePostOpen(true)} />

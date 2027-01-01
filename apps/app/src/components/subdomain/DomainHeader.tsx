@@ -151,6 +151,7 @@ export function DomainHeader({
   const mobileAuthActions = isSignedIn ? (
     <>
       <NotificationsBell
+        workspaceSlug={workspace.slug}
         variant="ghost"
         size="icon-sm"
         className="text-muted-foreground hover:text-foreground dark:bg-transparent"
@@ -166,6 +167,7 @@ export function DomainHeader({
   const authActions = isSignedIn ? (
     <>
       <NotificationsBell
+        workspaceSlug={workspace.slug}
         variant="ghost"
         size="icon-sm"
         className="text-muted-foreground hover:text-foreground dark:bg-transparent"

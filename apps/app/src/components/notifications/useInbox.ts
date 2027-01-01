@@ -43,12 +43,13 @@ function readFilter(): InboxFilter {
   }
 }
 
-/** The unread count for the sidebar row, kept fresh while the app is open. */
-export function useUnreadMentions() {
+/** This workspace's unread count for the sidebar row, kept fresh while the app is open. */
+export function useUnreadMentions(workspaceSlug: string) {
   const queryClient = useQueryClient();
   const { data: unread = 0 } = useQuery({
-    queryKey: mentionsQueryKeys.count,
-    queryFn: fetchMentionsUnreadCount,
+    queryKey: mentionsQueryKeys.count(workspaceSlug),
+    queryFn: () => fetchMentionsUnreadCount(workspaceSlug),
+    enabled: Boolean(workspaceSlug),
     refetchInterval: 15_000,
     refetchOnWindowFocus: true,
     refetchIntervalInBackground: false,
@@ -72,8 +73,8 @@ export function useUnreadMentions() {
   return unread;
 }
 
-/** The list, its filter and what can be done to each notification. */
-export function useInbox(open: boolean) {
+/** This workspace's list, its filter and what can be done to each notification. */
+export function useInbox(workspaceSlug: string, open: boolean) {
   const queryClient = useQueryClient();
   const [filter, setFilterState] = React.useState<InboxFilter>(DEFAULT_FILTER);
   React.useEffect(() => setFilterState(readFilter()), []);
@@ -88,11 +89,18 @@ export function useInbox(open: boolean) {
   }, []);
 
   const view: MentionsView = filter.show === "archived" ? "archived" : "inbox";
-  const listKey = mentionsQueryKeys.view(view);
+  const listKey = React.useMemo(
+    () => mentionsQueryKeys.view(workspaceSlug, view),
+    [workspaceSlug, view],
+  );
+  const countKey = React.useMemo(
+    () => mentionsQueryKeys.count(workspaceSlug),
+    [workspaceSlug],
+  );
   const { data = [], isLoading } = useQuery({
     queryKey: listKey,
-    queryFn: () => fetchMentionsList(view),
-    enabled: open,
+    queryFn: () => fetchMentionsList(workspaceSlug, view),
+    enabled: open && Boolean(workspaceSlug),
     staleTime: 0,
   });
 
@@ -116,13 +124,13 @@ export function useInbox(open: boolean) {
     ) => {
       const previous = queryClient.getQueryData<NotificationItem[]>(listKey);
       const previousUnread = queryClient.getQueryData<number>(
-        mentionsQueryKeys.count,
+        countKey,
       );
       queryClient.setQueryData<NotificationItem[]>(listKey, (list) =>
         update(list ?? []),
       );
       if (unreadDelta) {
-        queryClient.setQueryData<number>(mentionsQueryKeys.count, (count) =>
+        queryClient.setQueryData<number>(countKey, (count) =>
           Math.max(0, (count ?? 0) + unreadDelta),
         );
       }
@@ -132,15 +140,15 @@ export function useInbox(open: boolean) {
       } catch {
         if (previous) queryClient.setQueryData(listKey, previous);
         if (previousUnread !== undefined)
-          queryClient.setQueryData(mentionsQueryKeys.count, previousUnread);
+          queryClient.setQueryData(countKey, previousUnread);
         toast.error("Couldn't update the notification");
       } finally {
         void queryClient.invalidateQueries({
-          queryKey: mentionsQueryKeys.count,
+          queryKey: countKey,
         });
       }
     },
-    [listKey, queryClient],
+    [countKey, listKey, queryClient],
   );
 
   const markRead = React.useCallback(
@@ -162,9 +170,9 @@ export function useInbox(open: boolean) {
     void optimistic(
       (list) => list.map((n) => ({ ...n, isRead: true })),
       -unread,
-      () => client.comment.mentionsMarkAllRead.$post(),
+      () => client.comment.mentionsMarkAllRead.$post({ workspaceSlug }),
     );
-  }, [data, optimistic]);
+  }, [data, optimistic, workspaceSlug]);
 
   const setArchived = React.useCallback(
     (item: NotificationItem, archived: boolean) => {
@@ -175,11 +183,14 @@ export function useInbox(open: boolean) {
       ).then(() => {
         // The other view gains it.
         void queryClient.invalidateQueries({
-          queryKey: mentionsQueryKeys.view(archived ? "archived" : "inbox"),
+          queryKey: mentionsQueryKeys.view(
+            workspaceSlug,
+            archived ? "archived" : "inbox",
+          ),
         });
       });
     },
-    [optimistic, queryClient],
+    [optimistic, queryClient, workspaceSlug],
   );
 
   const toggleLike = React.useCallback(

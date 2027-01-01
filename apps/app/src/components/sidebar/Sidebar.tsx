@@ -194,7 +194,7 @@ export default function Sidebar({
 
   return (
     <SidebarChipContext.Provider value>
-    <InboxRoot>
+    <InboxRoot workspaceSlug={slug}>
     <aside
       aria-label="Workspace sidebar"
       data-collapsed={collapsed ? "true" : "false"}

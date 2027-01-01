@@ -16,7 +16,31 @@ import {
   mentionsArchiveInputSchema,
   mentionsListInputSchema,
   mentionsMarkReadInputSchema,
+  mentionsWorkspaceInputSchema,
 } from "../validators/comment";
+
+/** The comment mentions that belong to one workspace. */
+function commentMentionIdsIn(db: any, workspaceSlug: string) {
+  return db
+    .select({ id: commentMention.id })
+    .from(commentMention)
+    .innerJoin(comment, eq(commentMention.commentId, comment.id))
+    .innerJoin(post, eq(comment.postId, post.id))
+    .innerJoin(board, eq(post.boardId, board.id))
+    .innerJoin(workspace, eq(board.workspaceId, workspace.id))
+    .where(eq(workspace.slug, workspaceSlug));
+}
+
+/** The changelog mentions that belong to one workspace. */
+function changelogMentionIdsIn(db: any, workspaceSlug: string) {
+  return db
+    .select({ id: changelogMention.id })
+    .from(changelogMention)
+    .innerJoin(changelogEntry, eq(changelogMention.entryId, changelogEntry.id))
+    .innerJoin(board, eq(changelogEntry.boardId, board.id))
+    .innerJoin(workspace, eq(board.workspaceId, workspace.id))
+    .where(eq(workspace.slug, workspaceSlug));
+}
 
 export function createCommentMentionProcedures() {
   return {
@@ -26,6 +50,7 @@ export function createCommentMentionProcedures() {
         const userId = ctx.session.user.id;
         const limit = Math.min(Math.max(Number(input?.limit || 50), 1), 100);
         const archived = input?.view === "archived";
+        const workspaceSlug = input?.workspaceSlug;
 
         const commentRows: Array<{
           id: string;
@@ -77,6 +102,7 @@ export function createCommentMentionProcedures() {
               archived
                 ? isNotNull(commentMention.archivedAt)
                 : isNull(commentMention.archivedAt),
+              workspaceSlug ? eq(workspace.slug, workspaceSlug) : undefined,
             ),
           )
           .orderBy(desc(commentMention.createdAt))
@@ -117,6 +143,7 @@ export function createCommentMentionProcedures() {
               archived
                 ? isNotNull(changelogMention.archivedAt)
                 : isNull(changelogMention.archivedAt),
+              workspaceSlug ? eq(workspace.slug, workspaceSlug) : undefined,
             ),
           )
           .orderBy(desc(changelogMention.createdAt))
@@ -232,8 +259,11 @@ export function createCommentMentionProcedures() {
         return c.superjson({ success: true });
       }),
 
-    mentionsCount: privateProcedure.get(async ({ ctx, c }) => {
+    mentionsCount: privateProcedure
+      .input(mentionsWorkspaceInputSchema.optional())
+      .get(async ({ ctx, input, c }) => {
       const userId = ctx.session.user.id;
+      const workspaceSlug = input?.workspaceSlug;
       const [commentUnread] = await ctx.db
         .select({ count: sql<number>`count(*)` })
         .from(commentMention)
@@ -241,6 +271,10 @@ export function createCommentMentionProcedures() {
           and(
             eq(commentMention.mentionedUserId, userId),
             eq(commentMention.isRead, false),
+            isNull(commentMention.archivedAt),
+            workspaceSlug
+              ? inArray(commentMention.id, commentMentionIdsIn(ctx.db, workspaceSlug))
+              : undefined,
           ),
         );
 
@@ -251,13 +285,17 @@ export function createCommentMentionProcedures() {
           and(
             eq(changelogMention.mentionedUserId, userId),
             eq(changelogMention.isRead, false),
+            isNull(changelogMention.archivedAt),
+            workspaceSlug
+              ? inArray(changelogMention.id, changelogMentionIdsIn(ctx.db, workspaceSlug))
+              : undefined,
           ),
         );
 
       const unread =
         Number(commentUnread?.count || 0) + Number(changelogUnread?.count || 0);
       return c.superjson({ unread });
-    }),
+      }),
 
     mentionsMarkRead: privateProcedure
       .input(mentionsMarkReadInputSchema)
@@ -312,8 +350,11 @@ export function createCommentMentionProcedures() {
         return c.superjson({ success: true });
       }),
 
-    mentionsMarkAllRead: privateProcedure.post(async ({ ctx, c }) => {
+    mentionsMarkAllRead: privateProcedure
+      .input(mentionsWorkspaceInputSchema.optional())
+      .post(async ({ ctx, input, c }) => {
       const userId = ctx.session.user.id;
+      const workspaceSlug = input?.workspaceSlug;
       await ctx.db
         .update(commentMention)
         .set({ isRead: true })
@@ -321,6 +362,9 @@ export function createCommentMentionProcedures() {
           and(
             eq(commentMention.mentionedUserId, userId),
             eq(commentMention.isRead, false),
+            workspaceSlug
+              ? inArray(commentMention.id, commentMentionIdsIn(ctx.db, workspaceSlug))
+              : undefined,
           ),
         );
       await ctx.db
@@ -330,9 +374,12 @@ export function createCommentMentionProcedures() {
           and(
             eq(changelogMention.mentionedUserId, userId),
             eq(changelogMention.isRead, false),
+            workspaceSlug
+              ? inArray(changelogMention.id, changelogMentionIdsIn(ctx.db, workspaceSlug))
+              : undefined,
           ),
         );
       return c.superjson({ success: true });
-    }),
+      }),
   };
 }

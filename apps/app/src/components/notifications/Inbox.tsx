@@ -48,6 +48,8 @@ function groupByDay(items: NotificationItem[]) {
 const InboxContext = React.createContext<{
   open: boolean;
   setOpen: (open: boolean) => void;
+  /** Each workspace has its own inbox: only this one's notifications show. */
+  workspaceSlug: string;
 } | null>(null);
 
 function useInboxContext() {
@@ -137,9 +139,18 @@ function hasOpenLayer() {
  * sidebar's edge and the page makes room for it (globals.css reads `data-inbox-door`).
  * Wrap the sidebar in <InboxRoot>, put <InboxTrigger> on the row and <InboxPanel> after it.
  */
-export function InboxRoot({ children }: { children: React.ReactNode }) {
+export function InboxRoot({
+  workspaceSlug,
+  children,
+}: {
+  workspaceSlug: string;
+  children: React.ReactNode;
+}) {
   const [open, setOpen] = React.useState(false);
-  const value = React.useMemo(() => ({ open, setOpen }), [open]);
+  const value = React.useMemo(
+    () => ({ open, setOpen, workspaceSlug }),
+    [open, workspaceSlug],
+  );
   return (
     <InboxContext.Provider value={value}>{children}</InboxContext.Provider>
   );
@@ -158,8 +169,8 @@ export function InboxTrigger({
   ) => React.ReactElement<React.ButtonHTMLAttributes<HTMLButtonElement>>;
   ref?: React.Ref<HTMLButtonElement>;
 } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children">) {
-  const { open, setOpen } = useInboxContext();
-  const unread = useUnreadMentions();
+  const { open, setOpen, workspaceSlug } = useInboxContext();
+  const unread = useUnreadMentions(workspaceSlug);
   const child = children(unread, open);
   return React.cloneElement(child as React.ReactElement<Record<string, unknown>>, {
     ...rest,
@@ -185,13 +196,13 @@ export function InboxPanel({ viewer }: { viewer?: InboxViewer }) {
 }
 
 function InboxDoor({ viewer }: { viewer?: InboxViewer }) {
-  const { setOpen } = useInboxContext();
+  const { setOpen, workspaceSlug } = useInboxContext();
   const [present, safeToRemove] = usePresence();
   const reduced = useReducedMotion();
   const panelRef = React.useRef<HTMLDivElement>(null);
   const [replyingTo, setReplyingTo] = React.useState<string | null>(null);
-  const unread = useUnreadMentions();
-  const inbox = useInbox(true);
+  const unread = useUnreadMentions(workspaceSlug);
+  const inbox = useInbox(workspaceSlug, true);
   const archived = inbox.filter.show === "archived";
   const groups = React.useMemo(
     () =>
