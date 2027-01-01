@@ -7,12 +7,14 @@ import type { HelpImportUsage } from "@featul/api/help/import/usage";
 import { client } from "@featul/api/client";
 import { getPlanLimits } from "@featul/api/shared/plan";
 import { Button } from "@featul/ui/components/button";
-import { Input, InputGroup } from "@featul/ui/components/input";
+import { Input } from "@featul/ui/components/input";
+import { Switch } from "@featul/ui/components/switch";
+import { cn } from "@featul/ui/lib/utils";
 import {
-  AnalyticsIcon,
   ArticleIcon,
-  BookIcon,
-  PanelIcon,
+  DomainIcon,
+  EyeIcon,
+  GitHubIcon,
   SparklesIcon,
 } from "@/components/global/icons";
 import { WebsiteFavicon } from "@/components/wizard/WebsiteFavicon";
@@ -21,13 +23,22 @@ import {
   GithubRepoField,
   useGithubSetupToast,
 } from "@/components/help/GithubRepoField";
+import Pricing from "@/components/sidebar/pricing";
+import { notion } from "@/components/requests/page/notion";
+import { workspaceHost } from "@/config/domain";
 import { expectOk } from "@/hooks/useHelpTree";
+import { useHelpSettings } from "@/hooks/useHelpSettings";
+import { normalizePlan } from "@/lib/plan";
 import { relativeTime } from "@/lib/time";
-import { PlainFeatureRow, PlainUsageList, UsageMeter } from "../billing/usage";
-import SectionCard from "../global/SectionCard";
-import SettingRow from "../global/row";
-import { plainGroupsClass, useSettingsPlain } from "../global/plain";
-import HelpVisibility from "./HelpVisibility";
+import { UsageTable } from "../billing/usage";
+import {
+  PropertyEmpty,
+  PropertyList,
+  PropertyRow,
+  propertyInputClass,
+  propertyTextClass,
+} from "../global/properties";
+import { plainGroupsClass, SettingsPlainContext, useSettingsPlain } from "../global/plain";
 
 type ImportStatus = {
   plan: string;
@@ -35,7 +46,6 @@ type ImportStatus = {
   counts: { collections: number; published: number; aiAnswers: number };
 };
 
-/** Settings → Help Center: scan sources and allowance, plus usage against the plan's help limits. */
 /** What the help center's drafting has used. The settings window loads it ahead of time too. */
 export function helpImportStatusQuery(slug: string) {
   return {
@@ -48,6 +58,12 @@ export function helpImportStatusQuery(slug: string) {
   };
 }
 
+/*
+ * Settings → Help Center (Paper "Settings · Workspace and Help Center options",
+ * Help B with Switch 2): the settings as Notion page properties, the public
+ * switch at the right edge of its row, then the plan's help limits in Billing's
+ * usage table.
+ */
 export default function HelpCenterSection({
   slug,
   plan,
@@ -57,279 +73,172 @@ export default function HelpCenterSection({
 }) {
   useGithubSetupToast();
   const plain = useSettingsPlain();
+  const { data: settings, isVisible, setVisible } = useHelpSettings(slug);
   const { data } = useQuery<ImportStatus>(helpImportStatusQuery(slug));
   const usage = data?.usage;
   const [site, setSite] = React.useState("");
   const [repo, setRepo] = React.useState("");
+  const [plansOpen, setPlansOpen] = React.useState(false);
   React.useEffect(() => {
     if (!usage) return;
     setSite((v) => v || usage.site || "");
     setRepo((v) => v || usage.repo || "");
   }, [usage]);
 
-  const limits = getPlanLimits(data?.plan ?? plan ?? "free");
+  const planKey = normalizePlan(data?.plan ?? plan ?? "free");
+  const limits = getPlanLimits(planKey);
   const monthly = usage?.window === "month";
   const outOfScans = usage ? usage.remaining <= 0 : false;
   const canScan = !outOfScans && Boolean(site.trim() || repo.trim());
   const params: Record<string, string> = { start: "1" };
   if (site.trim()) params.site = site.trim();
   if (repo.trim()) params.repo = repo.trim();
-  const billingHref = `/workspaces/${slug}/settings/billing`;
+  const helpHost = `${workspaceHost(slug)}/help`;
 
-  const sourceRow = "flex items-center gap-3 px-5 py-3";
-
-  const features = [
-    {
-      label: "Help articles in the widget",
-      icon: PanelIcon,
-      on: limits.allowHelpWidget,
-      plan: "Starter",
-    },
-    {
-      label: "Help center analytics",
-      icon: AnalyticsIcon,
-      on: limits.allowHelpAnalytics,
-      plan: "Starter",
-    },
-    ...(limits.monthlyHelpAiAnswers > 0
-      ? []
-      : [
-          {
-            label: "Ask AI",
-            icon: SparklesIcon,
-            on: false,
-            plan: "Professional",
-          },
-        ]),
-  ];
-
-  const scanStatus = outOfScans
-    ? {
-        tone: "neutral" as const,
-        label: monthly ? "Monthly limit reached" : "Starter",
-        message: monthly ? (
-          "Your scans reset on the 1st of next month."
-        ) : (
-          <>
-            Your free setup scan is used.{" "}
-            <Link
-              href={billingHref}
-              className="font-medium underline underline-offset-2"
-            >
-              Upgrade to Starter
-            </Link>{" "}
-            to re-scan as your product changes.
-          </>
-        ),
-      }
-    : undefined;
-
-  const meters = (
-    <>
-      <UsageMeter
-        label={monthly ? "Scans this month" : "Setup scan"}
-        icon={SparklesIcon}
-        used={usage?.used ?? 0}
-        limit={usage?.limit ?? null}
-      />
-      <UsageMeter
-        label="Collections"
-        icon={BookIcon}
-        used={data?.counts.collections ?? 0}
-        limit={limits.maxHelpCollections}
-      />
-      <UsageMeter
-        label="Published articles"
-        icon={ArticleIcon}
-        used={data?.counts.published ?? 0}
-        limit={limits.maxHelpArticles}
-        unit="published"
-      />
-      {limits.monthlyHelpAiAnswers > 0 ? (
-        <UsageMeter
-          label="Ask AI answers this month"
-          icon={SparklesIcon}
-          used={data?.counts.aiAnswers ?? 0}
-          limit={limits.monthlyHelpAiAnswers}
-        />
-      ) : null}
-    </>
+  const scanButton = canScan ? (
+    <Button asChild size="sm">
+      <Link href={helpImportHref(slug, params)}>Scan again</Link>
+    </Button>
+  ) : (
+    <Button size="sm" disabled>
+      Scan again
+    </Button>
   );
 
-  if (plain) {
-    // Settings window (Paper A · Rows): sources are rows with the field on the
-    // right, Scan is the group's action, and plan features are quiet rows.
-    const scanButton = canScan ? (
-      <Button asChild>
-        <Link href={helpImportHref(slug, params)}>Scan again</Link>
-      </Button>
-    ) : (
-      <Button disabled>Scan again</Button>
-    );
-    return (
-      <div className={plainGroupsClass}>
-        <HelpVisibility slug={slug} />
-
-        <SectionCard
-          title="Draft from your website"
-          meta={`Up to ${limits.helpImportMaxPages} pages and ${limits.helpImportMaxArticles} drafts per scan`}
-          description={
-            <>
-              We read these sources and draft new help articles. New drafts never overwrite articles you already have.
-              {usage?.lastImportAt
-                ? ` Last scan ${relativeTime(new Date(usage.lastImportAt).toISOString())}.`
-                : ""}
-            </>
+  const content = (
+    <div className={plainGroupsClass}>
+      <PropertyList label="Help center settings">
+        <PropertyRow
+          icon={EyeIcon}
+          label="Public"
+          action={
+            <Switch
+              checked={isVisible}
+              disabled={!settings}
+              onCheckedChange={setVisible}
+              aria-label="Show the help center on your public site"
+            />
           }
-          action={scanButton}
-          status={scanStatus}
         >
-          <SettingRow label="Website" description="Pages we read to draft articles.">
-            <InputGroup className="h-[30px] w-[280px]">
-              <WebsiteFavicon domain={site} className="size-4 shrink-0 rounded-sm" />
-              <Input
-                variant="plain"
-                value={site}
-                onChange={(e) => setSite(e.target.value)}
-                placeholder="example.com"
-                aria-label="Website"
-              />
-            </InputGroup>
-          </SettingRow>
-          <SettingRow label="GitHub" description="A repo we read to draft articles.">
-            <GithubRepoField
-              workspaceSlug={slug}
-              value={repo}
-              onChange={setRepo}
-              className="w-[280px] min-w-0"
-              fieldClassName="h-[30px]"
-            />
-          </SettingRow>
-        </SectionCard>
-
-        <SectionCard title="Usage" meta={data?.plan ? `On ${data.plan.charAt(0).toUpperCase()}${data.plan.slice(1)}` : undefined}>
-          <PlainUsageList
-            rows={[
-              { label: monthly ? "Scans this month" : "Setup scan", used: usage?.used ?? 0, limit: usage?.limit ?? null },
-              { label: "Collections", used: data?.counts.collections ?? 0, limit: limits.maxHelpCollections },
-              { label: "Published articles", used: data?.counts.published ?? 0, limit: limits.maxHelpArticles },
-              ...(limits.monthlyHelpAiAnswers > 0
-                ? [{ label: "Ask AI answers this month", used: data?.counts.aiAnswers ?? 0, limit: limits.monthlyHelpAiAnswers }]
-                : []),
-            ]}
-          >
-            {features.map(({ label, on, plan: needs }) => (
-              <PlainFeatureRow key={label} label={label} on={on}>
-                {on ? (
-                  "Included"
-                ) : (
-                  <Link href={billingHref} className="font-medium text-[#2383e2] hover:underline">
-                    {needs} plans
-                  </Link>
-                )}
-              </PlainFeatureRow>
-            ))}
-          </PlainUsageList>
-        </SectionCard>
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-8">
-      <HelpVisibility slug={slug} />
-
-      <SectionCard
-        title="Draft from your website"
-        icon={<SparklesIcon className="size-4 text-primary" />}
-        contentClassName="py-0"
-        status={scanStatus}
-      >
-        <p className="py-4 text-sm text-accent">
-          We read these sources and draft new help articles. New drafts never
-          overwrite articles you already have.
-        </p>
-        <div className="-mx-5">
-          <div className={sourceRow}>
-            <span className="w-28 shrink-0 text-sm text-muted-foreground">
-              Website
+          {isVisible ? (
+            <span className={cn("min-w-0 truncate", propertyTextClass)}>
+              Anyone can read it at{" "}
+              <a
+                href={`https://${helpHost}`}
+                target="_blank"
+                rel="noreferrer"
+                className={cn("font-mono text-[12.5px]", notion.link)}
+              >
+                {helpHost}
+              </a>
             </span>
-            <InputGroup className="flex-1">
-              <WebsiteFavicon domain={site} className="size-4 shrink-0 rounded-sm" />
-              <Input
-                variant="plain"
-                value={site}
-                onChange={(e) => setSite(e.target.value)}
-                placeholder="example.com"
-                aria-label="Website"
-              />
-            </InputGroup>
-          </div>
-          <div className={sourceRow}>
-            <span className="w-28 shrink-0 text-sm text-muted-foreground">
-              GitHub
-            </span>
-            <GithubRepoField
-              workspaceSlug={slug}
-              value={repo}
-              onChange={setRepo}
-              className="min-w-0 flex-1"
-              fieldClassName="h-9"
+          ) : (
+            <span className={cn("truncate text-sm leading-[18px]", notion.label)}>Only your team can see it</span>
+          )}
+        </PropertyRow>
+
+        <PropertyRow icon={DomainIcon} label="Website">
+          <span className="flex min-w-0 flex-1 items-center gap-2">
+            {site.trim() ? <WebsiteFavicon domain={site} className="size-4 shrink-0 rounded-sm" /> : null}
+            <Input
+              variant="plain"
+              value={site}
+              onChange={(e) => setSite(e.target.value)}
+              placeholder="Empty"
+              aria-label="Website we read to draft articles"
+              className={propertyInputClass}
             />
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-            <p className="text-xs text-muted-foreground">
-              Up to {limits.helpImportMaxPages} pages and{" "}
-              {limits.helpImportMaxArticles} drafts per scan
-              {usage?.lastImportAt
-                ? ` · last scan ${relativeTime(new Date(usage.lastImportAt).toISOString())}`
-                : ""}
-            </p>
-            {canScan ? (
-              <Button asChild size="sm">
-                <Link
-                  href={helpImportHref(slug, params)}
-                >
-                  <SparklesIcon className="size-3.5" />
-                  Scan again
-                </Link>
-              </Button>
+          </span>
+        </PropertyRow>
+
+        <PropertyRow icon={GitHubIcon} label="GitHub repo">
+          <GithubRepoField workspaceSlug={slug} value={repo} onChange={setRepo} property />
+        </PropertyRow>
+
+        <PropertyRow icon={SparklesIcon} label="Last scan" action={scanButton}>
+          <span className={cn("flex min-w-0 items-center gap-1.5", propertyTextClass)}>
+            {usage?.lastImportAt ? (
+              <span className="truncate">{relativeTime(new Date(usage.lastImportAt).toISOString())}</span>
             ) : (
-              <Button size="sm" disabled>
-                <SparklesIcon className="size-3.5" />
-                Scan again
-              </Button>
+              <PropertyEmpty>Never</PropertyEmpty>
             )}
-          </div>
-        </div>
-      </SectionCard>
+            {outOfScans ? (
+              <span className={cn("truncate", notion.faint)}>
+                ·{" "}
+                {monthly ? (
+                  "scans reset on the 1st"
+                ) : (
+                  <>
+                    setup scan used,{" "}
+                    <button
+                      type="button"
+                      onClick={() => setPlansOpen(true)}
+                      className="cursor-pointer font-medium text-[#2383E2] hover:underline dark:text-[#5B9FE8]"
+                    >
+                      upgrade
+                    </button>{" "}
+                    to scan again
+                  </>
+                )}
+              </span>
+            ) : null}
+          </span>
+        </PropertyRow>
 
-      <SectionCard title="Help center usage" contentClassName="py-0">
-        <div className="-mx-5">
-          {meters}
-          {features.map(({ label, icon: Icon, on, plan: needs }) => (
-            <div
-              key={label}
-              className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 text-sm"
-            >
-              <div className="flex items-center gap-3">
-                <Icon className="size-4 text-muted-foreground" />
-                {label}
-              </div>
-              {on ? (
-                <span className="text-xs text-muted-foreground">Included</span>
-              ) : (
-                <Link
-                  href={billingHref}
-                  className="text-xs font-medium text-primary hover:underline"
-                >
-                  {needs} plans
-                </Link>
-              )}
-            </div>
-          ))}
-        </div>
-      </SectionCard>
+        <PropertyRow icon={ArticleIcon} label="Per scan">
+          <span className={cn("truncate text-sm leading-[18px]", notion.label)}>
+            Up to {limits.helpImportMaxPages} pages · {limits.helpImportMaxArticles} drafts · never overwrites yours
+          </span>
+        </PropertyRow>
+      </PropertyList>
+
+      {data ? (
+        <UsageTable
+          plan={planKey}
+          onUpgrade={() => setPlansOpen(true)}
+          rows={(current, next) => [
+            {
+              label: monthly ? "Scans this month" : "Setup scan",
+              used: data.usage.used,
+              limit: data.usage.limit,
+              next: next
+                ? next.helpImportsPerMonth !== null
+                  ? monthly
+                    ? next.helpImportsPerMonth
+                    : `${next.helpImportsPerMonth} a month`
+                  : next.helpImportsTotal
+                : undefined,
+            },
+            { label: "Help collections", used: data.counts.collections, limit: current.maxHelpCollections, next: next?.maxHelpCollections },
+            { label: "Published help articles", used: data.counts.published, limit: current.maxHelpArticles, next: next?.maxHelpArticles },
+            current.monthlyHelpAiAnswers > 0
+              ? {
+                  label: "Ask AI answers this month",
+                  used: data.counts.aiAnswers,
+                  limit: current.monthlyHelpAiAnswers,
+                  next: next?.monthlyHelpAiAnswers,
+                }
+              : {
+                  label: "Ask AI",
+                  feature: true,
+                  on: false,
+                  next: next ? (next.monthlyHelpAiAnswers > 0 ? `${next.monthlyHelpAiAnswers} a month` : false) : undefined,
+                },
+            { label: "Help articles in the widget", feature: true, on: current.allowHelpWidget, next: next?.allowHelpWidget },
+            { label: "Help center analytics", feature: true, on: current.allowHelpAnalytics, next: next?.allowHelpAnalytics },
+          ]}
+        />
+      ) : null}
+
+      <Pricing slug={slug} collapsed={false} plan={planKey} open={plansOpen} onOpenChange={setPlansOpen} />
     </div>
+  );
+
+  // The phone settings page gets the window's design too.
+  if (plain) return content;
+  return (
+    <SettingsPlainContext.Provider value>
+      <div data-settings-plain>{content}</div>
+    </SettingsPlainContext.Provider>
   );
 }

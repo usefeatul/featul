@@ -1,10 +1,7 @@
 "use client";
 
 import React from "react";
-import SettingsCard from "../../../global/SettingsCard";
-import SectionCard from "../../global/SectionCard";
-import SettingRow from "../../global/row";
-import { useSettingsPlain } from "../../global/plain";
+import { notion } from "@/components/requests/page/notion";
 
 import { AlertDialogShell } from "@/components/global/AlertDialogShell";
 import {
@@ -40,7 +37,6 @@ type ListWorkspacesResponse = {
 
 export default function DangerZoneCard({ slug, workspaceName }: Props) {
     const router = useRouter();
-    const plain = useSettingsPlain();
     const [open, setOpen] = React.useState(false);
     const [confirmName, setConfirmName] = React.useState("");
     const [isPending, startTransition] = React.useTransition();
@@ -135,34 +131,17 @@ export default function DangerZoneCard({ slug, workspaceName }: Props) {
         confirmName.trim() !== expectedName;
 
     return (
-        <div className="h-full">
-            {plain ? (
-                <SectionCard title="Danger">
-                    <SettingRow
-                        label="Delete workspace"
-                        description="Removes every board, request and article for good."
-                    >
-                        <Button
-                            type="button"
-                            variant="destructive"
-                            onClick={() => setOpen(true)}
-                            disabled={isPending || !slug}
-                        >
-                            Delete workspace
-                        </Button>
-                    </SettingRow>
-                </SectionCard>
-            ) : (
-                <SettingsCard
-                    icon={<DangerDelete className="size-5 text-primary" />}
-                    title="Danger Zone"
-                    description="Delete this workspace permanently. This action cannot be undone and will remove all content."
-                    buttonLabel="Delete Workspace"
-                    buttonVariant="destructive"
-                    onAction={() => setOpen(true)}
-                    disabled={isPending || !slug}
-                />
-            )}
+        <>
+            <button
+                type="button"
+                onClick={() => setOpen(true)}
+                disabled={isPending || !slug}
+                className="group/delete flex cursor-pointer items-center gap-2 text-left text-sm leading-[18px] disabled:cursor-default disabled:opacity-50"
+            >
+                <DangerDelete className="size-4 shrink-0 text-[#E03E3E] dark:text-[#F07A7A]" />
+                <span className="font-medium text-[#E03E3E] group-hover/delete:underline dark:text-[#F07A7A]">Delete workspace</span>
+                <span className={notion.faint}>· removes every board, request and article for good</span>
+            </button>
 
             <AlertDialogShell
                 open={open}
@@ -246,6 +225,6 @@ export default function DangerZoneCard({ slug, workspaceName }: Props) {
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogShell>
-        </div>
+        </>
     );
 }

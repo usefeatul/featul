@@ -6,6 +6,8 @@ import { RoadmapIcon, ChangelogIcon } from "@featul/ui/icons/product";
  */
 import {
   IconUserFilled,
+  IconIdFilled,
+  IconCodeCircleFilled,
   IconMailFilled,
   IconLayoutBoardFilled,
   IconMessageFilled,
@@ -272,6 +274,8 @@ export const DislikeIcon = solid(IconThumbDownFilled);
 export const ArticleIcon = solid(IconFileTextFilled);
 export const AnalyticsIcon = solid(IconGraphFilled);
 export const EyeIcon = solid(IconEyeFilled);
+export const IdCardIcon = solid(IconIdFilled);
+export const SnippetIcon = solid(IconCodeCircleFilled);
 
 export function PanelIcon({
   side = "left",

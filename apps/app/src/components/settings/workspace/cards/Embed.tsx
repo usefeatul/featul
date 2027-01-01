@@ -1,16 +1,20 @@
 "use client";
 
 import React from "react";
-import { WidgetRow } from "./widget";
-import { ClipboardIcon as Clipboard } from "@/components/global/icons";
-import { Button } from "@featul/ui/components/button";
 import { toast } from "sonner";
+import { cn } from "@featul/ui/lib/utils";
+import { IdCardIcon, SnippetIcon } from "@/components/global/icons";
+import { notion } from "@/components/requests/page/notion";
+import { PropertyEmpty, PropertyRow, propertyActionClass } from "../../global/properties";
 
 type Props = {
   workspaceId?: string;
 };
 
-export default function EmbedCard({ workspaceId }: Props) {
+const mono = cn("min-w-0 truncate font-mono text-[12.5px] leading-[18px]", notion.text);
+
+/** The Workspace ID and widget snippet rows: what you copy into your app's code. */
+export default function WidgetProperties({ workspaceId }: Props) {
   const snippet = React.useMemo(() => {
     const envUrl = (process.env.NEXT_PUBLIC_APP_URL || "").replace(/\/$/, "");
     const appUrl =
@@ -33,58 +37,48 @@ export default function EmbedCard({ workspaceId }: Props) {
 </script>`;
   }, [workspaceId]);
 
-  const handleCopyId = () => {
+  const copy = (text: string, done: string) => {
     if (!workspaceId) return;
-    navigator.clipboard.writeText(workspaceId);
-    toast.success("Workspace ID copied");
-  };
-
-  const handleCopySnippet = () => {
-    if (!workspaceId) return;
-    navigator.clipboard.writeText(snippet);
-    toast.success("Widget snippet copied");
+    navigator.clipboard.writeText(text);
+    toast.success(done);
   };
 
   return (
-    <div className="h-full">
-      <WidgetRow
-        icon={<Clipboard className="size-5 text-primary" />}
-        title="Embed widget"
-        plainTitle="Embed snippet"
-        plainDescription="Paste it into your app to load the widget with your branding."
-        plainControls={
-          <>
-            <Button variant="card" onClick={handleCopyId} disabled={!workspaceId}>
-              Copy ID
-            </Button>
-            <Button variant="card" onClick={handleCopySnippet} disabled={!workspaceId}>
-              Copy snippet
-            </Button>
-          </>
-        }
-        description={
-          <div className="space-y-3">
-            <p className="break-words">
-              Paste this snippet into your app to load the widget. It uses
-              the same branding and public Roadmap / Changelog settings as
-              your workspace site.
-            </p>
-            <p className="break-all text-sm text-muted-foreground">
-              Workspace ID:{" "}
-              <span className="font-semibold text-foreground">
-                {workspaceId || "N/A"}
-              </span>
-            </p>
-          </div>
+    <>
+      <PropertyRow
+        icon={IdCardIcon}
+        label="Workspace ID"
+        action={
+          <button
+            type="button"
+            onClick={() => copy(workspaceId ?? "", "Workspace ID copied")}
+            disabled={!workspaceId}
+            className={propertyActionClass}
+          >
+            Copy
+          </button>
         }
       >
-        <Button variant="card" onClick={handleCopyId} disabled={!workspaceId}>
-          Copy ID
-        </Button>
-        <Button onClick={handleCopySnippet} disabled={!workspaceId}>
-          Copy snippet
-        </Button>
-      </WidgetRow>
-    </div>
+        {workspaceId ? <span className={mono}>{workspaceId}</span> : <PropertyEmpty />}
+      </PropertyRow>
+      <PropertyRow
+        icon={SnippetIcon}
+        label="Widget snippet"
+        action={
+          <button
+            type="button"
+            onClick={() => copy(snippet, "Widget snippet copied")}
+            disabled={!workspaceId}
+            className={cn(propertyActionClass, "text-[#2383E2] hover:text-[#2383E2] dark:text-[#5B9FE8] dark:hover:text-[#5B9FE8]")}
+          >
+            Copy
+          </button>
+        }
+      >
+        <span className={cn(mono, notion.label)} title="Paste it into your app to load the widget with your branding">
+          {`<script async src="…/widget/sdk/v1.js">`}
+        </span>
+      </PropertyRow>
+    </>
   );
 }

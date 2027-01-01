@@ -8,6 +8,8 @@ import { Input, InputGroup } from "@featul/ui/components/input";
 import { cn } from "@featul/ui/lib/utils";
 import { GitHubIcon, LoaderIcon, LockIcon } from "@/components/global/icons";
 import { expectOk } from "@/hooks/useHelpTree";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
+import { propertyActionClass, propertyInputClass } from "@/components/settings/global/properties";
 
 type GithubStatus = {
   configured: boolean;
@@ -100,6 +102,7 @@ export function GithubRepoField({
   onChange,
   className,
   fieldClassName = "h-10",
+  property = false,
 }: {
   workspaceSlug: string;
   value: string;
@@ -107,6 +110,8 @@ export function GithubRepoField({
   className?: string;
   /** Classes for the field itself, such as its height. */
   fieldClassName?: string;
+  /** Drawn as a settings property value, with its GitHub link at the right edge instead of below. */
+  property?: boolean;
 }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = React.useState(false);
@@ -221,88 +226,145 @@ export function GithubRepoField({
     );
   };
 
+  const input = (
+    <Input
+      variant="plain"
+      value={value}
+      onChange={(e) => {
+        onChange(e.target.value);
+        setOpen(true);
+        setActive(-1);
+      }}
+      onKeyDown={onKeyDown}
+      onFocus={() => setOpen(true)}
+      onBlur={() => window.setTimeout(() => setOpen(false), 120)}
+      placeholder={
+        property
+          ? status?.connected
+            ? "Search your repositories"
+            : "Empty"
+          : status?.connected
+            ? "Search your repositories"
+            : "github.com/your-org/your-repo"
+      }
+      aria-label="GitHub repository"
+      role={status?.connected ? "combobox" : undefined}
+      aria-expanded={status?.connected ? listOpen : undefined}
+      aria-controls={status?.connected ? listboxId : undefined}
+      aria-autocomplete={status?.connected ? "list" : undefined}
+      aria-activedescendant={
+        activeIndex >= 0 ? optionId(activeIndex) : undefined
+      }
+      className={property ? propertyInputClass : undefined}
+    />
+  );
+
+  const marks = (
+    <>
+      {selected?.private ? (
+        <span className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground dark:bg-white/[0.06]">
+          <LockIcon className="size-2.5" />
+          Private
+        </span>
+      ) : null}
+      {isFetching ? (
+        <LoaderIcon className="size-3.5 shrink-0 text-muted-foreground" />
+      ) : null}
+    </>
+  );
+
+  const list = listOpen ? (
+    <ul
+      id={listboxId}
+      role="listbox"
+      aria-label="GitHub repositories"
+      className={cn(
+        "max-h-56 overflow-y-auto rounded-xl border border-border/80 bg-popover p-1 shadow-sm animate-in fade-in-0 dark:border-white/10",
+        property ? "absolute inset-x-0 top-full z-20 mt-1" : "mt-1.5",
+      )}
+    >
+      {matches.map((repo, index) => (
+        <li key={repo.fullName}>
+          <button
+            type="button"
+            id={optionId(index)}
+            role="option"
+            tabIndex={-1}
+            aria-selected={repo === selected}
+            onMouseDown={(e) => e.preventDefault()}
+            onMouseEnter={() => setActive(index)}
+            onClick={() => choose(repo)}
+            className={cn(
+              "flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-muted dark:hover:bg-white/[0.06]",
+              index === activeIndex && "bg-muted dark:bg-white/[0.06]",
+            )}
+          >
+            <GitHubIcon className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium text-foreground">
+                {repo.fullName}
+              </span>
+              {repo.description ? (
+                <span className="block truncate text-xs text-muted-foreground">
+                  {repo.description}
+                </span>
+              ) : null}
+            </span>
+            {repo.private ? (
+              <LockIcon className="size-3 shrink-0 text-muted-foreground" />
+            ) : null}
+          </button>
+        </li>
+      ))}
+    </ul>
+  ) : null;
+
+  if (property) {
+    // A settings property (Help B): the repo is the value, and connecting sits at the row's right edge.
+    const action = !status ? null : status.connected ? (
+      <>
+        <ActionTooltip label={`Connected to ${status.accountLogin ?? "GitHub"}. Pick more repos on GitHub.`}>
+          <button type="button" onClick={() => void connect()} className={propertyActionClass}>
+            Add repos
+          </button>
+        </ActionTooltip>
+        <button type="button" onClick={() => void disconnect()} className={propertyActionClass}>
+          Disconnect
+        </button>
+      </>
+    ) : status.configured ? (
+      <ActionTooltip label="Public repos work as is. Connect to scan private repos (read-only).">
+        <button
+          type="button"
+          onClick={() => void connect()}
+          disabled={connecting}
+          className={cn(propertyActionClass, "text-[#2383E2] hover:text-[#2383E2] dark:text-[#5B9FE8] dark:hover:text-[#5B9FE8]")}
+        >
+          {connecting ? "Opening GitHub…" : "Connect GitHub"}
+        </button>
+      </ActionTooltip>
+    ) : null;
+    return (
+      <div className={cn("flex min-w-0 flex-1 items-center gap-2", className)}>
+        <div className="relative flex min-w-0 flex-1 items-center gap-2">
+          {input}
+          {marks}
+          {list}
+        </div>
+        {action}
+      </div>
+    );
+  }
+
   return (
     <div className={cn("relative", className)}>
       <InputGroup className={fieldClassName}>
         <GitHubIcon className="size-4 shrink-0" />
-        <Input
-          variant="plain"
-          value={value}
-          onChange={(e) => {
-            onChange(e.target.value);
-            setOpen(true);
-            setActive(-1);
-          }}
-          onKeyDown={onKeyDown}
-          onFocus={() => setOpen(true)}
-          onBlur={() => window.setTimeout(() => setOpen(false), 120)}
-          placeholder={
-            status?.connected
-              ? "Search your repositories"
-              : "github.com/your-org/your-repo"
-          }
-          aria-label="GitHub repository"
-          role={status?.connected ? "combobox" : undefined}
-          aria-expanded={status?.connected ? listOpen : undefined}
-          aria-controls={status?.connected ? listboxId : undefined}
-          aria-autocomplete={status?.connected ? "list" : undefined}
-          aria-activedescendant={
-            activeIndex >= 0 ? optionId(activeIndex) : undefined
-          }
-        />
-        {selected?.private ? (
-          <span className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground dark:bg-white/[0.06]">
-            <LockIcon className="size-2.5" />
-            Private
-          </span>
-        ) : null}
-        {isFetching ? (
-          <LoaderIcon className="size-3.5 shrink-0 text-muted-foreground" />
-        ) : null}
+        {input}
+        {marks}
       </InputGroup>
 
-      {listOpen ? (
-        <ul
-          id={listboxId}
-          role="listbox"
-          aria-label="GitHub repositories"
-          className="mt-1.5 max-h-56 overflow-y-auto rounded-xl border border-border/80 bg-popover p-1 shadow-sm animate-in fade-in-0 dark:border-white/10"
-        >
-          {matches.map((repo, index) => (
-            <li key={repo.fullName}>
-              <button
-                type="button"
-                id={optionId(index)}
-                role="option"
-                tabIndex={-1}
-                aria-selected={repo === selected}
-                onMouseDown={(e) => e.preventDefault()}
-                onMouseEnter={() => setActive(index)}
-                onClick={() => choose(repo)}
-                className={cn(
-                  "flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-muted dark:hover:bg-white/[0.06]",
-                  index === activeIndex && "bg-muted dark:bg-white/[0.06]",
-                )}
-              >
-                <GitHubIcon className="size-3.5 shrink-0 text-muted-foreground" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-foreground">
-                    {repo.fullName}
-                  </span>
-                  {repo.description ? (
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {repo.description}
-                    </span>
-                  ) : null}
-                </span>
-                {repo.private ? (
-                  <LockIcon className="size-3 shrink-0 text-muted-foreground" />
-                ) : null}
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {list}
 
       <p className="mt-1.5 text-xs text-muted-foreground">
         {!status ? (
