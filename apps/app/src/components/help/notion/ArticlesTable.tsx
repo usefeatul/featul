@@ -29,7 +29,8 @@ import { CollectionDialog } from "../CollectionDialog";
 import type { HelpAdminArticle, HelpAdminCollection, HelpAdminTree, HelpArticleRecord } from "../types";
 import ArticlePeek from "./ArticlePeek";
 import { ArticleTableHeader, ArticleTableTotals } from "./columns";
-import { LockedNewCollection, emptyTrend, freeCollectionLimit } from "./trends";
+import Pricing from "@/components/sidebar/pricing";
+import { FullLockTag, LockedNewCollection, emptyTrend, freeCollectionLimit, publishFull } from "./trends";
 import { placed, useArticleDrag, type DropTarget } from "./drag";
 import { EmptyArticles } from "./EmptyArticles";
 import { ArticleRow, CollectionHeader, NewArticleRow, type Edges, type Move } from "./rows";
@@ -284,8 +285,14 @@ export default function ArticlesTable({
   const [deleting, setDeleting] = useState<HelpAdminArticle | null>(null);
   const [deletePending, setDeletePending] = useState(false);
 
+  // On the free plan, once every published spot is taken, Publish opens the plans instead.
+  const publishLocked =
+    Boolean(lockedSlug) && publishFull(tree.articles.filter((a) => a.status === "published").length);
+  const [plansOpen, setPlansOpen] = useState(false);
+
   const toggleStatus = async (article: HelpAdminArticle) => {
     const status: ArticleStatus = article.status === "published" ? "draft" : "published";
+    if (status === "published" && publishLocked) return setPlansOpen(true);
     try {
       const res = await client.help.articlesUpdate.$post({ slug: workspaceSlug, articleId: article.id, status });
       await expectOk(res, "Couldn't update the article");
@@ -479,6 +486,7 @@ export default function ArticlesTable({
                               onOpen={openPeek}
                               onOpenPage={(id) => router.push(pageHref(id))}
                               onToggleStatus={(a) => void toggleStatus(a)}
+                              publishLocked={publishLocked}
                               onMove={moveArticle}
                               onDelete={setDeleting}
                               {...selection.getItemSelectionProps(article.id, itemIndex.get(article.id) ?? 0)}
@@ -547,11 +555,17 @@ export default function ArticlesTable({
             <button
               type="button"
               disabled={bulkAction !== null}
-              onClick={() => void handleBulkStatus("published")}
+              onClick={() => (publishLocked ? setPlansOpen(true) : void handleBulkStatus("published"))}
               className={cn(bulkBarButton, "flex items-center")}
             >
               <ChangelogPublishedIcon className="size-3.5" />
               {bulkAction === "published" ? "Publishing…" : "Publish"}
+              {publishLocked ? (
+                <>
+                  <FullLockTag className="ml-1" />
+                  <span className="sr-only">. Every published spot on the free plan is taken. View plans</span>
+                </>
+              ) : null}
             </button>
           ) : null}
           {selected.some((a) => a.status === "published") ? (
@@ -566,6 +580,9 @@ export default function ArticlesTable({
             </button>
           ) : null}
         </BulkBar>
+      ) : null}
+      {publishLocked && lockedSlug ? (
+        <Pricing slug={lockedSlug} collapsed={false} plan="free" open={plansOpen} onOpenChange={setPlansOpen} />
       ) : null}
 
       <DestructiveConfirmDialog

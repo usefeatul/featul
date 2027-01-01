@@ -41,7 +41,8 @@ import { ArticleAnalyticsDoor } from "./analytics";
 import { HistoryPanel, HistorySection, sameHistoryView, type HistoryView, type RestoreResult } from "./history";
 import { LanguageMenu, LanguagesValue, type TranslateFrom } from "./languages";
 import { TranslationEditor } from "./TranslationEditor";
-import { PublishCapTag } from "./trends";
+import Pricing from "@/components/sidebar/pricing";
+import { PublishCapTag, publishFull } from "./trends";
 
 const barTextButton = cn(
   "flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[6px] px-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring",
@@ -142,6 +143,9 @@ export function ArticleEditor({
   const published = tree?.articles.filter((row) => row.status === "published").length ?? 0;
   const capTag =
     workspace?.plan === "free" && status === "draft" ? <PublishCapTag workspaceSlug={workspaceSlug} published={published} compact={size === "peek"} /> : null;
+  // The bar's menu can't publish either: its Publish opens the plans.
+  const publishLocked = workspace?.plan === "free" && status === "draft" && Boolean(tree) && publishFull(published);
+  const [plansOpen, setPlansOpen] = useState(false);
 
   const queryClient = useQueryClient();
   /** The language on screen. */
@@ -421,6 +425,7 @@ export function ArticleEditor({
       updatedAt={article.updatedAt}
       url={publicUrl}
       onStatusChange={article.setStatus}
+      onPublishLocked={publishLocked ? () => setPlansOpen(true) : undefined}
       onDelete={id ? remove : undefined}
       action={
         // The text as it stands in the editor; the AI chats read the published page's Markdown.
@@ -545,6 +550,9 @@ export function ArticleEditor({
       {children({ bar, page })}
       {historyPanel}
       {analyticsPanel}
+      {publishLocked ? (
+        <Pricing slug={workspaceSlug} collapsed={false} plan="free" open={plansOpen} onOpenChange={setPlansOpen} />
+      ) : null}
     </>
   );
 }

@@ -20,6 +20,8 @@ type ContextMenuItemProps = {
   onClick: () => void;
   className?: string;
   disabled?: boolean;
+  /** After the label, such as a plan lock. */
+  trailing?: React.ReactNode;
 };
 
 export function ContextMenuItem({
@@ -28,11 +30,13 @@ export function ContextMenuItem({
   onClick,
   className,
   disabled,
+  trailing,
 }: ContextMenuItemProps) {
   return (
     <PopoverListItem onClick={onClick} className={className} disabled={disabled}>
       <ContextMenuIcon>{icon}</ContextMenuIcon>
       <span className="text-sm">{label}</span>
+      {trailing}
     </PopoverListItem>
   );
 }

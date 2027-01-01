@@ -33,7 +33,7 @@ import type { HelpArticleTrend } from "@featul/api/help/analytics";
 import { helpfulRatio, type HelpAdminArticle, type HelpAdminCollection, type HelpArticleLanguage } from "../types";
 import { AuthorFaces, authorNames } from "./authors";
 import { ArticleStatusChip, ArticleStatusIcon, Helpful, ShortDay } from "./bits";
-import { LockedHelpfulChange, ViewsCell } from "./trends";
+import { FullLockTag, LockedHelpfulChange, ViewsCell } from "./trends";
 import { LanguageFlag } from "./flags";
 import { ArticleCell } from "./columns";
 import { ARTICLE_STATUS_LABELS } from "./view";
@@ -89,6 +89,8 @@ type ArticleRowProps = {
   onOpen: (articleId: string) => void;
   onOpenPage: (articleId: string) => void;
   onToggleStatus: (article: HelpAdminArticle) => void;
+  /** The free plan has no room to publish: Publish shows a lock (the table opens the plans). */
+  publishLocked?: boolean;
   onMove: (articleId: string, move: Move) => void;
   onDelete: (article: HelpAdminArticle) => void;
 };
@@ -110,6 +112,7 @@ export function ArticleRow({
   onOpen,
   onOpenPage,
   onToggleStatus,
+  publishLocked = false,
   onMove,
   onDelete,
 }: ArticleRowProps) {
@@ -166,6 +169,7 @@ export function ArticleRow({
               icon={published ? <ChangelogDraftIcon className="size-4" /> : <ChangelogPublishedIcon className="size-4" />}
               label={published ? "Unpublish" : "Publish"}
               onClick={run(() => onToggleStatus(article))}
+              trailing={!published && publishLocked ? <span className="ml-auto pl-3"><FullLockTag /></span> : undefined}
             />
             {edges ? (
               <>

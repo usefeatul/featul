@@ -18,6 +18,7 @@ import { ClosePeekIcon, DotsIcon, DownIcon, ExpandIcon, UpIcon } from "@/compone
 import { notion } from "@/components/requests/page/notion";
 import type { SaveStatus } from "@/components/requests/page/autosave";
 import { ShortDay } from "./bits";
+import { FullLockTag } from "./trends";
 import type { ArticleStatus } from "./view";
 
 export type ArticleSteps = {
@@ -96,6 +97,7 @@ export function ArticleBar({
   split = false,
   publishLabel = "Publish",
   unpublishLabel = "Unpublish",
+  onPublishLocked,
   deletion = {
     label: "Delete",
     title: "Delete article",
@@ -123,6 +125,8 @@ export function ArticleBar({
   split?: boolean;
   publishLabel?: string;
   unpublishLabel?: string;
+  /** Set once the plan has no room to publish: Publish shows a lock and calls this instead. */
+  onPublishLocked?: () => void;
   deletion?: { label: string; title: string; description: string };
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -209,7 +213,22 @@ export function ArticleBar({
               {onStatusChange
                 ? status === "published"
                   ? item(<ChangelogDraftIcon className="size-4" />, unpublishLabel, () => onStatusChange("draft"))
-                  : item(<ChangelogPublishedIcon className="size-4" />, publishLabel, () => onStatusChange("published"))
+                  : onPublishLocked
+                    ? (
+                        <PopoverListItem
+                          role="menuitem"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            onPublishLocked();
+                          }}
+                        >
+                          <ChangelogPublishedIcon className="size-4 opacity-60" />
+                          <span className={cn("mr-3 text-sm", notion.faint)}>{publishLabel}</span>
+                          <FullLockTag className="ml-auto" />
+                          <span className="sr-only">. Every published spot on the free plan is taken. View plans</span>
+                        </PopoverListItem>
+                      )
+                    : item(<ChangelogPublishedIcon className="size-4" />, publishLabel, () => onStatusChange("published"))
                 : null}
               <PopoverSeparator />
               {item(<TrashIcon className="size-4" />, deletion.label, () => setConfirming(true), true)}
