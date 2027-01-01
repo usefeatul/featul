@@ -11,52 +11,67 @@ import { displayClass } from "@/components/brand/display";
 import type { PlanKey } from "@/lib/plan";
 import { PLAN_ORDER, getPlan, type BillingCycle } from "./data";
 
-type Value = number | string | boolean | null;
+type Feature = { text: string; included: boolean };
 
-/** Limits and features that differ between plans, grouped the way people scan for them. */
-export const comparison: { title: string; rows: { label: string; value: (plan: PlanKey) => Value }[] }[] = [
+/** "5 team members", or "Unlimited team members" when the plan has no cap. */
+function count(limit: number | null, noun: string): Feature {
+  return { text: limit === null ? `Unlimited ${noun}` : `${limit} ${noun}`, included: true };
+}
+
+function flag(included: boolean, text: string): Feature {
+  return { text, included };
+}
+
+/** What each plan gets, grouped the way people scan for them. Every plan lists the same rows, so they line up across. */
+export const comparison: { title: string; rows: ((plan: PlanKey) => Feature)[] }[] = [
   {
     title: "Team and feedback",
     rows: [
-      { label: "Team members", value: (plan) => getPlanLimits(plan).maxMembers },
-      { label: "Feedback boards", value: (plan) => getPlanLimits(plan).maxNonSystemBoards },
-      { label: "Monthly feedback posts", value: (plan) => getPlanLimits(plan).monthlyPostLimit },
-      { label: "Feedback tags", value: (plan) => getPlanLimits(plan).maxTags },
-      { label: "File attachments", value: (plan) => getPlanLimits(plan).allowAttachments },
+      (plan) => count(getPlanLimits(plan).maxMembers, "team members"),
+      (plan) => count(getPlanLimits(plan).maxNonSystemBoards, "feedback boards"),
+      (plan) => {
+        const limit = getPlanLimits(plan).monthlyPostLimit;
+        return { text: limit === null ? "Unlimited feedback posts" : `${limit} feedback posts a month`, included: true };
+      },
+      (plan) => count(getPlanLimits(plan).maxTags, "feedback tags"),
+      (plan) => flag(getPlanLimits(plan).allowAttachments, "File attachments"),
     ],
   },
   {
     title: "Changelog",
     rows: [
-      { label: "Changelog entries", value: (plan) => getPlanLimits(plan).maxChangelogEntries },
-      { label: "Changelog tags", value: (plan) => getPlanLimits(plan).maxChangelogTags },
+      (plan) => count(getPlanLimits(plan).maxChangelogEntries, "changelog entries"),
+      (plan) => count(getPlanLimits(plan).maxChangelogTags, "changelog tags"),
     ],
   },
   {
     title: "Help center",
     rows: [
-      { label: "Collections", value: (plan) => getPlanLimits(plan).maxHelpCollections },
-      { label: "Published articles", value: (plan) => getPlanLimits(plan).maxHelpArticles },
-      {
-        label: "Draft articles from your website",
-        value: (plan) => {
-          const perMonth = getPlanLimits(plan).helpImportsPerMonth;
-          return perMonth !== null ? `${perMonth} / month` : "1 at setup";
-        },
+      (plan) => count(getPlanLimits(plan).maxHelpCollections, "collections"),
+      (plan) => count(getPlanLimits(plan).maxHelpArticles, "published articles"),
+      (plan) => {
+        const perMonth = getPlanLimits(plan).helpImportsPerMonth;
+        return {
+          text: perMonth !== null ? `${perMonth} article drafts a month from your site` : "Article drafts from your site at setup",
+          included: true,
+        };
       },
-      { label: "Help articles in the widget", value: (plan) => getPlanLimits(plan).allowHelpWidget },
-      { label: "Help center analytics", value: (plan) => getPlanLimits(plan).allowHelpAnalytics },
-      { label: "Search insights and content gaps", value: (plan) => getPlanLimits(plan).allowHelpSearchInsights },
-      { label: "Ask AI answers per month", value: (plan) => getPlanLimits(plan).monthlyHelpAiAnswers || false },
+      (plan) => flag(getPlanLimits(plan).allowHelpWidget, "Help articles in the widget"),
+      (plan) => flag(getPlanLimits(plan).allowHelpAnalytics, "Help center analytics"),
+      (plan) => flag(getPlanLimits(plan).allowHelpSearchInsights, "Search insights and content gaps"),
+      (plan) => {
+        const answers = getPlanLimits(plan).monthlyHelpAiAnswers;
+        return answers > 0 ? { text: `${answers} Ask AI answers a month`, included: true } : flag(false, "Ask AI answers");
+      },
     ],
   },
   {
     title: "Brand and integrations",
     rows: [
-      { label: "Custom domain", value: (plan) => getPlanLimits(plan).allowBranding },
-      { label: "Branding controls", value: (plan) => getPlanLimits(plan).allowBranding },
-      { label: "Remove Featul attribution", value: (plan) => getPlanLimits(plan).allowHidePoweredBy },
-      { label: "Slack and Discord alerts", value: (plan) => getPlanLimits(plan).allowIntegrations },
+      (plan) => flag(getPlanLimits(plan).allowBranding, "Custom domain"),
+      (plan) => flag(getPlanLimits(plan).allowBranding, "Branding controls"),
+      (plan) => flag(getPlanLimits(plan).allowHidePoweredBy, "Remove Featul attribution"),
+      (plan) => flag(getPlanLimits(plan).allowIntegrations, "Slack and Discord alerts"),
     ],
   },
 ];
@@ -87,12 +102,8 @@ const planTones = {
 
 const INK = "#0B1E40";
 
-/** A label column, then one fixed column per plan, shared by the cards, the table and the tints. */
-const columnsClass = "grid grid-cols-[9.5rem_repeat(3,10.5rem)] sm:grid-cols-[minmax(0,1fr)_repeat(3,11.5rem)]";
-
-/** On phones the plans scroll sideways, so the label column stays put over them. */
-const stickyLabelClass =
-  "max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-background max-sm:shadow-[10px_0_12px_-10px_rgb(0_0_0/0.18)]";
+/** The card, a heading and the rows of each group, and the padding under the last row. */
+const ROW_COUNT = 1 + comparison.reduce((total, group) => total + 1 + group.rows.length, 0) + 1;
 
 /** The quiet button on a plan card, for the plan the workspace already has. */
 export const folderQuietButtonClass =
@@ -101,132 +112,86 @@ export const folderQuietButtonClass =
 type Props = {
   currentPlan: PlanKey;
   billingCycle: BillingCycle;
-  /** Title, description and billing switch, shown in the top-left corner beside the cards. */
-  intro: ReactNode;
   renderAction: (plan: PlanKey) => ReactNode;
 };
 
-export default function Comparison({ currentPlan, billingCycle, intro, renderAction }: Props) {
+export default function Comparison({ currentPlan, billingCycle, renderAction }: Props) {
   const yearly = billingCycle === "yearly";
 
   return (
-    <div className="w-max px-5 pt-7 sm:w-auto sm:min-w-[46rem] sm:px-7">
-      <div className="relative pb-3">
-        {/* Each plan's colour runs down from its card behind the rows. */}
-        <div
-          aria-hidden
-          className={cn(columnsClass, "pointer-events-none absolute inset-x-0 top-0 bottom-0")}
-        >
-          <div />
-          {PLAN_ORDER.map((key) => (
-            <div
+    <div className="px-5 pt-4 sm:px-7">
+      {/*
+        On phones the plans stack. From sm up they sit side by side, and each column
+        shares the grid's rows, so a row lines up across plans even when its text wraps.
+      */}
+      <div className="flex flex-col gap-4 sm:grid sm:grid-cols-3 sm:gap-x-3 sm:gap-y-0">
+        {PLAN_ORDER.map((key) => {
+          const plan = getPlan(key);
+          const colors = TONES[planTones[key]];
+          const amount = yearly ? plan.yearlyPrice : plan.monthlyPrice;
+          const saving = plan.monthlyPrice * 12 - plan.yearlyPrice;
+
+          return (
+            <section
               key={key}
-              className="mx-1.5 rounded-lg bg-[color-mix(in_oklab,var(--tint)_32%,var(--background))] dark:bg-[color-mix(in_oklab,var(--tint)_14%,var(--background))]"
-              style={{ "--tint": TONES[planTones[key]].fill } as CSSProperties}
-            />
-          ))}
-        </div>
-
-        <div role="table" aria-label="Plans and what each includes" className={cn(columnsClass, "relative")}>
-          <div role="row" className="contents">
-            <div role="columnheader" className={cn(stickyLabelClass, "flex flex-col justify-end pr-4 pb-1 sm:pr-6")}>
-              {intro}
-            </div>
-            {PLAN_ORDER.map((key) => {
-              const plan = getPlan(key);
-              const colors = TONES[planTones[key]];
-              const amount = yearly ? plan.yearlyPrice : plan.monthlyPrice;
-              const saving = plan.monthlyPrice * 12 - plan.yearlyPrice;
-
-              return (
-                <div
-                  key={key}
-                  role="columnheader"
-                  aria-label={`${plan.label} plan`}
-                  className="relative mx-1.5 flex flex-col"
-                  style={{ color: INK }}
-                >
-                  <div
-                    className="relative flex flex-1 flex-col rounded-t-lg p-4"
-                    style={{
-                      backgroundColor: colors.fill,
-                      boxShadow: `inset 0 1.5px 0 rgba(255,255,255,${colors.shine}), inset 0 0 0 1px ${colors.line}`,
-                    }}
+              aria-labelledby={`plan-${key}`}
+              className="flex flex-col overflow-hidden rounded-lg bg-[color-mix(in_oklab,var(--tint)_32%,var(--background))] sm:grid sm:grid-rows-subgrid dark:bg-[color-mix(in_oklab,var(--tint)_14%,var(--background))]"
+              style={{ "--tint": colors.fill, gridRow: `span ${ROW_COUNT}` } as CSSProperties}
+            >
+              <div
+                className="relative flex flex-col rounded-t-lg p-5"
+                style={{
+                  color: INK,
+                  backgroundColor: colors.fill,
+                  boxShadow: `inset 0 1.5px 0 rgba(255,255,255,${colors.shine}), inset 0 0 0 1px ${colors.line}`,
+                }}
+              >
+                <Sand grain={colors.grain} />
+                <h3 id={`plan-${key}`} className="relative pb-1 text-sm font-semibold">
+                  {plan.label}
+                  {currentPlan === key ? <span className="sr-only"> (current plan)</span> : null}
+                </h3>
+                <p className="relative flex flex-wrap items-baseline gap-x-1.5">
+                  <span
+                    className={cn(
+                      displayClass,
+                      "text-[48px] leading-[56px] tracking-[-0.02em] whitespace-nowrap lg:text-[64px] lg:leading-[68px]",
+                    )}
                   >
-                    <Sand grain={colors.grain} />
-                    <p className="relative pb-1 text-[13px] font-semibold">
-                      {plan.label}
-                      {currentPlan === key ? <span className="sr-only"> (current plan)</span> : null}
-                    </p>
-                    <p className="relative flex items-baseline gap-1 whitespace-nowrap">
-                      <span
-                        className={cn(
-                          displayClass,
-                          "leading-[58px] tracking-[-0.02em]",
-                          // Yearly prices run to three digits, so every card steps down together to stay level.
-                          yearly ? "text-[44px]" : "text-[56px]",
-                        )}
-                      >
-                        £<Counter value={amount} />
-                      </span>
-                      <span className="text-[13px]" style={{ color: colors.sub }}>
-                        / {yearly ? "year" : "month"}
-                      </span>
-                    </p>
-                    <p className="relative pt-0.5 pb-3.5 text-[13px] leading-snug" style={{ color: colors.sub }}>
-                      {yearly && saving > 0 ? `Save £${saving} a year` : plan.tagline}
-                    </p>
-                    <div
-                      className="relative mt-auto"
-                      style={
-                        {
-                          "--primary": INK,
-                          "--primary-foreground": "#FFFFFF",
-                          "--line": colors.line,
-                          "--sub": colors.sub,
-                        } as CSSProperties
-                      }
-                    >
-                      {renderAction(key)}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {comparison.map((group) => (
-            <div key={group.title} role="rowgroup" className="contents">
-              <div role="row" className="contents">
+                    £<Counter value={amount} />
+                  </span>
+                  <span className="text-[13px]" style={{ color: colors.sub }}>
+                    / {yearly ? "year" : "month"}
+                  </span>
+                </p>
+                <p className="relative pt-1 pb-4 text-[13px] leading-snug" style={{ color: colors.sub }}>
+                  {yearly && saving > 0 ? `Save £${saving} a year` : plan.tagline}
+                </p>
                 <div
-                  role="rowheader"
-                  className="col-span-full text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase"
+                  className="relative mt-auto"
+                  style={
+                    {
+                      "--primary": INK,
+                      "--primary-foreground": "#FFFFFF",
+                      "--line": colors.line,
+                      "--sub": colors.sub,
+                    } as CSSProperties
+                  }
                 >
-                  <span className={cn(stickyLabelClass, "block pt-5 pb-1.5 max-sm:w-[9.5rem]")}>{group.title}</span>
+                  {renderAction(key)}
                 </div>
               </div>
-              {group.rows.map((row) => (
-                <div key={row.label} role="row" className="contents">
-                  <div role="rowheader" className={cn(stickyLabelClass, "flex min-h-9.5 items-center pr-4 text-[13px] text-foreground")}>
-                    {row.label}
-                  </div>
-                  {PLAN_ORDER.map((key) => (
-                    <div
-                      key={key}
-                      role="cell"
-                      className="flex min-h-9.5 items-center justify-center px-3 text-center text-[13px] tabular-nums text-foreground"
-                    >
-                      <CellValue value={row.value(key)} />
-                    </div>
-                  ))}
-                </div>
+
+              {comparison.map((group) => (
+                <PlanGroup key={group.title} title={group.title} features={group.rows.map((row) => row(key))} />
               ))}
-            </div>
-          ))}
-        </div>
+              <div aria-hidden className="h-5" />
+            </section>
+          );
+        })}
       </div>
 
-      <div className="max-w-[21rem] pt-5 pb-6 max-sm:sticky max-sm:left-5 max-sm:w-[calc(100vw-4.5rem)]">
+      <div className="max-w-[34rem] pt-5 pb-6">
         <p className="text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">In every plan</p>
         <p className="pt-1.5 text-xs leading-relaxed text-muted-foreground">{includedEverywhere.join(", ")}.</p>
       </div>
@@ -234,25 +199,38 @@ export default function Comparison({ currentPlan, billingCycle, intro, renderAct
   );
 }
 
-function CellValue({ value }: { value: Value }) {
-  if (value === null) return <>Unlimited</>;
-  if (value === true) {
-    return (
-      <>
-        <span aria-hidden className="flex size-4.5 items-center justify-center rounded-full bg-foreground text-background">
-          <CheckIcon className="size-3" />
-        </span>
-        <span className="sr-only">Included</span>
-      </>
-    );
-  }
-  if (value === false) {
-    return (
-      <>
-        <span aria-hidden className="h-0.5 w-3 rounded-full bg-foreground/25" />
-        <span className="sr-only">Not included</span>
-      </>
-    );
-  }
-  return <>{value}</>;
+/** A group heading and its rows. `contents` leaves each one as its own row of the column's subgrid. */
+function PlanGroup({ title, features }: { title: string; features: Feature[] }) {
+  return (
+    <>
+      <p className="px-5 pt-5 pb-1.5 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+        {title}
+      </p>
+      <ul role="list" aria-label={title} className="contents">
+        {features.map((feature) => (
+          <li
+            key={feature.text}
+            className={cn(
+              "flex min-h-8.5 items-center gap-2.5 px-5 py-1 text-[13px] leading-snug",
+              feature.included ? "text-foreground" : "text-muted-foreground",
+            )}
+          >
+            {feature.included ? (
+              <span aria-hidden className="flex size-4 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
+                <CheckIcon className="size-2.5" />
+              </span>
+            ) : (
+              <span aria-hidden className="flex size-4 shrink-0 items-center justify-center">
+                <span className="h-0.5 w-2.5 rounded-full bg-foreground/25" />
+              </span>
+            )}
+            <span>
+              {feature.text}
+              {feature.included ? null : <span className="sr-only"> (not included)</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
 }
