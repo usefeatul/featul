@@ -15,12 +15,13 @@ import { EditFooter } from "@/components/requests/page/editable";
 import { notion, peekBodyClass } from "@/components/requests/page/notion";
 import { useArticleEditor } from "@/hooks/useArticleEditor";
 import { useHelpImageUpload } from "@/hooks/useHelpArticle";
-import { expectOk, helpTreeKey, useRefreshHelpTree } from "@/hooks/useHelpTree";
+import { expectOk, helpTreeKey, useHelpTree, useRefreshHelpTree } from "@/hooks/useHelpTree";
 import type { HelpTranslationRecord } from "@/hooks/useTranslationEditor";
 import { fetchWorkspaceMembers } from "@/lib/team/client";
 import { cn } from "@featul/ui/lib/utils";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { teamQueryKeys } from "@/lib/team/keys";
+import { fetchWorkspaceBySlug, workspaceQueryKeys } from "@/lib/workspace/client";
 import type {
   HelpAdminArticle,
   HelpAdminCollection,
@@ -40,6 +41,7 @@ import { ArticleAnalyticsDoor } from "./analytics";
 import { HistoryPanel, HistorySection, sameHistoryView, type HistoryView, type RestoreResult } from "./history";
 import { LanguageMenu, LanguagesValue, type TranslateFrom } from "./languages";
 import { TranslationEditor } from "./TranslationEditor";
+import { PublishCapTag } from "./trends";
 
 const barTextButton = cn(
   "flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[6px] px-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring",
@@ -128,6 +130,18 @@ export function ArticleEditor({
         })),
     [members],
   );
+
+  // On the free plan a draft says when every published spot is taken, before Publish is tried.
+  const { data: workspace } = useQuery({
+    queryKey: workspaceQueryKeys.bySlug(workspaceSlug),
+    queryFn: () => fetchWorkspaceBySlug(workspaceSlug),
+    staleTime: 60_000,
+    refetchOnMount: false,
+  });
+  const { data: tree } = useHelpTree(workspaceSlug);
+  const published = tree?.articles.filter((row) => row.status === "published").length ?? 0;
+  const capTag =
+    workspace?.plan === "free" && status === "draft" ? <PublishCapTag workspaceSlug={workspaceSlug} published={published} compact={size === "peek"} /> : null;
 
   const queryClient = useQueryClient();
   /** The language on screen. */
@@ -401,6 +415,7 @@ export function ArticleEditor({
       compact={compact}
       leading={firstButtons}
       controls={controls}
+      notice={capTag}
       status={status}
       save={article.save}
       updatedAt={article.updatedAt}

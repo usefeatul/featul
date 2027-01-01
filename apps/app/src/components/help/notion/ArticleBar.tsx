@@ -90,6 +90,7 @@ export function ArticleBar({
   onStatusChange,
   onDelete,
   controls,
+  notice,
   action,
   compact = false,
   split = false,
@@ -112,6 +113,8 @@ export function ArticleBar({
   onDelete?: () => Promise<void>;
   /** Language and history, before the saved state. */
   controls?: ReactNode;
+  /** A word about the article's state, after the saved state. */
+  notice?: ReactNode;
   /** A button after everything else but the menu. */
   action?: ReactNode;
   /** The narrower bar of the side peek. */
@@ -177,6 +180,7 @@ export function ArticleBar({
           </>
         ) : null}
       </span>
+      {notice}
       {publicUrl ? (
         <>
           <button type="button" onClick={copyLink} className={textButton}>

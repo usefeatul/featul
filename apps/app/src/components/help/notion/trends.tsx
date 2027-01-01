@@ -357,6 +357,30 @@ export function LockedHelpfulChange({ workspaceSlug, ratio }: { workspaceSlug: s
 }
 
 /** The Status total on the free plan: how many articles are live out of the plan's cap, with what Starter allows. */
+/** How full the published cap is: a count, a bar, and what Starter allows. */
+function PublishedCapCard({ published, limit, note }: { published: number; limit: number; note: ReactNode }) {
+  const more = getPlanLimits("starter").maxHelpArticles;
+  const left = limit - published;
+  return (
+    <>
+      <span className="flex items-baseline gap-1.5">
+        <span className={cn("text-[13px] leading-[18px] font-medium tabular-nums", notion.text)}>
+          {published} of {limit} published
+        </span>
+        <span className={cn("ml-auto text-xs leading-4 tabular-nums", notion.faint)}>{left > 0 ? `${left} left` : left === 0 ? "Full" : `${-left} over`}</span>
+      </span>
+      <span aria-hidden className="flex h-1 overflow-hidden rounded-[999px] bg-[#37352F]/[0.08] dark:bg-white/[0.08]">
+        <span
+          className="h-full rounded-[999px] bg-[#4D7A1B]/60 dark:bg-[#8DBA52]/70"
+          style={{ width: `${Math.min(100, (published / limit) * 100)}%` }}
+        />
+      </span>
+      <span className={cn("text-xs leading-4", notion.label)}>{note}</span>
+      {more === null ? null : <LockNote>Starter publishes up to {more}</LockNote>}
+    </>
+  );
+}
+
 export function LockedPublishedTotal({
   workspaceSlug,
   published,
@@ -371,31 +395,13 @@ export function LockedPublishedTotal({
   const limit = getPlanLimits("free").maxHelpArticles;
   const more = getPlanLimits("starter").maxHelpArticles;
   if (limit === null) return null;
-  const left = limit - published;
   return (
     <LockedProperty
       workspaceSlug={workspaceSlug}
       label={`${published} of ${limit} articles published. Starter publishes up to ${more ?? "unlimited"}.`}
       side="top"
       triggerClassName={cn("min-h-[26px] gap-1.5 text-[13px] leading-4", notion.label)}
-      card={
-        <>
-          <span className="flex items-baseline gap-1.5">
-            <span className={cn("text-[13px] leading-[18px] font-medium tabular-nums", notion.text)}>
-              {published} of {limit} published
-            </span>
-            <span className={cn("ml-auto text-xs leading-4 tabular-nums", notion.faint)}>{left > 0 ? `${left} left` : left === 0 ? "Full" : `${-left} over`}</span>
-          </span>
-          <span aria-hidden className="flex h-1 overflow-hidden rounded-[999px] bg-[#37352F]/[0.08] dark:bg-white/[0.08]">
-            <span
-              className="h-full rounded-[999px] bg-[#4D7A1B]/60 dark:bg-[#8DBA52]/70"
-              style={{ width: `${Math.min(100, (published / limit) * 100)}%` }}
-            />
-          </span>
-          <span className={cn("text-xs leading-4", notion.label)}>Drafts don&apos;t count.</span>
-          {more === null ? null : <LockNote>Starter publishes up to {more}</LockNote>}
-        </>
-      }
+      card={<PublishedCapCard published={published} limit={limit} note="Drafts don't count." />}
     >
       {children}
       <span className="tabular-nums">
@@ -480,4 +486,46 @@ export function totalsOf(articles: HelpAdminArticle[], trends?: Record<string, H
     notHelpful += article.notHelpfulCount;
   }
   return { count: articles.length, views, previous, helpful: helpfulRatio({ helpfulCount: helpful, notHelpfulCount: notHelpful }), votes: helpful + notHelpful };
+}
+
+/**
+ * A draft's bar once the free plan's published articles are all used: says so before Publish
+ * is tried, and opens the plans. Nothing below the cap.
+ */
+export function PublishCapTag({
+  workspaceSlug,
+  published,
+  compact = false,
+}: {
+  workspaceSlug: string;
+  published: number;
+  /** The side peek's narrower bar: just the count, and only where there is room. */
+  compact?: boolean;
+}) {
+  const limit = getPlanLimits("free").maxHelpArticles;
+  const more = getPlanLimits("starter").maxHelpArticles;
+  if (limit === null || published < limit) return null;
+  return (
+    <LockedProperty
+      workspaceSlug={workspaceSlug}
+      label={`${published} of ${limit} articles published, so this one can't be published. Starter publishes up to ${more ?? "unlimited"}.`}
+      align="end"
+      bare
+      wrapperClassName={compact ? "hidden shrink-0 xl:inline-flex" : "inline-flex shrink-0"}
+      triggerClassName={cn(
+        "mx-0.5 inline-flex h-6 shrink-0 cursor-pointer items-center gap-[5px] rounded-[6px] pr-2 pl-[7px] text-xs font-semibold whitespace-nowrap tabular-nums transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring",
+        tagClass,
+        starterClass,
+      )}
+      card={
+        <PublishedCapCard published={published} limit={limit} note="This one stays a draft. Unpublish another to make room." />
+      }
+    >
+      <LockIcon size={11} />
+      <span>
+        {published}/{limit}
+      </span>
+      <span className={compact ? "hidden 2xl:inline" : undefined}>published</span>
+    </LockedProperty>
+  );
 }
