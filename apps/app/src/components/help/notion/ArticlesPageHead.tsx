@@ -20,6 +20,10 @@ import { workspaceHost } from "@/config/domain";
 import { CollectionDialog } from "../CollectionDialog";
 import { openHelpImport } from "../HelpImport";
 import { HelpCollectionIcon } from "../icons";
+import Pricing from "@/components/sidebar/pricing";
+import { useHelpTree } from "@/hooks/useHelpTree";
+import { useHelpArticleTrends } from "@/hooks/useHelpTrends";
+import { CountLockTag, freeCollectionLimit } from "./trends";
 import { ARTICLE_SORT_LABELS, useArticleViewState, type ArticleSort } from "./view";
 
 const TableViewIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -141,7 +145,14 @@ function NewArticleButton({ workspaceSlug }: { workspaceSlug: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [plansOpen, setPlansOpen] = useState(false);
   const newArticle = () => router.push(`/workspaces/${workspaceSlug}/help/new`);
+  // On the free plan with every collection used, a new one is a plan change: the item says so and opens the plans.
+  const { data: trendData } = useHelpArticleTrends(workspaceSlug);
+  const { data: tree } = useHelpTree(workspaceSlug);
+  const collections = tree?.collections.length ?? 0;
+  const collectionsFull =
+    Boolean(trendData && !trendData.allowed) && freeCollectionLimit !== null && collections >= freeCollectionLimit;
   const half = "flex h-7 cursor-pointer items-center text-white transition-colors hover:bg-[#0077D4]";
   const pick = (action: () => void) => () => {
     setOpen(false);
@@ -169,9 +180,20 @@ function NewArticleButton({ workspaceSlug }: { workspaceSlug: string }) {
               <Plus className="size-4" />
               <span className="text-sm">New article</span>
             </PopoverListItem>
-            <PopoverListItem role="menuitem" onClick={pick(() => setCreating(true))}>
-              <HelpCollectionIcon icon="book" className="size-4" />
-              <span className="text-sm">New collection</span>
+            <PopoverListItem
+              role="menuitem"
+              onClick={pick(() => (collectionsFull ? setPlansOpen(true) : setCreating(true)))}
+            >
+              <HelpCollectionIcon icon="book" className={cn("size-4", collectionsFull && "opacity-60")} />
+              <span className={cn("text-sm", collectionsFull && notion.faint)}>New collection</span>
+              {collectionsFull && freeCollectionLimit !== null ? (
+                <>
+                  <CountLockTag count={collections} limit={freeCollectionLimit} className="ml-auto" />
+                  <span className="sr-only">
+                    . {collections} of {freeCollectionLimit} collections used. View plans
+                  </span>
+                </>
+              ) : null}
             </PopoverListItem>
             <PopoverSeparator />
             <PopoverListItem role="menuitem" onClick={pick(openHelpImport)}>
@@ -182,6 +204,9 @@ function NewArticleButton({ workspaceSlug }: { workspaceSlug: string }) {
         </PopoverContent>
       </Popover>
       <CollectionDialog open={creating} onOpenChange={setCreating} workspaceSlug={workspaceSlug} />
+      {collectionsFull ? (
+        <Pricing slug={workspaceSlug} collapsed={false} plan="free" open={plansOpen} onOpenChange={setPlansOpen} />
+      ) : null}
     </div>
   );
 }

@@ -26,7 +26,8 @@ type Props = {
   canManageBilling: boolean;
   trialEligible: boolean;
   currentSubscriptionId?: string;
-  trigger?: ReactNode;
+  /** `null` for a dialog opened from elsewhere, with no button of its own. */
+  trigger?: ReactNode | null;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 };
@@ -37,9 +38,11 @@ export default function Plans(props: Props) {
 
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
-      <DialogTrigger asChild>
-        {props.trigger ?? <Button>View plans</Button>}
-      </DialogTrigger>
+      {props.trigger === null ? null : (
+        <DialogTrigger asChild>
+          {props.trigger ?? <Button>View plans</Button>}
+        </DialogTrigger>
+      )}
       <DialogContent
         className={cn(
           "flex max-h-[86dvh] w-[calc(100%-2rem)] max-w-[60rem] flex-col gap-0 overflow-hidden bg-background p-0 sm:max-w-[60rem] dark:bg-background",

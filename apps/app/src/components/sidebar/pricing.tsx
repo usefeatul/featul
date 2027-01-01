@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@featul/ui/components/button";
 import {
@@ -19,6 +19,8 @@ export default function Pricing({
   plan,
   triggerClassName,
   children = "View plans",
+  open: openProp,
+  onOpenChange,
 }: {
   slug: string;
   collapsed: boolean;
@@ -26,26 +28,36 @@ export default function Pricing({
   /** Styles the expanded sidebar's button to match the card it sits on. */
   triggerClassName?: string;
   children?: ReactNode;
+  /** Opens the plans from elsewhere, such as a menu item; there is then no button. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const controlled = openProp !== undefined;
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlled ? openProp : ownOpen;
   const pending = useRef(false);
   const [details, setDetails] =
     useState<Awaited<ReturnType<typeof getPricingDetails>>>();
 
-  const handleOpenChange = async (nextOpen: boolean) => {
-    setOpen(nextOpen);
-    if (!nextOpen) return;
-    if (pending.current) return;
+  // The prices load each time the plans open, however they were opened.
+  useEffect(() => {
+    if (!open || pending.current) return;
     pending.current = true;
-    try {
-      setDetails(await getPricingDetails(slug));
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Unable to load plans",
-      );
-    } finally {
-      pending.current = false;
-    }
+    getPricingDetails(slug)
+      .then(setDetails)
+      .catch((error: unknown) => {
+        toast.error(
+          error instanceof Error ? error.message : "Unable to load plans",
+        );
+      })
+      .finally(() => {
+        pending.current = false;
+      });
+  }, [open, slug]);
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (controlled) onOpenChange?.(nextOpen);
+    else setOwnOpen(nextOpen);
   };
 
   const trigger = collapsed ? (
@@ -74,7 +86,11 @@ export default function Pricing({
       open={open}
       onOpenChange={handleOpenChange}
       trigger={
-        collapsed ? <TooltipTrigger asChild>{trigger}</TooltipTrigger> : trigger
+        controlled
+          ? null
+          : collapsed
+            ? <TooltipTrigger asChild>{trigger}</TooltipTrigger>
+            : trigger
       }
     />
   );

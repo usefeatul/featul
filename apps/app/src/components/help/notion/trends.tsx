@@ -589,16 +589,24 @@ export function LockedNewCollection({
       }
     >
       {children}
-      <span
-        className={cn(
-          "inline-flex h-5 shrink-0 items-center gap-1 rounded-[5px] pr-[7px] pl-[5px] text-xs font-semibold tabular-nums",
-          tagClass,
-          starterClass,
-        )}
-      >
-        <LockIcon size={11} />
-        {collections}/{limit}
-      </span>
+      <CountLockTag count={collections} limit={limit} />
     </LockedProperty>
+  );
+}
+
+/** A green lock with a count against a cap, as in "5/5". */
+export function CountLockTag({ count, limit, className }: { count: number; limit: number; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex h-5 shrink-0 items-center gap-1 rounded-[5px] pr-[7px] pl-[5px] text-xs font-semibold tabular-nums",
+        tagClass,
+        starterClass,
+        className,
+      )}
+    >
+      <LockIcon size={11} />
+      {count}/{limit}
+    </span>
   );
 }
