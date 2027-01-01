@@ -20,7 +20,6 @@ import {
   IconSquareRoundedCheckFilled,
   IconClockFilled,
   IconCopyFilled,
-  IconExternalLinkFilled,
   IconTagFilled,
   IconTrashFilled,
   IconPhotoFilled,
@@ -239,7 +238,8 @@ export const Bell = solid(IconBellFilled);
 export const CheckCircle = solid(IconSquareRoundedCheckFilled);
 export const Clock = solid(IconClockFilled);
 export const Copy = solid(IconCopyFilled);
-export const ExternalLink = solid(IconExternalLinkFilled);
+/** Opens or views something elsewhere: a filled rounded tile with the arrow cut out. */
+export const ExternalLink = OpenExternalIcon;
 export const TagIcon = solid(IconTagFilled);
 export const Trash2 = solid(IconTrashFilled);
 export const ImageIcon = solid(IconPhotoFilled);

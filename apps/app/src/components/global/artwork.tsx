@@ -81,15 +81,15 @@ export function OpenExternalIcon({ size = 18, ...props }: IconProps) {
       <mask id={cut}>
         <rect width="24" height="24" fill="#fff" />
         <path
-          d="M9 15l6-6M10 9h5v5"
+          d="M9.5 14.5 15 9M10.5 9H15v4.5"
           fill="none"
           stroke="#000"
-          strokeWidth="2"
+          strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
       </mask>
-      <rect x="3" y="3" width="18" height="18" rx="3" mask={`url(#${cut})`} />
+      <rect x="3" y="3" width="18" height="18" rx="5.5" mask={`url(#${cut})`} />
     </svg>
   );
 }
