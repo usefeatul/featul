@@ -31,6 +31,7 @@ import {
   PropertyMuted,
   PropertyRow,
   propertyActionClass,
+  propertyDangerActionClass,
   propertyTextClass,
 } from "../global/properties";
 import { PlainEmptyTable } from "../global/empty";
@@ -412,7 +413,7 @@ export default function GithubSync({
           icon={GitHubIcon}
           label="GitHub"
           action={
-            <button type="button" onClick={() => void disconnect()} disabled={busy !== null} className={propertyActionClass}>
+            <button type="button" onClick={() => void disconnect()} disabled={busy !== null} className={propertyDangerActionClass}>
               {busy === "disconnect" ? "Disconnecting…" : "Disconnect"}
             </button>
           }

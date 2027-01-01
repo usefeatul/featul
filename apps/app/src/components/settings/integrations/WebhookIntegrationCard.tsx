@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import type { Integration, IntegrationType } from "@/hooks/useIntegrations";
 import WebhookDialog from "./WebhookDialog";
 import { ConnectAction, ConnectedValue } from "./GithubSync";
-import { PropertyEmpty, PropertyRow, propertyActionClass } from "../global/properties";
+import { PropertyEmpty, PropertyRow, propertyActionClass, propertyDangerActionClass } from "../global/properties";
 
 type WebhookIntegrationCardProps = {
   upgradeHref?: string;
@@ -53,7 +53,7 @@ export default function WebhookIntegrationCard({
           Send test
         </button>
       ) : null}
-      <button type="button" onClick={() => void onDisconnect?.()} disabled={disabled || isPending} className={propertyActionClass}>
+      <button type="button" onClick={() => void onDisconnect?.()} disabled={disabled || isPending} className={propertyDangerActionClass}>
         Disconnect
       </button>
     </>

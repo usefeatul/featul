@@ -35,6 +35,13 @@ export const propertyActionClass = cn(
   "hover:text-[#37352F] dark:hover:text-[#D4D4D4]",
 );
 
+/** A quiet action that removes something, such as Disconnect: it turns red on hover. */
+export const propertyDangerActionClass = cn(
+  "shrink-0 cursor-pointer rounded-[4px] px-1.5 py-1 text-[13px] leading-4 font-medium transition-colors disabled:cursor-default disabled:opacity-50",
+  notion.faint,
+  "hover:bg-[#FDEBEC] hover:text-[#C4554D] focus-visible:bg-[#FDEBEC] focus-visible:text-[#C4554D] dark:hover:bg-[#332523] dark:hover:text-[#E16F64] dark:focus-visible:bg-[#332523] dark:focus-visible:text-[#E16F64]",
+);
+
 export function PropertyList({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <dl aria-label={label} className={cn("flex flex-col", className)}>

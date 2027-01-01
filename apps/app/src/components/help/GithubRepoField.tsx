@@ -10,7 +10,7 @@ import { cn } from "@featul/ui/lib/utils";
 import { GitHubIcon, LoaderIcon, LockIcon } from "@/components/global/icons";
 import { expectOk } from "@/hooks/useHelpTree";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
-import { propertyActionClass, propertyInputClass } from "@/components/settings/global/properties";
+import { propertyActionClass, propertyDangerActionClass, propertyInputClass } from "@/components/settings/global/properties";
 
 type GithubStatus = {
   configured: boolean;
@@ -329,7 +329,7 @@ export function GithubRepoField({
             Add repos
           </button>
         </ActionTooltip>
-        <button type="button" onClick={() => void disconnect()} className={propertyActionClass}>
+        <button type="button" onClick={() => void disconnect()} className={propertyDangerActionClass}>
           Disconnect
         </button>
       </>
@@ -388,7 +388,7 @@ export function GithubRepoField({
             <button
               type="button"
               onClick={() => void disconnect()}
-              className="cursor-pointer hover:text-foreground hover:underline"
+              className="cursor-pointer rounded-[3px] px-0.5 transition-colors hover:bg-[#FDEBEC] hover:text-[#C4554D] dark:hover:bg-[#332523] dark:hover:text-[#E16F64]"
             >
               Disconnect
             </button>
