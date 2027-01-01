@@ -5,6 +5,7 @@ import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverSeparator
 import { cn } from "@featul/ui/lib/utils";
 import { CheckIcon, Copy } from "@/components/global/icons";
 import { notion } from "@/components/requests/page/notion";
+import { BarTip } from "@/components/requests/page/RequestBar";
 import { toast } from "sonner";
 
 /** Markdown: a filled tile with "M↓" cut out of it. */
@@ -168,27 +169,32 @@ export function CopyPageButton({
       onFocus={prefetch}
       className={cn(
         "inline-flex shrink-0 items-center",
-        bar ? "gap-px text-sm" : cn("overflow-hidden rounded-full border bg-background text-[13px] font-medium", notion.divider),
+        bar ? "ml-1 gap-1 text-sm" : cn("overflow-hidden rounded-full border bg-background text-[13px] font-medium", notion.divider),
         notion.font,
         className,
       )}
     >
-      <button type="button" onClick={copy} className={cn(half, "gap-1.5 [&_svg]:size-3.5", bar ? "px-2" : "pr-2.5 pl-3")}>
-        {copied ? <CheckIcon className={notion.icon} /> : <Copy className={notion.icon} />}
-        <span aria-live="polite" className={cn(bar && "max-sm:sr-only")}>
-          {copied ? "Copied" : "Copy page"}
-        </span>
-      </button>
+      <BarTip label={copied ? "Copied" : "Copy as Markdown"}>
+        <button type="button" onClick={copy} className={cn(half, "gap-1.5 [&_svg]:size-3.5", bar ? "px-2" : "pr-2.5 pl-3")}>
+          {copied ? <CheckIcon className={notion.icon} /> : <Copy className={notion.icon} />}
+          {/* A bar on a phone has room for the icon alone; the tooltip names it. */}
+          <span aria-live="polite" className={cn(bar && "max-sm:sr-only")}>
+            {copied ? "Copied" : "Copy page"}
+          </span>
+        </button>
+      </BarTip>
       {/* Top to bottom, splitting the pill in two. */}
       {bar ? null : <span aria-hidden className="w-px self-stretch bg-[#E9E9E7] dark:bg-white/[0.09]" />}
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <button type="button" aria-label="More ways to use this page" className={cn(half, "justify-center", bar ? "w-6" : "w-8")}>
-            <svg aria-hidden viewBox="0 0 10 10" className="size-2.5">
-              <path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeOpacity={0.7} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        </PopoverTrigger>
+        <BarTip label="More ways to use this page">
+          <PopoverTrigger asChild>
+            <button type="button" aria-label="More ways to use this page" className={cn(half, "justify-center", bar ? "w-7" : "w-8")}>
+              <svg aria-hidden viewBox="0 0 10 10" className="size-2.5">
+                <path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeOpacity={0.7} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </PopoverTrigger>
+        </BarTip>
         <PopoverContent align="end" list className="w-fit min-w-0">
           {/* Five two-line items: taller than the usual list cap, so let it show them all. */}
           <PopoverList className="max-h-none sm:max-h-none">

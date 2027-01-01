@@ -118,7 +118,7 @@ export function HelpNavTree({
       >
         Collections
       </Link>
-      <ul className="m-0 flex list-none flex-col gap-px p-0">
+      <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
         {groups.map((g) => {
           const isOpen = expanded.has(g.key);
           const isCurrent = g.key === currentKey;
@@ -197,7 +197,7 @@ function ArticleBranch({
   onSelect: (articleId: string) => void;
 }) {
   return (
-    <ul id={id} className="m-0 flex list-none flex-col gap-px p-0 pb-1">
+    <ul id={id} className="m-0 flex list-none flex-col gap-0.5 p-0 pt-0.5 pb-1">
       {articles.map((a) => {
         const active = a.id === selectedId;
         return (
