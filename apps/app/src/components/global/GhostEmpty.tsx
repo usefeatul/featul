@@ -23,7 +23,9 @@ export type GhostKind =
   | "article"
   | "search"
   | "bell"
-  | "comment";
+  | "comment"
+  | "plug"
+  | "import";
 
 /** Six rows, fading gently so the last ones still show. */
 export const GHOST_FADE = ["opacity-90", "opacity-75", "opacity-55", "opacity-40", "opacity-25", "opacity-[0.12]"];
@@ -150,6 +152,23 @@ function Glyph({ kind }: { kind: GhostKind }) {
         <g className={glyphFill}>
           <path d="M60 24.5a9 9 0 0 1 9 9v6.5l2.6 4.2a1.2 1.2 0 0 1-1 1.8H49.4a1.2 1.2 0 0 1-1-1.8L51 40v-6.5a9 9 0 0 1 9-9z" />
           <path d="M56 48h8a4 4 0 0 1-8 0z" />
+        </g>
+      );
+    case "plug":
+      return (
+        <g className={glyphFill}>
+          <rect x="53.5" y="23" width="3.4" height="9" rx="1.7" />
+          <rect x="63.1" y="23" width="3.4" height="9" rx="1.7" />
+          <path d="M49.5 31h21a1 1 0 0 1 1 1v3.5a11.5 11.5 0 0 1-23 0V32a1 1 0 0 1 1-1z" />
+          <rect x="58.3" y="44" width="3.4" height="9" rx="1.7" />
+        </g>
+      );
+    case "import":
+      return (
+        <g className={glyphFill}>
+          <rect x="58.3" y="23" width="3.4" height="15" rx="1.7" />
+          <path d="M52.6 34.5h14.8a1 1 0 0 1 .7 1.7l-7.4 7.5a1 1 0 0 1-1.4 0l-7.4-7.5a1 1 0 0 1 .7-1.7z" />
+          <path d="M47.5 44a1.75 1.75 0 0 1 1.75 1.75v3.5h21.5v-3.5a1.75 1.75 0 0 1 3.5 0v5a2 2 0 0 1-2 2h-25a2 2 0 0 1-2-2v-5A1.75 1.75 0 0 1 47.5 44z" />
         </g>
       );
     case "comment":

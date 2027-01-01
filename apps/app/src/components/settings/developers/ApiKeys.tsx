@@ -17,7 +17,7 @@ import { SettingsDialogShell } from "../global/SettingsDialogShell";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
-import { PlainEmptyTable } from "../global/empty";
+import { PlainEmptyTable, PlanLockGhost } from "../global/empty";
 import { PlainCellMenu, PlainDangerItem, PlainTable, plainTableRowClass } from "../global/plain";
 
 type ApiKey = {
@@ -169,10 +169,12 @@ export function apiKeysQuery(slug: string) {
 
 export default function ApiKeys({
   slug,
+  plan,
   allowed,
   meta,
 }: {
   slug: string;
+  plan?: string;
   allowed: boolean;
   /** Quiet text beside the heading, such as the plan it needs. */
   meta?: React.ReactNode;
@@ -224,18 +226,33 @@ export default function ApiKeys({
     </>
   );
 
+  const empty = keys.length === 0 && !isLoading;
   // Keys are quiet rows, revoke sits in the hover menu. How to use them is in Connect above.
   return (
     <SectionCard
       title="API keys"
       meta={meta ?? (keys.length > 0 ? `${keys.length}` : undefined)}
       action={
-        <Button type="button" disabled={!allowed} onClick={() => setCreateOpen(true)}>
-          Create key
-        </Button>
+        // On the free plan the lock ghost below has the way in; keys kept from a paid plan
+        // still list, so they can be revoked.
+        !allowed && empty ? undefined : (
+          <Button type="button" disabled={!allowed} onClick={() => setCreateOpen(true)}>
+            Create key
+          </Button>
+        )
       }
     >
-      {keys.length === 0 && !isLoading ? (
+      {!allowed && empty ? (
+        // Paper "Developers B · Lock ghost".
+        <PlanLockGhost
+          slug={slug}
+          plan={plan}
+          kind="key"
+          label="API keys"
+          title="API keys come with Starter"
+          line="Connect Claude Code, Cursor or your own scripts."
+        />
+      ) : empty ? (
         <PlainEmptyTable
           kind="key"
           label="API keys"

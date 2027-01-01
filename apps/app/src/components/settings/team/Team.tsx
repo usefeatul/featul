@@ -3,6 +3,9 @@
 import React from "react";
 import SectionCard from "../global/SectionCard";
 import PlanNotice from "../global/PlanNotice";
+import { LockedAddRow, LockedNewButton, countLocked } from "../global/locks";
+import { SeatsCard } from "@/components/help/notion/authors";
+import { memberName } from "@/lib/member/view";
 import { Button } from "@featul/ui/components/button";
 import {
   Table,
@@ -189,6 +192,24 @@ export default function TeamSection({
   if (plain) {
     // Window (Paper A · Rows): the seat limit sits beside the heading, people are quiet rows.
     const members = data.members || [];
+    // Every seat taken: Invite turns grey with the seat lock, and the table ends in a locked
+    // "Invite member" row, as on the Members page. Both open the plans.
+    const seatsFull = canInvite && countLocked(initialPlan, "maxMembers", members.length);
+    const seatsLock = {
+      slug,
+      plan: initialPlan,
+      countKey: "maxMembers" as const,
+      count: members.length,
+      noun: "seats",
+      note: "Remove someone to make room. Pending invites don't take a seat until accepted.",
+      card:
+        normalizePlan(initialPlan || "free") === "free" ? (
+          <SeatsCard
+            people={members.map((m) => ({ id: m.userId, name: memberName(m), image: m.image ?? null }))}
+            note="Invites still pending don't take a seat until they're accepted."
+          />
+        ) : undefined,
+    };
     const invites = data.invites || [];
     const maxMembers = initialPlan ? getPlanLimits(normalizePlan(initialPlan)).maxMembers : undefined;
     const memberMeta =
@@ -199,7 +220,11 @@ export default function TeamSection({
           : undefined;
     return (
       <div className={plainGroupsClass}>
-        <SectionCard title="Members" meta={memberMeta} action={inviteButton}>
+        <SectionCard
+          title="Members"
+          meta={memberMeta}
+          action={seatsFull ? <LockedNewButton {...seatsLock}>Invite member</LockedNewButton> : inviteButton}
+        >
           {members.length === 0 && !isLoading ? (
             <PlainEmptyTable
               kind="member"
@@ -236,6 +261,7 @@ export default function TeamSection({
                 onRemoveMember={handleRemoveMember}
               />
             ))}
+            {seatsFull ? <LockedAddRow {...seatsLock}>Invite member</LockedAddRow> : null}
           </PlainTable>
           )}
         </SectionCard>

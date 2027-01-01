@@ -21,7 +21,7 @@ export default function DevelopersSection({ slug, plan }: Props) {
   const section = (
     <div className={plainGroupsClass}>
       <DevelopersConnect allowed={allowed} />
-      <ApiKeys slug={slug} allowed={allowed} />
+      <ApiKeys slug={slug} plan={plan} allowed={allowed} />
     </div>
   );
   if (plain) return section;

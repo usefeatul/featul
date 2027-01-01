@@ -10,7 +10,7 @@ import { getPlanLimits, normalizePlan, type PlanKey } from "@/lib/plan";
 /* The settings window's plan locks, the same as the app's: a count against the plan's cap
    with a lock that opens the plans, and a "Starter" lock on what only paid plans have. */
 
-type CountKey = "maxNonSystemBoards" | "maxTags" | "maxChangelogTags";
+type CountKey = "maxNonSystemBoards" | "maxTags" | "maxChangelogTags" | "maxMembers";
 
 const PLAN_LABELS: Record<PlanKey, string> = { free: "Free", starter: "Starter", professional: "Professional" };
 
@@ -88,6 +88,8 @@ type CountLockProps = {
   noun: string;
   /** How to make room without upgrading. */
   note: ReactNode;
+  /** In place of the count card, such as the seats with faces. */
+  card?: ReactNode;
 };
 
 function countLabel({ plan, countKey, count, noun }: CountLockProps, limit: number) {
@@ -97,7 +99,7 @@ function countLabel({ plan, countKey, count, noun }: CountLockProps, limit: numb
 
 /** A section's New button once the plan's count is used: grey, with the count's lock, opening the plans. */
 export function LockedNewButton(props: CountLockProps & { children: ReactNode }) {
-  const { slug, plan, countKey, count, noun, note, children } = props;
+  const { slug, plan, countKey, count, noun, note, card, children } = props;
   const limit = getPlanLimits(normalizePlan(plan || "free"))[countKey] ?? 0;
   return (
     <LockedProperty
@@ -112,7 +114,7 @@ export function LockedNewButton(props: CountLockProps & { children: ReactNode })
         "bg-[#37352F]/[0.06] hover:bg-[#37352F]/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.11]",
         notion.text,
       )}
-      card={<CountCard count={count} limit={limit} noun={noun} note={note} plan={plan} countKey={countKey} />}
+      card={card ?? <CountCard count={count} limit={limit} noun={noun} note={note} plan={plan} countKey={countKey} />}
     >
       {children}
       <CountLockTag count={count} limit={limit} />
@@ -122,7 +124,7 @@ export function LockedNewButton(props: CountLockProps & { children: ReactNode })
 
 /** A settings table's last row once the plan's count is used: "+ New …", faded, with the lock. */
 export function LockedAddRow(props: CountLockProps & { children: ReactNode }) {
-  const { slug, plan, countKey, count, noun, note, children } = props;
+  const { slug, plan, countKey, count, noun, note, card, children } = props;
   const limit = getPlanLimits(normalizePlan(plan || "free"))[countKey] ?? 0;
   return (
     <div role="row" className="flex">
@@ -138,7 +140,7 @@ export function LockedAddRow(props: CountLockProps & { children: ReactNode }) {
           "hover:bg-white dark:hover:bg-[#262626]",
           notion.faint,
         )}
-        card={<CountCard count={count} limit={limit} noun={noun} note={note} plan={plan} countKey={countKey} />}
+        card={card ?? <CountCard count={count} limit={limit} noun={noun} note={note} plan={plan} countKey={countKey} />}
       >
         <Plus aria-hidden className="size-3.5" />
         {children}

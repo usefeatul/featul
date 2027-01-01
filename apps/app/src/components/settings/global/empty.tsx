@@ -3,6 +3,8 @@
 import React from "react";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
+import Pricing from "@/components/sidebar/pricing";
+import { normalizePlan } from "@/lib/plan";
 import { GHOST_FADE, GhostMessage, ghostBar, type GhostAction, type GhostBadge, type GhostKind } from "@/components/global/GhostEmpty";
 
 /* An empty settings list (Paper "Empty 3 · Ghost rows"): the table keeps its
@@ -12,7 +14,7 @@ import { GHOST_FADE, GhostMessage, ghostBar, type GhostAction, type GhostBadge, 
 
 export type SettingsEmptyKind = Extract<
   GhostKind,
-  "key" | "member" | "invite" | "board" | "tag" | "update" | "issue" | "domain"
+  "key" | "member" | "invite" | "board" | "tag" | "update" | "issue" | "domain" | "plug" | "import"
 >;
 
 /** The icon, what's missing, one line and the action, centred over the faded placeholder. */
@@ -162,5 +164,42 @@ export function PlainEmptySentences({
         {children}
       </EmptyOverlay>
     </div>
+  );
+}
+
+/**
+ * Something that comes with a paid plan (Paper "Domain ghost 1", and the B lock ghosts
+ * on "Settings · Integrations, Developers, Data locks"): the sentence well with a green
+ * lock where the blue + sits, what it is, one line, and See plans opening the plans.
+ */
+export function PlanLockGhost({
+  slug,
+  plan,
+  kind,
+  label,
+  title,
+  line,
+}: {
+  slug: string;
+  plan?: string | null;
+  kind: SettingsEmptyKind;
+  label?: string;
+  title: string;
+  line: React.ReactNode;
+}) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <PlainEmptySentences kind={kind} badge="lock" label={label} title={title} line={line}>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="mt-2.5 inline-flex h-7 cursor-pointer items-center rounded-[7px] bg-[#4D7A1B] px-3 text-[13px] font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring dark:bg-[#8DBA52] dark:text-[#17230B]"
+        >
+          See plans
+        </button>
+      </PlainEmptySentences>
+      <Pricing slug={slug} collapsed={false} plan={normalizePlan(plan || "free")} open={open} onOpenChange={setOpen} />
+    </>
   );
 }

@@ -11,6 +11,7 @@ import { useSettingsPlain } from "../global/plain";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
 import { PlainDataRow } from "./plain";
+import { PlanLockGhost } from "../global/empty";
 import type { ImportCounts, ImportSource } from "@/lib/workspace";
 
 const PROVIDER_ACTIONS: Partial<Record<DataCardAction, ImportProvider>> = {
@@ -71,7 +72,9 @@ export default function DataImportSection({ slug, plan, counts }: Props) {
 
   if (plain) {
     // Sources already used come first, the most requests first, like the usage rows.
+    // Free plan (Paper "Data B · Lock ghost"): CSV stays, the tool imports become the lock ghost.
     const rows = importCardConfigs
+      .filter((card) => allowProviderImports || !card.disabled?.(context))
       .map((card, index) => {
         const meta = PLAIN_SOURCES[card.id];
         return { card, index, meta, count: meta ? counts?.bySource[meta.source] ?? 0 : 0 };
@@ -79,10 +82,7 @@ export default function DataImportSection({ slug, plan, counts }: Props) {
       .sort((a, b) => b.count - a.count || a.index - b.index);
     return (
       <>
-        <SectionCard
-          title="Import"
-          meta={allowProviderImports ? undefined : "Canny, ProductBoard and Nolt on paid plans"}
-        >
+        <SectionCard title="Import">
           <div className="flex flex-col">
             {rows.map(({ card, meta, count }) => {
               const Icon = card.icon;
@@ -101,6 +101,16 @@ export default function DataImportSection({ slug, plan, counts }: Props) {
               );
             })}
           </div>
+          {allowProviderImports ? null : (
+            <PlanLockGhost
+              slug={slug}
+              plan={plan}
+              kind="import"
+              label="Imports from other tools"
+              title="Moving from another tool comes with Starter"
+              line="Bring your requests and votes over from Canny, ProductBoard or Nolt."
+            />
+          )}
         </SectionCard>
         {dialogs}
       </>

@@ -14,8 +14,7 @@ import { notion } from "@/components/requests/page/notion";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 import WorkspaceMark from "@/components/global/WorkspaceMark";
 import { plainGroupsClass, SettingsPlainContext, useSettingsPlain } from "../global/plain";
-import { PlainEmptySentences } from "../global/empty";
-import Pricing from "@/components/sidebar/pricing";
+import { PlainEmptySentences, PlanLockGhost } from "../global/empty";
 import { ToolRow, ToolSentence } from "../integrations/row";
 import { FeatureRing, UsageRing } from "../billing/usage";
 
@@ -104,7 +103,6 @@ export default function DomainSection({
   initialDefaultDomain?: string;
 }) {
   const [addOpen, setAddOpen] = React.useState(false);
-  const [plansOpen, setPlansOpen] = React.useState(false);
   const [rowOpen, setRowOpen] = React.useState(initialInfo?.status !== "verified");
   const [check, setCheck] = React.useState<RecordCheck>(null);
   const initialDomainData =
@@ -223,21 +221,14 @@ export default function DomainSection({
       />
     ) : (
       // Paper "Domain ghost 1": the same well with a green lock for the +, and the plans.
-      <PlainEmptySentences
+      <PlanLockGhost
+        slug={slug}
+        plan={plan}
         kind="domain"
-        badge="lock"
         label="Custom domain"
         title="Custom domains come with Starter"
         line={`feedback.yourcompany.com instead of ${featulHost}`}
-      >
-        <button
-          type="button"
-          onClick={() => setPlansOpen(true)}
-          className="mt-2.5 inline-flex h-7 cursor-pointer items-center rounded-[7px] bg-[#4D7A1B] px-3 text-[13px] font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring dark:bg-[#8DBA52] dark:text-[#17230B]"
-        >
-          See plans
-        </button>
-      </PlainEmptySentences>
+      />
     )
   );
 
@@ -279,9 +270,6 @@ export default function DomainSection({
           onSave={(value) => handleCreate(value)}
           saving={createMutation.isPending}
         />
-        {canUse ? null : (
-          <Pricing slug={slug} collapsed={false} plan={plan} open={plansOpen} onOpenChange={setPlansOpen} />
-        )}
       </SectionCard>
     </div>
   );
