@@ -17,7 +17,7 @@ import {
 } from "@/lib/request/page-cache";
 import { REQUEST_PEEK_PARAM } from "@/hooks/useRequestPeek";
 import type { RoadmapStatus } from "@/lib/roadmap";
-import type { RequestItemData } from "@/types/request";
+import type { RequestItemData, RequestPatch } from "@/types/request";
 import RequestPage from "./RequestPage";
 import { peekColumn } from "@/components/global/peek/blocks";
 import RequestBar, { BarTip, barButtonClass } from "./RequestBar";
@@ -36,6 +36,8 @@ type RequestPeekProps = {
   onClose: () => void;
   onStatusChange?: (postId: string, status: RoadmapStatus) => void;
   onVoteChange?: (postId: string, upvotes: number, hasVoted: boolean) => void;
+  /** Flags, title, board, tags or visibility changed in the peek: the list row shows it at once. */
+  onPatch?: (postId: string, patch: RequestPatch) => void;
   /** Loaded with the list when the page opened on `?peek=`, so a refresh shows it at once. */
   initialPeek?: { slug: string; data: RequestPageData };
   /** The list row, shown as the page until the full data arrives. */
@@ -69,6 +71,7 @@ export default function RequestPeek({
   onClose,
   onStatusChange,
   onVoteChange,
+  onPatch,
   initialPeek,
   item,
   listPath = "requests",
@@ -161,6 +164,14 @@ export default function RequestPeek({
               (held) => held && { ...held, post: { ...held.post, upvotes, hasVoted } },
             );
             onVoteChange?.(post.id, upvotes, hasVoted);
+          }}
+          onPatch={(patch) => {
+            // Reopening the request shows the change too.
+            queryClient.setQueriesData<RequestPageData | null>(
+              { queryKey: requestPageKey(workspaceSlug, slug).slice(0, 3) },
+              (held) => held && { ...held, post: { ...held.post, ...patch } },
+            );
+            onPatch?.(post.id, patch);
           }}
           renderBar={({ featured, toggleFeatured, showComments }) => (
             <RequestBar

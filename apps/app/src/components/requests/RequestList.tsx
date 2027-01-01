@@ -18,7 +18,7 @@ import { setSelecting } from "@/lib/selection/store";
 import { CreatePostModal } from "@/components/post/CreatePostModal";
 import { REQUEST_GROUP_ORDER, type RequestGroupStatus } from "@/lib/request/statuses";
 import { normalizeRoadmapStatus } from "@/lib/roadmap";
-import type { RequestItemData } from "@/types/request";
+import type { RequestItemData, RequestPatch } from "@/types/request";
 import EmptyRequests from "./EmptyRequests";
 import { SelectableListShell } from "@/components/selection/SelectableListShell";
 import { useBulkDeleteRequests } from "@/hooks/useBulkDeleteList";
@@ -117,6 +117,11 @@ function RequestListBase(props: RequestListProps) {
   const handlePeekVote = useCallback(
     (postId: string, upvotes: number, hasVoted: boolean) =>
       setListItems((current) => current.map((item) => (item.id === postId ? { ...item, upvotes, hasVoted } : item))),
+    [setListItems],
+  );
+  const handlePeekPatch = useCallback(
+    (postId: string, patch: RequestPatch) =>
+      setListItems((current) => current.map((item) => (item.id === postId ? { ...item, ...patch } : item))),
     [setListItems],
   );
   const [newPostStatus, setNewPostStatus] = useState<RequestGroupStatus | null>(null);
@@ -299,6 +304,7 @@ function RequestListBase(props: RequestListProps) {
           onClose={closePeek}
           onStatusChange={handlePeekStatus}
           onVoteChange={handlePeekVote}
+          onPatch={handlePeekPatch}
           initialPeek={initialPeek}
           item={peekItem}
         />

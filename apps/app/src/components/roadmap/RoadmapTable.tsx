@@ -23,7 +23,7 @@ import { prefetchRequestPage, type RequestPageData } from "@/lib/request/page-ca
 import type { RequestGroupStatus } from "@/lib/request/statuses";
 import { normalizeRoadmapStatus, sortRoadmapItems, statusLabel, type RoadmapStatus } from "@/lib/roadmap";
 import { setSelecting } from "@/lib/selection/store";
-import type { RequestItemData } from "@/types/request";
+import type { RequestItemData, RequestPatch } from "@/types/request";
 import { buildRoadmapUrl } from "@/utils/roadmap/url";
 import { DraggableRow, DropLine, LiftedRow, StatusDropGroup, UndoToast, mostlyVertical, useRowDrag } from "./RowDrag";
 
@@ -143,6 +143,11 @@ export default function RoadmapTable({
   const handlePeekVote = useCallback(
     (postId: string, upvotes: number, hasVoted: boolean) =>
       setListItems((current) => current.map((item) => (item.id === postId ? { ...item, upvotes, hasVoted } : item))),
+    [setListItems],
+  );
+  const handlePeekPatch = useCallback(
+    (postId: string, patch: RequestPatch) =>
+      setListItems((current) => current.map((item) => (item.id === postId ? { ...item, ...patch } : item))),
     [setListItems],
   );
 
@@ -325,6 +330,7 @@ export default function RoadmapTable({
           onClose={closePeek}
           onStatusChange={handlePeekStatus}
           onVoteChange={handlePeekVote}
+          onPatch={handlePeekPatch}
           initialPeek={initialPeek}
           item={peekItem}
           listPath="roadmap"

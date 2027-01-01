@@ -10,7 +10,7 @@ import TagsPicker from "../meta/TagsPicker";
 import VisibilityPicker from "../meta/VisibilityPicker";
 import TimelinePicker from "../meta/TimelinePicker";
 import { SOURCE_LABELS, usePostVisibility } from "../properties";
-import type { RequestDetailData, RequestFlags } from "@/types/request";
+import type { RequestDetailData, RequestFlags, RequestPatch } from "@/types/request";
 import type { RoadmapStatus } from "@/lib/roadmap";
 import { getActiveRequestFlags } from "@/components/global/flag-visuals";
 import WorkspaceMark from "@/components/global/WorkspaceMark";
@@ -58,6 +58,8 @@ type PagePropertiesProps = {
   requestHref: (slug: string) => string;
   onOpenRequest?: (slug: string) => void;
   onVoteChange?: VoteChange;
+  /** Tells the list what changed here, so its row keeps up. */
+  onPatch?: (patch: RequestPatch) => void;
 };
 
 export type VoteChange = (upvotes: number, hasVoted: boolean) => void;
@@ -213,6 +215,7 @@ export function PageProperties({
   requestHref,
   onOpenRequest,
   onVoteChange,
+  onPatch,
 }: PagePropertiesProps) {
   const timeLabel = useTimeLabel();
   const canEdit = !readonly;
@@ -227,7 +230,9 @@ export function PageProperties({
   });
   const [tags, setTags] = useState(post.tags || []);
   const [planned, setPlanned] = useState<RoadmapDates>(() => readRoadmapDates(post.metadata));
-  const { isPrivate, saving, setVisibility } = usePostVisibility(post.id, Boolean(post.isPrivate));
+  const { isPrivate, saving, setVisibility } = usePostVisibility(post.id, Boolean(post.isPrivate), (next) =>
+    onPatch?.({ isPrivate: next }),
+  );
   const boardPublic = board.isPublic !== false && board.isVisible !== false;
   const everyone = boardPublic && !isPrivate;
   const createdAt = post.publishedAt ?? post.createdAt;
@@ -327,7 +332,10 @@ export function PageProperties({
             postId={post.id}
             workspaceSlug={workspaceSlug}
             value={board}
-            onChange={(next) => setBoard((current) => ({ ...current, ...next }))}
+            onChange={(next) => {
+              setBoard((current) => ({ ...current, ...next }));
+              onPatch?.({ boardName: next.name, boardSlug: next.slug });
+            }}
             trigger={
               <button type="button" aria-label={`Board: ${board.name}`} className={valueClass}>
                 {boardValue}
@@ -344,7 +352,10 @@ export function PageProperties({
             workspaceSlug={workspaceSlug}
             postId={post.id}
             value={tags}
-            onChange={setTags}
+            onChange={(next) => {
+              setTags(next);
+              onPatch?.({ tags: next });
+            }}
             trigger={
               <button type="button" aria-label="Manage tags" className={valueClass}>
                 {tagsValue}

@@ -7,7 +7,7 @@ import { client } from "@featul/api/client";
 import { cn } from "@featul/ui/lib/utils";
 import type { InitialActivity } from "@/types/activity";
 import type { CommentData } from "@/types/comment";
-import type { RequestDetailData, RequestFlags } from "@/types/request";
+import type { RequestDetailData, RequestFlags, RequestPatch } from "@/types/request";
 import { normalizeRoadmapStatus, type RoadmapStatus } from "@/lib/roadmap";
 import { isOnboardingPost } from "@/lib/onboarding/post";
 import { getDisplayUser } from "@/utils/user";
@@ -47,6 +47,8 @@ export type RequestPageProps = {
   onOpenRequest?: (slug: string) => void;
   onStatusChange?: (status: RoadmapStatus) => void;
   onVoteChange?: VoteChange;
+  /** Tells the list what changed here (flags, title, board, tags, visibility), so its row keeps up. */
+  onPatch?: (patch: RequestPatch) => void;
   renderBar: (state: RequestBarState) => React.ReactNode;
 };
 
@@ -62,6 +64,7 @@ export default function RequestPage({
   onOpenRequest,
   onStatusChange,
   onVoteChange,
+  onPatch,
   renderBar,
 }: RequestPageProps) {
   const queryClient = useQueryClient();
@@ -106,15 +109,22 @@ export default function RequestPage({
     onStatusChange?.(next);
   };
 
+  const changeFlags = (next: RequestFlags) => {
+    setFlags(next);
+    onPatch?.(next);
+  };
+
   const toggleFeatured = async () => {
     const next = !flags.isFeatured;
     setFlags((current) => ({ ...current, isFeatured: next }));
+    onPatch?.({ isFeatured: next });
     try {
       const res = await client.board.updatePostMeta.$post({ postId: post.id, isFeatured: next });
       if (!res.ok) throw new Error("Could not update");
       void queryClient.invalidateQueries({ queryKey: ["post-activity", post.id] });
     } catch {
       setFlags((current) => ({ ...current, isFeatured: !next }));
+      onPatch?.({ isFeatured: !next });
       toast.error("Couldn't change the Featured flag. Please try again.");
     }
   };
@@ -218,6 +228,7 @@ export default function RequestPage({
                 onChange={(next) => {
                   setTitle(next);
                   autosave.queue({ title: next });
+                  onPatch?.({ title: next });
                 }}
                 onEnter={() => descriptionRef.current?.commands.focus("start")}
                 onFocusChange={focusChange("title")}
@@ -235,11 +246,12 @@ export default function RequestPage({
             status={status}
             onStatusChange={changeStatus}
             flags={flags}
-            onFlagsChange={setFlags}
+            onFlagsChange={changeFlags}
             authorName={author.name}
             requestHref={requestHref}
             onOpenRequest={onOpenRequest}
             onVoteChange={onVoteChange}
+            onPatch={onPatch}
           />
 
           {/* The request first, then the conversation about it. */}

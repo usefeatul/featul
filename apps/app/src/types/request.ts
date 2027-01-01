@@ -90,6 +90,11 @@ export interface RequestItemData extends RequestFlags {
   publicVoters?: RecentVoter[]
 }
 
+/** What the side peek changed on a request, for its list row to show at once. */
+export type RequestPatch = Partial<
+  Pick<RequestItemData, "title" | "isPinned" | "isLocked" | "isFeatured" | "isPrivate" | "boardName" | "boardSlug" | "tags">
+>
+
 /** Merged request shown in detail hover cards. */
 export type MergedRequestSummary = {
   id: string

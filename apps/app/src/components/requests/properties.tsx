@@ -41,7 +41,7 @@ const itemClass = "inline-flex min-w-0 items-center gap-1.5";
 const triggerClass = `${itemClass} -mx-1 cursor-pointer rounded-md px-1 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-ring dark:hover:bg-white/5`;
 
 /** Who can see a post, saved before the new value shows. */
-export function usePostVisibility(postId: string, initial: boolean) {
+export function usePostVisibility(postId: string, initial: boolean, onSaved?: (isPrivate: boolean) => void) {
   const queryClient = useQueryClient();
   const [isPrivate, setIsPrivate] = useState(initial);
   const [saving, setSaving] = useState(false);
@@ -57,6 +57,7 @@ export function usePostVisibility(postId: string, initial: boolean) {
         return;
       }
       setIsPrivate(next);
+      onSaved?.(next);
       void queryClient.invalidateQueries({ queryKey: ["post-activity", postId] });
       toast.success(next ? "Only your team can see this post now" : "This post is on your public portal now");
     } catch {
