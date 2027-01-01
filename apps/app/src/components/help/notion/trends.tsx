@@ -1,13 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import type { HelpArticleTrend } from "@featul/api/help/analytics";
-import { Popover, PopoverContent, PopoverTrigger } from "@featul/ui/components/popover";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@featul/ui/components/hover-card";
+import { LockIcon } from "@/components/global/icons";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
 import { useHelpArticleTrends } from "@/hooks/useHelpTrends";
 import { helpfulRatio, type HelpAdminArticle } from "../types";
 import { Meter, helpfulColor } from "./bits";
+import Pricing from "@/components/sidebar/pricing";
 
 export const number = (value: number) => value.toLocaleString("en-US");
 
@@ -18,8 +19,9 @@ export const lineClass = "text-[#2383E2] dark:text-[#5B97BD]";
 /** The last 30 days of one article, once loaded and if the plan includes them. */
 export function useArticleTrend(workspaceSlug: string, articleId: string | undefined) {
   const { data } = useHelpArticleTrends(workspaceSlug);
-  if (!data?.allowed || !articleId) return { allowed: Boolean(data?.allowed), days: data?.days ?? 30, trend: undefined };
-  return { allowed: true, days: data.days, trend: data.articles[articleId] ?? emptyTrend(data.days) };
+  const known = Boolean(data);
+  if (!data?.allowed || !articleId) return { known, allowed: Boolean(data?.allowed), days: data?.days ?? 30, trend: undefined };
+  return { known, allowed: true, days: data.days, trend: data.articles[articleId] ?? emptyTrend(data.days) };
 }
 
 export function emptyTrend(days: number): HelpArticleTrend {
@@ -34,13 +36,13 @@ export function points(values: number[], width: number, height: number, pad = 1.
 }
 
 /** A small line of views per day, oldest on the left. */
-export function Sparkline({ values, className }: { values: number[]; className?: string }) {
+export function Sparkline({ values, className, stretch = false }: { values: number[]; className?: string; stretch?: boolean }) {
   const flat = values.every((value) => value === 0);
   const line = points(values, 48, 16)
     .map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`)
     .join(" ");
   return (
-    <svg aria-hidden viewBox="0 0 48 16" className={cn("h-4 w-12 shrink-0 overflow-visible", flat ? notion.placeholder : lineClass, className)}>
+    <svg aria-hidden viewBox="0 0 48 16" preserveAspectRatio={stretch ? "none" : undefined} className={cn("h-4 w-12 shrink-0 overflow-visible", flat ? notion.placeholder : lineClass, className)}>
       <polyline points={line} fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
@@ -97,7 +99,7 @@ export function ViewsProperty({
   /** Opens the analytics panel; unset where there is none, such as while the article loads. */
   onOpen?: () => void;
 }) {
-  const { allowed, days, trend } = useArticleTrend(workspaceSlug, articleId);
+  const { known, allowed, days, trend } = useArticleTrend(workspaceSlug, articleId);
   const allTime = <span className="tabular-nums">{number(viewCount)}</span>;
   if (!articleId) return <span className={cn("inline-flex", textClass)}>{allTime}</span>;
   const summary = trend ? (
@@ -125,25 +127,54 @@ export function ViewsProperty({
       </button>
     );
   }
+  // Until the plan is known, show the plain count rather than a tag that may vanish.
+  if (!known) return <span className={cn("inline-flex", textClass)}>{allTime}</span>;
+  return <LockedViews workspaceSlug={workspaceSlug} viewCount={viewCount} />;
+}
+
+/** A made-up rise for the locked line: it only hints at the shape of the real one. */
+const sampleLine = [6, 8, 5, 9, 12, 10, 7, 11, 14, 12, 9, 13, 16, 12, 15, 18, 14, 19, 22, 25];
+const blockClass = "rounded-[4px] bg-[#37352F]/[0.09] dark:bg-white/[0.12]";
+const starterClass = "text-[#4D7A1B] dark:text-[#8DBA52]";
+
+/** Views on a plan without analytics: the count, a faint line and a Starter tag that opens the plans. */
+function LockedViews({ workspaceSlug, viewCount }: { workspaceSlug: string; viewCount: number }) {
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <button type="button" aria-label={`Views: ${number(viewCount)}. Show views per day`} className={buttonClass}>
-          {summary}
-        </button>
-      </PopoverTrigger>
-      <PopoverContent align="start" className={cn("w-[360px] max-w-[calc(100vw-2rem)]", notion.font)}>
-        <div className="flex flex-col gap-1 text-sm">
-          <p className={cn("m-0 font-medium", notion.text)}>{number(viewCount)} views all time</p>
-          <p className={cn("m-0", notion.label)}>
-            Views per day and how they change come with help center analytics.{" "}
-            <Link href={`/workspaces/${workspaceSlug}/settings/billing`} className={notion.link}>
-              View plans
-            </Link>
-          </p>
-        </div>
-      </PopoverContent>
-    </Popover>
+    <HoverCard>
+      <HoverCardTrigger asChild>
+        <span className="-mx-1.5 inline-flex min-w-0 max-w-[calc(100%+0.75rem)]">
+          <Pricing slug={workspaceSlug} collapsed={false} plan="free" triggerClassName={cn(buttonClass, "mx-0 max-w-full")}>
+            <span className="tabular-nums">{number(viewCount)}</span>
+            <span className={cn("-ml-1 shrink-0 whitespace-nowrap", notion.faint)}>all time</span>
+            <Sparkline values={sampleLine} className={cn("max-sm:hidden", notion.placeholder)} />
+            <span
+              className={cn(
+                "inline-flex h-5 shrink-0 items-center gap-1 rounded-[5px] bg-[#4D7A1B]/10 pr-[7px] pl-[5px] text-xs font-semibold dark:bg-[#8DBA52]/[0.14]",
+                starterClass,
+              )}
+            >
+              <LockIcon size={11} />
+              Starter
+            </span>
+            <span className="sr-only">. Views per day come with Starter. View plans</span>
+          </Pricing>
+        </span>
+      </HoverCardTrigger>
+      <HoverCardContent side="bottom" align="start" className={cn("w-[232px]", notion.font)} innerClassName="flex flex-col gap-2.5 p-3">
+        <span aria-hidden className="flex items-center gap-2">
+          <span className={cn("h-3.5 w-[38px]", blockClass)} />
+          <span className={cn("text-[13px] leading-[18px]", notion.label)}>in 30 days</span>
+          <span className={cn("ml-auto flex items-center gap-[3px] text-xs font-semibold", starterClass)}>
+            ↑<span className="h-2.5 w-[22px] rounded-[3px] bg-[#4D7A1B]/20 dark:bg-[#8DBA52]/[0.28]" />
+          </span>
+        </span>
+        <Sparkline values={sampleLine} stretch className={cn("h-8 w-full", notion.faint)} />
+        <span className={cn("flex items-center gap-1.5 text-xs leading-4", notion.label)}>
+          <LockIcon size={11} className={starterClass} />
+          Starter fills these in
+        </span>
+      </HoverCardContent>
+    </HoverCard>
   );
 }
 
