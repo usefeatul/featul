@@ -24,7 +24,7 @@ import { PersonAvatar } from "@/components/global/PersonAvatar";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { useTimeLabel } from "@/components/providers/PrefsProvider";
 import { formatRoadmapDates, hasRoadmapDates, readRoadmapDates, type RoadmapDates } from "@/lib/roadmap-dates";
-import { FLAG_COLOR, longDate, notion, notionChip, rowButtonClass, tagColor } from "./notion";
+import { FLAG_COLOR, FLAG_KIND, longDate, notion, notionChip, rowButtonClass, tagColor } from "./notion";
 import { UnmergeTrigger } from "../Unmerge";
 import { MergedProperty } from "./MergedProperty";
 import {
@@ -272,7 +272,7 @@ export function PageProperties({
     activeFlags.length > 0 ? (
       <span className="flex flex-wrap items-center gap-1.5">
         {activeFlags.map(({ key, label }) => (
-          <Chip key={key} className={notionChip[key === "isFeatured" ? FLAG_COLOR.featured : key === "isLocked" ? FLAG_COLOR.locked : FLAG_COLOR.pinned].chip}>
+          <Chip key={key} className={notionChip[FLAG_COLOR[FLAG_KIND[key]]].chip}>
             {label}
           </Chip>
         ))}

@@ -45,7 +45,10 @@ export const notionIcon: Record<NotionColor, string> = {
 };
 
 /** Flags keep one colour in the properties and the activity. */
-export const FLAG_COLOR = { pinned: "blue", featured: "yellow", locked: "red" } as const satisfies Record<string, NotionColor>;
+export const FLAG_COLOR = { pinned: "blue", featured: "yellow", locked: "gray" } as const satisfies Record<string, NotionColor>;
+
+/** The FLAG_COLOR name for each request flag field. */
+export const FLAG_KIND = { isPinned: "pinned", isFeatured: "featured", isLocked: "locked" } as const;
 
 /** Each status keeps one Notion colour, close to its icon. */
 export const STATUS_COLOR: Record<RoadmapStatus, NotionColor> = {

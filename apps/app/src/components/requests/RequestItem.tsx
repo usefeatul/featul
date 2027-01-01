@@ -10,7 +10,8 @@ import { getInitials } from "@/utils/user";
 import { randomAvatarUrl } from "@/utils/avatar";
 import RoleBadge from "@/components/global/RoleBadge";
 import { RequestItemContextMenu } from "./RequestItemContextMenu";
-import { getActiveRequestFlags } from "@/components/global/flag-visuals";
+import { getActiveRequestFlags, type RequestFlagVisual } from "@/components/global/flag-visuals";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@featul/ui/components/tooltip";
 import type { RequestItemData } from "@/types/request";
 import type { SelectionToggleMeta } from "@/components/selection/Row";
 import { getRequestStaleDays } from "@/utils/request/stale";
@@ -22,8 +23,56 @@ import { canPeek } from "@/hooks/useRequestPeek";
 import { useUpvote } from "@/hooks/useUpvote";
 import { Clock, CommentsIcon, FlagIcon, UpvoteIcon } from "@/components/global/icons";
 import { SidePeekIcon } from "./page/icons";
-import { STATUS_COLOR, notion, notionChip, tagColor, peekedRowClass, rowButtonClass } from "./page/notion";
+import { FLAG_COLOR, FLAG_KIND, STATUS_COLOR, notion, notionChip, tagColor, peekedRowClass, rowButtonClass } from "./page/notion";
 import { Cell, RowLead, TableCheckbox, TableChip, gridLine, tableInset } from "./table";
+
+/** With more flags the chips keep only their icon until the title cell has room for the words. */
+const FLAG_LABEL_FIT: Record<number, string> = {
+  1: "",
+  2: "hidden @[22rem]/title:inline",
+  3: "hidden @[32rem]/title:inline",
+};
+
+/** A flag chip. When it is down to its icon, hovering it names the flag. A click opens the request like the row does. */
+function FlagChip({
+  flag,
+  count,
+  href,
+  onClick,
+}: {
+  flag: RequestFlagVisual;
+  count: number;
+  href?: string;
+  onClick: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+}) {
+  const labelRef = React.useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = React.useState(false);
+  const { key, label, Icon } = flag;
+  const chip = (
+    <TableChip className={cn("shrink-0", notionChip[FLAG_COLOR[FLAG_KIND[key]]].chip)}>
+      <Icon aria-label={label} className="size-3 shrink-0" />
+      <span ref={labelRef} className={FLAG_LABEL_FIT[count]}>
+        {label}
+      </span>
+    </TableChip>
+  );
+  return (
+    <Tooltip open={open} onOpenChange={(next) => setOpen(next && !labelRef.current?.offsetWidth)}>
+      <TooltipTrigger asChild>
+        {href ? (
+          <Link href={href} onClick={onClick} tabIndex={-1} className="relative z-10 inline-flex shrink-0">
+            {chip}
+          </Link>
+        ) : (
+          <span className="relative z-10 inline-flex shrink-0">{chip}</span>
+        )}
+      </TooltipTrigger>
+      <TooltipContent side="bottom" className="px-2 py-1.5 text-xs font-medium">
+        {label}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
 
 export interface RequestItemProps {
   item: RequestItemData;
@@ -263,7 +312,7 @@ function RequestItemBase({
               aria-label={displayTitle}
             />
           )}
-          <Cell column="request" className="gap-2">
+          <Cell column="request" className="@container/title gap-2">
             <RowLead
               selecting={isSelectingMode}
               icon={<StatusIcon status={status} className="size-3.5 shrink-0" />}
@@ -291,11 +340,19 @@ function RequestItemBase({
                 <WorkspaceMark slug={workspaceSlug} className="size-3.5" />
               </span>
             ) : null}
-            {flags.map(({ key, label, Icon, iconClass }) => (
-              <span key={key} title={label} aria-label={label} className="inline-flex shrink-0">
-                <Icon className={cn("size-3.5", iconClass)} />
+            {flags.length ? (
+              <span className="flex shrink-0 items-center gap-1">
+                {flags.map((flag) => (
+                  <FlagChip
+                    key={flag.key}
+                    flag={flag}
+                    count={flags.length}
+                    href={isLinkDisabled ? undefined : href}
+                    onClick={openPeek}
+                  />
+                ))}
               </span>
-            ))}
+            ) : null}
             <span className="flex min-w-0 shrink-0 items-center gap-1">
               <Signals item={item} />
             </span>
