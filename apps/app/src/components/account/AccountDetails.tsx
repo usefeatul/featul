@@ -13,10 +13,12 @@ import { cn } from "@featul/ui/lib/utils";
 
 type AccountDetailsProps = {
   initialUser?: { name?: string; email?: string; image?: string | null } | null;
+  /** Sits between Name and Email, as Logo follows Name in Branding. */
+  photo?: React.ReactNode;
 };
 
-/** Profile → Name and Email: the name saves when you leave the field; the email is read-only. */
-export default function AccountDetails({ initialUser }: AccountDetailsProps) {
+/** Profile → Name, then the photo, then Email: the name saves when you leave the field; the email is read-only. */
+export default function AccountDetails({ initialUser, photo }: AccountDetailsProps) {
   const queryClient = useQueryClient();
   const [name, setName] = React.useState(() =>
     String(initialUser?.name || "").trim(),
@@ -146,6 +148,7 @@ export default function AccountDetails({ initialUser }: AccountDetailsProps) {
           className={propertyInputClass}
         />
       </PropertyRow>
+      {photo}
       <PropertyRow icon={MailIcon} label="Email">
         <span className={cn("truncate", propertyTextClass)}>{d.email || "None"}</span>
       </PropertyRow>
