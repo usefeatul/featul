@@ -156,6 +156,7 @@ export function EntryBar({
   entry,
   slug,
   className,
+  shareClassName,
 }: {
   leading: React.ReactNode;
   prev?: BarStep;
@@ -165,6 +166,8 @@ export function EntryBar({
   entry?: Pick<PortalChangelogEntry, "title">;
   slug: string;
   className?: string;
+  /** Extra classes for Share, such as the strip's soft button. */
+  shareClassName?: string;
 }) {
   const [menuOpen, setMenuOpen] = React.useState(false);
   const url = typeof window !== "undefined" ? `${window.location.origin}${changelogEntryHref(slug)}` : "";
@@ -194,7 +197,7 @@ export function EntryBar({
       <div className="flex-1" />
       {entry ? (
         <>
-          <button type="button" onClick={() => void sharePostLink(url, entry.title)} className={barTextClass}>
+          <button type="button" onClick={() => void sharePostLink(url, entry.title)} className={cn(barTextClass, shareClassName)}>
             Share
           </button>
           <BarTip label="Copy link">

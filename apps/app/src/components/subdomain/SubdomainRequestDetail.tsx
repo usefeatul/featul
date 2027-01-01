@@ -1,21 +1,15 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { cn } from "@featul/ui/lib/utils";
 import type { CommentData } from "../../types/comment";
 import type { SubdomainRequestDetailData } from "../../types/subdomain";
-import { BackIcon } from "@/components/global/icons";
-import { peekColumn } from "@/components/global/peek/blocks";
-import { BarTip, barButtonClass } from "@/components/requests/page/RequestBar";
-import { SidePeekIcon } from "@/components/requests/page/icons";
-import { hasPortalHistory } from "@/lib/portal-history";
 import { PoweredBy } from "./PoweredBy";
 import { PageBar } from "./portal/PageBar";
+import { PageStrip, stripBarClass, stripShareClass } from "./portal/PageStrip";
 import { PortalRequestPage } from "./portal/RequestPage";
 
-/** An idea on a page of its own: the same Notion page as the side peek, centred, with nothing beside it. */
+/** An idea on a page of its own: the same Notion page as the side peek, centred, with nothing beside it,
+ * under the strip that runs along the navbar. */
 export default function SubdomainRequestDetail({
   post,
   slug,
@@ -31,17 +25,8 @@ export default function SubdomainRequestDetail({
   initialCollapsedIds?: string[];
   backLink?: string;
 }) {
-  const router = useRouter();
   const listHref = backLink.startsWith("/roadmap") ? "/roadmap" : backLink;
   const backLabel = listHref.startsWith("/roadmap") ? "roadmap" : "feedback";
-
-  // Back to where they were, scroll and filters included; a fresh list when they arrived here first.
-  const goBack = (event: React.MouseEvent) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (!hasPortalHistory()) return;
-    event.preventDefault();
-    router.back();
-  };
 
   return (
     <section className="mb-12 min-w-0">
@@ -51,36 +36,16 @@ export default function SubdomainRequestDetail({
         initialComments={initialComments}
         initialCollapsedIds={initialCollapsedIds}
         bar={
-          // One block with the text: the way back and the side peek on its left edge, share and more on its right.
-          <div className={cn(peekColumn, "flex min-w-0 items-center gap-0.5")}>
-            <BarTip label={`Back to ${backLabel}`}>
-              <Link
-                href={listHref}
-                aria-label={`Back to ${backLabel}`}
-                onClick={goBack}
-                className={cn(barButtonClass, "-ml-1.5")}
-              >
-                <BackIcon />
-              </Link>
-            </BarTip>
-            <BarTip label="Open in side peek">
-              <Link
-                href={`${listHref}?peek=${encodeURIComponent(slug)}`}
-                aria-label="Open in side peek"
-                className={cn(barButtonClass, "max-lg:hidden")}
-              >
-                <SidePeekIcon />
-              </Link>
-            </BarTip>
-            <div className="min-w-0 flex-1" />
+          <PageStrip backHref={listHref} backLabel={`Back to ${backLabel}`} peekHref={`${listHref}?peek=${encodeURIComponent(slug)}`}>
             <PageBar
               leading={null}
               post={post}
               slug={slug}
               workspaceSlug={workspaceSlug}
-              className="-mr-1.5 h-9 bg-transparent px-0 sm:px-0"
+              className={stripBarClass}
+              shareClassName={stripShareClass}
             />
-          </div>
+          </PageStrip>
         }
       />
       {/* The rail used to carry this; the page keeps it now that the rail is gone. */}

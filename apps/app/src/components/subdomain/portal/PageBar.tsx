@@ -105,6 +105,7 @@ export function PageBar({
   slug,
   workspaceSlug,
   className,
+  shareClassName,
 }: {
   leading: React.ReactNode;
   prev?: BarStep;
@@ -115,6 +116,8 @@ export function PageBar({
   slug: string;
   workspaceSlug: string;
   className?: string;
+  /** Extra classes for Share, such as the strip's soft button. */
+  shareClassName?: string;
 }) {
   const url = typeof window !== "undefined" ? `${window.location.origin}/board/p/${encodeURIComponent(slug)}` : "";
   const stepping = Boolean(prev || next);
@@ -139,7 +142,7 @@ export function PageBar({
       <div className="flex-1" />
       {post ? (
         <>
-          <button type="button" onClick={() => void sharePostLink(url, post.title)} className={barTextClass}>
+          <button type="button" onClick={() => void sharePostLink(url, post.title)} className={cn(barTextClass, shareClassName)}>
             Share
           </button>
           <BarTip label="Copy link">
