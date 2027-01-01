@@ -5,7 +5,7 @@ import { createWorkspaceSectionMetadata } from "@/lib/seo"
 import { getSidebarPositionBySlug } from "@/lib/workspace"
 import { client } from "@featul/api/client"
 import { ChangelogSubscribeBar } from "@/components/subdomain/changelog/ChangelogSubscribeBar"
-import { ChangelogTimeline } from "@/components/subdomain/changelog/ChangelogTimeline"
+import { ChangelogFeed } from "@/components/subdomain/changelog/ChangelogFeed"
 import { toPortalEntry } from "@/lib/changelog/portal"
 import { SubdomainListLayout } from "@/components/subdomain/SubdomainListLayout"
 import { ChangelogEmpty } from "@/components/subdomain/ghosts"
@@ -52,7 +52,7 @@ export default async function ChangelogPage({
         {entries.length === 0 ? (
           <ChangelogEmpty slug={slug} />
         ) : (
-          <ChangelogTimeline slug={slug} entries={entries} totalCount={totalCount} offset={offset} pageSize={PAGE_SIZE} />
+          <ChangelogFeed slug={slug} entries={entries} totalCount={totalCount} offset={offset} pageSize={PAGE_SIZE} />
         )}
       </div>
     </SubdomainListLayout>

@@ -212,7 +212,7 @@ export function SearchSheetGhost({
   );
 }
 
-/** The public changelog before anything is posted: a faded timeline and a way to hear first. */
+/** The public changelog before anything is posted: a faded month of updates and a way to hear first. */
 export function ChangelogEmpty({ slug }: { slug: string }) {
   const { subscribed, pending, toggle, authModal } = useChangelogSubscription(slug);
   return (
@@ -230,28 +230,29 @@ export function ChangelogEmpty({ slug }: { slug: string }) {
         }
         action={subscribed || pending ? null : { label: "Get updates by email", onClick: toggle }}
         rows={
-          <div className="flex flex-col">
+          <div className="@container/feed flex flex-col">
+            {/* A month heading, then updates as ChangelogFeed draws them: date, title, lines, cover beside. */}
+            <span className="flex h-8 items-center border-b border-[#E9E9E7] pb-2.5 dark:border-white/[0.09]">
+              <span className={cn("block h-3.5 w-36", ghostTitle)} />
+            </span>
             {GHOST_FADE.map((fade, i) => (
-              <div key={i} className={cn("flex flex-col gap-3 sm:flex-row sm:gap-0", fade)}>
-                {/* The date gutter as ChangelogTimeline draws it: a dashed line, a small square mark. */}
-                <div className="relative shrink-0 sm:w-60 sm:border-l sm:border-dashed sm:border-[#DCDBD8] sm:pr-6 sm:pl-5 sm:dark:border-white/15">
-                  <span className="absolute top-[5px] -left-1 hidden size-[7px] rounded-[2px] bg-[#37352F]/30 sm:block dark:bg-[#D4D4D4]/30" />
-                  <span className="flex h-[18px] items-center">
-                    <span className={cn("block h-2.5 w-24", ghostTitle)} />
+              <div key={i} className={cn("flex gap-10 border-b border-[#E9E9E7] py-6 dark:border-white/[0.09]", fade)}>
+                <div className="flex min-w-0 flex-1 flex-col gap-3">
+                  <span className="flex h-[18px] items-center gap-2">
+                    <span className={cn("block h-2 w-16", ghostBar)} />
+                    <span className={cn("block h-4 w-12 rounded-[4px]", ghostBar)} />
                   </span>
-                  <span className={cn("mt-2.5 block h-4 w-14 rounded-[5px]", ghostBar)} />
-                </div>
-                <div className="flex min-w-0 flex-1 flex-col gap-3 pb-9">
-                  <span className="flex h-[18px] items-center">
+                  <span className="flex h-[30px] items-center">
                     <span className={cn("block h-3 w-full", ghostTitle)} style={{ maxWidth: `${[44, 32, 38, 28, 35, 30][i]}%` }} />
                   </span>
                   <span className={cn("block h-2", ghostBar, "w-[86%]")} />
                   <span className={cn("block h-2", ghostBar, LINE_WIDTHS[i])} />
-                  <span className="flex items-center gap-3.5 pt-1">
+                  <span className="flex items-center gap-2 pt-1">
+                    <span className={cn("size-5 rounded-full", ghostBar)} />
                     <span className={cn("h-1.5 w-20", ghostBar)} />
-                    <span className={cn("ml-auto h-1.5 w-16 max-sm:hidden", ghostBar)} />
                   </span>
                 </div>
+                <span className="hidden aspect-[5/3] w-[280px] shrink-0 self-start rounded-md bg-[#37352F]/[0.04] @2xl/feed:block dark:bg-white/[0.04]" />
               </div>
             ))}
           </div>
