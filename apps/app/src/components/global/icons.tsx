@@ -7,6 +7,11 @@ import { RoadmapIcon, ChangelogIcon } from "@featul/ui/icons/product";
 import {
   IconUserFilled,
   IconIdFilled,
+  IconDropletFilled,
+  IconContrastFilled,
+  IconLayoutSidebarFilled,
+  IconLayoutListFilled,
+  IconRosetteFilled,
   IconCodeCircleFilled,
   IconFileRssFilled,
   IconGhostFilled,
@@ -284,6 +289,11 @@ export const AnonymousIcon = solid(IconGhostFilled);
 export const IssueOpenIcon = solid(IconCircleDotFilled);
 export const IssueClosedIcon = solid(IconCircleCheckFilled);
 export const SnippetIcon = solid(IconCodeCircleFilled);
+export const DropletIcon = solid(IconDropletFilled);
+export const ContrastIcon = solid(IconContrastFilled);
+export const SidebarLayoutIcon = solid(IconLayoutSidebarFilled);
+export const SpacingIcon = solid(IconLayoutListFilled);
+export const RosetteIcon = solid(IconRosetteFilled);
 
 export function PanelIcon({
   side = "left",
