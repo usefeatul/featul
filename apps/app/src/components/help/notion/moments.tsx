@@ -12,19 +12,24 @@ import { dayLabel } from "./trends";
  * day bars, moments in a timeline with an icon in a tinted tile, and the flat Next step card.
  */
 
-export type Tone = "gray" | "blue" | "purple" | "green";
+export type Tone = "gray" | "blue" | "purple" | "green" | "red" | "yellow";
 
 const TONES: Record<Tone, { tile: string; icon: string }> = {
   gray: { tile: "bg-[#91918E]/[0.14] dark:bg-[#9B9B9B]/[0.14]", icon: "text-[#91918E] dark:text-[#9B9B9B]" },
   blue: { tile: "bg-[#2383E2]/[0.12] dark:bg-[#5B97BD]/[0.14]", icon: "text-[#2383E2] dark:text-[#5B97BD]" },
   purple: { tile: "bg-[#9A6DD7]/[0.14] dark:bg-[#9A6DD7]/[0.15]", icon: "text-[#9A6DD7]" },
   green: { tile: "bg-[#448361]/[0.13] dark:bg-[#6C9B7D]/[0.16]", icon: "text-[#448361] dark:text-[#6C9B7D]" },
+  red: { tile: "bg-[#D44C47]/[0.12] dark:bg-[#E16F64]/[0.14]", icon: "text-[#D44C47] dark:text-[#E16F64]" },
+  yellow: { tile: "bg-[#CB912F]/[0.14] dark:bg-[#CA9849]/[0.16]", icon: "text-[#CB912F] dark:text-[#CA9849]" },
 };
 
 /** Filled glyphs, drawn in the tile's colour. */
 const GLYPHS = {
   moon: "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z",
   rise: "M3 17.5l6-6 4 4 6.2-7.1V12h2V5h-7v2h3.6L13 12.6l-4-4-7.4 7.5L3 17.5Z",
+  fall: "M3 6.5l6 6 4-4 6.2 7.1V12h2v7h-7v-2h3.6L13 11.4l-4 4-7.4-7.5L3 6.5Z",
+  alert: "M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm-1 5v7h2V7h-2Zm0 9v2h2v-2h-2Z",
+  eye: "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5ZM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z",
   sparkle: "M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7L12 2Zm7 13l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z",
   flag: "M5 2h2v20H5V2Zm3 2h11l-2.6 4.5L19 13H8V4Z",
   pencil: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25ZM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z",
@@ -191,8 +196,20 @@ export function StepToggle({
   );
 }
 
-/** A row of the Next step card: a link when given `href`, else a button. */
-export function StepRow({ href, onClick, ...body }: StepProps & { href?: string; onClick?: () => void }) {
+/** A row of the Next step card: a link when given `href` (in a new tab when `external`), else a button. */
+export function StepRow({
+  href,
+  external = false,
+  onClick,
+  ...body
+}: StepProps & { href?: string; external?: boolean; onClick?: () => void }) {
+  if (href && external) {
+    return (
+      <a href={href} target="_blank" rel="noreferrer" className={stepRowClass}>
+        <StepBody {...body} />
+      </a>
+    );
+  }
   if (href) {
     return (
       <Link href={href} className={stepRowClass}>

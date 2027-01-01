@@ -118,6 +118,14 @@ export const helpAskSchema = z.object({
     .optional(),
 });
 
+/** Sends one link in an article to another address, or back again to undo. */
+export const helpLinkRepointSchema = z.object({
+  slug,
+  articleId: z.string().min(1).max(64),
+  from: z.string().max(2048),
+  to: z.string().trim().min(1).max(2048),
+});
+
 /** Adds a link to the article to the end of a changelog draft. */
 export const helpChangelogLinkSchema = z.object({
   slug,

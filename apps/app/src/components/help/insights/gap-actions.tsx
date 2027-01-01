@@ -46,7 +46,7 @@ export function GapStatusChip({ status }: { status: GapStatus }) {
   return <Tag className={notionChip[GAP_STATUS[status].color].chip}>{GAP_STATUS[status].label}</Tag>;
 }
 
-type Pointable = { id: string; title: string; slug: string; status: string; collectionName: string | null };
+export type Pointable = { id: string; title: string; slug: string; status: string; collectionName: string | null };
 
 export type GapChange =
   | { status: "open" }
@@ -169,15 +169,22 @@ export function ArticlePicker({
   slug,
   query,
   currentId,
+  exclude,
+  note,
   onPick,
 }: {
   slug: string;
   query: string;
   currentId?: string;
+  /** Articles that can't be picked, such as the one being edited. */
+  exclude?: string[];
+  /** What picking one does, when it isn't pointing a search. */
+  note?: string;
   onPick: (article: Pointable) => void;
 }) {
   const [text, setText] = React.useState("");
-  const { terms, articles, loading } = useClosestArticles(slug, query);
+  const { terms, articles: all, loading } = useClosestArticles(slug, query);
+  const articles = exclude?.length ? all.filter(({ article }) => !exclude.includes(article.id)) : all;
   const needle = text.trim().toLowerCase();
   const matching = needle ? articles.filter(({ article }) => article.title.toLowerCase().includes(needle)) : articles;
   // The article it points to now leads, so the menu opens on what's already chosen.
@@ -235,9 +242,10 @@ export function ArticlePicker({
         </p>
       )}
       <p className={cn("m-0 border-t px-3 py-2.5 text-xs leading-[17px] whitespace-normal", notion.divider, notion.faint)}>
-        {currentId
-          ? "Searches for it show the article you pick from now on, in place of this one."
-          : "The article you pick comes up for this search from now on, and the gap moves to Answered."}
+        {note ??
+          (currentId
+            ? "Searches for it show the article you pick from now on, in place of this one."
+            : "The article you pick comes up for this search from now on, and the gap moves to Answered.")}
       </p>
     </div>
   );

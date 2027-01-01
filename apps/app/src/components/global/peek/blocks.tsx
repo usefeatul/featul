@@ -154,7 +154,18 @@ export function Quote({ children }: { children: React.ReactNode }) {
 }
 
 /** A heading that folds its text away. */
-export function Toggle({ label, children, defaultOpen = false }: { label: React.ReactNode; children: React.ReactNode; defaultOpen?: boolean }) {
+export function Toggle({
+  label,
+  children,
+  defaultOpen = false,
+  className,
+}: {
+  label: React.ReactNode;
+  children: React.ReactNode;
+  defaultOpen?: boolean;
+  /** For the heading row, such as a smaller size inside a section. */
+  className?: string;
+}) {
   const [open, setOpen] = useState(defaultOpen);
   const id = useId();
   return (
@@ -164,7 +175,7 @@ export function Toggle({ label, children, defaultOpen = false }: { label: React.
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((current) => !current)}
-        className={cn("-ml-1 flex min-h-[30px] w-full cursor-pointer items-center gap-1.5 rounded-[5px] px-1 text-left text-base font-semibold", notion.text, notion.hover)}
+        className={cn("-ml-1 flex min-h-[30px] w-full cursor-pointer items-center gap-1.5 rounded-[5px] px-1 text-left text-base font-semibold", notion.text, notion.hover, className)}
       >
         <svg viewBox="0 0 16 16" aria-hidden className={cn("size-3.5 shrink-0 transition-transform", open && "rotate-90")}>
           <path fill="currentColor" d="M5 3.2 12.2 8 5 12.8Z" />

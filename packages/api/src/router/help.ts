@@ -29,6 +29,7 @@ import {
   helpTrackSearchSchema,
   helpArticleAnalyticsSchema,
   helpChangelogLinkSchema,
+  helpLinkRepointSchema,
   helpImportApplySchema,
   helpSearchGapDraftSchema,
   helpSearchGapSetSchema,
@@ -36,6 +37,7 @@ import {
 import { draftHelpGapArticle, setHelpSearchGap } from "../help/gaps";
 import { articleColumns, requireArticle } from "../help/article";
 import { ensureBaseline, recordVersion, sameText } from "../help/history";
+import { repointHelpLink } from "../help/relink";
 import { HELP_ORIGINAL_LOCALE } from "../help/locales";
 import { helpWritingProcedures, markTranslationsOutdated, originalSnapshot } from "./help-writing";
 import { markdownToTiptapDoc } from "../notra/content";
@@ -356,6 +358,21 @@ export function createHelpRouter() {
       .get(async ({ ctx, input, c }) => {
         const ws = await requireBoardManagerBySlug(ctx, input.slug);
         return c.superjson(await findBrokenHelpLinks(ctx.db, ws.id));
+      }),
+
+    // Saved like an edit, so the article's history shows the old address and can bring it back.
+    brokenLinkRepoint: privateProcedure
+      .input(helpLinkRepointSchema)
+      .post(async ({ ctx, input, c }) => {
+        const ws = await requireBoardManagerBySlug(ctx, input.slug);
+        const article = await requireArticle(ctx, ws.id, input.articleId);
+        const result = await repointHelpLink(ctx.db, {
+          article,
+          userId: ctx.session.user.id,
+          from: input.from.trim(),
+          to: input.to,
+        });
+        return c.superjson({ ok: true, ...result });
       }),
 
     importStatus: privateProcedure
