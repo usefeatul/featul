@@ -9,6 +9,7 @@ import { HTTPException } from "hono/http-exception"
 import { type PropsWithChildren, useState } from "react"
 import { usePathname } from "next/navigation"
 import { Toaster } from "@featul/ui/components/sonner"
+import { TooltipProvider } from "@featul/ui/components/tooltip"
 import { LoaderIcon, TickIcon } from "@/components/global/icons"
 import { PostHogIdentifier } from "./PostHogIdentifier"
 import { PrefsProvider, type PrefsAccount } from "./PrefsProvider"
@@ -55,7 +56,10 @@ export const Providers = ({
   return (
     <QueryClientProvider client={queryClient}>
       <PrefsProvider initialPrefs={initialPrefs} account={prefsAccount}>
-        <WidgetAwareChrome>{children}</WidgetAwareChrome>
+        {/* One provider for every tooltip: after one opens, the next opens at once and slides over. */}
+        <TooltipProvider>
+          <WidgetAwareChrome>{children}</WidgetAwareChrome>
+        </TooltipProvider>
       </PrefsProvider>
     </QueryClientProvider>
   )

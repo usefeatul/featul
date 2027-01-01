@@ -243,3 +243,15 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* Tooltip surface colours (ui/components/tooltip.tsx). */
+:root {
+  --tip-from: var(--popover);
+  --tip-to: color-mix(in oklab, var(--popover), var(--foreground) 4%);
+  --tip-edge: rgb(0 0 0 / 0.09);
+}
+.dark {
+  --tip-from: color-mix(in oklab, var(--popover), white 5%);
+  --tip-to: var(--popover);
+  --tip-edge: rgb(255 255 255 / 0.1);
+}
