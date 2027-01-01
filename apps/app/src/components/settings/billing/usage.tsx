@@ -18,49 +18,132 @@ import { usageFillClass, usageTrackClass } from "./styles";
 import { notion } from "@/components/requests/page/notion";
 import { useSettingsPlain } from "../global/plain";
 
-/** The window's usage row (Paper A · Rows): label left, "6 of 10" and a slim bar right, no icon. */
-function PlainUsageRow({
-  label,
-  used,
-  limit,
-  unit,
-}: {
+/*
+ * The window's usage (Paper "Settings · Usage and Data options", Usage 4): quiet
+ * rows, each with a small ring showing how full that limit is, fullest first. A
+ * dotted ring means there is no limit. Amber from 80% full.
+ */
+export type PlainUsage = {
   label: string;
   used: number;
   limit: number | null;
-  unit: string;
-}) {
-  const atLimit = limit !== null && used >= limit;
-  const percentage = limit === null ? 0 : Math.min(100, (used / Math.max(1, limit)) * 100);
+  /** Replaces the "6 of 10" text, e.g. for a feature that isn't counted. */
+  value?: React.ReactNode;
+};
+
+const RING_R = 6.5;
+const RING_C = 2 * Math.PI * RING_R;
+
+function usageRatio(used: number, limit: number | null) {
+  return limit === null ? null : Math.min(1, used / Math.max(1, limit));
+}
+
+export function UsageRing({ ratio, near }: { ratio: number | null; near?: boolean }) {
   return (
-    <div className="flex min-h-[34px] items-center justify-between gap-4 text-sm">
-      <span className={cn("min-w-0 truncate", notion.text)}>{label}</span>
-      <div className="flex shrink-0 items-center gap-3">
-        {limit !== null ? (
-          <div
-            role="progressbar"
-            aria-label={label}
-            aria-valuemin={0}
-            aria-valuemax={limit}
-            aria-valuenow={Math.min(used, limit)}
-            aria-valuetext={`${used} of ${limit} ${unit}${atLimit ? ", limit reached" : ""}`}
-            className="h-1 w-20 overflow-hidden rounded-full bg-[#37352F]/[0.08] dark:bg-white/[0.08]"
-          >
-            <div
-              className={cn("h-full rounded-full", atLimit ? "bg-[#D9730D]" : "bg-[#2383E2]")}
-              style={{ width: `${percentage}%` }}
-            />
-          </div>
-        ) : null}
+    <svg aria-hidden viewBox="0 0 16 16" className="size-4 shrink-0">
+      <circle
+        cx="8"
+        cy="8"
+        r={RING_R}
+        fill="none"
+        strokeWidth="2.2"
+        strokeDasharray={ratio === null ? "1.6 2.5" : undefined}
+        className="stroke-[#37352F]/[0.14] dark:stroke-white/[0.13]"
+      />
+      {ratio !== null && ratio > 0 ? (
+        <circle
+          cx="8"
+          cy="8"
+          r={RING_R}
+          fill="none"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeDasharray={`${RING_C * Math.max(ratio, 0.06)} ${RING_C}`}
+          transform="rotate(-90 8 8)"
+          stroke={near ? "#D9730D" : "#2383E2"}
+        />
+      ) : null}
+    </svg>
+  );
+}
+
+/** A plan feature with no count: a green tick when it's included, a dotted ring when it isn't. */
+export function FeatureRing({ on }: { on: boolean }) {
+  if (!on) return <UsageRing ratio={null} />;
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" className="size-4 shrink-0">
+      <circle cx="8" cy="8" r="7.6" fill="#448361" />
+      <path d="M4.9 8.2l2.1 2.1 4.2-4.5" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+const plainUsageRowClass = "flex h-9 min-w-0 items-center gap-2.5 text-sm";
+
+function PlainUsageRow({ label, used, limit, value }: PlainUsage) {
+  const ratio = usageRatio(used, limit);
+  const near = ratio !== null && ratio >= 0.8;
+  const text =
+    value ??
+    (limit === null
+      ? `${used === 0 ? "None" : used.toLocaleString()} · no limit`
+      : used >= limit
+        ? `${used} of ${limit} · full`
+        : near
+          ? `${used} of ${limit} · ${limit - used} left`
+          : `${used} of ${limit}`);
+  return (
+    <div className={plainUsageRowClass}>
+      {limit === null ? (
+        <UsageRing ratio={null} />
+      ) : (
         <span
-          className={cn(
-            "text-right text-[13px] tabular-nums",
-            atLimit ? "text-[#D9730D] dark:text-[#E59A5B]" : notion.faint,
-          )}
+          role="progressbar"
+          aria-label={label}
+          aria-valuemin={0}
+          aria-valuemax={limit}
+          aria-valuenow={Math.min(used, limit)}
+          aria-valuetext={`${used} of ${limit}${used >= limit ? ", limit reached" : ""}`}
+          className="flex"
         >
-          {limit === null ? `${used} ${unit} · Unlimited` : `${used} of ${limit}`}
+          <UsageRing ratio={ratio} near={near} />
         </span>
-      </div>
+      )}
+      <span className={cn("min-w-0 flex-1 truncate", notion.text)}>{label}</span>
+      <span
+        className={cn(
+          "shrink-0 text-right text-[13px] tabular-nums",
+          near ? "text-[#D9730D] dark:text-[#E59A5B]" : limit === null ? notion.faint : notion.label,
+        )}
+      >
+        {text}
+      </span>
+    </div>
+  );
+}
+
+/** Usage rows for the window, the fullest limit first and the unlimited ones last. */
+export function PlainUsageList({ rows, children }: { rows: PlainUsage[]; children?: React.ReactNode }) {
+  const sorted = rows
+    .map((row, index) => ({ row, index, ratio: usageRatio(row.used, row.limit) }))
+    .sort((a, b) => (b.ratio ?? -1) - (a.ratio ?? -1) || a.index - b.index);
+  return (
+    <div className="flex flex-col">
+      {sorted.map(({ row }) => (
+        <PlainUsageRow key={row.label} {...row} />
+      ))}
+      {children}
+    </div>
+  );
+}
+
+/** A plan feature row in the window's usage list. */
+export function PlainFeatureRow({ label, on, children }: { label: string; on: boolean; children: React.ReactNode }) {
+  return (
+    <div className={plainUsageRowClass}>
+      <FeatureRing on={on} />
+      <span className={cn("min-w-0 flex-1 truncate", notion.text)}>{label}</span>
+      <span className={cn("shrink-0 text-[13px]", notion.faint)}>{children}</span>
     </div>
   );
 }
@@ -80,7 +163,7 @@ export function UsageMeter({
   unit?: string;
 }) {
   const plain = useSettingsPlain();
-  if (plain) return <PlainUsageRow label={label} used={used} limit={limit} unit={unit} />;
+  if (plain) return <PlainUsageRow label={label} used={used} limit={limit} />;
   const atLimit = limit !== null && used >= limit;
   const percentage = limit === null ? 0 : Math.min(100, (used / Math.max(1, limit)) * 100);
   return (
@@ -165,17 +248,13 @@ export default function Usage({
   if (plain) {
     return (
       <SectionCard title="Usage">
-        {rows.map((row) => (
-          <UsageMeter key={row.label} {...row} />
-        ))}
-        <div className="flex min-h-[34px] items-center justify-between gap-4 text-sm">
-          <span className={notion.text}>Integrations</span>
-          <span className={cn("text-[13px]", notion.faint)}>
+        <PlainUsageList rows={rows.map(({ label, used, limit }) => ({ label, used, limit }))}>
+          <PlainFeatureRow label="Integrations" on={limits.allowIntegrations}>
             {limits.allowIntegrations
-              ? `${usage.integrations} connected · Included`
-              : `${usage.integrations} connected · Paid plans`}
-          </span>
-        </div>
+              ? `${usage.integrations === 0 ? "None" : usage.integrations} connected · no limit`
+              : "Paid plans"}
+          </PlainFeatureRow>
+        </PlainUsageList>
       </SectionCard>
     );
   }

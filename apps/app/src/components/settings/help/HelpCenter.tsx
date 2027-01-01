@@ -23,10 +23,10 @@ import {
 } from "@/components/help/GithubRepoField";
 import { expectOk } from "@/hooks/useHelpTree";
 import { relativeTime } from "@/lib/time";
-import { UsageMeter } from "../billing/usage";
+import { PlainFeatureRow, PlainUsageList, UsageMeter } from "../billing/usage";
 import SectionCard from "../global/SectionCard";
 import SettingRow from "../global/row";
-import { plainGroupsClass, plainListRowClass, useSettingsPlain } from "../global/plain";
+import { plainGroupsClass, useSettingsPlain } from "../global/plain";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
 import HelpVisibility from "./HelpVisibility";
@@ -210,21 +210,28 @@ export default function HelpCenterSection({
         </SectionCard>
 
         <SectionCard title="Usage" meta={data?.plan ? `On ${data.plan.charAt(0).toUpperCase()}${data.plan.slice(1)}` : undefined}>
-          {meters}
-          <ul className="flex flex-col">
+          <PlainUsageList
+            rows={[
+              { label: monthly ? "Scans this month" : "Setup scan", used: usage?.used ?? 0, limit: usage?.limit ?? null },
+              { label: "Collections", used: data?.counts.collections ?? 0, limit: limits.maxHelpCollections },
+              { label: "Published articles", used: data?.counts.published ?? 0, limit: limits.maxHelpArticles },
+              ...(limits.monthlyHelpAiAnswers > 0
+                ? [{ label: "Ask AI answers this month", used: data?.counts.aiAnswers ?? 0, limit: limits.monthlyHelpAiAnswers }]
+                : []),
+            ]}
+          >
             {features.map(({ label, on, plan: needs }) => (
-              <li key={label} className={plainListRowClass}>
-                <span className="min-w-0 flex-1 truncate">{label}</span>
+              <PlainFeatureRow key={label} label={label} on={on}>
                 {on ? (
-                  <span className={cn("shrink-0 text-[13px]", notion.faint)}>Included</span>
+                  "Included"
                 ) : (
-                  <Link href={billingHref} className="shrink-0 text-[13px] font-medium text-[#2383e2] hover:underline">
+                  <Link href={billingHref} className="font-medium text-[#2383e2] hover:underline">
                     {needs} plans
                   </Link>
                 )}
-              </li>
+              </PlainFeatureRow>
             ))}
-          </ul>
+          </PlainUsageList>
         </SectionCard>
       </div>
     );

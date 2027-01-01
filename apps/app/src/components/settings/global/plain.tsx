@@ -19,16 +19,6 @@ export function useSettingsPlain() {
 /** The gap between groups in the window. */
 export const plainGroupsClass = "flex flex-col gap-7";
 
-/** A row in a list (tags, boards, members, keys): no lines, a soft fill on hover. */
-export const plainListRowClass = cn(
-  "group/row -mx-2 flex min-h-[34px] min-w-0 items-center gap-2.5 rounded-md px-2 text-sm",
-  "hover:bg-[#37352F]/[0.04] dark:hover:bg-white/[0.045]",
-  notion.text,
-);
-
-/** The faint column headings over a list, when it needs them. */
-export const plainListHeadClass = cn("flex h-7 items-center gap-2.5 text-xs font-medium", notion.faint);
-
 /** A list row's trailing actions: shown on hover or focus, like the tag mock. */
 export const plainRowActionsClass =
   "flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 has-[[aria-expanded=true]]:opacity-100 max-sm:opacity-100";
