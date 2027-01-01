@@ -12,11 +12,12 @@ import { longDate, notion, notionChip } from "@/components/requests/page/notion"
 import { getInitials } from "@/utils/user";
 import { HelpArticleBody } from "./HelpArticleBody";
 import { HelpAskButton } from "./HelpAskButton";
+import { HelpCopyPage } from "./HelpCopyPage";
 import { HelpFeedback } from "./HelpFeedback";
 import { HelpLanguageMenu } from "./HelpLanguageMenu";
 import { HelpMobileArticleNav, HelpShell } from "./HelpSidebar";
 import { HelpToc } from "./HelpToc";
-import { extractHeadings, helpArticleHref, helpCollectionHref, helpIconColor, readingMinutes } from "./content";
+import { extractHeadings, helpArticleHref, helpArticleMarkdownHref, helpCollectionHref, helpIconColor, readingMinutes } from "./content";
 
 /**
  * An article as a full Notion page: the collections on the left, then the title, its
@@ -51,12 +52,16 @@ export function HelpArticleView({ data, slug }: { data: HelpArticlePageData; slu
       aside={aside}
     >
       <article className="max-w-[42rem]">
-        <h1
-          {...language}
-          className={cn("m-0 text-[30px] font-bold leading-9 tracking-[-0.02em] wrap-break-word sm:text-[36px] sm:leading-[44px]", notion.text)}
-        >
-          {article.title}
-        </h1>
+        <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:gap-4">
+          <h1
+            {...language}
+            className={cn("m-0 min-w-0 flex-1 text-[30px] font-bold leading-9 tracking-[-0.02em] wrap-break-word sm:text-[36px] sm:leading-[44px]", notion.text)}
+          >
+            {article.title}
+          </h1>
+          {/* Copy it as Markdown, or open it in an AI chat. */}
+          <HelpCopyPage markdownHref={helpArticleMarkdownHref(article.addresses[article.locale] ?? article.slug, article.locale)} className="sm:mt-1.5" />
+        </div>
 
         <dl aria-label="Properties" className="m-0 mt-5 flex flex-col">
           {collection ? (

@@ -58,6 +58,8 @@ export function readingMinutes(doc: JSONContent | null | undefined) {
 /** English is the article's own address; each translation sits under it. */
 export const helpArticleHref = (slug: string, locale = "en") =>
   `/help/articles/${encodeURIComponent(slug)}${locale === "en" ? "" : `/${locale}`}`;
+/** The same article as plain Markdown, served by help/articles/[article]/md. */
+export const helpArticleMarkdownHref = (slug: string, locale = "en") => `${helpArticleHref(slug, locale)}.md`;
 export const helpCollectionHref = (slug: string) => `/help/collections/${encodeURIComponent(slug)}`;
 
 /** Each collection icon keeps one Notion colour: the icon in that hue, its cover in that tint. */
