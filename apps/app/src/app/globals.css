@@ -105,9 +105,9 @@
   padding: 4px;
 }
 
-/* Chosen rows stay raised, so neighbours need the same 4px between them as around them. */
+/* Chosen rows stay pressed in; a hairline keeps two chosen neighbours from merging into one well. */
 [data-slot="popover-list-item"] + [data-slot="popover-list-item"] {
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 [data-slot="popover-content"][data-variant="list"],
@@ -117,7 +117,7 @@
   corner-shape: round;
 }
 
-/* The raised highlight is a row's only fill, so per-item hover colours cannot cover it. */
+/* The pressed-in highlight is a row's only fill, so per-item hover colours cannot cover it. */
 :is([data-slot="popover-list-item"], [data-slot="popover-list-back"]):has(> [data-slot="popover-list-highlight"]) {
   background-color: transparent;
 }

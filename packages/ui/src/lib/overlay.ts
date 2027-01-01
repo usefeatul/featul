@@ -9,9 +9,9 @@ export const subtleOverlayInnerClass =
 export const menuItemClass =
   "menu-row rounded-[0.625rem] [corner-shape:squircle] transition-colors duration-75 focus:bg-foreground/[0.05] focus:text-foreground data-[state=open]:bg-foreground/[0.05] dark:focus:bg-foreground/[0.07] dark:focus:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] dark:data-[state=open]:bg-foreground/[0.07]"
 
-/** Raised row behind the active item of a popover list; slides between items. */
+/** Pressed-in well behind the active item of a popover list; slides between items. */
 export const menuHighlightClass =
-  "pointer-events-none absolute inset-0 -z-10 rounded-[inherit] border border-black/[0.08] bg-popover bg-linear-to-b from-popover to-[color-mix(in_oklab,var(--popover),var(--foreground)_6%)] shadow-[inset_0_1px_0_rgba(255,255,255,1),0_1px_2px_rgba(0,0,0,0.08)] dark:border-white/[0.08] dark:from-[color-mix(in_oklab,var(--popover),white_10%)] dark:to-[color-mix(in_oklab,var(--popover),white_6%)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_1px_2px_rgba(0,0,0,0.45)]"
+  "pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-[color-mix(in_oklab,var(--popover),var(--foreground)_5%)] shadow-[inset_0_1px_2px_rgba(0,0,0,0.07),inset_0_0_0_1px_rgba(0,0,0,0.03),0_1px_0_rgba(255,255,255,1)] dark:bg-black/[0.28] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45),inset_0_0_0_1px_rgba(0,0,0,0.15),0_1px_0_rgba(255,255,255,0.04)]"
 
 export const overlayShellClass =
   "overflow-hidden rounded-xl border border-border/60 bg-shell text-foreground dark:border-white/[0.07]"
