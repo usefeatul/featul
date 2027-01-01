@@ -118,6 +118,14 @@ export const helpAskSchema = z.object({
     .optional(),
 });
 
+/** Adds a link to the article to the end of a changelog draft. */
+export const helpChangelogLinkSchema = z.object({
+  slug,
+  articleId: z.string().min(1).max(64),
+  entryId: z.string().min(1).max(64),
+  href: z.string().url().max(2048),
+});
+
 export const helpArticleAnalyticsSchema = z.object({
   slug,
   articleId: z.string().min(1).max(64),

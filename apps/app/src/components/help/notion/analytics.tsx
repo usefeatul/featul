@@ -12,7 +12,7 @@ import type {
   HelpArticleEventKind,
   HelpSeriesDays,
 } from "@featul/api/help/analytics";
-import { HELP_ORIGINAL_LOCALE, helpLocale } from "@featul/api/help/locales";
+import { helpLocale } from "@featul/api/help/locales";
 import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
 import { cn } from "@featul/ui/lib/utils";
 import { CaretDownIcon, LockIcon } from "@/components/global/icons";
@@ -27,8 +27,9 @@ import { useHelpArticleAnalytics } from "@/hooks/useHelpTrends";
 import { useInBrowser } from "@/hooks/useInBrowser";
 import type { HelpArticleLanguage } from "../types";
 import { Meter, helpfulColor } from "./bits";
-import { LanguageMenu, type TranslateFrom } from "./languages";
-import { DayBars, IconTile, Moment, NextStep, StepBody, StepRow, longDay, stepButtonClass, type Glyph, type Tone } from "./moments";
+import type { TranslateFrom } from "./languages";
+import { DayBars, IconTile, Moment, longDay, type Glyph, type Tone } from "./moments";
+import { NextSteps } from "./next-step";
 import { Change, dayLabel, number, starterClass } from "./trends";
 
 const SERIES_DAYS: HelpSeriesDays[] = [7, 30, 90];
@@ -160,12 +161,24 @@ type PanelProps = Actions & {
   articleId: string;
   title: string;
   onClose: () => void;
+  /** The article's public address, for linking it from a changelog post. */
+  articleHref?: string;
   /** The article's languages, for Add a translation; left out where it can't start one. */
   languages?: HelpArticleLanguage[];
-  onCreateLanguage?: (locale: string, from: TranslateFrom) => void;
+  onCreateLanguages?: (locales: string[], from: TranslateFrom) => void;
 };
 
-function Panel({ workspaceSlug, articleId, title, onClose, onSeeVersion, onOpenLanguage, languages, onCreateLanguage }: PanelProps) {
+function Panel({
+  workspaceSlug,
+  articleId,
+  title,
+  articleHref,
+  onClose,
+  onSeeVersion,
+  onOpenLanguage,
+  languages,
+  onCreateLanguages,
+}: PanelProps) {
   const [days, setDays] = useState<HelpSeriesDays>(30);
   const [pickerOpen, setPickerOpen] = useState(false);
   // The day picked on the chart or in the timeline; its card stays open over the chart.
@@ -406,29 +419,19 @@ function Panel({ workspaceSlug, articleId, title, onClose, onSeeVersion, onOpenL
             </Section>
 
             {data ? (
-              <NextStep>
-                <StepRow glyph="pencil" tone="gray" title="Edit the article" reason={editReason(data, helpful)} onClick={onClose} />
-                {languages && onCreateLanguage ? (
-                  <LanguageMenu
-                    languages={languages}
-                    locale={HELP_ORIGINAL_LOCALE}
-                    onOpen={onOpenLanguage}
-                    onCreate={onCreateLanguage}
-                    addOnly
-                  >
-                    <button type="button" className={stepButtonClass}>
-                      <StepBody glyph="globe" tone="purple" title="Add a translation" reason={translationReason(data, languages)} />
-                    </button>
-                  </LanguageMenu>
-                ) : null}
-                <StepRow
-                  glyph="megaphone"
-                  tone="blue"
-                  title="Link it from a changelog post"
-                  reason={changelogReason(data)}
-                  href={`/workspaces/${workspaceSlug}/changelog/new`}
-                />
-              </NextStep>
+              <NextSteps
+                workspaceSlug={workspaceSlug}
+                articleId={articleId}
+                title={title}
+                articleHref={articleHref}
+                data={data}
+                helpful={helpful}
+                onOpenEditor={onClose}
+                onSeeVersion={onSeeVersion}
+                onOpenLanguage={onOpenLanguage}
+                languages={languages}
+                onCreateLanguages={onCreateLanguages}
+              />
             ) : null}
 
             {data && !data.searches.allowed ? (
@@ -458,32 +461,6 @@ function Panel({ workspaceSlug, articleId, title, onClose, onSeeVersion, onOpenL
 }
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
-
-function editReason(data: HelpArticleAnalytics, helpful: number | null) {
-  if (data.notHelpful > 0) return `${plural(data.notHelpful, "reader", "readers")} said it didn’t help in the last ${data.days} days`;
-  if (helpful !== null) return `${helpful}% found it helpful in the last ${data.days} days`;
-  return `No votes in the last ${data.days} days`;
-}
-
-function translationReason(data: HelpArticleAnalytics, languages: HelpArticleLanguage[]) {
-  const names = data.missingLocales.map((locale) => helpLocale(locale).english);
-  if (names.length === 1) return `It’s not in ${names[0]} yet`;
-  if (names.length === 2) return `It’s not in ${names[0]} or ${names[1]} yet`;
-  if (names.length > 2) return `It’s not in ${names[0]}, ${names[1]} or ${names.length - 2} more yet`;
-  if (languages.length === 0) return `Only in ${helpLocale(HELP_ORIGINAL_LOCALE).english} so far`;
-  return `In ${languages.length + 1} languages so far`;
-}
-
-function changelogReason(data: HelpArticleAnalytics) {
-  const last = data.events.find((event) => event.kind === "changelog");
-  if (!last) return `No changelog post links to it in the last ${data.days} days`;
-  const effect = last.effect;
-  if (effect.kind === "views" && effect.after > effect.before) {
-    if (effect.before > 0) return `The last link brought ${Math.round((effect.after / effect.before) * 10) / 10}× its usual views`;
-    return `The last link brought ${plural(effect.after, "view", "views")} in a day`;
-  }
-  return `Last linked ${dayLabel(last.day)}`;
-}
 
 const planButtonClass =
   "inline-flex h-7 cursor-pointer items-center rounded-[7px] bg-[#4D7A1B] px-3 text-[13px] font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring dark:bg-[#8DBA52] dark:text-[#17230B]";

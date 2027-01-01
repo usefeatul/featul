@@ -28,6 +28,7 @@ import {
   helpSearchSchema,
   helpTrackSearchSchema,
   helpArticleAnalyticsSchema,
+  helpChangelogLinkSchema,
   helpImportApplySchema,
   helpSearchGapDraftSchema,
   helpSearchGapSetSchema,
@@ -64,6 +65,7 @@ import {
   getHelpSuggestions,
 } from "../help/insights";
 import { findBrokenHelpLinks } from "../help/links";
+import { getHelpChangelogPosts, linkHelpArticleFromDraft } from "../help/changelog-links";
 import { searchHelpCenter } from "../help/rank";
 import { bumpHelpArticleDaily, normalizeHelpQuery, recordHelpSearch } from "../help/stats";
 import { claimHelpSearchTrack, claimHelpView, swapHelpVote } from "../services/ratelimiter";
@@ -262,6 +264,26 @@ export function createHelpRouter() {
         const article = await requireArticle(ctx, ws.id, input.articleId);
         const access = helpAnalyticsAccess(await getWorkspaceAccessPlan(ws.id));
         return c.superjson(await getHelpArticleAnalytics(ctx.db, ws.id, article, input.days, access));
+      }),
+
+    /** Changelog drafts to link the article from, and the posts that link it already. */
+    articleChangelogPosts: privateProcedure
+      .input(helpArticleIdSchema)
+      .get(async ({ ctx, input, c }) => {
+        // Drafts are only for those who can write the changelog.
+        const ws = await requireBoardManagerBySlug(ctx, input.slug);
+        const article = await requireArticle(ctx, ws.id, input.articleId);
+        return c.superjson({ posts: await getHelpChangelogPosts(ctx.db, ws.id, article) });
+      }),
+
+    articleChangelogLink: privateProcedure
+      .input(helpChangelogLinkSchema)
+      .post(async ({ ctx, input, c }) => {
+        const ws = await requireBoardManagerBySlug(ctx, input.slug);
+        const article = await requireArticle(ctx, ws.id, input.articleId);
+        return c.superjson(
+          await linkHelpArticleFromDraft(ctx.db, ws, ctx.session.user.id, article, input.entryId, input.href),
+        );
       }),
 
     suggestions: privateProcedure

@@ -187,30 +187,43 @@ export function ArticleEditor({
     setLocale(next);
   };
 
-  const createLanguage = async (next: string, from: TranslateFrom) => {
-    if (!id) return;
-    const name = helpLocale(next).english;
-    const waiting = from === "ai" ? toast.loading(`Translating into ${name}…`) : undefined;
+  /** Adds the languages one after another, then shows the first. */
+  const createLanguages = async (list: string[], from: TranslateFrom) => {
+    if (!id || list.length === 0) return;
+    const names = list.map((code) => helpLocale(code).english);
+    const waiting =
+      from === "ai"
+        ? toast.loading(`Translating into ${names.length > 2 ? `${names.length} languages` : names.join(" and ")}…`)
+        : undefined;
+    let first: string | null = null;
     try {
       // The translation is made from what has been saved.
       await flushAll();
-      const res = await client.help.translationCreate.$post({
-        slug: workspaceSlug,
-        articleId: id,
-        locale: next as never,
-        from,
-      });
-      const { translation } = (await res.json()) as { translation: HelpTranslationRecord };
-      keepLanguage(translation);
-      setHistory(null);
-      setLocale(next);
+      for (const [index, next] of list.entries()) {
+        try {
+          const res = await client.help.translationCreate.$post({
+            slug: workspaceSlug,
+            articleId: id,
+            locale: next as never,
+            from,
+          });
+          const { translation } = (await res.json()) as { translation: HelpTranslationRecord };
+          keepLanguage(translation);
+          first ??= next;
+        } catch (error) {
+          toast.error(error instanceof Error && error.message ? error.message : `Couldn't add ${names[index]}`);
+        }
+      }
+      if (first) {
+        setHistory(null);
+        setLocale(first);
+      }
       void refresh();
-    } catch (error) {
-      toast.error(error instanceof Error && error.message ? error.message : `Couldn't add ${name}`);
     } finally {
       if (waiting !== undefined) toast.dismiss(waiting);
     }
   };
+  const createLanguage = (next: string, from: TranslateFrom) => createLanguages([next], from);
 
   // Who is credited. Before there is a row, it is whoever is writing.
   const authorId = item?.authorId ?? record?.authorId ?? session?.user?.id ?? "";
@@ -362,10 +375,11 @@ export function ArticleEditor({
         setAnalyticsOpen(false);
         openLanguage(next);
       }}
+      articleHref={publicUrl}
       languages={languages}
-      onCreateLanguage={(next, from) => {
+      onCreateLanguages={(list, from) => {
         setAnalyticsOpen(false);
-        void createLanguage(next, from);
+        void createLanguages(list, from);
       }}
     />
   ) : null;

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import Link from "next/link";
 import { flatCardClass } from "@featul/ui/lib/overlay";
 import { cn } from "@featul/ui/lib/utils";
@@ -148,7 +148,7 @@ export function NextStep({ children }: { children: ReactNode }) {
 
 type StepProps = { glyph: Glyph; tone: Tone; title: string; reason: ReactNode };
 
-export function StepBody({ glyph, tone, title, reason }: StepProps) {
+export function StepBody({ glyph, tone, title, reason, open }: StepProps & { open?: boolean }) {
   return (
     <>
       <IconTile glyph={glyph} tone={tone} size="md" />
@@ -156,10 +156,38 @@ export function StepBody({ glyph, tone, title, reason }: StepProps) {
         <span className={cn("text-sm leading-[18px] font-medium", notion.text)}>{title}</span>
         <span className={cn("truncate text-[13px] leading-[18px]", notion.label)}>{reason}</span>
       </span>
-      <span aria-hidden className={cn("text-base leading-[18px]", notion.faint)}>
+      <span
+        aria-hidden
+        className={cn("text-base leading-[18px] transition-transform duration-150", notion.faint, open && "rotate-90")}
+      >
         ›
       </span>
     </>
+  );
+}
+
+/**
+ * A row of the Next step card that opens in place, like a Notion toggle: what it holds sits
+ * under the title, lined up with it, and the other rows stay where they are.
+ */
+export function StepToggle({
+  open,
+  onOpenChange,
+  children,
+  ...body
+}: StepProps & { open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode }) {
+  const id = useId();
+  return (
+    <div className={cn(open && "bg-[#37352F]/[0.02] dark:bg-white/[0.025]")}>
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => onOpenChange(!open)} className={stepRowClass}>
+        <StepBody {...body} open={open} />
+      </button>
+      {open ? (
+        <div id={id} className="flex flex-col gap-3.5 pr-3.5 pb-3.5 pl-[54px]">
+          {children}
+        </div>
+      ) : null}
+    </div>
   );
 }
 

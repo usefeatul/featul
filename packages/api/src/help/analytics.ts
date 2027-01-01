@@ -218,7 +218,7 @@ function effectOf(
 }
 
 /** Whether a link points at the article, under its own address or a translation's. */
-function linksTo(href: string, slugs: string[]) {
+export function linksTo(href: string, slugs: string[]) {
   const path = href.split(/[?#]/)[0]!.replace(/\/+$/, "");
   return slugs.some((slug) => new RegExp(`/help/articles/${slug.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(/[a-z]{2})?$`).test(path));
 }
