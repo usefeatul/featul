@@ -17,7 +17,7 @@ import { RowLead, TableCheckbox, gridLine, tableInset } from "@/components/reque
 import type { HelpArticleTrend } from "@featul/api/help/analytics";
 import type { HelpAdminArticle } from "../types";
 import { ArticleAuthor, ArticleStatusChip } from "./bits";
-import { Change, LockedHelpfulHeading, LockedViewsHeading, totalsOf } from "./trends";
+import { Change, LockedHelpfulHeading, LockedPublishedTotal, LockedViewsHeading, totalsOf } from "./trends";
 import { ARTICLE_STATUS_LABELS, useArticleViewState } from "./view";
 
 export const ARTICLE_COLUMNS = {
@@ -217,10 +217,16 @@ const calcLabel = "text-[11px] font-medium tracking-[0.06em] uppercase";
 export function ArticleTableTotals({
   articles,
   trends,
+  lockedSlug,
+  published,
 }: {
   articles: HelpAdminArticle[];
   /** Recent views by article id; without them the views are all-time. */
   trends?: Record<string, HelpArticleTrend>;
+  /** Set on the free plan: the Status total then shows the published articles against the plan's cap. */
+  lockedSlug?: string;
+  /** Live articles across the whole help center. */
+  published: number;
 }) {
   const totals = totalsOf(articles, trends);
   return (
@@ -230,7 +236,13 @@ export function ArticleTableTotals({
           <span className={cn(calcLabel, notion.faint)}>Count</span>
           <span className="tabular-nums">{totals.count}</span>
         </ArticleCell>
-        <ArticleCell column="status" last />
+        <ArticleCell column="status" last>
+          {lockedSlug ? (
+            <LockedPublishedTotal workspaceSlug={lockedSlug} published={published}>
+              <span className={cn(calcLabel, notion.faint)}>Published</span>
+            </LockedPublishedTotal>
+          ) : null}
+        </ArticleCell>
         <ArticleCell column="views" last className="gap-1.5">
           <span className={cn(calcLabel, notion.faint)}>Sum</span>
           <span className={cn("tabular-nums", notion.text)}>{totals.views.toLocaleString("en-US")}</span>

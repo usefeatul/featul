@@ -499,7 +499,12 @@ export default function ArticlesTable({
                 </li>
               );
             })}
-            <ArticleTableTotals articles={visible.flatMap((group) => group.shown)} trends={trends} />
+            <ArticleTableTotals
+              articles={visible.flatMap((group) => group.shown)}
+              trends={trends}
+              lockedSlug={lockedSlug}
+              published={tree.articles.filter((article) => article.status === "published").length}
+            />
             {isFiltering ? null : (
               <li className={cn("flex h-10 list-none", tableInset, notion.font)}>
                 <button

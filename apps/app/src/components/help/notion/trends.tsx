@@ -10,6 +10,7 @@ import { useHelpArticleTrends } from "@/hooks/useHelpTrends";
 import { helpfulRatio, type HelpAdminArticle } from "../types";
 import { Meter, helpfulColor } from "./bits";
 import Pricing from "@/components/sidebar/pricing";
+import { getPlanLimits } from "@/lib/plan";
 
 export const number = (value: number) => value.toLocaleString("en-US");
 
@@ -149,6 +150,7 @@ function LockedProperty({
   triggerClassName,
   wrapperClassName,
   bare = false,
+  side = "bottom",
   align = "start",
   children,
 }: {
@@ -161,6 +163,7 @@ function LockedProperty({
   wrapperClassName?: string;
   /** Leave out the property's own button look, for a trigger styled from scratch. */
   bare?: boolean;
+  side?: "top" | "bottom";
   align?: "start" | "end";
   children: ReactNode;
 }) {
@@ -180,7 +183,7 @@ function LockedProperty({
         </span>
       </HoverCardTrigger>
       <HoverCardContent
-        side="bottom"
+        side={side}
         align={align}
         className={cn("w-[232px]", notion.font, cardClassName)}
         innerClassName="flex flex-col gap-2.5 p-3"
@@ -349,6 +352,56 @@ export function LockedHelpfulChange({ workspaceSlug, ratio }: { workspaceSlug: s
       }
     >
       <LockIcon size={10} className="opacity-0 transition-opacity group-hover/chip:opacity-100 group-focus-visible/chip:opacity-100 group-data-[state=open]/chip:opacity-100" />
+    </LockedProperty>
+  );
+}
+
+/** The Status total on the free plan: how many articles are live out of the plan's cap, with what Starter allows. */
+export function LockedPublishedTotal({
+  workspaceSlug,
+  published,
+  children,
+}: {
+  workspaceSlug: string;
+  /** Live articles across the whole help center, whatever the table shows. */
+  published: number;
+  /** The total's label. */
+  children: ReactNode;
+}) {
+  const limit = getPlanLimits("free").maxHelpArticles;
+  const more = getPlanLimits("starter").maxHelpArticles;
+  if (limit === null) return null;
+  const left = limit - published;
+  return (
+    <LockedProperty
+      workspaceSlug={workspaceSlug}
+      label={`${published} of ${limit} articles published. Starter publishes up to ${more ?? "unlimited"}.`}
+      side="top"
+      triggerClassName={cn("min-h-[26px] gap-1.5 text-[13px] leading-4", notion.label)}
+      card={
+        <>
+          <span className="flex items-baseline gap-1.5">
+            <span className={cn("text-[13px] leading-[18px] font-medium tabular-nums", notion.text)}>
+              {published} of {limit} published
+            </span>
+            <span className={cn("ml-auto text-xs leading-4 tabular-nums", notion.faint)}>{left > 0 ? `${left} left` : left === 0 ? "Full" : `${-left} over`}</span>
+          </span>
+          <span aria-hidden className="flex h-1 overflow-hidden rounded-[999px] bg-[#37352F]/[0.08] dark:bg-white/[0.08]">
+            <span
+              className="h-full rounded-[999px] bg-[#4D7A1B]/60 dark:bg-[#8DBA52]/70"
+              style={{ width: `${Math.min(100, (published / limit) * 100)}%` }}
+            />
+          </span>
+          <span className={cn("text-xs leading-4", notion.label)}>Drafts don&apos;t count.</span>
+          {more === null ? null : <LockNote>Starter publishes up to {more}</LockNote>}
+        </>
+      }
+    >
+      {children}
+      <span className="tabular-nums">
+        <span className={notion.text}>{published}</span>
+        <span className={notion.faint}>/{limit}</span>
+      </span>
     </LockedProperty>
   );
 }
