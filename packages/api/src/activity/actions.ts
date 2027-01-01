@@ -12,6 +12,7 @@ export const ACTIVITY_ACTIONS = {
   POST_VOTER_ADDED: "post_voter_added",
   POST_VOTER_REMOVED: "post_voter_removed",
   POST_MERGED: "post_merged",
+  POST_UNMERGED: "post_unmerged",
   COMMENT_CREATED: "comment_created",
   COMMENT_UPDATED: "comment_updated",
   COMMENT_MARKED_INTERNAL: "comment_marked_internal",

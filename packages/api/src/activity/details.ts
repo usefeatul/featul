@@ -11,6 +11,7 @@ export type ActivityChange =
   | { kind: "pinned" | "locked" | "featured" | "private"; enabled: boolean }
   | { kind: "snooze"; until: string | null }
   | { kind: "merge"; title: string; sourceId?: string }
+  | { kind: "unmerge"; title: string; sourceId?: string }
   | { kind: "images"; added: number; removed: number };
 export type ActivityKind = ActivityChange["kind"] | "created" | "updated";
 
@@ -99,6 +100,15 @@ export function getPostActivityDetails(
         title: data.sourcePostTitle,
         sourceId: text(data.sourcePostId),
       });
+    if (
+      action === ACTIVITY_ACTIONS.POST_UNMERGED &&
+      typeof data.sourcePostTitle === "string"
+    )
+      changes.push({
+        kind: "unmerge",
+        title: data.sourcePostTitle,
+        sourceId: text(data.sourcePostId),
+      });
     const imagesAdded =
       typeof data.imagesAdded === "number" &&
       Number.isSafeInteger(data.imagesAdded) &&
@@ -125,6 +135,8 @@ export function getPostActivityDetails(
       ? "created"
       : action === ACTIVITY_ACTIONS.POST_MERGED
         ? "merge"
+        : action === ACTIVITY_ACTIONS.POST_UNMERGED
+        ? "unmerge"
         : action === ACTIVITY_ACTIONS.POST_BOARD_UPDATED
           ? "board"
           : data.hasTitleChange === true

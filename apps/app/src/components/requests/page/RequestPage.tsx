@@ -11,16 +11,16 @@ import type { RequestDetailData, RequestFlags } from "@/types/request";
 import { normalizeRoadmapStatus, type RoadmapStatus } from "@/lib/roadmap";
 import { isOnboardingPost } from "@/lib/onboarding/post";
 import { getDisplayUser } from "@/utils/user";
-import { useTimeLabel } from "@/components/providers/PrefsProvider";
 import type { Editor } from "@featul/editor";
 import { PostImageGallery } from "@/components/post/PostImageGallery";
 import { Linkify } from "@/components/post/linkify";
 import { isMarkdownDescription, RichDescriptionBody } from "@/components/post/RichDescription";
 import CommentList from "@/components/comments/CommentList";
 import { OnboardingPostContent } from "../OnboardingPostContent";
-import { PageProperties, RequestLink, type VoteChange } from "./PageProperties";
+import { PageProperties, type VoteChange } from "./PageProperties";
+import { MergedToggles } from "./MergedToggles";
 import PageActivity from "./PageActivity";
-import { Heading, InlineTable, PeekDivider, peekColumn, peekTitleClass } from "@/components/global/peek/blocks";
+import { Heading, PeekDivider, peekColumn, peekTitleClass } from "@/components/global/peek/blocks";
 import { notion } from "./notion";
 import { EmptyDocIcon } from "./icons";
 import { EmptyNote } from "./empty";
@@ -64,7 +64,6 @@ export default function RequestPage({
   onVoteChange,
   renderBar,
 }: RequestPageProps) {
-  const timeLabel = useTimeLabel();
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<RoadmapStatus>(normalizeRoadmapStatus(post.roadmapStatus || "pending"));
   const [flags, setFlags] = useState<RequestFlags>({
@@ -74,6 +73,8 @@ export default function RequestPage({
   });
   const commentsRef = useRef<HTMLDivElement>(null);
   const canEdit = (post.role === "admin" || post.isOwner) && !readonly;
+  // Merging and unmerging follow the Merge button: anyone who can change the request. The server checks again.
+  const canMerge = !readonly;
   const markdown = isMarkdownDescription(post.metadata);
   const [title, setTitle] = useState(post.title);
   const [focus, setFocus] = useState<"title" | "description" | null>(null);
@@ -248,29 +249,11 @@ export default function RequestPage({
           {mergedSources.length > 0 ? (
             <section id="merged-requests" aria-label="Merged requests" className="flex scroll-mt-4 flex-col gap-1.5 pb-6">
               <Heading count={post.mergedCount ?? mergedSources.length}>Merged requests</Heading>
-              <InlineTable
-                columns={[{ label: "Request" }, { label: "Votes", width: 72 }, { label: "Merged", width: 110 }]}
-                rows={mergedSources.map((source) => {
-                  const date = source.mergedAt || source.publishedAt || source.createdAt;
-                  return {
-                    key: source.id,
-                    cells: [
-                      <RequestLink
-                        key="title"
-                        slug={source.slug}
-                        title={source.title || "Merged request"}
-                        requestHref={requestHref}
-                        onOpenRequest={onOpenRequest}
-                      />,
-                      <span key="votes" className="tabular-nums">{source.upvotes ?? ""}</span>,
-                      date ? (
-                        <span key="date" className={cn("truncate", notion.faint)} suppressHydrationWarning>
-                          {timeLabel(date)}
-                        </span>
-                      ) : null,
-                    ],
-                  };
-                })}
+              <MergedToggles
+                sources={mergedSources}
+                canUnmerge={canMerge}
+                requestHref={requestHref}
+                onOpenRequest={onOpenRequest}
               />
             </section>
           ) : null}
@@ -278,7 +261,7 @@ export default function RequestPage({
           <PeekDivider />
           {comments}
 
-          <PageActivity postId={post.id} initialActivity={initialActivity} mergedSources={post.mergedSources} />
+          <PageActivity postId={post.id} initialActivity={initialActivity} mergedSources={post.mergedSources} canUnmerge={canMerge} />
         </article>
       </div>
     </div>

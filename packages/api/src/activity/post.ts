@@ -8,6 +8,7 @@ export const POST_TIMELINE_ACTIONS = [
   ACTIVITY_ACTIONS.POST_META_UPDATED,
   ACTIVITY_ACTIONS.POST_BOARD_UPDATED,
   ACTIVITY_ACTIONS.POST_MERGED,
+  ACTIVITY_ACTIONS.POST_UNMERGED,
 ] as const;
 
 export type PostActivityItem = {
@@ -47,6 +48,8 @@ export function describePostActivity(
   if (action === ACTIVITY_ACTIONS.POST_CREATED) return "created this post";
   if (action === ACTIVITY_ACTIONS.POST_MERGED)
     return "merged a post into this request";
+  if (action === ACTIVITY_ACTIONS.POST_UNMERGED)
+    return "unmerged a post from this request";
   if (action === ACTIVITY_ACTIONS.POST_BOARD_UPDATED)
     return "moved this post to another board";
 

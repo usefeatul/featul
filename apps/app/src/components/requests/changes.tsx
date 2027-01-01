@@ -44,6 +44,7 @@ const icons = {
   private: LockIcon,
   snooze: Clock,
   merge: MergeIcon,
+  unmerge: MergeIcon,
   images: ImageIcon,
 };
 
@@ -142,6 +143,7 @@ export function sentence(item: PostActivityItem, change?: ActivityChange): React
   if (!change) {
     if (item.kind === "created") return "created this request";
     if (item.kind === "merge") return "merged a request into this one";
+    if (item.kind === "unmerge") return "unmerged a request from this one";
     return item.description.replace(/\bpost\b/g, "request");
   }
   switch (change.kind) {
@@ -199,6 +201,8 @@ export function sentence(item: PostActivityItem, change?: ActivityChange): React
       );
     case "merge":
       return "merged a request into this one";
+    case "unmerge":
+      return "unmerged a request from this one";
     case "images":
       return [
         change.added
@@ -290,7 +294,7 @@ export default function EventRow({
   const timeLabel = useTimeLabel();
   const [showDiff, setShowDiff] = useState(false);
   const kind = change?.kind ?? item.kind;
-  const major = kind === "status" || kind === "merge" || kind === "created";
+  const major = kind === "status" || kind === "merge" || kind === "unmerge" || kind === "created";
   const Icon = icons[kind] ?? EditIcon;
   const diff =
     change?.kind === "title" || change?.kind === "content" ? change : null;

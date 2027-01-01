@@ -7,7 +7,7 @@ import { requirePostAccess, findSimilarVisiblePosts } from "../post/access"
 import { eq, and, sql, isNull, ilike, or, inArray, type SQL } from "drizzle-orm"
 import { j, privateProcedure, publicProcedure } from "../jstack"
 import { vote, post, workspace, board, postTag, workspaceMember, postReport, activityLog, tag, user } from "@featul/db"
-import { votePostSchema, createPostSchema, updatePostSchema, byIdSchema, reportPostSchema, getSimilarSchema, mergePostSchema, mergeHerePostSchema, mergePreviewSchema, searchMergeCandidatesSchema, transcribePostAudioSchema, setMemberVoteSchema } from "../validators/post"
+import { votePostSchema, createPostSchema, updatePostSchema, byIdSchema, reportPostSchema, getSimilarSchema, mergePostSchema, mergeHerePostSchema, mergePreviewSchema, unmergeSchema, unmergePreviewSchema, searchMergeCandidatesSchema, transcribePostAudioSchema, setMemberVoteSchema } from "../validators/post"
 import { HTTPException } from "hono/http-exception"
 import { auth } from "@featul/auth"
 import { headers } from "next/headers"
@@ -18,6 +18,7 @@ import { transcribeOpenRouterAudio } from "../services/openrouter"
 import { applyRateLimitHeaders, limitCommentTranscribe } from "../services/ratelimiter"
 import { createPostAtomically } from "../post/creation"
 import { collectMergeRecipients, getMergePreview, mergePostInto, mergeWouldPublish, notifyMergedVoters, PRIVATE_MERGE_MESSAGE } from "../post/merge"
+import { collectReturningRecipients, findActiveMerge, getUnmergePreview, notifyUnmergedVoters, UNMERGE_BLOCKED_MESSAGE, unmergeKind, unmergePost } from "../post/unmerge"
 import { notifyPostStatusChange } from "../status/notify"
 import { normalizeStatus } from "../shared/status"
 import { enforceTrustedBrowserOrigin } from "../request/origin"
@@ -127,6 +128,17 @@ async function loadMergePair(db: any, postId: string, otherPostId: string, userI
   if (firstWs !== secondWs) throw new HTTPException(400, { message: "Cannot merge posts from different workspaces" })
   if (!(await canMergeIn(db, firstWs, userId))) throw new HTTPException(403, { message: "You don't have permission to merge posts" })
   return { first, second, workspaceId: firstWs }
+}
+
+/** The closed request, the one it was merged into, and the live merge between them. */
+async function loadUnmerge(db: any, postId: string, userId: string) {
+  const [source] = await db.select().from(post).where(eq(post.id, postId)).limit(1)
+  if (!source) throw new HTTPException(404, { message: "Post not found" })
+  if (!source.duplicateOfId) throw new HTTPException(400, { message: "This request isn't merged into another" })
+  const { first, second, workspaceId } = await loadMergePair(db, source.id, source.duplicateOfId, userId)
+  const merge = await findActiveMerge(db, first)
+  if (!merge) throw new HTTPException(404, { message: "This merge can't be found" })
+  return { source: first, target: second, merge, workspaceId }
 }
 
 function buildTitleSearchCondition(title: string): SQL {
@@ -898,6 +910,34 @@ export function createPostRouter() {
         }
 
         return c.superjson({ success: true, merged })
+      }),
+
+    unmergePreview: privateProcedure
+      .input(unmergePreviewSchema)
+      .get(async ({ ctx, input, c }) => {
+        c.header("Cache-Control", "private, no-store")
+        const userId = ctx.session.user.id
+        const { source, target, merge } = await loadUnmerge(ctx.db, input.postId, userId)
+        return c.superjson({ preview: await getUnmergePreview(ctx.db, source, target, merge, userId) })
+      }),
+
+    unmerge: privateProcedure
+      .input(unmergeSchema)
+      .post(async ({ ctx, input, c }) => {
+        const userId = ctx.session.user.id
+        const { source, target, merge, workspaceId } = await loadUnmerge(ctx.db, input.postId, userId)
+        if (unmergeKind(merge) === "none") throw new HTTPException(409, { message: UNMERGE_BLOCKED_MESSAGE })
+
+        // Read before the votes move back, while they are still on the target.
+        const voteIds = ((merge.metadata as { movedVoteIds?: string[] } | null)?.movedVoteIds ?? [])
+        const recipients = input.notifyVoters ? await collectReturningRecipients(ctx.db, source, voteIds, userId) : []
+
+        const result = await unmergePost(ctx.db, { source, target, merge, workspaceId, userId })
+        if (!result) throw new HTTPException(409, { message: "This merge was already undone" })
+
+        if (input.notifyVoters) await notifyUnmergedVoters(ctx.db, recipients, source, target, workspaceId)
+
+        return c.superjson({ success: true, ...result, source: { id: source.id, slug: source.slug, title: source.title }, target: { id: target.id, slug: target.slug } })
       }),
 
     mergePreview: privateProcedure

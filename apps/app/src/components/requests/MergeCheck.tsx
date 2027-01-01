@@ -12,16 +12,16 @@ import type { MergePreview, MergePreviewSide } from "@featul/api/post/merge"
 /** What the check step knows before the preview arrives: the picked row's own data. */
 export type MergeSideStub = Pick<MergePreviewSide, "id" | "title" | "upvotes" | "roadmapStatus" | "isPrivate" | "comments">
 
-const chipClass = "inline-flex h-5 shrink-0 items-center rounded-[4px] px-1.5 text-xs leading-none"
+export const chipClass = "inline-flex h-5 shrink-0 items-center rounded-[4px] px-1.5 text-xs leading-none"
 
 /** Icons on the 20px lane, words on the 48px lane, numbers on the right: the pick step's rows. */
-const rowClass = "flex h-[34px] items-center gap-3 rounded-[8px] px-2.5 text-sm"
+export const rowClass = "flex h-[34px] items-center gap-3 rounded-[8px] px-2.5 text-sm"
 
-function Votes({ children }: { children: React.ReactNode }) {
+export function Votes({ children }: { children: React.ReactNode }) {
   return <span className="w-24 shrink-0 whitespace-nowrap text-right text-sm tabular-nums text-muted-foreground">{children}</span>
 }
 
-function Property({ icon: Icon, label, children }: { icon: React.ComponentType<{ className?: string }>; label: string; children: React.ReactNode }) {
+export function Property({ icon: Icon, label, children }: { icon: React.ComponentType<{ className?: string }>; label: string; children: React.ReactNode }) {
   return (
     <div className={rowClass}>
       <Icon className={cn("size-4 shrink-0", notion.icon)} />
@@ -31,7 +31,7 @@ function Property({ icon: Icon, label, children }: { icon: React.ComponentType<{
   )
 }
 
-const Muted = ({ children }: { children: React.ReactNode }) => <span className="truncate text-muted-foreground">{children}</span>
+export const Muted = ({ children }: { children: React.ReactNode }) => <span className="truncate text-muted-foreground">{children}</span>
 
 export function MergeCheck({
   closes,

@@ -137,6 +137,17 @@ export const mergePostSchema = z.object({
   notifyVoters: z.boolean().optional(),
 })
 
+/** `postId` is the closed request: a request is merged into one other at most. */
+export const unmergeSchema = z.object({
+  postId: z.string().min(1),
+  /** Email the people whose votes go back that the request is open again. */
+  notifyVoters: z.boolean().optional(),
+})
+
+export const unmergePreviewSchema = z.object({
+  postId: z.string().min(1),
+})
+
 export const mergePreviewSchema = z.object({
   postId: z.string().min(1),
   otherPostId: z.string().min(1),

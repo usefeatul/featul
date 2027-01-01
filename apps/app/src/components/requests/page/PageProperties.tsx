@@ -24,7 +24,9 @@ import { PersonAvatar } from "@/components/global/PersonAvatar";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { useTimeLabel } from "@/components/providers/PrefsProvider";
 import { formatRoadmapDates, hasRoadmapDates, readRoadmapDates, type RoadmapDates } from "@/lib/roadmap-dates";
-import { FLAG_COLOR, longDate, notion, notionChip, tagColor } from "./notion";
+import { FLAG_COLOR, longDate, notion, notionChip, rowButtonClass, tagColor } from "./notion";
+import { UnmergeTrigger } from "../Unmerge";
+import { MergedProperty } from "./MergedProperty";
 import {
   BoardPropIcon,
   CalendarPropIcon,
@@ -214,6 +216,8 @@ export function PageProperties({
 }: PagePropertiesProps) {
   const timeLabel = useTimeLabel();
   const canEdit = !readonly;
+  // Unmerging is for the people who can merge: the same rule as the Merge button.
+  const canUnmerge = canEdit;
   const [showMore, setShowMore] = useState(false);
   const [board, setBoard] = useState({
     name: post.boardName,
@@ -231,7 +235,6 @@ export function PageProperties({
   const integrations = (post.metadata as { integrations?: { github?: string } } | null)?.integrations;
   const github = typeof integrations?.github === "string" ? integrations.github : null;
   const mergedSources = post.mergedSources ?? [];
-  const mergedVotes = mergedSources.reduce((sum, source) => sum + (source.upvotes ?? 0), 0);
   const mergedCount = post.mergedCount ?? mergedSources.length;
 
   const boardValue = (
@@ -385,19 +388,42 @@ export function PageProperties({
       ) : null}
       {post.mergedInto ? (
         <Row icon={MergePropIcon} label="Merged into">
-          <RequestLink
-            slug={post.mergedInto.slug}
-            title={post.mergedInto.title}
-            requestHref={requestHref}
-            onOpenRequest={onOpenRequest}
-          />
+          <span className="group/merged flex min-h-[30px] min-w-0 flex-1 items-center gap-2">
+            <RequestLink
+              slug={post.mergedInto.slug}
+              title={post.mergedInto.title}
+              requestHref={requestHref}
+              onOpenRequest={onOpenRequest}
+            />
+            {canUnmerge ? (
+              <UnmergeTrigger postId={post.id}>
+                {({ onOpen, onPrefetch }) => (
+                  <button
+                    type="button"
+                    onClick={onOpen}
+                    onPointerEnter={onPrefetch}
+                    onFocus={onPrefetch}
+                    className={cn(rowButtonClass, "group-hover/merged:flex max-sm:flex", notion.label)}
+                  >
+                    Unmerge
+                  </button>
+                )}
+              </UnmergeTrigger>
+            ) : null}
+          </span>
         </Row>
       ) : mergedCount > 0 ? (
         <Row icon={MergePropIcon} label="Merged">
-          <a href="#merged-requests" className={cn(textClass, notion.link)}>
-            {mergedCount} {mergedCount === 1 ? "request" : "requests"}
-            {mergedVotes > 0 ? ` · +${mergedVotes} votes` : ""}
-          </a>
+          <MergedProperty
+            postId={post.id}
+            workspaceSlug={workspaceSlug}
+            sources={mergedSources}
+            count={mergedCount}
+            canEdit={canUnmerge}
+            requestHref={requestHref}
+            onOpenRequest={onOpenRequest}
+            valueClass={valueClass}
+          />
         </Row>
       ) : null}
       <Row icon={EyePropIcon} label="Visibility">

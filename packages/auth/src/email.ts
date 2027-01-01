@@ -9,7 +9,7 @@ import {
   renderStatusChangeEmail,
   type StatusChangeEmailProps,
 } from "./email/statuschangeemail"
-import { renderMergedEmail, type MergedEmailProps } from "./email/mergedemail"
+import { renderMergedEmail, renderUnmergedEmail, type MergedEmailProps, type UnmergedEmailProps } from "./email/mergedemail"
 import {
   renderChangelogPublishedEmail,
   type ChangelogPublishedEmailProps,
@@ -191,6 +191,16 @@ export async function sendPostMergedEmail(to: string, props: MergedEmailProps) {
   const recipientName = await resolveRecipientName(to, props.recipientName)
   const subject = `Now tracked in: ${props.targetTitle}`
   const { html, text } = await renderMergedEmail({
+    ...props,
+    recipientName,
+  })
+  await sendEmail({ to, subject, html, text })
+}
+
+export async function sendPostUnmergedEmail(to: string, props: UnmergedEmailProps) {
+  const recipientName = await resolveRecipientName(to, props.recipientName)
+  const subject = `Open again: ${props.sourceTitle}`
+  const { html, text } = await renderUnmergedEmail({
     ...props,
     recipientName,
   })

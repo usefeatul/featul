@@ -15,6 +15,7 @@ import type { InitialActivity } from "@/types/activity";
 import type { MergedRequestSummary } from "@/types/request";
 import { sentence, TextDiff } from "../changes";
 import { notion } from "./notion";
+import { UnmergeTrigger } from "../Unmerge";
 
 /** How many changes show before asking for the rest. */
 const SHOWN = 5;
@@ -23,17 +24,20 @@ const SHOWN = 5;
 function look(item: PostActivityItem, change?: ActivityChange): { tone: FeedTone; icon: FeedIcon } {
   const kind = change?.kind ?? item.kind;
   if (kind === "created") return { tone: "green", icon: "plus" };
-  if (kind === "merge" || kind === "status" || kind === "board") return { tone: "purple", icon: "status" };
+  if (kind === "merge" || kind === "unmerge" || kind === "status" || kind === "board") return { tone: "purple", icon: "status" };
   if (kind === "tags") return { tone: "yellow", icon: "tag" };
   return { tone: "gray", icon: "edit" };
 }
 
-function ActivityRow({ item, change, merged }: { item: PostActivityItem; change?: ActivityChange; merged?: MergedRequestSummary[] }) {
+function ActivityRow({ item, change, merged, canUnmerge }: { item: PostActivityItem; change?: ActivityChange; merged?: MergedRequestSummary[]; canUnmerge?: boolean }) {
   const [showDiff, setShowDiff] = useState(false);
   const diff = change?.kind === "title" || change?.kind === "content" ? change : null;
   // Which request was merged in, by name.
-  const source = change?.kind === "merge" ? merged?.find((entry) => entry.id === change.sourceId)?.title ?? change.title : null;
+  const source =
+    change?.kind === "merge" ? merged?.find((entry) => entry.id === change.sourceId)?.title ?? change.title : change?.kind === "unmerge" ? change.title : null;
   const { tone, icon } = look(item, change);
+  // A merge that still stands can be put back from here.
+  const live = change?.kind === "merge" && canUnmerge ? merged?.find((entry) => entry.id === change.sourceId) : undefined;
 
   return (
     <LogRow
@@ -44,6 +48,21 @@ function ActivityRow({ item, change, merged }: { item: PostActivityItem; change?
     >
       <span className={cn("font-medium", notion.text)}>{item.actor.name}</span> {sentence(item, change)}
       {source ? <span className={cn("font-medium", notion.text)}>: {source}</span> : null}
+      {live ? (
+        <UnmergeTrigger postId={live.id}>
+          {({ onOpen, onPrefetch }) => (
+            <button
+              type="button"
+              onClick={onOpen}
+              onPointerEnter={onPrefetch}
+              onFocus={onPrefetch}
+              className={cn("ml-2 cursor-pointer text-xs whitespace-nowrap", notion.link)}
+            >
+              Unmerge
+            </button>
+          )}
+        </UnmergeTrigger>
+      ) : null}
       {diff ? (
         <button
           type="button"
@@ -63,10 +82,13 @@ export default function PageActivity({
   postId,
   initialActivity,
   mergedSources,
+  canUnmerge,
 }: {
   postId: string;
   initialActivity?: InitialActivity;
   mergedSources?: MergedRequestSummary[];
+  /** Merge entries that still stand get an Unmerge link. */
+  canUnmerge?: boolean;
 }) {
   const { data, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = usePostActivity(postId, "workspace", initialActivity);
   const [all, setAll] = useState(false);
@@ -113,7 +135,7 @@ export default function PageActivity({
             compact
           >
             {day.events.map(({ id, item, change }) => (
-              <ActivityRow key={id} item={item} change={change} merged={mergedSources} />
+              <ActivityRow key={id} item={item} change={change} merged={mergedSources} canUnmerge={canUnmerge} />
             ))}
           </LogDay>
         ))}

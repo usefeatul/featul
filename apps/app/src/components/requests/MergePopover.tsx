@@ -16,6 +16,7 @@ import { toast } from "sonner"
 import { readApiErrorMessage } from "@/hooks/postApiError"
 import type { MergePreview } from "@featul/api/post/merge"
 import { MergeCheck, type MergeSideStub } from "./MergeCheck"
+import { useUnmerge } from "./Unmerge"
 
 type MergeCandidate = {
   id: string
@@ -47,6 +48,11 @@ export interface MergePopoverProps {
   postId: string
   workspaceSlug: string
   className?: string
+  /** Opened from elsewhere, such as the Merged property's card. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** Leave out the toolbar button when something else opens the window. */
+  hideTrigger?: boolean
 }
 
 // The search palette's lanes: icons 20px from the edge, words at 48px, numbers on the right.
@@ -88,10 +94,19 @@ async function fetchPreview(postId: string, otherPostId: string) {
 
 const previewKey = (postId: string, otherId: string) => ["merge-preview", postId, otherId] as const
 
-export function MergePopover({ postId, workspaceSlug, className }: MergePopoverProps) {
+export function MergePopover({ postId, workspaceSlug, className, open: openProp, onOpenChange: onOpenProp, hideTrigger }: MergePopoverProps) {
   const router = useRouter()
   const queryClient = useQueryClient()
-  const [open, setOpen] = React.useState(false)
+  const { unmerge } = useUnmerge()
+  const [ownOpen, setOwnOpen] = React.useState(false)
+  const open = openProp ?? ownOpen
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      if (openProp === undefined) setOwnOpen(next)
+      onOpenProp?.(next)
+    },
+    [openProp, onOpenProp],
+  )
   const [query, setQuery] = React.useState("")
   const [picked, setPicked] = React.useState<MergeCandidate | null>(null)
   // Which request stays: this one by default, since it is the one open.
@@ -193,7 +208,18 @@ export function MergePopover({ postId, workspaceSlug, className }: MergePopoverP
         merge_type: keep === "current" ? "merge_here" : "merge_into",
         notify_voters: notifyVoters,
       })
-      toast.success(`Merged into ${target.title}`)
+      // Undo puts it all back without a check: the person just saw what moved.
+      const backTo = keep === "other" ? source.slug : null
+      toast.success(`Merged into ${target.title}`, {
+        duration: 8000,
+        action: {
+          label: "Undo",
+          onClick: () =>
+            void unmerge(source.id, {
+              after: backTo ? () => router.push(`/workspaces/${workspaceSlug}/requests/${backTo}`) : undefined,
+            }),
+        },
+      })
       void queryClient.invalidateQueries({ queryKey: ["merge-candidates", postId] })
       queryClient.removeQueries({ queryKey: ["merge-preview", postId] })
       setOpen(false)
@@ -290,6 +316,7 @@ export function MergePopover({ postId, workspaceSlug, className }: MergePopoverP
 
   return (
     <>
+      {hideTrigger ? null : (
       <ActionTooltip label="Merge">
         <Button
           type="button"
@@ -302,6 +329,7 @@ export function MergePopover({ postId, workspaceSlug, className }: MergePopoverP
           <MergeIcon className="size-[18px]" />
         </Button>
       </ActionTooltip>
+      )}
 
       <CommandDialog
         open={open}

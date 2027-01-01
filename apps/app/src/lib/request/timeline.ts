@@ -34,7 +34,7 @@ export function threadReplies(comments: CommentData[], rootId: string) {
 /** Status changes, merges and the creation stay when minor edits are hidden. */
 function isMajor(entry: Extract<TimelineEntry, { type: "event" }>) {
   const kind = entry.change?.kind ?? entry.item.kind;
-  return kind === "status" || kind === "merge" || kind === "created";
+  return kind === "status" || kind === "merge" || kind === "unmerge" || kind === "created";
 }
 
 function toEntries(item: PostActivityItem) {

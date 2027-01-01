@@ -87,12 +87,18 @@ export async function mergePostInto(
           (select count(*)::int from moved_votes) as moved_votes,
           (select count(*)::int from overlap) as overlap_votes,
           (select count(*)::int from moved_comments) as moved_comments,
+          greatest(0, (select coalesce(upvotes, 0) from post where id = ${s}) - (select count(*) from overlap))::int as added_upvotes,
+          coalesce((select json_agg(id) from moved_votes), '[]'::json) as moved_vote_ids,
+          coalesce((select json_agg(id) from moved_comments), '[]'::json) as moved_comment_ids,
           coalesce((select json_agg(tag_id) from added_tags), '[]'::json) as added_tag_ids),
+      -- What moved, by id, so an unmerge can put exactly that back.
       merged as (insert into post_merge (id, source_post_id, target_post_id, merged_by, merge_type, reason, metadata)
-        select ${randomUUID()}, ${s}, ${t}, ${userId}, ${mergeType}, ${reason},
+        select ${randomUUID()}::text, ${s}::text, ${t}::text, ${userId}::text, ${mergeType}::text, ${reason}::text,
           json_build_object('consolidatedVotes', true, 'transferredComments', true, 'transferredTags', true,
             'movedVotes', counts.moved_votes, 'overlapVotes', counts.overlap_votes,
-            'movedComments', counts.moved_comments, 'addedTagIds', counts.added_tag_ids)
+            'movedComments', counts.moved_comments, 'addedTagIds', counts.added_tag_ids,
+            'addedUpvotes', counts.added_upvotes, 'sourceStatus', ${sourcePost.status || "published"}::text,
+            'movedVoteIds', counts.moved_vote_ids, 'movedCommentIds', counts.moved_comment_ids)
         from guard, counts returning id),
       logged as (insert into activity_log (id, workspace_id, user_id, action, action_type, entity, entity_id, title, metadata)
         select ${randomUUID()}, ${input.workspaceId}, ${userId}, ${ACTIVITY_ACTIONS.POST_MERGED}, 'update', 'post', ${t}, ${targetPost.title},
