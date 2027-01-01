@@ -36,9 +36,7 @@ export default function DiscordCard({
       upgradeHref={upgradeHref}
       type="discord"
       title="Discord"
-      icon={<DiscordIcon className="w-5 h-5" />}
-      connectedDescription="Connected! You'll receive notifications in your Discord channel when new submissions are posted."
-      disconnectedDescription="Connect your Discord server to get notified when a new request is submitted."
+      icon={<DiscordIcon className="size-4" />}
       rowDescription="Each new request is posted to your Discord channel"
       integration={integration}
       onConnect={onConnect}

@@ -36,9 +36,7 @@ export default function SlackCard({
       upgradeHref={upgradeHref}
       type="slack"
       title="Slack"
-      icon={<SlackIcon className="w-5 h-5" />}
-      connectedDescription="Connected! You'll receive notifications in your Slack channel when new submissions are posted."
-      disconnectedDescription="Connect your Slack workspace to get notified when a new request is submitted."
+      icon={<SlackIcon className="size-4" />}
       rowDescription="Each new request is posted to your Slack channel"
       integration={integration}
       onConnect={onConnect}

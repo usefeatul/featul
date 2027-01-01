@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import PlanNotice from "../global/PlanNotice";
 import SlackCard from "./SlackCard";
 import DiscordCard from "./DiscordCard";
 import SuggestIntegrationCard from "./SuggestIntegrationCard";
@@ -9,7 +8,7 @@ import GithubSync from "./GithubSync";
 import { useIntegrations, type Integration } from "@/hooks/useIntegrations";
 import { isIntegrationsAllowed } from "@/lib/plan";
 import SectionCard from "../global/SectionCard";
-import { plainGroupsClass, useSettingsPlain } from "../global/plain";
+import { SettingsPlainContext, plainGroupsClass, useSettingsPlain } from "../global/plain";
 
 type Props = {
   slug: string;
@@ -31,7 +30,7 @@ export default function IntegrationsSection({
     : `/workspaces/${slug}/settings/billing`;
 
   const plain = useSettingsPlain();
-  // Settings window: one tool open at a time, GitHub first since it has the most to set.
+  // One tool open at a time, GitHub first since it has the most to set.
   const [openTool, setOpenTool] = React.useState<string | null>("github");
   const toggleTool = (tool: string) => () =>
     setOpenTool((current) => (current === tool ? null : tool));
@@ -134,10 +133,9 @@ export default function IntegrationsSection({
     />
   );
 
-  if (plain) {
-    // Settings window (Paper "1 + 4 · B"): every tool is a row that opens in
-    // place to say what it does; GitHub's linked issues follow as their own table.
-    return (
+  // The phone settings page uses the window's rows too (Paper "1 + 4 · B"): every
+  // tool is a row that opens in place; GitHub's linked issues follow as a table.
+  const section = (
       <div className={plainGroupsClass}>
         <SectionCard
           title="Connections"
@@ -159,26 +157,11 @@ export default function IntegrationsSection({
         <GithubSync slug={slug} allowed={allowIntegrations} part="settings" />
         <SuggestIntegrationCard />
       </div>
-    );
-  }
-
+  );
+  if (plain) return section;
   return (
-    <div className="space-y-8">
-      <section aria-labelledby="workspace-connections" className="space-y-4">
-        <h2
-          id="workspace-connections"
-          className="px-1 text-sm font-medium leading-6 text-foreground"
-        >
-          Workspace connections
-        </h2>
-        <div className="space-y-4">
-          {slackCard}
-          {discordCard}
-          <GithubSync slug={slug} allowed={allowIntegrations} />
-        </div>
-      </section>
-      <SuggestIntegrationCard />
-      <PlanNotice slug={slug} plan={plan} feature="integrations" />
-    </div>
+    <SettingsPlainContext.Provider value>
+      <div data-settings-plain>{section}</div>
+    </SettingsPlainContext.Provider>
   );
 }
