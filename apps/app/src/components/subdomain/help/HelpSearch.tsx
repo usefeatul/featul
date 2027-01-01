@@ -10,6 +10,7 @@ import { ArticleIcon, LoaderIcon, SearchIcon, SparklesIcon } from "@/components/
 import { useDebounce } from "@/hooks/useDebounce";
 import { HelpAskDialog } from "./HelpAskDialog";
 import { helpArticleHref } from "./content";
+import { raisedPillActionClass, raisedPillClass } from "../portal/raised-pill";
 
 type Result = {
   id: string;
@@ -118,7 +119,11 @@ export function HelpSearch({
           "flex items-center gap-2.5 transition-[box-shadow,background-color]",
           notion.font,
           large
-            ? "h-11 rounded-[10px] bg-background pl-3.5 pr-2 shadow-[0_0_0_1px_rgba(15,15,15,0.08),0_2px_4px_rgba(15,15,15,0.04)] focus-within:shadow-[0_0_0_1px_rgba(35,131,226,0.45),0_0_0_4px_rgba(35,131,226,0.12)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]"
+            ? // The feedback page's raised pill, with a ring while typing.
+              cn(
+                raisedPillClass,
+                "pr-1.5 pl-4 focus-within:shadow-[0_0_0_1px_rgba(35,131,226,0.45),0_0_0_4px_rgba(35,131,226,0.12)] dark:focus-within:shadow-[0_0_0_1px_rgba(35,131,226,0.55),0_0_0_4px_rgba(35,131,226,0.16)]",
+              )
             : "h-8 rounded-[6px] bg-[#37352F]/[0.04] px-2 focus-within:bg-[#37352F]/[0.06] dark:bg-white/[0.05] dark:focus-within:bg-white/[0.07]",
         )}
       >
@@ -173,8 +178,8 @@ export function HelpSearch({
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => (trimmed.length >= 3 ? choose({ kind: "ask" }) : inputRef.current?.focus())}
             className={cn(
-              "inline-flex h-7 shrink-0 cursor-pointer items-center rounded-[6px] px-2.5 text-[13px] transition-colors",
-              "bg-[#F1F1EF] text-[#5F5E5B] hover:bg-[#E9E9E7] dark:bg-white/[0.06] dark:text-[#9B9B9B] dark:hover:bg-white/[0.09]",
+              "inline-flex h-8 cursor-pointer px-3.5 text-[13px] font-medium transition-opacity hover:opacity-90",
+              raisedPillActionClass,
             )}
           >
             Ask AI

@@ -8,6 +8,7 @@ import { CheckIcon } from "@/components/global/icons";
 import { notion } from "@/components/requests/page/notion";
 import CreatePostModal from "../CreatePostModal";
 import { usePortalData } from "../PortalDataProvider";
+import { raisedPillActionClass, raisedPillClass } from "./raised-pill";
 
 type Order = "likes" | "newest" | "oldest";
 
@@ -32,10 +33,8 @@ export function IdeaComposer({ selectedBoard }: { selectedBoard?: string }) {
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
-          "mt-1 flex h-11 w-full cursor-text items-center gap-2.5 rounded-full pr-1.5 pl-4 text-left transition-colors",
-          // Light: raised off the page the same way, a white pill on a hairline ring and a soft shadow.
-          "bg-white shadow-[0_0_0_1px_rgba(15,15,15,0.07),0_1px_2px_rgba(15,15,15,0.06),0_4px_12px_-4px_rgba(15,15,15,0.08)] hover:bg-[#FBFBFA]",
-          "dark:bg-[#242424] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_1px_2px_rgba(0,0,0,0.4)] dark:hover:bg-[#282828]",
+          "mt-1 flex w-full cursor-text items-center gap-2.5 pr-1.5 pl-4 text-left hover:bg-[#FBFBFA] dark:hover:bg-[#282828]",
+          raisedPillClass,
           "focus-visible:outline-2 focus-visible:outline-ring",
           notion.font,
         )}
@@ -49,7 +48,7 @@ export function IdeaComposer({ selectedBoard }: { selectedBoard?: string }) {
         </span>
         <span
           aria-hidden
-          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)]"
+          className={cn("flex size-8", raisedPillActionClass)}
         >
           <svg viewBox="0 0 12 12" className="size-3">
             <path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
