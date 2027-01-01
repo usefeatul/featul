@@ -37,7 +37,7 @@ export default function SettingsPageToWindow({
   const known = SECTIONS.some((s) => s.value === section);
   const meta = getSectionMeta(section);
   return (
-    <div data-settings-plain className={cn("mx-auto w-full max-w-[720px] pt-5", known && "lg:hidden")}>
+    <div data-settings-plain className={cn("mx-auto w-full max-w-[720px] pt-5", known && "min-[46rem]:hidden")}>
       <div className="pb-6">
         <h1 className={cn("text-[24px] leading-[30px] font-bold tracking-[-0.02em]", notion.text)}>{meta.label}</h1>
         <p className={cn("mt-1 text-sm", notion.label)}>{meta.desc}</p>

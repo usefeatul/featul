@@ -9,7 +9,8 @@ export const SETTINGS_PARAM = "settings";
 /** True when a settings link should open the window: everywhere but phones. */
 export function canOpenSettingsWindow() {
   if (typeof window === "undefined") return false;
-  return window.matchMedia("(min-width: 64rem)").matches;
+  // Tablets in portrait (iPad mini is 744px) get the window too; only phones keep the page.
+  return window.matchMedia("(min-width: 46rem)").matches;
 }
 
 /** The current address with the window showing `section`, or closed. */
