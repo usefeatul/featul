@@ -3,6 +3,7 @@
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 import React from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { client } from "@featul/api/client";
 import { Button } from "@featul/ui/components/button";
@@ -19,6 +20,7 @@ import {
   showImportSummaryToasts,
 } from "@/utils/notra";
 import { SettingsDialogShell } from "@/components/settings/global/SettingsDialogShell";
+import { changelogEntryCountKey } from "./notion/entry-cap";
 
 type ImportNotraDialogProps = {
   workspaceSlug: string;
@@ -37,6 +39,7 @@ export function ImportNotraDialog({
   onOpenChange,
 }: ImportNotraDialogProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [ownOpen, setOwnOpen] = React.useState(false);
   const isControlled = controlledOpen !== undefined;
   const open = controlledOpen ?? ownOpen;
@@ -253,6 +256,7 @@ export function ImportNotraDialog({
 
       clearApiKeyInput();
       closeDialog(false);
+      void queryClient.invalidateQueries({ queryKey: changelogEntryCountKey(workspaceSlug) });
       router.refresh();
     } catch {
       toast.error("Failed to import from Notra");

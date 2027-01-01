@@ -20,6 +20,7 @@ import { randomAvatarUrl } from "@/utils/avatar";
 import { getInitials } from "@/utils/user";
 import { ChangelogItemContextMenu } from "../ChangelogItemContextMenu";
 import { EntryCell, GROUP_COLOR } from "./columns";
+import { LockedNewEntryRow, useChangelogEntryCap } from "./entry-cap";
 
 const scheduleTime = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -271,19 +272,34 @@ export function EntryGroupHeader({
 
 /** The last line of the drafts group. */
 export function NewEntryRow({ workspaceSlug }: { workspaceSlug: string }) {
+  const cap = useChangelogEntryCap(workspaceSlug);
+  const rowClass = cn(
+    "flex min-w-0 flex-1 items-center gap-2 border-b px-2 text-sm hover:bg-[#37352F]/[0.03] dark:hover:bg-white/[0.03]",
+    gridLine,
+    notion.faint,
+  );
+  const label = (
+    <>
+      <Plus aria-hidden className="size-3.5" />
+      New entry
+    </>
+  );
   return (
     <li className={cn("flex h-[34px] list-none", tableInset, notion.font)}>
-      <Link
-        href={`/workspaces/${workspaceSlug}/changelog/new`}
-        className={cn(
-          "flex min-w-0 flex-1 items-center gap-2 border-b px-2 text-sm hover:bg-[#37352F]/[0.03] dark:hover:bg-white/[0.03]",
-          gridLine,
-          notion.faint,
-        )}
-      >
-        <Plus aria-hidden className="size-3.5" />
-        New entry
-      </Link>
+      {cap.full ? (
+        <LockedNewEntryRow
+          workspaceSlug={workspaceSlug}
+          count={cap.count}
+          limit={cap.limit}
+          className={cn(rowClass, "cursor-pointer text-left")}
+        >
+          {label}
+        </LockedNewEntryRow>
+      ) : (
+        <Link href={`/workspaces/${workspaceSlug}/changelog/new`} className={rowClass}>
+          {label}
+        </Link>
+      )}
     </li>
   );
 }

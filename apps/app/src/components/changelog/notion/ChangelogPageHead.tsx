@@ -17,7 +17,10 @@ import { notion } from "@/components/requests/page/notion";
 import { ViewTab, toolButton } from "@/components/requests/RequestsPageHead";
 import { workspaceHost } from "@/config/domain";
 import { CHANGELOG_SORT_LABELS, type ChangelogSort } from "@/lib/changelog/view";
+import Pricing from "@/components/sidebar/pricing";
+import { CountLockTag } from "@/components/help/notion/trends";
 import ImportNotraDialog from "../ImportNotraDialog";
+import { useChangelogEntryCap } from "./entry-cap";
 import { useChangelogViewState } from "./view-state";
 
 const TableViewIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -79,8 +82,19 @@ function NewEntryButton({ workspaceSlug }: { workspaceSlug: string }) {
   const [open, setOpen] = useState(false);
   // Mounted once asked for, and kept, so it can fade out when closed.
   const [notra, setNotra] = useState<boolean | null>(null);
-  const newEntry = () => router.push(`/workspaces/${workspaceSlug}/changelog/new`);
+  const [plansOpen, setPlansOpen] = useState(false);
+  // On the free plan every entry counts, drafts too; once they're used both ways in open the plans.
+  const cap = useChangelogEntryCap(workspaceSlug);
+  const newEntry = () => (cap.full ? setPlansOpen(true) : router.push(`/workspaces/${workspaceSlug}/changelog/new`));
   const half = "flex h-7 cursor-pointer items-center text-white transition-colors hover:bg-[#0077D4]";
+  const lockTag = cap.full ? (
+    <>
+      <CountLockTag count={cap.count} limit={cap.limit} className="ml-auto" />
+      <span className="sr-only">
+        . {cap.count} of {cap.limit} changelog entries used. View plans
+      </span>
+    </>
+  ) : null;
   return (
     <div className="ml-1.5 flex items-stretch overflow-hidden rounded-[7px] bg-[#2383E2] shadow-[inset_0_-1px_0_rgba(0,0,0,0.12)]">
       <button type="button" onClick={newEntry} className={cn(half, "px-2.5 text-sm font-medium")}>
@@ -99,19 +113,28 @@ function NewEntryButton({ workspaceSlug }: { workspaceSlug: string }) {
         </ActionTooltip>
         <PopoverContent list align="end" className="min-w-0 w-fit">
           <PopoverList>
-            <PopoverListItem role="menuitem" onClick={newEntry}>
-              <Plus className="size-4" />
-              <span className="text-sm">New entry</span>
+            <PopoverListItem
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                newEntry();
+              }}
+            >
+              <Plus className={cn("size-4", cap.full && "opacity-60")} />
+              <span className={cn("text-sm", cap.full && notion.faint)}>New entry</span>
+              {lockTag}
             </PopoverListItem>
             <PopoverListItem
               role="menuitem"
               onClick={() => {
                 setOpen(false);
-                setNotra(true);
+                if (cap.full) setPlansOpen(true);
+                else setNotra(true);
               }}
             >
-              <NotraIcon className="size-4" />
-              <span className="text-sm">Import from Notra</span>
+              <NotraIcon className={cn("size-4", cap.full && "opacity-60")} />
+              <span className={cn("text-sm", cap.full && notion.faint)}>Import from Notra</span>
+              {lockTag}
             </PopoverListItem>
           </PopoverList>
         </PopoverContent>
@@ -119,6 +142,9 @@ function NewEntryButton({ workspaceSlug }: { workspaceSlug: string }) {
       {notra === null ? null : (
         <ImportNotraDialog workspaceSlug={workspaceSlug} open={notra} onOpenChange={setNotra} />
       )}
+      {cap.full ? (
+        <Pricing slug={workspaceSlug} collapsed={false} plan="free" open={plansOpen} onOpenChange={setPlansOpen} />
+      ) : null}
     </div>
   );
 }

@@ -98,6 +98,8 @@ type EntryBarProps = {
   onDeleted: () => void;
   /** Draw the actions without letting them be used, while the entry is still loading. */
   inertActions?: boolean;
+  /** Said after the save state, such as a plan limit. */
+  notice?: ReactNode;
 };
 
 /** The bar above an entry: where it is, whether it's saved, and what can be done with it. */
@@ -119,6 +121,7 @@ export function EntryBar({
   onSchedule,
   onDeleted,
   inertActions,
+  notice,
 }: EntryBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -163,6 +166,7 @@ export function EntryBar({
           "Saved"
         ) : null}
       </span>
+      {notice}
       {onAskAi ? (
         <button type="button" onClick={onAskAi} className={cn(textButton, askAiClassName)}>
           <SparklesIcon aria-hidden className="size-3.5" />

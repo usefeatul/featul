@@ -25,7 +25,9 @@ import { publicBoardUrlForWorkspace } from "@/config/nav";
 import { REQUEST_PEEK_PARAM } from "@/hooks/useRequestPeek";
 import { changelogGroupOf } from "@/lib/changelog/view";
 import { cn } from "@featul/ui/lib/utils";
+import Pricing from "@/components/sidebar/pricing";
 import { EntryBar } from "./notion/EntryBar";
+import { EntryCapTag, useChangelogEntryCap } from "./notion/entry-cap";
 import { EntryDocument } from "./notion/EntryDocument";
 import { activeMembers, memberName } from "./notion/EntryProperties";
 import { PeekLeading, type PeekControls } from "./notion/PeekLeading";
@@ -84,6 +86,10 @@ export function ChangelogEditor({
   } | null>(null);
 
   const [isAiGenerating, setIsAiGenerating] = useState(false);
+  // A new entry on a free plan whose entries are all used can't be saved: it waits, and Save opens the plans.
+  const cap = useChangelogEntryCap(mode === "create" && !entryId ? workspaceSlug : "");
+  const capFull = cap.full;
+  const [plansOpen, setPlansOpen] = useState(false);
   const [workspaceTags, setWorkspaceTags] = useState(availableTags);
   // The workspace layout loads these with the page, so authors show at once.
   const { data: allMembers } = useQuery({
@@ -145,7 +151,7 @@ export function ChangelogEditor({
     entryId,
     initialData,
     initialAuthorIds,
-    autoSaveSuspended: isAiGenerating,
+    autoSaveSuspended: isAiGenerating || capFull,
     quiet: true,
     saveOnLeave: true,
     onSaved: (saved) => {
@@ -334,7 +340,8 @@ export function ChangelogEditor({
       isSaving={isSaving}
       isDirty={isDirty}
       showSaved={!peek}
-      onSave={() => void saveWithCheck()}
+      onSave={() => (capFull ? setPlansOpen(true) : void saveWithCheck())}
+      notice={capFull ? <EntryCapTag workspaceSlug={workspaceSlug} count={cap.count} limit={cap.limit} /> : null}
       publicUrl={publicUrl}
       onAskAi={
         peek
@@ -349,6 +356,7 @@ export function ChangelogEditor({
       // Docked open on a wide screen, the assistant needs no button there.
       askAiClassName={!peek && isAiOpen ? "lg:hidden" : undefined}
       onPublish={() => {
+        if (capFull) return setPlansOpen(true);
         if (!canGoOut()) return;
         const issues = getPublishCheckIssues({
           title,
@@ -361,6 +369,7 @@ export function ChangelogEditor({
       }}
       onUnpublish={unpublish}
       onSchedule={(next) => {
+        if (next && capFull) return setPlansOpen(true);
         if (next && !canGoOut()) return;
         schedule(next);
       }}
@@ -392,6 +401,7 @@ export function ChangelogEditor({
       scheduledAt={scheduledAt}
       publishedAt={publishedAt}
       onSchedule={(next) => {
+        if (next && capFull) return setPlansOpen(true);
         if (next && !canGoOut()) return;
         schedule(next);
       }}
@@ -450,6 +460,9 @@ export function ChangelogEditor({
         </div>
       </div>
       <div className={cn("contents", !askedForAi && "max-lg:hidden")}>{assistant}</div>
+      {capFull ? (
+        <Pricing slug={workspaceSlug} collapsed={false} plan="free" open={plansOpen} onOpenChange={setPlansOpen} />
+      ) : null}
     </div>
   );
 }
