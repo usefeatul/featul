@@ -69,7 +69,7 @@ export default function TimezonePicker({
         align="start"
         sideOffset={6}
         avoidCollisions={false}
-        className="z-[70] !w-[var(--radix-popover-trigger-width)] !min-w-[var(--radix-popover-trigger-width)] !max-w-[var(--radix-popover-trigger-width)]"
+        className="z-[70] !w-max !min-w-0 !max-w-[var(--radix-popover-trigger-width)]"
         onWheel={(event) => event.stopPropagation()}
       >
         <TimezoneSelectPanel
