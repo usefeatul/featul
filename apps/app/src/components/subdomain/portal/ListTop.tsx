@@ -33,7 +33,8 @@ export function IdeaComposer({ selectedBoard }: { selectedBoard?: string }) {
         onClick={() => setOpen(true)}
         className={cn(
           "mt-1 flex h-11 w-full cursor-text items-center gap-2.5 rounded-full pr-1.5 pl-4 text-left transition-colors",
-          "bg-[#F4F4F2] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(15,15,15,0.06)] hover:bg-[#EFEFED]",
+          // Light: raised off the page the same way, a white pill on a hairline ring and a soft shadow.
+          "bg-white shadow-[0_0_0_1px_rgba(15,15,15,0.07),0_1px_2px_rgba(15,15,15,0.06),0_4px_12px_-4px_rgba(15,15,15,0.08)] hover:bg-[#FBFBFA]",
           "dark:bg-[#242424] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_1px_2px_rgba(0,0,0,0.4)] dark:hover:bg-[#282828]",
           "focus-visible:outline-2 focus-visible:outline-ring",
           notion.font,
