@@ -18,6 +18,7 @@ import { changelogEntryHref, shippedSummary, type PortalChangelogAuthor, type Po
 import { getInitials } from "@/utils/user";
 import { Step, barTextClass } from "../portal/PageBar";
 import { copyPostLink, sharePostLink } from "../request/actions/RequestShareAction";
+import { PeekTip } from "@/components/requests/page/PeekTip";
 
 function Row({
   icon,
@@ -121,15 +122,17 @@ function ShippedIdeas({
               <StatusIcon status={post.roadmapStatus ?? "completed"} className="size-4 shrink-0" />
               <span className="min-w-0 flex-1 truncate">{post.title}</span>
               {onOpenIdea ? (
-                <button
-                  type="button"
-                  aria-label={`Open ${post.title} in side peek`}
-                  onClick={() => onOpenIdea(post.slug)}
-                  className={cn(rowButtonClass, "ml-0 max-lg:hidden! group-hover:flex", notion.label)}
-                >
-                  <SidePeekIcon className="size-[11px]" />
-                  Open
-                </button>
+                <PeekTip>
+                  <button
+                    type="button"
+                    aria-label={`Open ${post.title} in side peek`}
+                    onClick={() => onOpenIdea(post.slug)}
+                    className={cn(rowButtonClass, "ml-0 max-lg:hidden! group-hover:flex", notion.label)}
+                  >
+                    <SidePeekIcon className="size-[11px]" />
+                    Open
+                  </button>
+                </PeekTip>
               ) : null}
               {typeof post.upvotes === "number" ? (
                 <span className={cn("shrink-0 text-[13px] tabular-nums", notion.label)}>

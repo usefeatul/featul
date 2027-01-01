@@ -14,6 +14,7 @@ import { canPeek } from "@/hooks/useRequestPeek";
 import { getPrivacySafeDisplayUser } from "@/utils/user";
 import type { RequestItemData } from "@/types/request";
 import { VoterStack } from "./voters";
+import { PeekTip } from "@/components/requests/page/PeekTip";
 
 /** A plain click, not one that asks for a new tab or window. */
 function isPlainClick(event: React.MouseEvent) {
@@ -87,17 +88,19 @@ function IdeaRowBase({
             {item.isPinned ? <PinIcon aria-label="Pinned" className={cn("size-3.5 shrink-0", notion.icon)} /> : null}
             <span className="truncate">{item.title}</span>
           </h3>
-          <button
-            type="button"
-            onClick={(event) => {
-              event.preventDefault();
-              onOpen(item.slug);
-            }}
-            className={cn(rowButtonClass, "ml-0 max-lg:hidden! group-hover:flex", notion.label)}
-          >
-            <SidePeekIcon className="size-[11px]" />
-            Open
-          </button>
+          <PeekTip>
+            <button
+              type="button"
+              onClick={(event) => {
+                event.preventDefault();
+                onOpen(item.slug);
+              }}
+              className={cn(rowButtonClass, "ml-0 max-lg:hidden! group-hover:flex", notion.label)}
+            >
+              <SidePeekIcon className="size-[11px]" />
+              Open
+            </button>
+          </PeekTip>
         </div>
         <div className="flex min-w-0 items-center gap-2 text-[13px] leading-4">
           <span className={cn("truncate", notion.faint)}>{author}</span>

@@ -25,6 +25,7 @@ import { Clock, CommentsIcon, FlagIcon, UpvoteIcon } from "@/components/global/i
 import { SidePeekIcon } from "./page/icons";
 import { FLAG_COLOR, FLAG_KIND, STATUS_COLOR, notion, notionChip, tagColor, peekedRowClass, rowButtonClass } from "./page/notion";
 import { Cell, RowLead, TableCheckbox, TableChip, gridLine, tableInset } from "./table";
+import { PeekTip } from "./page/PeekTip";
 
 /** With more flags the chips keep only their icon until the title cell has room for the words. */
 const FLAG_LABEL_FIT: Record<number, string> = {
@@ -357,20 +358,22 @@ function RequestItemBase({
               <Signals item={item} />
             </span>
             {isLinkDisabled ? null : (
-              <Link
-                href={href}
-                onClick={openPeek}
-                tabIndex={-1}
-                aria-hidden
-                className={cn(
-                  rowButtonClass,
-                  "group-hover/request:flex",
-                  notion.label,
-                )}
-              >
-                <SidePeekIcon className="size-3" />
-                OPEN
-              </Link>
+              <PeekTip>
+                <Link
+                  href={href}
+                  onClick={openPeek}
+                  tabIndex={-1}
+                  aria-hidden
+                  className={cn(
+                    rowButtonClass,
+                    "group-hover/request:flex",
+                    notion.label,
+                  )}
+                >
+                  <SidePeekIcon className="size-3" />
+                  OPEN
+                </Link>
+              </PeekTip>
             )}
           </Cell>
           <Cell column="status">

@@ -19,6 +19,7 @@ import type { Invite, Member } from "@/types/team";
 import { randomAvatarUrl } from "@/utils/avatar";
 import { getInitials } from "@/utils/user";
 import { RoleChip } from "./RoleMenu";
+import { PeekTip } from "@/components/requests/page/PeekTip";
 
 const MEMBER_COLUMNS = {
   name: "min-w-0 flex-1",
@@ -193,20 +194,22 @@ export function MemberRow({ member, counts, href, isMe, selection, isPeeked, isF
             />
             <span className="min-w-0 truncate font-medium">{name}</span>
             {isMe ? <span className={cn("shrink-0 text-xs", notion.faint)}>You</span> : null}
-            <Link
-              href={href}
-              onClick={openPeek}
-              tabIndex={-1}
-              aria-hidden
-              className={cn(
-                rowButtonClass,
-                "group-hover/member:flex",
-                notion.label,
-              )}
-            >
-              <SidePeekIcon className="size-3" />
-              OPEN
-            </Link>
+            <PeekTip>
+              <Link
+                href={href}
+                onClick={openPeek}
+                tabIndex={-1}
+                aria-hidden
+                className={cn(
+                  rowButtonClass,
+                  "group-hover/member:flex",
+                  notion.label,
+                )}
+              >
+                <SidePeekIcon className="size-3" />
+                OPEN
+              </Link>
+            </PeekTip>
           </Cell>
           <Cell column="role">
             <RoleChip role={member.role} isOwner={member.isOwner} />

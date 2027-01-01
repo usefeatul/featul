@@ -21,6 +21,7 @@ import { getInitials } from "@/utils/user";
 import { ChangelogItemContextMenu } from "../ChangelogItemContextMenu";
 import { EntryCell, GROUP_COLOR } from "./columns";
 import { LockedNewEntryRow, useChangelogEntryCap } from "./entry-cap";
+import { PeekTip } from "@/components/requests/page/PeekTip";
 
 const scheduleTime = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -177,20 +178,22 @@ function ChangelogRowBase({
                 {item.sourceProvider}
               </TableChip>
             ) : null}
-            <Link
-              href={href}
-              onClick={openPeek}
-              tabIndex={-1}
-              aria-hidden
-              className={cn(
-                rowButtonClass,
-                "group-hover/entry:flex",
-                notion.label,
-              )}
-            >
-              <SidePeekIcon className="size-3" />
-              OPEN
-            </Link>
+            <PeekTip>
+              <Link
+                href={href}
+                onClick={openPeek}
+                tabIndex={-1}
+                aria-hidden
+                className={cn(
+                  rowButtonClass,
+                  "group-hover/entry:flex",
+                  notion.label,
+                )}
+              >
+                <SidePeekIcon className="size-3" />
+                OPEN
+              </Link>
+            </PeekTip>
           </EntryCell>
           <EntryCell column="status">
             <EntryStatusChip group={group} />

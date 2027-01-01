@@ -37,6 +37,7 @@ import { FullLockTag, LockedHelpfulChange, ViewsCell } from "./trends";
 import { LanguageFlag } from "./flags";
 import { ArticleCell } from "./columns";
 import { ARTICLE_STATUS_LABELS } from "./view";
+import { PeekTip } from "@/components/requests/page/PeekTip";
 
 export type Move = "top" | "up" | "down" | "bottom";
 
@@ -241,20 +242,22 @@ export function ArticleRow({
               }
             />
             <span className="min-w-0 shrink truncate font-medium">{title}</span>
-            <Link
-              href={href}
-              onClick={openPeek}
-              tabIndex={-1}
-              aria-hidden
-              className={cn(
-                rowButtonClass,
-                "group-hover/article:flex",
-                notion.label,
-              )}
-            >
-              <SidePeekIcon className="size-3" />
-              OPEN
-            </Link>
+            <PeekTip>
+              <Link
+                href={href}
+                onClick={openPeek}
+                tabIndex={-1}
+                aria-hidden
+                className={cn(
+                  rowButtonClass,
+                  "group-hover/article:flex",
+                  notion.label,
+                )}
+              >
+                <SidePeekIcon className="size-3" />
+                OPEN
+              </Link>
+            </PeekTip>
           </ArticleCell>
           <ArticleCell column="status">
             <ArticleStatusChip status={article.status} />

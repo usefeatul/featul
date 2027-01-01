@@ -41,6 +41,7 @@ import {
   type InboxRequest,
   type RequestInbox,
 } from "./query";
+import { PeekTip } from "@/components/requests/page/PeekTip";
 
 /** Each kind of row keeps its icon and colour, so the list reads at a glance without words. */
 const KINDS = {
@@ -530,20 +531,22 @@ function InboxLine({
         </span>
       </Link>
       {/* The request list's OPEN chip: it opens the side peek, as the row does. */}
-      <Link
-        href={href}
-        onClick={onOpen}
-        tabIndex={-1}
-        aria-hidden
-        className={cn(
-          rowButtonClass,
-          "absolute right-1.5 top-1/2 ml-0 -translate-y-1/2 group-hover/line:flex max-lg:hidden!",
-          notion.label,
-        )}
-      >
-        <SidePeekIcon className="size-3" />
-        OPEN
-      </Link>
+      <PeekTip>
+        <Link
+          href={href}
+          onClick={onOpen}
+          tabIndex={-1}
+          aria-hidden
+          className={cn(
+            rowButtonClass,
+            "absolute right-1.5 top-1/2 ml-0 -translate-y-1/2 group-hover/line:flex max-lg:hidden!",
+            notion.label,
+          )}
+        >
+          <SidePeekIcon className="size-3" />
+          OPEN
+        </Link>
+      </PeekTip>
     </li>
   );
 }
