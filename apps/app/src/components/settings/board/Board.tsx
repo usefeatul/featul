@@ -6,9 +6,13 @@ import AllowCommentsToggle from "./AllowCommentsToggle"
 import ManageBoards from "./ManageBoards"
 import HidePublicMemberIdentityToggle from "./HidePublicMemberIdentityToggle"
 import type { FeedbackBoardSettings } from "@/hooks/useGlobalBoardToggle"
-import SectionCard from "../global/SectionCard"
-import { plainGroupsClass, useSettingsPlain } from "../global/plain"
+import { PropertyList } from "../global/properties"
+import { plainGroupsClass, SettingsPlainContext, useSettingsPlain } from "../global/plain"
 
+/*
+ * Settings → Board Settings: what visitors can do on every board, as Notion
+ * page properties with their switches at the right edge, then the boards table.
+ */
 export default function BoardSettings({
   slug,
   plan,
@@ -19,24 +23,20 @@ export default function BoardSettings({
   initialBoards?: FeedbackBoardSettings[]
 }) {
   const plain = useSettingsPlain()
-  if (plain) {
-    return (
-      <div className={plainGroupsClass}>
-        <SectionCard title="Public site" description="What visitors can do on your boards.">
-          <AllowAnonymousToggle slug={slug} initialBoards={initialBoards} />
-          <AllowCommentsToggle slug={slug} initialBoards={initialBoards} />
-          <HidePublicMemberIdentityToggle slug={slug} initialBoards={initialBoards} />
-        </SectionCard>
-        <ManageBoards slug={slug} plan={plan} initialBoards={initialBoards} />
-      </div>
-    )
-  }
-  return (
-    <div className="space-y-8">
-      <AllowAnonymousToggle slug={slug} initialBoards={initialBoards} />
-      <AllowCommentsToggle slug={slug} initialBoards={initialBoards} />
-      <HidePublicMemberIdentityToggle slug={slug} initialBoards={initialBoards} />
+  const content = (
+    <div className={plainGroupsClass}>
+      <PropertyList label="What visitors can do on your boards">
+        <AllowAnonymousToggle slug={slug} initialBoards={initialBoards} />
+        <AllowCommentsToggle slug={slug} initialBoards={initialBoards} />
+        <HidePublicMemberIdentityToggle slug={slug} initialBoards={initialBoards} />
+      </PropertyList>
       <ManageBoards slug={slug} plan={plan} initialBoards={initialBoards} />
     </div>
+  )
+  if (plain) return content
+  return (
+    <SettingsPlainContext.Provider value>
+      <div data-settings-plain>{content}</div>
+    </SettingsPlainContext.Provider>
   )
 }

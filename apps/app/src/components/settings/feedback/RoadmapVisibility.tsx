@@ -12,10 +12,11 @@ import {
   useFeedbackBoardsSettings,
 } from "@/hooks/useFeedbackBoardSettings";
 import { analyticsEvents, captureAnalyticsEvent } from "@/lib/posthog";
-import SectionCard from "../global/SectionCard";
-import SettingRow from "../global/row";
-import { useSettingsPlain } from "../global/plain";
+import { RoadmapIcon } from "@/components/global/icons";
+import { workspaceHost } from "@/config/domain";
+import { PropertyPublicLine, PropertyRow } from "../global/properties";
 
+/** The roadmap's row: where people see it, and the switch that shows or hides it. */
 export default function RoadmapVisibility({
   slug,
   initialBoards,
@@ -24,7 +25,6 @@ export default function RoadmapVisibility({
   initialBoards?: FeedbackBoardSettings[];
 }) {
   const queryClient = useQueryClient();
-  const plain = useSettingsPlain();
   const { data: boards = [], refetch } = useFeedbackBoardsSettings(
     slug,
     initialBoards,
@@ -64,35 +64,23 @@ export default function RoadmapVisibility({
     }
   };
 
-  if (plain) {
-    return (
-      <SectionCard title="Roadmap">
-        <SettingRow label="Public roadmap" description="Show your roadmap on the public site and in the widget.">
-          <Switch
-            checked={Boolean(roadmap?.isVisible)}
-            onCheckedChange={(v) => updateRoadmap(v)}
-            aria-label="Toggle Roadmap Visibility"
-          />
-        </SettingRow>
-      </SectionCard>
-    );
-  }
-
   return (
-    <SectionCard
-      title="Roadmap visibility"
-    >
-      <div className="flex items-center justify-between gap-6">
-        <div>
-          <div className="text-sm font-medium">Public roadmap</div>
-          <p className="mt-1 text-sm text-muted-foreground">Show or hide your roadmap on the public site and widget.</p>
-        </div>
+    <PropertyRow
+      icon={RoadmapIcon}
+      label="Roadmap"
+      action={
         <Switch
           checked={Boolean(roadmap?.isVisible)}
           onCheckedChange={(v) => updateRoadmap(v)}
-          aria-label="Toggle Roadmap Visibility"
+          aria-label="Show the roadmap on your public site"
         />
-      </div>
-    </SectionCard>
+      }
+    >
+      <PropertyPublicLine
+        on={Boolean(roadmap?.isVisible)}
+        host={`${workspaceHost(slug)}/roadmap`}
+        lead="Anyone can see it at"
+      />
+    </PropertyRow>
   );
 }

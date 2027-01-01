@@ -8,57 +8,42 @@ import {
   type ToggleKey,
   type ToggleSuccessMessage,
 } from "@/hooks/useGlobalBoardToggle"
-import SectionCard from "../global/SectionCard"
-import SettingRow from "../global/row"
-import { useSettingsPlain } from "../global/plain"
+import { PropertyMuted, PropertyRow } from "../global/properties"
 
 type GlobalBoardToggleCardProps = {
   slug: string
   initialBoards?: FeedbackBoardSettings[]
   toggleKey: ToggleKey
-  title: string
-  description: string
-  switchLabel: string
-  /** The row's label in the settings window, where the toggles share one group. */
-  rowLabel: string
+  icon: React.ComponentType<{ className?: string }>
+  label: string
+  /** What visitors get while the switch is on. */
+  onText: string
+  /** What visitors get while it's off. */
+  offText: string
   ariaLabel: string
   successMessage?: ToggleSuccessMessage
 }
 
+/** A setting every board shares, as a property row with its switch at the right edge. */
 export default function GlobalBoardToggleCard({
   slug,
   initialBoards,
   toggleKey,
-  title,
-  description,
-  switchLabel,
-  rowLabel,
+  icon,
+  label,
+  onText,
+  offText,
   ariaLabel,
   successMessage,
 }: GlobalBoardToggleCardProps) {
-  const plain = useSettingsPlain()
-  const { value, onToggle } = useGlobalBoardToggle(
-    slug,
-    toggleKey,
-    successMessage,
-    initialBoards
-  )
-
-  if (plain) {
-    return (
-      <SettingRow label={rowLabel} description={description}>
-        <Switch checked={value} onCheckedChange={onToggle} aria-label={ariaLabel} />
-      </SettingRow>
-    )
-  }
-
+  const { value, onToggle } = useGlobalBoardToggle(slug, toggleKey, successMessage, initialBoards)
   return (
-    <SectionCard title={title}>
-      <div className="-my-4">
-        <SettingRow label={switchLabel} description={description}>
-          <Switch checked={value} onCheckedChange={onToggle} aria-label={ariaLabel} />
-        </SettingRow>
-      </div>
-    </SectionCard>
+    <PropertyRow
+      icon={icon}
+      label={label}
+      action={<Switch checked={value} onCheckedChange={onToggle} aria-label={ariaLabel} />}
+    >
+      <PropertyMuted>{value ? onText : offText}</PropertyMuted>
+    </PropertyRow>
   )
 }

@@ -2,6 +2,7 @@
 
 import React from "react"
 import type { FeedbackBoardSettings } from "@/hooks/useGlobalBoardToggle"
+import { MemberIcon } from "@/components/global/icons"
 import GlobalBoardToggleCard from "./GlobalBoardToggleCard"
 
 export default function HidePublicMemberIdentityToggle({
@@ -16,11 +17,11 @@ export default function HidePublicMemberIdentityToggle({
       slug={slug}
       initialBoards={initialBoards}
       toggleKey="hidePublicMemberIdentity"
-      title="Hide Public Member Identity"
-      description="Keep member names hidden on the public site."
-      switchLabel="Hide public member names"
-      rowLabel="Hide member names"
-      ariaLabel="Hide Public Member Identity"
+      icon={MemberIcon}
+      label="Hide names"
+      onText="Members show as Member on the public site"
+      offText="Members show by name on the public site"
+      ariaLabel="Hide member names on the public site"
       successMessage={(enabled) =>
         enabled
           ? "Public member names hidden."

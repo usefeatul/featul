@@ -154,8 +154,6 @@ export default function SettingsWindow({
               data={settings.data}
               isError={settings.isError && !settings.data}
               retry={() => void settings.refetch()}
-              workspaceName={workspaceName}
-              workspaceLogo={workspaceLogo}
             />
           </>
         ) : null}
@@ -227,20 +225,14 @@ function Pane({
   data,
   isError,
   retry,
-  workspaceName,
-  workspaceLogo,
 }: {
   slug: string;
   section: string;
   data: SettingsWindowData | undefined;
   isError: boolean;
   retry: () => void;
-  workspaceName: string;
-  workspaceLogo?: string | null;
 }) {
   const meta = getSectionMeta(section);
-  // Workspace opens like a Notion page about the workspace: its logo and name as the title.
-  const workspacePage = section === "workspace";
 
   return (
     <div className="relative min-w-0 flex-1 overflow-y-auto">
@@ -259,24 +251,11 @@ function Pane({
         </ActionTooltip>
       </div>
       <div data-settings-plain className="mx-auto w-full max-w-[720px] px-10 pt-11 pb-16">
-        <div className={cn("pb-7", workspacePage && "flex items-center gap-3.5 pb-6")}>
-          {workspacePage ? (
-            workspaceLogo ? (
-              <img src={workspaceLogo} alt="" className="size-[52px] shrink-0 rounded-xl object-cover" />
-            ) : (
-              <span className="flex size-[52px] shrink-0 items-center justify-center rounded-xl bg-primary text-2xl font-bold text-white">
-                {workspaceName.slice(0, 1).toUpperCase()}
-              </span>
-            )
-          ) : null}
-          <div className="min-w-0">
-            <DialogTitle className={cn("truncate text-[26px] leading-8 font-bold tracking-[-0.02em]", notion.text)}>
-              {workspacePage ? workspaceName : meta.label}
-            </DialogTitle>
-            <DialogDescription className={cn("mt-1.5 text-sm", notion.label, workspacePage && "mt-1")}>
-              {workspacePage ? "Workspace settings" : meta.desc}
-            </DialogDescription>
-          </div>
+        <div className="pb-7">
+          <DialogTitle className={cn("text-[26px] leading-8 font-bold tracking-[-0.02em]", notion.text)}>
+            {meta.label}
+          </DialogTitle>
+          <DialogDescription className={cn("mt-1.5 text-sm", notion.label)}>{meta.desc}</DialogDescription>
         </div>
         {section === "appearance" ? (
           <SettingsPlainContext.Provider value>

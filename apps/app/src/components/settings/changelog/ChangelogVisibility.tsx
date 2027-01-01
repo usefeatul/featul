@@ -6,9 +6,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { client } from "@featul/api/client"
 import { toast } from "sonner"
 import { analyticsEvents, captureAnalyticsEvent } from "@/lib/posthog"
-import SectionCard from "../global/SectionCard"
-import SettingRow from "../global/row"
-import { useSettingsPlain } from "../global/plain"
+import { EyeIcon } from "@/components/global/icons"
+import { PropertyPublicLine, PropertyRow } from "../global/properties"
 
 type ChangelogSettingsResponse = {
   isVisible?: boolean
@@ -24,9 +23,18 @@ function readErrorMessage(error: unknown, fallback: string): string {
   return fallback
 }
 
-export default function ChangelogVisibility({ slug, initialIsVisible }: { slug: string; initialIsVisible?: boolean }) {
+/** The changelog's Public row: where people read it, and the switch that shows or hides it. */
+export default function ChangelogVisibility({
+  slug,
+  host,
+  initialIsVisible,
+}: {
+  slug: string
+  /** The workspace's public address, its custom domain when it has one. */
+  host: string
+  initialIsVisible?: boolean
+}) {
   const queryClient = useQueryClient()
-  const plain = useSettingsPlain()
   const { data = { isVisible: Boolean(initialIsVisible) } } = useQuery<ChangelogSettingsCache>({
     queryKey: ["changelog-settings", slug],
     queryFn: async () => {
@@ -73,25 +81,13 @@ export default function ChangelogVisibility({ slug, initialIsVisible }: { slug: 
     }
   }
 
-  if (plain) {
-    return (
-      <SectionCard title="Visibility">
-        <SettingRow label="Public changelog" description="Show your changelog on the public site and in the widget.">
-          <Switch checked={visible} onCheckedChange={handleToggleVisible} aria-label="Toggle Changelog Visibility" />
-        </SettingRow>
-      </SectionCard>
-    )
-  }
-
   return (
-    <SectionCard
-      title="Visibility"
-      description="Show or hide your changelog on the public site and widget."
+    <PropertyRow
+      icon={EyeIcon}
+      label="Public"
+      action={<Switch checked={visible} onCheckedChange={handleToggleVisible} aria-label="Show the changelog on your public site" />}
     >
-      <div className="flex items-center justify-between">
-        <div className="text-sm">Visible on public site and widget</div>
-        <Switch checked={visible} onCheckedChange={handleToggleVisible} aria-label="Toggle Changelog Visibility" />
-      </div>
-    </SectionCard>
+      <PropertyPublicLine on={visible} host={`${host}/changelog`} />
+    </PropertyRow>
   )
 }

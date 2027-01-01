@@ -77,6 +77,37 @@ export function PropertyRow({
   );
 }
 
+/**
+ * The value of a public switch row: where people can read it when it's on,
+ * and that only the team can see it when it's off.
+ */
+export function PropertyPublicLine({
+  on,
+  host,
+  lead = "Anyone can read it at",
+  off = "Only your team can see it",
+}: {
+  on: boolean;
+  host: string;
+  lead?: string;
+  off?: string;
+}) {
+  if (!on) return <span className={cn("truncate text-sm leading-[18px]", notion.label)}>{off}</span>;
+  return (
+    <span className={cn("min-w-0 truncate", propertyTextClass)}>
+      {lead}{" "}
+      <a href={`https://${host}`} target="_blank" rel="noreferrer" className={cn("font-mono text-[12.5px]", notion.link)}>
+        {host}
+      </a>
+    </span>
+  );
+}
+
+/** A value that is plain grey text, such as what a switch does when it's on or off. */
+export function PropertyMuted({ children }: { children: React.ReactNode }) {
+  return <span className={cn("truncate text-sm leading-[18px]", notion.label)}>{children}</span>;
+}
+
 /** An empty value, in the placeholder grey. */
 export function PropertyEmpty({ children = "Empty" }: { children?: React.ReactNode }) {
   return <span className={cn("text-sm leading-[18px]", notion.placeholder)}>{children}</span>;

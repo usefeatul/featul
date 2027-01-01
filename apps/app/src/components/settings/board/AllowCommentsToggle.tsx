@@ -2,6 +2,7 @@
 
 import React from "react"
 import type { FeedbackBoardSettings } from "@/hooks/useGlobalBoardToggle"
+import { CommentsIcon } from "@/components/global/icons"
 import GlobalBoardToggleCard from "./GlobalBoardToggleCard"
 
 export default function AllowCommentsToggle({
@@ -16,11 +17,11 @@ export default function AllowCommentsToggle({
       slug={slug}
       initialBoards={initialBoards}
       toggleKey="allowComments"
-      title="Allow Comments"
-      description="Allow commenting on feedback posts."
-      switchLabel="Enable comments"
-      rowLabel="Comments"
-      ariaLabel="Allow Comments"
+      icon={CommentsIcon}
+      label="Comments"
+      onText="Visitors can comment on requests"
+      offText="Comments are turned off"
+      ariaLabel="Allow comments"
       successMessage={(enabled) =>
         enabled ? "Comments enabled." : "Comments disabled."
       }

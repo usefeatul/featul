@@ -34,6 +34,8 @@ import { UsageTable } from "../billing/usage";
 import {
   PropertyEmpty,
   PropertyList,
+  PropertyMuted,
+  PropertyPublicLine,
   PropertyRow,
   propertyInputClass,
   propertyTextClass,
@@ -120,21 +122,7 @@ export default function HelpCenterSection({
             />
           }
         >
-          {isVisible ? (
-            <span className={cn("min-w-0 truncate", propertyTextClass)}>
-              Anyone can read it at{" "}
-              <a
-                href={`https://${helpHost}`}
-                target="_blank"
-                rel="noreferrer"
-                className={cn("font-mono text-[12.5px]", notion.link)}
-              >
-                {helpHost}
-              </a>
-            </span>
-          ) : (
-            <span className={cn("truncate text-sm leading-[18px]", notion.label)}>Only your team can see it</span>
-          )}
+          <PropertyPublicLine on={isVisible} host={helpHost} />
         </PropertyRow>
 
         <PropertyRow icon={DomainIcon} label="Website">
@@ -186,9 +174,9 @@ export default function HelpCenterSection({
         </PropertyRow>
 
         <PropertyRow icon={ArticleIcon} label="Per scan">
-          <span className={cn("truncate text-sm leading-[18px]", notion.label)}>
+          <PropertyMuted>
             Up to {limits.helpImportMaxPages} pages · {limits.helpImportMaxArticles} drafts · never overwrites yours
-          </span>
+          </PropertyMuted>
         </PropertyRow>
       </PropertyList>
 

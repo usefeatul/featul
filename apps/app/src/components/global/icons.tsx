@@ -8,6 +8,8 @@ import {
   IconUserFilled,
   IconIdFilled,
   IconCodeCircleFilled,
+  IconFileRssFilled,
+  IconGhostFilled,
   IconMailFilled,
   IconLayoutBoardFilled,
   IconMessageFilled,
@@ -275,6 +277,8 @@ export const ArticleIcon = solid(IconFileTextFilled);
 export const AnalyticsIcon = solid(IconGraphFilled);
 export const EyeIcon = solid(IconEyeFilled);
 export const IdCardIcon = solid(IconIdFilled);
+export const RssFeedIcon = solid(IconFileRssFilled);
+export const AnonymousIcon = solid(IconGhostFilled);
 export const SnippetIcon = solid(IconCodeCircleFilled);
 
 export function PanelIcon({
