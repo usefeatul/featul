@@ -7,7 +7,6 @@ import { cn } from "@featul/ui/lib/utils";
 import { CheckIcon } from "@/components/global/icons";
 import { notion } from "@/components/requests/page/notion";
 import CreatePostModal from "../CreatePostModal";
-import { boardDotClass } from "../DomainSidebar";
 import { usePortalData } from "../PortalDataProvider";
 
 type Order = "likes" | "newest" | "oldest";
@@ -28,37 +27,32 @@ export function IdeaComposer({ selectedBoard }: { selectedBoard?: string }) {
 
   return (
     <>
+      {/* A raised pill, one line: a plus, the prompt, and send in the workspace colour. It opens the composer. */}
       <button
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
-          "mt-1 flex w-full cursor-text flex-col gap-3.5 rounded-[10px] border bg-background pt-3.5 pr-2.5 pb-2.5 pl-4 text-left",
-          "shadow-[0_1px_2px_rgba(15,15,15,0.04)] transition-colors hover:border-[#DCDCD9] focus-visible:outline-2 focus-visible:outline-ring dark:hover:border-white/[0.16]",
-          notion.divider,
+          "mt-1 flex h-11 w-full cursor-text items-center gap-2.5 rounded-full pr-1.5 pl-4 text-left transition-colors",
+          "bg-[#F4F4F2] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(15,15,15,0.06)] hover:bg-[#EFEFED]",
+          "dark:bg-[#242424] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_1px_2px_rgba(0,0,0,0.4)] dark:hover:bg-[#282828]",
+          "focus-visible:outline-2 focus-visible:outline-ring",
           notion.font,
         )}
       >
-        <span className={cn("text-[15px] leading-[18px]", notion.faint)}>What would make {data.workspaceName} better?</span>
-        <span className="flex items-center gap-1">
-          <span aria-hidden className="flex size-7 shrink-0 items-center justify-center">
-            <svg viewBox="0 0 24 24" className="size-4 text-[#B4B4B0] dark:text-[#6A6A6A]">
-              <rect x="3" y="4" width="18" height="16" rx="4" fill="currentColor" />
-              <circle cx="9" cy="10" r="2" className="fill-background" />
-              <path d="M5 18l5-5 3 3 2-2 4 4Z" className="fill-background" />
-            </svg>
-          </span>
-          {board ? (
-            <span className="flex h-[26px] min-w-0 items-center gap-1.5 rounded-md bg-[#F1F1EF] px-2 dark:bg-white/[0.06]">
-              <span aria-hidden className={cn("size-3 shrink-0 rounded-[4px]", boardDotClass(index))} />
-              <span className="truncate text-[13px] leading-4 text-[#5F5E5B] dark:text-[#B4B4B4]">{board.name}</span>
-            </span>
-          ) : null}
-          <span className="flex-1" />
-          <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#E3E2E0] dark:bg-white/[0.1]">
-            <svg viewBox="0 0 12 12" className="size-3.5">
-              <path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
+        <svg aria-hidden viewBox="0 0 16 16" className="size-4 shrink-0">
+          <circle cx="8" cy="8" r="8" className="fill-[#E3E2E0] dark:fill-[#3A3A3A]" />
+          <path d="M8 4.5v7M4.5 8h7" strokeWidth="1.6" strokeLinecap="round" className="stroke-[#787774] dark:stroke-[#B4B4B4]" />
+        </svg>
+        <span className={cn("min-w-0 flex-1 truncate text-[15px] leading-[18px]", notion.faint)}>
+          What would make {data.workspaceName} better?
+        </span>
+        <span
+          aria-hidden
+          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)]"
+        >
+          <svg viewBox="0 0 12 12" className="size-3">
+            <path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </span>
       </button>
       <CreatePostModal
