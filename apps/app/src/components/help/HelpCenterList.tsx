@@ -646,7 +646,7 @@ function ArticleRowBody({ article, className }: { article: HelpAdminArticle; cla
         )}
       >
         <span className="hidden w-16 text-right md:inline" title="Views">
-          {article.viewCount} {article.viewCount === 1 ? "view" : "views"}
+          {article.viewCount === 0 ? "No views" : `${article.viewCount} ${article.viewCount === 1 ? "view" : "views"}`}
         </span>
         <span
           className={cn(

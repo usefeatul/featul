@@ -67,10 +67,8 @@ export function Change({ now, before, className }: { now: number; before: number
 
 /** The table's Views cell: recent views, their line and the change, or all-time views on plans without trends. */
 export function ViewsCell({ article, trend }: { article: HelpAdminArticle; trend?: HelpArticleTrend }) {
-  if (!trend) {
-    if (article.viewCount === 0 && article.status !== "published") return <span className={notion.placeholder}>–</span>;
-    return <span className="tabular-nums">{number(article.viewCount)}</span>;
-  }
+  if (article.viewCount === 0) return <span className={notion.placeholder}>None</span>;
+  if (!trend) return <span className="tabular-nums">{number(article.viewCount)}</span>;
   return (
     <span className="flex items-center gap-2" title={`${number(article.viewCount)} views all time`}>
       <span className={cn("w-11 shrink-0 text-right tabular-nums", trend.views === 0 && notion.placeholder)}>{number(trend.views)}</span>
@@ -102,9 +100,10 @@ export function ViewsProperty({
   onOpen?: () => void;
 }) {
   const { known, allowed, days, trend } = useArticleTrend(workspaceSlug, articleId);
-  const allTime = <span className="tabular-nums">{number(viewCount)}</span>;
+  const allTime =
+    viewCount === 0 ? <span className={notion.placeholder}>None</span> : <span className="tabular-nums">{number(viewCount)}</span>;
   if (!articleId) return <span className={cn("inline-flex", textClass)}>{allTime}</span>;
-  const summary = trend ? (
+  const summary = trend && viewCount > 0 ? (
     <>
       <span className="font-medium tabular-nums">{number(trend.views)}</span>
       <span className={notion.label}>in {days} days</span>
@@ -121,7 +120,7 @@ export function ViewsProperty({
       <button
         type="button"
         aria-haspopup="dialog"
-        aria-label={`Views: ${number(viewCount)}. Open analytics`}
+        aria-label={`Views: ${viewCount === 0 ? "none" : number(viewCount)}. Open analytics`}
         onClick={onOpen}
         className={buttonClass}
       >
@@ -211,8 +210,14 @@ function LockedViews({ workspaceSlug, viewCount }: { workspaceSlug: string; view
       label="Views per day come with Starter."
       card={<ViewsTeaser />}
     >
-      <span className="tabular-nums">{number(viewCount)}</span>
-      <span className={cn("-ml-1 shrink-0 whitespace-nowrap", notion.faint)}>all time</span>
+      {viewCount === 0 ? (
+        <span className={notion.placeholder}>None</span>
+      ) : (
+        <>
+          <span className="tabular-nums">{number(viewCount)}</span>
+          <span className={cn("-ml-1 shrink-0 whitespace-nowrap", notion.faint)}>all time</span>
+        </>
+      )}
       <Sparkline values={sampleLine} className={cn("max-sm:hidden", notion.placeholder)} />
       <StarterTag />
     </LockedProperty>

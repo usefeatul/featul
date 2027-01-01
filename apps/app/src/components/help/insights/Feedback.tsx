@@ -143,7 +143,11 @@ function FeedbackPeek({ slug, item, controls }: { slug: string; item: HelpReader
           </span>
         </PropRow>
         <PropRow icon={<EyePropIcon />} label="Views">
-          <span className="tabular-nums">{item.views.toLocaleString("en-US")}</span>
+          {item.views === 0 ? (
+            <span className={notion.placeholder}>None</span>
+          ) : (
+            <span className="tabular-nums">{item.views.toLocaleString("en-US")}</span>
+          )}
         </PropRow>
         <PropRow icon={<CalendarPropIcon />} label="Last edited">
           {longDate.format(new Date(item.lastEditedAt))}
@@ -211,8 +215,8 @@ export default function Feedback({ workspaceSlug }: { workspaceSlug: string }) {
           <span className={ratio < DOING_WELL ? "text-[#C4554D] dark:text-[#E16F64]" : undefined}>{item.notHelpful}</span>
           <span className="sr-only">yes, no</span>
         </span>,
-        <span key="views" className="ml-auto tabular-nums">
-          {item.views.toLocaleString("en-US")}
+        <span key="views" className={cn("ml-auto tabular-nums", item.views === 0 && notion.placeholder)}>
+          {item.views === 0 ? "None" : item.views.toLocaleString("en-US")}
         </span>,
       ],
       sort: { votes: item.helpful + item.notHelpful, views: item.views },

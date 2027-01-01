@@ -146,7 +146,7 @@ export function HelpReaderVotes({ workspaceSlug }: { workspaceSlug: string }) {
     <List intro="How readers rated your articles, least helpful first.">
         {query.data.items.map((item) => (
           <Row key={item.id} href={editHref(workspaceSlug, item.id)} title={item.title}>
-            <span className="hidden sm:inline">{`${item.views} ${item.views === 1 ? "view" : "views"}`}</span>
+            <span className="hidden sm:inline">{item.views === 0 ? "No views" : `${item.views} ${item.views === 1 ? "view" : "views"}`}</span>
             <span>{`${item.helpful} helpful`}</span>
             <span className={item.notHelpful > 0 ? "text-red-500" : undefined}>
               {`${item.notHelpful} not helpful`}

@@ -394,7 +394,7 @@ export function MoreArticles({
               {article.title || "Untitled"}
             </Link>
             <span className={cn("hidden w-[90px] shrink-0 text-right text-[13px] tabular-nums sm:block", notion.faint)}>
-              {article.viewCount.toLocaleString("en-US")} {article.viewCount === 1 ? "view" : "views"}
+              {article.viewCount === 0 ? "No views" : `${article.viewCount.toLocaleString("en-US")} ${article.viewCount === 1 ? "view" : "views"}`}
             </span>
             <ShortDay value={article.updatedAt} className={cn("w-20 shrink-0 text-right text-[13px]", notion.faint)} />
           </li>

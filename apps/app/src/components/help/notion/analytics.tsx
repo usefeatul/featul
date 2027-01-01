@@ -265,7 +265,9 @@ function Panel({ workspaceSlug, articleId, title, onClose, onSeeVersion, onOpenL
             </Popover>
           </Property>
           <Property label="Views">
-            {data ? (
+            {data && data.views === 0 ? (
+              <span className={notion.placeholder}>None in {days} days</span>
+            ) : data ? (
               <span className="flex min-w-0 items-center gap-2">
                 <span className="font-semibold tabular-nums">{number(data.views)}</span>
                 <Change now={data.views} before={data.previous} className="text-[13px]" />

@@ -248,8 +248,12 @@ export function ArticleTableTotals({
         </ArticleCell>
         <ArticleCell column="views" last className="gap-1.5">
           <span className={cn(calcLabel, notion.faint)}>Sum</span>
-          <span className={cn("tabular-nums", notion.text)}>{totals.views.toLocaleString("en-US")}</span>
-          {trends ? <Change now={totals.views} before={totals.previous} className="text-xs" /> : null}
+          {totals.views === 0 ? (
+            <span className={notion.placeholder}>None</span>
+          ) : (
+            <span className={cn("tabular-nums", notion.text)}>{totals.views.toLocaleString("en-US")}</span>
+          )}
+          {trends && totals.views > 0 ? <Change now={totals.views} before={totals.previous} className="text-xs" /> : null}
         </ArticleCell>
         <ArticleCell column="helpful" last className="gap-1.5">
           {totals.helpful === null ? null : (
