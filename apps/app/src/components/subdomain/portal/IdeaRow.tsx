@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { cn } from "@featul/ui/lib/utils";
 import { UpvoteButton } from "@/components/upvote/UpvoteButton";
-import { CommentsIcon, PinIcon } from "@/components/global/icons";
+import { CommentsIcon } from "@/components/global/icons";
 import StatusIcon from "@/components/requests/StatusIcon";
 import { notion, peekedRowClass, rowButtonClass } from "@/components/requests/page/notion";
 import { SidePeekIcon } from "@/components/requests/page/icons";
@@ -15,6 +15,7 @@ import { getPrivacySafeDisplayUser } from "@/utils/user";
 import type { RequestItemData } from "@/types/request";
 import { VoterStack } from "./voters";
 import { PeekTip } from "@/components/requests/page/PeekTip";
+import { PortalFlagChips } from "./flags";
 
 /** A plain click, not one that asks for a new tab or window. */
 function isPlainClick(event: React.MouseEvent) {
@@ -83,11 +84,9 @@ function IdeaRowBase({
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <h3 className={cn("m-0 flex min-w-0 items-center gap-1.5 text-[15px] font-medium leading-[18px]", notion.text)}>
-            {item.isPinned ? <PinIcon aria-label="Pinned" className={cn("size-3.5 shrink-0", notion.icon)} /> : null}
-            <span className="truncate">{item.title}</span>
-          </h3>
+        <div className="@container/title flex min-w-0 items-center gap-2.5">
+          <h3 className={cn("m-0 min-w-0 truncate text-[15px] font-medium leading-[18px]", notion.text)}>{item.title}</h3>
+          <PortalFlagChips flags={item} fit href={href} onClick={open} className="-ml-0.5" />
           <PeekTip>
             <button
               type="button"

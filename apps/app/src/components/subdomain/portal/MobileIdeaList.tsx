@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Avatar as UiAvatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avatar";
 import { cn } from "@featul/ui/lib/utils";
-import { CommentsIcon, PinIcon, SearchIcon, StarIcon } from "@/components/global/icons";
+import { CommentsIcon, SearchIcon } from "@/components/global/icons";
 import StatusIcon from "@/components/requests/StatusIcon";
 import { notion } from "@/components/requests/page/notion";
 import { UpvoteButton } from "@/components/upvote/UpvoteButton";
@@ -19,6 +19,7 @@ import { usePortalData } from "../PortalDataProvider";
 import { RoadmapFilterSheet } from "../roadmap/RoadmapFilterSheet";
 import CreatePostModal from "../CreatePostModal";
 import { MobileSearchSheet } from "./MobileSearchSheet";
+import { PortalFlagChips } from "./flags";
 import { LoadMore } from "@/components/global/LoadMore";
 import type { IdeaPages } from "./useIdeaPages";
 
@@ -77,23 +78,9 @@ function Avatar({ name, image, seed }: { name: string; image?: string | null; se
   );
 }
 
-function Tag({ kind }: { kind: "pinned" | "featured" }) {
-  return kind === "pinned" ? (
-    <span className="flex h-5 w-fit items-center gap-1 rounded-md bg-[#FBE4E4] px-[7px] text-xs font-medium leading-4 text-[#C4554D] dark:bg-[#E16F64]/15 dark:text-[#EE8A80]">
-      <PinIcon aria-hidden className="size-3" />
-      Pinned
-    </span>
-  ) : (
-    <span className="flex h-5 w-fit items-center gap-1 rounded-md bg-[#FBF3DB] px-[7px] text-xs font-medium leading-4 text-[#B7860B] dark:bg-[#CB912F]/15 dark:text-[#E0B04F]">
-      <StarIcon aria-hidden className="size-3" />
-      Featured
-    </span>
-  );
-}
-
 const Dot = () => <span aria-hidden className="text-[#D3D1CB] dark:text-[#5A5A5A]">·</span>;
 
-/** One idea on a phone (Paper "Feed 1e"): a tag when it's pinned or featured, the whole title, who asked, its status and comments, and the upvote. */
+/** One idea on a phone (Paper "Feed 1e"): its flag chips, the whole title, who asked, its status and comments, and the upvote. */
 function MobileIdeaRow({
   item,
   href,
@@ -108,13 +95,12 @@ function MobileIdeaRow({
   const status = normalizeRoadmapStatus(item.roadmapStatus || "pending");
   const name = hideIdentity ? "Member" : item.authorName || "Guest";
   const image = hideIdentity ? null : item.authorImage;
-  const tag = item.isPinned ? "pinned" : item.isFeatured ? "featured" : null;
 
   return (
     <article className="relative flex items-start gap-3 py-[11px]">
       <Link href={href} aria-label={item.title} className="absolute inset-0 -mx-2 rounded-lg focus-visible:outline-2 focus-visible:outline-ring" />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        {tag ? <Tag kind={tag} /> : null}
+        <PortalFlagChips flags={item} tip={false} />
         <h3 className={cn("m-0 text-[15px] font-medium leading-5 [overflow-wrap:anywhere]", notion.text)}>{item.title}</h3>
         <div className={cn("flex min-w-0 items-center gap-1.5 text-[13px] leading-4", notion.label)}>
           <Avatar name={name} image={image} seed={item.authorId || item.id} />

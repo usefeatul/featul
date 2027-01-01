@@ -4,12 +4,13 @@ import React from "react";
 import { cn } from "@featul/ui/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avatar";
 import CommentList from "@/components/comments/CommentList";
+import { LockedNote } from "@/components/comments/LockedNote";
 import StatusIcon from "@/components/requests/StatusIcon";
 import StatusPicker from "@/components/requests/meta/StatusPicker";
 import BoardPicker from "@/components/requests/meta/BoardPicker";
 import FlagsPicker from "@/components/requests/meta/FlagsPicker";
 import { PeekDivider, peekColumn, peekTitleClass } from "@/components/global/peek/blocks";
-import { FLAG_COLOR, longDate, notion, notionChip, tagColor } from "@/components/requests/page/notion";
+import { longDate, notion, notionChip, tagColor } from "@/components/requests/page/notion";
 import {
   BoardPropIcon,
   CalendarPropIcon,
@@ -37,6 +38,7 @@ import { PostBody } from "../request/PostBody";
 import { boardDotClass } from "../DomainSidebar";
 import { usePortalData } from "../PortalDataProvider";
 import { PublicVoteRow } from "./voters";
+import { PortalFlagChips } from "./flags";
 
 const valueClass = cn(
   "-mx-1.5 inline-flex min-h-[30px] min-w-0 max-w-full cursor-pointer items-center gap-1.5 rounded-[4px] px-1.5 text-left text-sm leading-[18px] transition-colors focus-visible:outline-2 focus-visible:outline-ring",
@@ -207,13 +209,22 @@ export function PortalRequestPage({
         {canEdit || flagged ? (
           <Row icon={FlagPropIcon} label="Flags">
             {canEdit ? (
-              <FlagsPicker postId={post.id} value={flags} onChange={(next) => setFlags((current) => ({ ...current, ...next }))} />
+              <FlagsPicker
+                postId={post.id}
+                value={flags}
+                onChange={(next) => setFlags((current) => ({ ...current, ...next }))}
+                trigger={
+                  <button type="button" aria-label="Manage flags" className={valueClass}>
+                    {flagged ? (
+                      <PortalFlagChips flags={flags} size="page" />
+                    ) : (
+                      <span className={notion.placeholder}>Empty</span>
+                    )}
+                  </button>
+                }
+              />
             ) : (
-              <>
-                {flags.isPinned ? <Chip className={notionChip[FLAG_COLOR.pinned].chip}>Pinned</Chip> : null}
-                {flags.isFeatured ? <Chip className={notionChip[FLAG_COLOR.featured].chip}>Featured</Chip> : null}
-                {flags.isLocked ? <Chip className={notionChip[FLAG_COLOR.locked].chip}>Locked</Chip> : null}
-              </>
+              <PortalFlagChips flags={flags} size="page" />
             )}
           </Row>
         ) : null}
@@ -271,6 +282,7 @@ export function PortalRequestPage({
           initialComments={initialComments}
           initialCollapsedIds={initialCollapsedIds}
           hidePublicMemberIdentity={post.hidePublicMemberIdentity && !isGuest}
+          lockedNote={flags.isLocked ? <LockedNote /> : undefined}
         />
       </div>
     </article>

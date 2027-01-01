@@ -168,7 +168,7 @@ export default function CommentList({
             surface={surface}
             hidePublicMemberIdentity={hidePublicMemberIdentity}
           />
-        ) : isLoading ? null : surface === "public" ? (
+        ) : isLoading || (surface === "public" && lockedNote) ? null : surface === "public" ? (
           <CommentsGhost onWrite={() => setComposerRequest((n) => n + 1)} />
         ) : (
           <EmptyNote icon={EmptyCommentsIcon} className="h-8">

@@ -16,6 +16,7 @@ import { PostImageGallery } from "@/components/post/PostImageGallery";
 import { Linkify } from "@/components/post/linkify";
 import { isMarkdownDescription, RichDescriptionBody } from "@/components/post/RichDescription";
 import CommentList from "@/components/comments/CommentList";
+import { LockedNote } from "@/components/comments/LockedNote";
 import { OnboardingPostContent } from "../OnboardingPostContent";
 import { PageProperties, type VoteChange } from "./PageProperties";
 import { MergedToggles } from "./MergedToggles";
@@ -23,7 +24,6 @@ import PageActivity from "./PageActivity";
 import { Heading, PeekDivider, peekColumn, peekTitleClass } from "@/components/global/peek/blocks";
 import { notion } from "./notion";
 import { EmptyDocIcon } from "./icons";
-import { LockIcon } from "@/components/global/icons";
 import { EmptyNote } from "./empty";
 import { usePostAutosave } from "./autosave";
 import { usePageImages } from "./images";
@@ -276,28 +276,5 @@ export default function RequestPage({
         </article>
       </div>
     </div>
-  );
-}
-
-/** Stands in for the comment box on a locked request, where every new comment is refused. */
-function LockedNote({ onUnlock }: { onUnlock?: () => void }) {
-  return (
-    <p className={cn("flex min-h-8 items-center gap-2 text-sm", notion.faint)}>
-      <LockIcon aria-hidden className="size-3.5 shrink-0" />
-      Locked, so no one can comment.
-      {onUnlock ? (
-        <button
-          type="button"
-          onClick={onUnlock}
-          className={cn(
-            "cursor-pointer rounded-[3px] underline decoration-current/30 underline-offset-[3px] transition-colors focus-visible:outline-2 focus-visible:outline-ring",
-            notion.label,
-            "hover:decoration-current",
-          )}
-        >
-          Unlock
-        </button>
-      ) : null}
-    </p>
   );
 }
