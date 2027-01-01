@@ -20,7 +20,7 @@ export const HELP_TRANSLATION_LOCALES = [
   { code: "ja", name: "日本語", english: "Japanese" },
   { code: "ko", name: "한국어", english: "Korean" },
   { code: "zh", name: "中文", english: "Chinese" },
-  { code: "id", name: "Bahasa Indonesia", english: "Indonesian" },
+  { code: "id", name: "Indonesia", english: "Indonesian" },
   { code: "vi", name: "Tiếng Việt", english: "Vietnamese" },
 ] as const;
 
