@@ -55,27 +55,21 @@ type SortableRoadmapItem = {
   upvotes: number
   publishedAt: string | null
   createdAt: string
+  isPinned?: boolean
 }
 
-/** Sorts by upvotes or published/created date. */
+const dateOf = (item: SortableRoadmapItem) => new Date(item.publishedAt ?? item.createdAt).getTime()
+
+/** Pinned requests first, as in the request list; then by upvotes or published/created date. */
 export function sortRoadmapItems<T extends SortableRoadmapItem>(
   items: T[],
   order: SortOrder,
 ): T[] {
-  const sorted = [...items]
-  if (order === "likes") {
-    return sorted.sort((a, b) => b.upvotes - a.upvotes)
-  }
-  if (order === "oldest") {
-    return sorted.sort(
-      (a, b) =>
-        new Date(a.publishedAt ?? a.createdAt).getTime() -
-        new Date(b.publishedAt ?? b.createdAt).getTime(),
-    )
-  }
-  return sorted.sort(
-    (a, b) =>
-      new Date(b.publishedAt ?? b.createdAt).getTime() -
-      new Date(a.publishedAt ?? a.createdAt).getTime(),
-  )
+  const byOrder =
+    order === "likes"
+      ? (a: T, b: T) => b.upvotes - a.upvotes
+      : order === "oldest"
+        ? (a: T, b: T) => dateOf(a) - dateOf(b)
+        : (a: T, b: T) => dateOf(b) - dateOf(a)
+  return [...items].sort((a, b) => Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned)) || byOrder(a, b))
 }
