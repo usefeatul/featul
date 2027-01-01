@@ -97,9 +97,10 @@ function Empty({ icon }: { icon: React.ComponentType<{ className?: string }> }) 
   return <EmptyNote icon={icon}>Empty</EmptyNote>;
 }
 
-function Chip({ className, children }: { className: string; children: React.ReactNode }) {
+function Chip({ className, icon, children }: { className: string; icon?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <span className={cn("inline-flex h-[22px] max-w-48 items-center rounded-[4px] px-[7px] text-sm leading-[18px]", className)}>
+    <span className={cn("inline-flex h-[22px] max-w-48 items-center gap-1.5 rounded-[4px] px-[7px] text-sm leading-[18px]", className)}>
+      {icon}
       <span className="truncate">{children}</span>
     </span>
   );
@@ -276,8 +277,12 @@ export function PageProperties({
   const flagsValue =
     activeFlags.length > 0 ? (
       <span className="flex flex-wrap items-center gap-1.5">
-        {activeFlags.map(({ key, label }) => (
-          <Chip key={key} className={notionChip[FLAG_COLOR[FLAG_KIND[key]]].chip}>
+        {activeFlags.map(({ key, label, Icon }) => (
+          <Chip
+            key={key}
+            className={notionChip[FLAG_COLOR[FLAG_KIND[key]]].chip}
+            icon={<Icon aria-hidden className="size-3 shrink-0" />}
+          >
             {label}
           </Chip>
         ))}

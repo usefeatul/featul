@@ -23,6 +23,7 @@ import PageActivity from "./PageActivity";
 import { Heading, PeekDivider, peekColumn, peekTitleClass } from "@/components/global/peek/blocks";
 import { notion } from "./notion";
 import { EmptyDocIcon } from "./icons";
+import { LockIcon } from "@/components/global/icons";
 import { EmptyNote } from "./empty";
 import { usePostAutosave } from "./autosave";
 import { usePageImages } from "./images";
@@ -30,8 +31,6 @@ import { descriptionDoc, EditableDescription, EditableTitle, EditFooter } from "
 
 /** What the bar above the page needs from it. */
 export type RequestBarState = {
-  featured: boolean;
-  toggleFeatured: () => void;
   showComments: () => void;
 };
 
@@ -114,18 +113,17 @@ export default function RequestPage({
     onPatch?.(next);
   };
 
-  const toggleFeatured = async () => {
-    const next = !flags.isFeatured;
-    setFlags((current) => ({ ...current, isFeatured: next }));
-    onPatch?.({ isFeatured: next });
+  const unlock = async () => {
+    setFlags((current) => ({ ...current, isLocked: false }));
+    onPatch?.({ isLocked: false });
     try {
-      const res = await client.board.updatePostMeta.$post({ postId: post.id, isFeatured: next });
+      const res = await client.board.updatePostMeta.$post({ postId: post.id, isLocked: false });
       if (!res.ok) throw new Error("Could not update");
       void queryClient.invalidateQueries({ queryKey: ["post-activity", post.id] });
     } catch {
-      setFlags((current) => ({ ...current, isFeatured: !next }));
-      onPatch?.({ isFeatured: !next });
-      toast.error("Couldn't change the Featured flag. Please try again.");
+      setFlags((current) => ({ ...current, isLocked: true }));
+      onPatch?.({ isLocked: true });
+      toast.error("Couldn't unlock this request. Please try again.");
     }
   };
 
@@ -212,13 +210,14 @@ export default function RequestPage({
         allowComments={post.allowComments}
         initialComments={initialComments}
         initialCollapsedIds={initialCollapsedIds}
+        lockedNote={flags.isLocked ? <LockedNote onUnlock={readonly ? undefined : unlock} /> : undefined}
       />
     </div>
   );
 
   return (
     <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", notion.font)}>
-      {renderBar({ featured: Boolean(flags.isFeatured), toggleFeatured, showComments })}
+      {renderBar({ showComments })}
       <div className="scrollbar-hide min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <article className={cn(peekColumn, "flex min-w-0 flex-col pt-3 pb-20")}>
           <div className="pb-2.5 pt-3.5">
@@ -277,5 +276,28 @@ export default function RequestPage({
         </article>
       </div>
     </div>
+  );
+}
+
+/** Stands in for the comment box on a locked request, where every new comment is refused. */
+function LockedNote({ onUnlock }: { onUnlock?: () => void }) {
+  return (
+    <p className={cn("flex min-h-8 items-center gap-2 text-sm", notion.faint)}>
+      <LockIcon aria-hidden className="size-3.5 shrink-0" />
+      Locked, so no one can comment.
+      {onUnlock ? (
+        <button
+          type="button"
+          onClick={onUnlock}
+          className={cn(
+            "cursor-pointer rounded-[3px] underline decoration-current/30 underline-offset-[3px] transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+            notion.label,
+            "hover:decoration-current",
+          )}
+        >
+          Unlock
+        </button>
+      ) : null}
+    </p>
   );
 }

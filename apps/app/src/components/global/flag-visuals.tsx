@@ -16,6 +16,7 @@ export const REQUEST_FLAG_VISUALS = [
   {
     key: "isPinned" as const,
     label: "Pinned",
+    description: "Stays at the top of the board",
     Icon: PinIcon,
     iconClass: "text-[#5B97BD]",
     ribbonClass: "bg-primary",
@@ -23,6 +24,7 @@ export const REQUEST_FLAG_VISUALS = [
   {
     key: "isFeatured" as const,
     label: "Featured",
+    description: "Highlighted on the portal",
     Icon: StarIcon,
     iconClass: "text-[#C39116]",
     ribbonClass: "bg-amber-500",
@@ -30,6 +32,7 @@ export const REQUEST_FLAG_VISUALS = [
   {
     key: "isLocked" as const,
     label: "Locked",
+    description: "No new comments or edits",
     Icon: LockIcon,
     iconClass: "text-[#91918E]",
     ribbonClass: "bg-red-500",
@@ -37,6 +40,7 @@ export const REQUEST_FLAG_VISUALS = [
 ] as const satisfies ReadonlyArray<{
   key: RequestFlagKey
   label: string
+  description: string
   Icon: FC<SVGProps<SVGSVGElement>>
   iconClass: string
   ribbonClass: string

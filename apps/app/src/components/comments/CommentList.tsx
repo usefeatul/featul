@@ -56,6 +56,8 @@ interface CommentListProps {
   initialComments?: CommentData[];
   initialCollapsedIds?: string[];
   hidePublicMemberIdentity?: boolean;
+  /** Shown in place of the inline comment box, as when the request is locked. */
+  lockedNote?: React.ReactNode;
 }
 
 export default function CommentList({
@@ -72,6 +74,7 @@ export default function CommentList({
   hidePublicMemberIdentity,
   flatComposer = false,
   inlineComposer = false,
+  lockedNote,
 }: CommentListProps) {
   const { data: session } = useSession();
   const currentUserId = session?.user?.id || null;
@@ -172,7 +175,7 @@ export default function CommentList({
             No comments yet
           </EmptyNote>
         )}
-        <InlineComposer
+        {lockedNote ?? (<InlineComposer
           openRequest={composerRequest}
           postId={postId}
           onSuccess={handleCommentSuccess}
@@ -180,7 +183,7 @@ export default function CommentList({
           surface={surface}
           name={session?.user?.name ?? ""}
           image={session?.user?.image ?? null}
-        />
+        />)}
       </div>
     );
   }

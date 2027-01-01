@@ -11,7 +11,7 @@ import { useTimeLabel } from "@/components/providers/PrefsProvider";
 import { MergePopover } from "../MergePopover";
 import Menu from "../menu";
 import { notion } from "./notion";
-import { CommentPropIcon, DotsIcon, DownIcon, StarPropIcon, UpIcon } from "./icons";
+import { CommentPropIcon, DotsIcon, DownIcon, UpIcon } from "./icons";
 
 /** A 28px square action, as in the Paper mock. */
 export const barButtonClass = cn(
@@ -33,12 +33,10 @@ type RequestBarProps = {
     slug: string;
     title: string;
     updatedAt?: string | null;
-    featured: boolean;
   };
   workspaceSlug: string;
   backHref: string;
   readonly?: boolean;
-  onToggleFeatured?: () => void;
   onShowComments?: () => void;
 };
 
@@ -92,7 +90,6 @@ export default function RequestBar({
   workspaceSlug,
   backHref,
   readonly,
-  onToggleFeatured,
   onShowComments,
 }: RequestBarProps) {
   const timeLabel = useTimeLabel();
@@ -139,19 +136,6 @@ export default function RequestBar({
             <BarTip label="Comments">
               <button type="button" aria-label="Comments" onClick={onShowComments} className={barButtonClass}>
                 <CommentPropIcon />
-              </button>
-            </BarTip>
-          ) : null}
-          {onToggleFeatured && !readonly ? (
-            <BarTip label={post.featured ? "Featured. Click to unfeature" : "Feature this request"}>
-              <button
-                type="button"
-                aria-label={post.featured ? "Unfeature this request" : "Feature this request"}
-                aria-pressed={post.featured}
-                onClick={onToggleFeatured}
-                className={cn(barButtonClass, post.featured && "text-[#C39116] dark:text-[#E0B341]")}
-              >
-                <StarPropIcon aria-hidden />
               </button>
             </BarTip>
           ) : null}

@@ -94,7 +94,7 @@ export default function RequestDetail({
         initialActivity={initialActivity}
         initialCollapsedIds={initialCollapsedIds}
         requestHref={requestHref}
-        renderBar={({ featured, toggleFeatured, showComments }) => (
+        renderBar={({ showComments }) => (
           <RequestBar
             leading={
               <>
@@ -108,11 +108,10 @@ export default function RequestDetail({
             }
             prev={{ href: prevHref }}
             next={{ href: nextHref }}
-            post={{ id: post.id, slug: postSlug, title: post.title, updatedAt: post.updatedAt, featured }}
+            post={{ id: post.id, slug: postSlug, title: post.title, updatedAt: post.updatedAt }}
             workspaceSlug={workspaceSlug}
             backHref={backHref}
             readonly={readonly}
-            onToggleFeatured={toggleFeatured}
             onShowComments={showComments}
           />
         )}

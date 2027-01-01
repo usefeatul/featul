@@ -173,16 +173,15 @@ export default function RequestPeek({
             );
             onPatch?.(post.id, patch);
           }}
-          renderBar={({ featured, toggleFeatured, showComments }) => (
+          renderBar={({ showComments }) => (
             <RequestBar
               leading={leading}
               prev={prev}
               next={next}
               position={position}
-              post={{ id: post.id, slug, title: post.title, updatedAt: post.updatedAt, featured }}
+              post={{ id: post.id, slug, title: post.title, updatedAt: post.updatedAt }}
               workspaceSlug={workspaceSlug}
               backHref={backHref}
-              onToggleFeatured={toggleFeatured}
               onShowComments={showComments}
             />
           )}

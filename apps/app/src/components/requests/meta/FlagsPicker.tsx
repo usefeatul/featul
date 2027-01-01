@@ -21,7 +21,7 @@ import {
   REQUEST_FLAG_VISUALS,
   getActiveRequestFlags,
 } from "@/components/global/flag-visuals";
-import { FlagIcon } from "@/components/global/icons";
+import { CheckIcon, FlagIcon } from "@/components/global/icons";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 
 export default function FlagsPicker({
@@ -101,13 +101,24 @@ export default function FlagsPicker({
                 aria-checked={isChecked}
                 onClick={() => toggle(flag.key)}
               >
-                <flag.Icon
-                  width={14}
-                  height={14}
-                  className={`size-3.5 shrink-0 fill-current ${flag.iconClass}`}
-                />
-                <span className="text-sm">{flag.label}</span>
-                {isChecked ? <span className="ml-auto text-xs">✓</span> : null}
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-[5px] bg-black/[0.04] dark:bg-white/[0.06]">
+                  <flag.Icon
+                    width={14}
+                    height={14}
+                    className={`size-3.5 shrink-0 fill-current ${flag.iconClass}`}
+                  />
+                </span>
+                <span className="ml-1 flex min-w-0 flex-col">
+                  <span className="text-sm leading-[18px]">{flag.label}</span>
+                  <span className="text-xs leading-[15px] text-muted-foreground">{flag.description}</span>
+                </span>
+                <span className="ml-auto flex shrink-0 items-center pl-4">
+                  <CheckIcon
+                    aria-hidden
+                    strokeWidth={2.25}
+                    className={cn("size-4 shrink-0", !isChecked && "invisible")}
+                  />
+                </span>
               </PopoverListItem>
             );
           })}
