@@ -1,3 +1,5 @@
+"use client";
+
 import type React from "react";
 import { getPlanLimits } from "@featul/api/shared/plan";
 import {
@@ -13,6 +15,55 @@ import type { BillingUsage } from "@/types/billing";
 import { cn } from "@featul/ui/lib/utils";
 import SectionCard from "../global/SectionCard";
 import { usageFillClass, usageTrackClass } from "./styles";
+import { notion } from "@/components/requests/page/notion";
+import { useSettingsPlain } from "../global/plain";
+
+/** The window's usage row (Paper A · Rows): label left, "6 of 10" and a slim bar right, no icon. */
+function PlainUsageRow({
+  label,
+  used,
+  limit,
+  unit,
+}: {
+  label: string;
+  used: number;
+  limit: number | null;
+  unit: string;
+}) {
+  const atLimit = limit !== null && used >= limit;
+  const percentage = limit === null ? 0 : Math.min(100, (used / Math.max(1, limit)) * 100);
+  return (
+    <div className="flex min-h-[34px] items-center justify-between gap-4 text-sm">
+      <span className={cn("min-w-0 truncate", notion.text)}>{label}</span>
+      <div className="flex shrink-0 items-center gap-3">
+        {limit !== null ? (
+          <div
+            role="progressbar"
+            aria-label={label}
+            aria-valuemin={0}
+            aria-valuemax={limit}
+            aria-valuenow={Math.min(used, limit)}
+            aria-valuetext={`${used} of ${limit} ${unit}${atLimit ? ", limit reached" : ""}`}
+            className="h-1 w-20 overflow-hidden rounded-full bg-[#37352F]/[0.08] dark:bg-white/[0.08]"
+          >
+            <div
+              className={cn("h-full rounded-full", atLimit ? "bg-[#D9730D]" : "bg-[#2383E2]")}
+              style={{ width: `${percentage}%` }}
+            />
+          </div>
+        ) : null}
+        <span
+          className={cn(
+            "text-right text-[13px] tabular-nums",
+            atLimit ? "text-[#D9730D] dark:text-[#E59A5B]" : notion.faint,
+          )}
+        >
+          {limit === null ? `${used} ${unit} · Unlimited` : `${used} of ${limit}`}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 /** One usage row: label on the left, a dotted meter with "used / included" on the right. */
 export function UsageMeter({
@@ -28,6 +79,8 @@ export function UsageMeter({
   limit: number | null;
   unit?: string;
 }) {
+  const plain = useSettingsPlain();
+  if (plain) return <PlainUsageRow label={label} used={used} limit={limit} unit={unit} />;
   const atLimit = limit !== null && used >= limit;
   const percentage = limit === null ? 0 : Math.min(100, (used / Math.max(1, limit)) * 100);
   return (
@@ -74,6 +127,7 @@ export default function Usage({
   plan: PlanKey;
   usage: BillingUsage;
 }) {
+  const plain = useSettingsPlain();
   const limits = getPlanLimits(plan);
   const rows = [
     {
@@ -107,6 +161,24 @@ export default function Usage({
       limit: limits.maxHelpArticles,
     },
   ];
+
+  if (plain) {
+    return (
+      <SectionCard title="Usage">
+        {rows.map((row) => (
+          <UsageMeter key={row.label} {...row} />
+        ))}
+        <div className="flex min-h-[34px] items-center justify-between gap-4 text-sm">
+          <span className={notion.text}>Integrations</span>
+          <span className={cn("text-[13px]", notion.faint)}>
+            {limits.allowIntegrations
+              ? `${usage.integrations} connected · Included`
+              : `${usage.integrations} connected · Paid plans`}
+          </span>
+        </div>
+      </SectionCard>
+    );
+  }
 
   return (
     <SectionCard title="Workspace usage" contentClassName="py-0">

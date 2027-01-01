@@ -7,6 +7,7 @@ import { authClient } from "@featul/auth/client"
 import { useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { EnableTwoFactorDialog, DisableTwoFactorDialog, BackupCodesDialog } from "./twofactor"
+import { useSettingsPlain } from "@/components/settings/global/plain"
 
 type TwoFactorAuthProps = {
     twoFactorEnabled?: boolean
@@ -16,6 +17,7 @@ type TwoFactorAuthProps = {
 export default function TwoFactorAuth({ twoFactorEnabled = false, hasPassword = true }: TwoFactorAuthProps) {
     const pathname = usePathname()
     const queryClient = useQueryClient()
+    const plain = useSettingsPlain()
     const [loading, setLoading] = React.useState(false)
     const [isEnabled, setIsEnabled] = React.useState(twoFactorEnabled)
 
@@ -161,10 +163,10 @@ export default function TwoFactorAuth({ twoFactorEnabled = false, hasPassword = 
         return (
             <SettingsCard
                 layout="stacked"
-                title="Two-Factor Auth"
-                description="To enable 2FA, first set a password for your account."
+                title={plain ? "Two-factor authentication" : "Two-Factor Auth"}
+                description={plain ? "Set a password first, then add a code from an authenticator app." : "To enable 2FA, first set a password for your account."}
                 isConnected={false}
-                buttonLabel="Set Password"
+                buttonLabel={plain ? "Set password" : "Set Password"}
                 onAction={() => window.location.href = `/auth/setpassword?redirect=${encodeURIComponent(pathname)}`}
             />
         )
@@ -174,8 +176,8 @@ export default function TwoFactorAuth({ twoFactorEnabled = false, hasPassword = 
         <>
             <SettingsCard
                 layout="stacked"
-                title="Two-Factor Auth"
-                description="Add an extra layer of security with TOTP authentication."
+                title={plain ? "Two-factor authentication" : "Two-Factor Auth"}
+                description={plain ? "Ask for a code from an authenticator app when you sign in." : "Add an extra layer of security with TOTP authentication."}
                 onAction={handleAction}
                 buttonLabel={isEnabled ? "Disable" : "Enable"}
                 buttonVariant="card"

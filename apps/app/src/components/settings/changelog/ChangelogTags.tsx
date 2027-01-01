@@ -5,6 +5,7 @@ import { client } from "@featul/api/client";
 import type { ChangelogTag } from "@/types/settings";
 export type { ChangelogTag } from "@/types/settings";
 import { TagManagerSection } from "../global/TagManagerSection";
+import { useSettingsPlain } from "../global/plain";
 
 export default function ChangelogTags({
   slug,
@@ -15,6 +16,7 @@ export default function ChangelogTags({
   initialPlan?: string;
   initialTags?: ChangelogTag[];
 }) {
+  const plain = useSettingsPlain();
   return (
     <TagManagerSection
       queryKey={["changelog-tags", slug]}
@@ -32,9 +34,11 @@ export default function ChangelogTags({
       deleteTag={(tag) =>
         client.changelog.tagsDelete.$post({ slug, tagId: String(tag.id) })
       }
-      title="Changelog Tags"
-      description="Create and manage tags to categorize your changelog updates."
-      createButtonLabel="Add tag"
+      title={plain ? "Tags" : "Changelog Tags"}
+      description={
+        plain ? "Labels that sort your updates on the changelog." : "Create and manage tags to categorize your changelog updates."
+      }
+      createButtonLabel={plain ? "New tag" : "Add tag"}
       createDialogTitle="Add tag"
       createDialogDescription="Create a new tag for your changelog."
       createActionLabel="Save"

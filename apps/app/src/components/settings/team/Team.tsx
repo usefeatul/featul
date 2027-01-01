@@ -21,6 +21,8 @@ import MemberRow from "./MemberRow";
 import InvitesList from "./InvitesList";
 import { analyticsEvents, captureAnalyticsEvent } from "@/lib/posthog";
 import type { Member, Invite } from "../../../types/team";
+import { getPlanLabel, getPlanLimits, normalizePlan } from "@/lib/plan";
+import { PlainEmpty, PlainTable, plainGroupsClass, useSettingsPlain } from "../global/plain";
 
 interface TeamSectionProps {
   slug: string;
@@ -82,6 +84,7 @@ export default function TeamSection({
     refetchOnMount: true,
   });
   const { loading: inviteAccessLoading, canInvite } = useCanInvite(slug);
+  const plain = useSettingsPlain();
 
   const refresh = async (): Promise<void> => {
     await refetch();
@@ -161,6 +164,75 @@ export default function TeamSection({
       );
     }
   };
+
+  const inviteButton = (
+    <Button
+      type="button"
+      onClick={() => setInviteOpen(true)}
+      disabled={isLoading || inviteAccessLoading || !canInvite}
+    >
+      Invite member
+    </Button>
+  );
+  const inviteModal = (
+    <InviteMemberModal
+      slug={slug}
+      open={inviteOpen}
+      onOpenChange={setInviteOpen}
+      plan={initialPlan}
+      currentMemberCount={(data.members || []).length}
+      onInvited={async () => { await refresh(); }}
+    />
+  );
+
+  if (plain) {
+    // Window (Paper A · Rows): the seat limit sits beside the heading, people are quiet rows.
+    const members = data.members || [];
+    const invites = data.invites || [];
+    const maxMembers = initialPlan ? getPlanLimits(normalizePlan(initialPlan)).maxMembers : undefined;
+    const memberMeta =
+      typeof maxMembers === "number"
+        ? `${members.length} of ${maxMembers} on ${getPlanLabel(initialPlan || "free")}`
+        : members.length > 0
+          ? `${members.length}`
+          : undefined;
+    return (
+      <div className={plainGroupsClass}>
+        <SectionCard title="Members" meta={memberMeta} action={inviteButton}>
+          {members.length === 0 && !isLoading ? (
+            <PlainEmpty>No members</PlainEmpty>
+          ) : (
+          <PlainTable
+            label="Members"
+            head={
+              <>
+                <span className="flex-[1.2]">Name</span>
+                <span className="flex-1">Email</span>
+                <span className="w-20 shrink-0">Role</span>
+                <span aria-hidden className="w-7 shrink-0" />
+              </>
+            }
+          >
+            {members.map((m: Member) => (
+              <MemberRow
+                key={m.userId}
+                m={m}
+                menuFor={menuFor}
+                setMenuFor={setMenuFor}
+                onRoleChange={handleRoleChange}
+                onRemoveMember={handleRemoveMember}
+              />
+            ))}
+          </PlainTable>
+          )}
+        </SectionCard>
+        <SectionCard title="Pending invites" meta={invites.length > 0 ? `${invites.length}` : undefined}>
+          <InvitesList slug={slug} invites={invites} loading={isLoading} onChanged={refresh} />
+        </SectionCard>
+        {inviteModal}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">

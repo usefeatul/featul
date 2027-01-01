@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { Button } from "@featul/ui/components/button";
 import { LoaderIcon } from "@/components/global/icons";
@@ -6,6 +8,9 @@ import {
   settingsSurfaceClass,
   settingsSurfaceHeaderClass,
 } from "@/components/settings/global/SectionCard";
+import { cn } from "@featul/ui/lib/utils";
+import { notion } from "@/components/requests/page/notion";
+import { useSettingsPlain } from "@/components/settings/global/plain";
 
 type Props = {
   /** `stacked` puts the action under the description, for half-width grid cards. */
@@ -47,6 +52,7 @@ export default function SettingsCard({
   onTest,
   children,
 }: Props) {
+  const plain = useSettingsPlain();
   const stacked = layout === "stacked";
   const inline = !stacked && typeof description === "string";
   const controls = (
@@ -79,6 +85,40 @@ export default function SettingsCard({
       )}
     </div>
   );
+
+  if (plain) {
+    // In the settings window every card is a row: title and help on the left, controls on the right.
+    // A long description (a list, say) drops under a heading instead.
+    const connected = isConnected ? (
+      <span className="text-[13px] text-[#448361] dark:text-[#6FB38A]">Connected</span>
+    ) : null;
+    if (layout === "row" || typeof description === "string" || stacked) {
+      return (
+        <div className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <h3 className={cn("text-sm font-normal", notion.text)}>{title}</h3>
+              {connected}
+            </div>
+            <div className={cn("mt-0.5 text-[13px] leading-5 wrap-break-word", notion.label)}>{description}</div>
+          </div>
+          <div className="min-w-0 sm:shrink-0">{controls}</div>
+        </div>
+      );
+    }
+    return (
+      <section data-settings-group className="flex min-w-0 flex-col">
+        <header className="flex min-h-7 flex-wrap items-center justify-between gap-3 pb-1">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+            <h2 className={cn("text-sm font-semibold", notion.text)}>{title}</h2>
+            {connected}
+          </div>
+          {controls}
+        </header>
+        <div className={cn("min-w-0 text-[13px] leading-5 wrap-break-word", notion.label)}>{description}</div>
+      </section>
+    );
+  }
 
   if (layout === "row") {
     return (

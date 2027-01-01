@@ -15,6 +15,11 @@ import { normalizePlan } from "@/lib/plan";
 import { useCanEditDomain } from "@/hooks/useWorkspaceAccess";
 import { LoadingButton } from "@/components/global/LoadingButton";
 import { workspaceHost } from "@/config/domain";
+import { Button } from "@featul/ui/components/button";
+import { cn } from "@featul/ui/lib/utils";
+import { notion } from "@/components/requests/page/notion";
+import SettingRow from "../global/row";
+import { useSettingsPlain } from "../global/plain";
 export default function DomainSection({
   slug,
   initialPlan,
@@ -42,6 +47,7 @@ export default function DomainSection({
   const info = data?.info ?? null;
   const canUse = plan === "starter" || plan === "professional";
   const { loading: accessLoading, canEditDomain } = useCanEditDomain(slug);
+  const plain = useSettingsPlain();
 
   const {
     createMutation,
@@ -77,11 +83,36 @@ export default function DomainSection({
                 : "Add the DNS records shown above with your domain provider, then verify your domain.",
           };
 
+  const visitLink = (
+    <a
+      href={`https://${currentHost}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      Visit
+      <ArrowIcon className="size-3.5" />
+    </a>
+  );
+  const actionsMenu = info?.host ? (
+    <span className="inline-flex items-center">
+      <DomainActions
+        verifying={verifyMutation.isPending}
+        deleting={deleteMutation.isPending}
+        onVerify={handleVerify}
+        onDelete={handleDelete}
+        disabled={!canEditDomain}
+      />
+    </span>
+  ) : null;
+
   return (
-    <div className="space-y-4">
+    <div className={plain ? "flex flex-col gap-3" : "space-y-4"}>
       <SectionCard
-        title="Manage Domain"
-        description="Create a custom domain for your workspace."
+        title={plain ? "Custom domain" : "Manage Domain"}
+        description={
+          plain ? "Serve your public site from your own domain." : "Create a custom domain for your workspace."
+        }
         status={status}
         action={
           info?.host ? (
@@ -113,32 +144,39 @@ export default function DomainSection({
           )
         }
       >
+        {plain ? (
+          <div className="flex flex-col">
+            <SettingRow
+              label="Address"
+              description={
+                <span className={cn("font-mono text-[12px]", notion.text)}>
+                  https://{currentHost}
+                </span>
+              }
+            >
+              <Button variant="card" asChild>
+                <a href={`https://${currentHost}`} target="_blank" rel="noopener noreferrer">
+                  Visit
+                </a>
+              </Button>
+              {actionsMenu}
+            </SettingRow>
+            {info?.host ? (
+              <div className="pt-3">
+                <div className={cn("pb-1 text-[13px] font-medium", notion.text)}>DNS records</div>
+                <RecordsTable info={info} />
+              </div>
+            ) : null}
+          </div>
+        ) : (
         <div className="space-y-4">
           <DomainHostField
             value={currentHost}
             readOnly
             trailing={
               <>
-                <a
-                  href={`https://${currentHost}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  Visit
-                  <ArrowIcon className="size-3.5" />
-                </a>
-                {info?.host ? (
-                  <span className="inline-flex items-center">
-                    <DomainActions
-                      verifying={verifyMutation.isPending}
-                      deleting={deleteMutation.isPending}
-                      onVerify={handleVerify}
-                      onDelete={handleDelete}
-                      disabled={!canEditDomain}
-                    />
-                  </span>
-                ) : null}
+                {visitLink}
+                {actionsMenu}
               </>
             }
           />
@@ -150,6 +188,7 @@ export default function DomainSection({
             </div>
           ) : null}
         </div>
+        )}
         <AddDomainDialog
           open={open}
           onOpenChange={setOpen}

@@ -9,6 +9,7 @@ import {
 } from "@featul/ui/components/table";
 import type { Invite } from "../../../types/team";
 import InviteRow from "./InviteRow";
+import { PlainEmpty, PlainTable, useSettingsPlain } from "../global/plain";
 
 interface InvitesListProps {
   slug: string;
@@ -23,6 +24,27 @@ export default function InvitesList({
   loading,
   onChanged,
 }: InvitesListProps) {
+  const plain = useSettingsPlain();
+  if (plain) {
+    if (invites.length === 0 && !loading) return <PlainEmpty>No pending invites</PlainEmpty>;
+    return (
+      <PlainTable
+        label="Pending invites"
+        head={
+          <>
+            <span className="flex-[1.2]">Email</span>
+            <span className="flex-1">Expires</span>
+            <span className="w-20 shrink-0">Role</span>
+            <span aria-hidden className="w-7 shrink-0" />
+          </>
+        }
+      >
+        {invites.map((i) => (
+          <InviteRow key={i.id} slug={slug} i={i} onChanged={onChanged} />
+        ))}
+      </PlainTable>
+    );
+  }
   if (invites.length === 0 && !loading) {
     return (
       <Table variant="settings" containerClassName="-mx-5 w-[calc(100%+2.5rem)]">

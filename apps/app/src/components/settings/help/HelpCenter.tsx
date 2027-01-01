@@ -25,6 +25,10 @@ import { expectOk } from "@/hooks/useHelpTree";
 import { relativeTime } from "@/lib/time";
 import { UsageMeter } from "../billing/usage";
 import SectionCard from "../global/SectionCard";
+import SettingRow from "../global/row";
+import { plainGroupsClass, plainListRowClass, useSettingsPlain } from "../global/plain";
+import { cn } from "@featul/ui/lib/utils";
+import { notion } from "@/components/requests/page/notion";
 import HelpVisibility from "./HelpVisibility";
 
 type ImportStatus = {
@@ -34,6 +38,18 @@ type ImportStatus = {
 };
 
 /** Settings → Help Center: scan sources and allowance, plus usage against the plan's help limits. */
+/** What the help center's drafting has used. The settings window loads it ahead of time too. */
+export function helpImportStatusQuery(slug: string) {
+  return {
+    queryKey: ["help-import-status", slug],
+    queryFn: async (): Promise<ImportStatus> => {
+      const res = await client.help.importStatus.$get({ slug });
+      await expectOk(res, "Couldn't load help center settings");
+      return (await res.json()) as ImportStatus;
+    },
+  };
+}
+
 export default function HelpCenterSection({
   slug,
   plan,
@@ -42,14 +58,8 @@ export default function HelpCenterSection({
   plan?: string;
 }) {
   useGithubSetupToast();
-  const { data } = useQuery<ImportStatus>({
-    queryKey: ["help-import-status", slug],
-    queryFn: async () => {
-      const res = await client.help.importStatus.$get({ slug });
-      await expectOk(res, "Couldn't load help center settings");
-      return (await res.json()) as ImportStatus;
-    },
-  });
+  const plain = useSettingsPlain();
+  const { data } = useQuery<ImportStatus>(helpImportStatusQuery(slug));
   const usage = data?.usage;
   const [site, setSite] = React.useState("");
   const [repo, setRepo] = React.useState("");
@@ -70,6 +80,156 @@ export default function HelpCenterSection({
 
   const sourceRow = "flex items-center gap-3 px-5 py-3";
 
+  const features = [
+    {
+      label: "Help articles in the widget",
+      icon: PanelIcon,
+      on: limits.allowHelpWidget,
+      plan: "Starter",
+    },
+    {
+      label: "Help center analytics",
+      icon: AnalyticsIcon,
+      on: limits.allowHelpAnalytics,
+      plan: "Starter",
+    },
+    ...(limits.monthlyHelpAiAnswers > 0
+      ? []
+      : [
+          {
+            label: "Ask AI",
+            icon: SparklesIcon,
+            on: false,
+            plan: "Professional",
+          },
+        ]),
+  ];
+
+  const scanStatus = outOfScans
+    ? {
+        tone: "neutral" as const,
+        label: monthly ? "Monthly limit reached" : "Starter",
+        message: monthly ? (
+          "Your scans reset on the 1st of next month."
+        ) : (
+          <>
+            Your free setup scan is used.{" "}
+            <Link
+              href={billingHref}
+              className="font-medium underline underline-offset-2"
+            >
+              Upgrade to Starter
+            </Link>{" "}
+            to re-scan as your product changes.
+          </>
+        ),
+      }
+    : undefined;
+
+  const meters = (
+    <>
+      <UsageMeter
+        label={monthly ? "Scans this month" : "Setup scan"}
+        icon={SparklesIcon}
+        used={usage?.used ?? 0}
+        limit={usage?.limit ?? null}
+      />
+      <UsageMeter
+        label="Collections"
+        icon={BookIcon}
+        used={data?.counts.collections ?? 0}
+        limit={limits.maxHelpCollections}
+      />
+      <UsageMeter
+        label="Published articles"
+        icon={ArticleIcon}
+        used={data?.counts.published ?? 0}
+        limit={limits.maxHelpArticles}
+        unit="published"
+      />
+      {limits.monthlyHelpAiAnswers > 0 ? (
+        <UsageMeter
+          label="Ask AI answers this month"
+          icon={SparklesIcon}
+          used={data?.counts.aiAnswers ?? 0}
+          limit={limits.monthlyHelpAiAnswers}
+        />
+      ) : null}
+    </>
+  );
+
+  if (plain) {
+    // Settings window (Paper A · Rows): sources are rows with the field on the
+    // right, Scan is the group's action, and plan features are quiet rows.
+    const scanButton = canScan ? (
+      <Button asChild>
+        <Link href={helpImportHref(slug, params)}>Scan again</Link>
+      </Button>
+    ) : (
+      <Button disabled>Scan again</Button>
+    );
+    return (
+      <div className={plainGroupsClass}>
+        <HelpVisibility slug={slug} />
+
+        <SectionCard
+          title="Draft from your website"
+          meta={`Up to ${limits.helpImportMaxPages} pages and ${limits.helpImportMaxArticles} drafts per scan`}
+          description={
+            <>
+              We read these sources and draft new help articles. New drafts never overwrite articles you already have.
+              {usage?.lastImportAt
+                ? ` Last scan ${relativeTime(new Date(usage.lastImportAt).toISOString())}.`
+                : ""}
+            </>
+          }
+          action={scanButton}
+          status={scanStatus}
+        >
+          <SettingRow label="Website" description="Pages we read to draft articles.">
+            <InputGroup className="h-[30px] w-[280px]">
+              <WebsiteFavicon domain={site} className="size-4 shrink-0 rounded-sm" />
+              <Input
+                variant="plain"
+                value={site}
+                onChange={(e) => setSite(e.target.value)}
+                placeholder="example.com"
+                aria-label="Website"
+              />
+            </InputGroup>
+          </SettingRow>
+          <SettingRow label="GitHub" description="A repo we read to draft articles.">
+            <GithubRepoField
+              workspaceSlug={slug}
+              value={repo}
+              onChange={setRepo}
+              className="w-[280px] min-w-0"
+              fieldClassName="h-[30px]"
+            />
+          </SettingRow>
+        </SectionCard>
+
+        <SectionCard title="Usage" meta={data?.plan ? `On ${data.plan.charAt(0).toUpperCase()}${data.plan.slice(1)}` : undefined}>
+          {meters}
+          <ul className="flex flex-col">
+            {features.map(({ label, on, plan: needs }) => (
+              <li key={label} className={plainListRowClass}>
+                <span className="min-w-0 flex-1 truncate">{label}</span>
+                {on ? (
+                  <span className={cn("shrink-0 text-[13px]", notion.faint)}>Included</span>
+                ) : (
+                  <Link href={billingHref} className="shrink-0 text-[13px] font-medium text-[#2383e2] hover:underline">
+                    {needs} plans
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </SectionCard>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
       <HelpVisibility slug={slug} />
@@ -78,28 +238,7 @@ export default function HelpCenterSection({
         title="Draft from your website"
         icon={<SparklesIcon className="size-4 text-primary" />}
         contentClassName="py-0"
-        status={
-          outOfScans
-            ? {
-                tone: "neutral",
-                label: monthly ? "Monthly limit reached" : "Starter",
-                message: monthly ? (
-                  "Your scans reset on the 1st of next month."
-                ) : (
-                  <>
-                    Your free setup scan is used.{" "}
-                    <Link
-                      href={billingHref}
-                      className="font-medium underline underline-offset-2"
-                    >
-                      Upgrade to Starter
-                    </Link>{" "}
-                    to re-scan as your product changes.
-                  </>
-                ),
-              }
-            : undefined
-        }
+        status={scanStatus}
       >
         <p className="py-4 text-sm text-accent">
           We read these sources and draft new help articles. New drafts never
@@ -162,57 +301,8 @@ export default function HelpCenterSection({
 
       <SectionCard title="Help center usage" contentClassName="py-0">
         <div className="-mx-5">
-          <UsageMeter
-            label={monthly ? "Scans this month" : "Setup scan"}
-            icon={SparklesIcon}
-            used={usage?.used ?? 0}
-            limit={usage?.limit ?? null}
-          />
-          <UsageMeter
-            label="Collections"
-            icon={BookIcon}
-            used={data?.counts.collections ?? 0}
-            limit={limits.maxHelpCollections}
-          />
-          <UsageMeter
-            label="Published articles"
-            icon={ArticleIcon}
-            used={data?.counts.published ?? 0}
-            limit={limits.maxHelpArticles}
-            unit="published"
-          />
-          {limits.monthlyHelpAiAnswers > 0 ? (
-            <UsageMeter
-              label="Ask AI answers this month"
-              icon={SparklesIcon}
-              used={data?.counts.aiAnswers ?? 0}
-              limit={limits.monthlyHelpAiAnswers}
-            />
-          ) : null}
-          {[
-            {
-              label: "Help articles in the widget",
-              icon: PanelIcon,
-              on: limits.allowHelpWidget,
-              plan: "Starter",
-            },
-            {
-              label: "Help center analytics",
-              icon: AnalyticsIcon,
-              on: limits.allowHelpAnalytics,
-              plan: "Starter",
-            },
-            ...(limits.monthlyHelpAiAnswers > 0
-              ? []
-              : [
-                  {
-                    label: "Ask AI",
-                    icon: SparklesIcon,
-                    on: false,
-                    plan: "Professional",
-                  },
-                ]),
-          ].map(({ label, icon: Icon, on, plan: needs }) => (
+          {meters}
+          {features.map(({ label, icon: Icon, on, plan: needs }) => (
             <div
               key={label}
               className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 text-sm"

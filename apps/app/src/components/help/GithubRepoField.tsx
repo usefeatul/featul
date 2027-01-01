@@ -36,6 +36,19 @@ const STATUS_MESSAGES: Record<string, string> = {
 const TAB_PARAM = "github_tab";
 const CHANNEL = "featul:github-setup";
 
+/** Whether the help center can read private GitHub repos. The settings window loads it ahead of time too. */
+export function helpGithubStatusQuery(workspaceSlug: string) {
+  return {
+    queryKey: ["help-github-status", workspaceSlug],
+    queryFn: async (): Promise<GithubStatus> => {
+      const res = await client.help.githubStatus.$get({ slug: workspaceSlug });
+      await expectOk(res, "Couldn't load GitHub status");
+      return (await res.json()) as GithubStatus;
+    },
+    staleTime: 60_000,
+  };
+}
+
 function showSetupStatus(status: string) {
   const message = STATUS_MESSAGES[status] ?? "Couldn't connect GitHub.";
   if (status === "connected") toast.success(message);
@@ -102,15 +115,7 @@ export function GithubRepoField({
   const listboxId = React.useId();
   const statusKey = ["help-github-status", workspaceSlug];
 
-  const { data: status } = useQuery<GithubStatus>({
-    queryKey: statusKey,
-    queryFn: async () => {
-      const res = await client.help.githubStatus.$get({ slug: workspaceSlug });
-      await expectOk(res, "Couldn't load GitHub status");
-      return (await res.json()) as GithubStatus;
-    },
-    staleTime: 60_000,
-  });
+  const { data: status } = useQuery<GithubStatus>(helpGithubStatusQuery(workspaceSlug));
   const { data: repoData, isFetching } = useQuery<{ repos: GithubRepo[] }>({
     queryKey: ["help-github-repos", workspaceSlug],
     enabled: Boolean(status?.connected),

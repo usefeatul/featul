@@ -11,11 +11,20 @@ import { Button } from "@featul/ui/components/button"
 
 import type { SessionItem } from "@/types/session"
 import { parseUserAgent } from "@/utils/agent"
+import SectionCard from "@/components/settings/global/SectionCard"
+import { ActionTooltip } from "@/components/global/ActionTooltip"
+import { cn } from "@featul/ui/lib/utils"
+import { notion } from "@/components/requests/page/notion"
+import { PlainEmpty, PlainMore, PlainTable, plainRowActionsClass, plainTableRowClass, useSettingsPlain } from "@/components/settings/global/plain"
+
+/** How many sessions the window lists before "N more". */
+const PLAIN_VISIBLE = 6
 
 
 
 export default function ActiveSessions({ initialSessions }: { initialSessions?: SessionItem[] | null }) {
     const queryClient = useQueryClient()
+    const plain = useSettingsPlain()
     const [revoking, setRevoking] = React.useState<string | null>(null)
     const [expanded, setExpanded] = React.useState(false)
 
@@ -67,6 +76,74 @@ export default function ActiveSessions({ initialSessions }: { initialSessions?: 
             setRevoking(null)
         }
     }, [revoking, queryClient])
+
+    if (plain) {
+        // Window (A · Rows): one quiet row per device, this device first and marked in
+        // faint text, Remove only on hover.
+        const all = [...(sessions || [])].sort((a, b) => Number(Boolean(b.isCurrent)) - Number(Boolean(a.isCurrent)))
+        const visible = expanded ? all : all.slice(0, PLAIN_VISIBLE)
+        const hidden = all.length - visible.length
+        const others = all.some((s) => !s.isCurrent)
+        return (
+            <SectionCard
+                title="Sessions"
+                meta={all.length > 0 ? String(all.length) : undefined}
+                description="Browsers and devices signed in to your account."
+                action={
+                    others ? (
+                        <Button type="button" variant="card" onClick={onSignOutAll}>
+                            Sign out other devices
+                        </Button>
+                    ) : undefined
+                }
+            >
+                {all.length === 0 ? <PlainEmpty>No active sessions.</PlainEmpty> : (
+                <PlainTable
+                    label="Sessions"
+                    head={
+                        <>
+                            <span className="flex-[1.2]">Device</span>
+                            <span className="flex-1">IP address</span>
+                            <span className="w-24 shrink-0">Expires</span>
+                            <span aria-hidden className="w-[76px] shrink-0" />
+                        </>
+                    }
+                    footer={hidden > 0 || expanded ? <PlainMore hidden={hidden} open={expanded} onToggle={() => setExpanded((v) => !v)} /> : null}
+                >
+                    {visible.map((s) => {
+                        const isCurrent = Boolean(s.isCurrent)
+                        const deviceName = parseUserAgent(s.userAgent)
+                        const exp = s.expiresAt
+                            ? new Date(s.expiresAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+                            : null
+                        return (
+                            <div key={s.id} role="row" className={plainTableRowClass}>
+                                <span role="cell" className="flex min-w-0 flex-[1.2] items-center gap-2">
+                                    <span className="truncate font-medium">{deviceName}</span>
+                                    {isCurrent ? <span className="shrink-0 text-xs text-[#448361] dark:text-[#6FB38A]">This device</span> : null}
+                                </span>
+                                <span role="cell" className={cn("min-w-0 flex-1 truncate tabular-nums", notion.label)}>{s.ipAddress || "Unknown"}</span>
+                                <span role="cell" className={cn("w-24 shrink-0 text-xs tabular-nums", notion.label)}>{exp ?? "Never"}</span>
+                                <div role="cell" className={cn("w-[76px] justify-end", plainRowActionsClass)}>
+                                    <ActionTooltip label={isCurrent ? "Sign out of this device" : "Sign this device out"}>
+                                        <Button
+                                            type="button"
+                                            variant="card"
+                                            onClick={() => revokeOne(s.id, isCurrent)}
+                                            disabled={!!revoking}
+                                        >
+                                            {revoking === s.id ? "Removing…" : isCurrent ? "Sign out" : "Remove"}
+                                        </Button>
+                                    </ActionTooltip>
+                                </div>
+                            </div>
+                        )
+                    })}
+                </PlainTable>
+                )}
+            </SectionCard>
+        )
+    }
 
     return (
         <SettingsCard

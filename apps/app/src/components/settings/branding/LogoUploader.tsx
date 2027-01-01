@@ -12,6 +12,7 @@ import { analyticsEvents, captureAnalyticsEvent } from "@/lib/posthog"
 import { cn } from "@featul/ui/lib/utils"
 import { Toolbar, toolbarItemClass } from "@featul/ui/components/toolbar"
 import { ActionTooltip } from "@/components/global/ActionTooltip"
+import { useSettingsPlain } from "../global/plain"
 
 type Props = {
   slug: string
@@ -22,6 +23,7 @@ type Props = {
 
 export default function LogoUploader({ slug, value = "", onChange, disabled = false }: Props) {
   const queryClient = useQueryClient()
+  const plain = useSettingsPlain()
   const [preview, setPreview] = React.useState<string>(value || "")
 
   React.useEffect(() => {
@@ -103,13 +105,14 @@ export default function LogoUploader({ slug, value = "", onChange, disabled = fa
     e.preventDefault()
   }
 
-  return (
-    <Toolbar size="sm" className="w-fit">
+  const tile = (
       <ActionTooltip label="Upload logo">
         <div
           className={cn(
-            toolbarItemClass,
-            "relative size-8 overflow-hidden",
+            plain
+              ? "relative size-[30px] overflow-hidden rounded-[8px] border border-[#e9e9e7] bg-white dark:border-white/[0.08] dark:bg-white/[0.055]"
+              : toolbarItemClass,
+            !plain && "relative size-8 overflow-hidden",
             disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
           )}
           onClick={pick}
@@ -140,6 +143,13 @@ export default function LogoUploader({ slug, value = "", onChange, disabled = fa
           <input ref={inputRef} type="file" accept={BRANDING_UPLOAD_CONTENT_TYPES.join(",")} className="hidden" onChange={onInputChange} />
         </div>
       </ActionTooltip>
+  )
+
+  // The window shows the logo as a plain tile, the same size as its buttons.
+  if (plain) return tile
+  return (
+    <Toolbar size="sm" className="w-fit">
+      {tile}
     </Toolbar>
   )
 }

@@ -5,6 +5,9 @@ import SectionCard from "../global/SectionCard";
 import SettingsEntry from "../global/entry";
 import { ExportDialog } from "./ExportDialog";
 import { exportCardConfigs, type DataCardAction } from "./cards/config";
+import { Button } from "@featul/ui/components/button";
+import SettingRow from "../global/row";
+import { useSettingsPlain } from "../global/plain";
 
 type Props = {
   slug: string;
@@ -19,6 +22,29 @@ export default function DataExportSection({ slug }: Props) {
       setDialogOpen(true);
     }
   }, []);
+
+  const plain = useSettingsPlain();
+  if (plain) {
+    return (
+      <>
+        <SectionCard title="Export data">
+          {exportCardConfigs.map((card) => (
+            <SettingRow key={card.id} label={card.title} description={card.description(context)}>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={Boolean(card.disabled)}
+                onClick={() => onCardAction(card.action)}
+              >
+                {card.buttonLabel(context)}
+              </Button>
+            </SettingRow>
+          ))}
+        </SectionCard>
+        <ExportDialog slug={slug} open={dialogOpen} onOpenChange={setDialogOpen} />
+      </>
+    );
+  }
 
   return (
     <>

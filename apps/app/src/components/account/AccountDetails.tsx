@@ -9,6 +9,10 @@ import { authClient } from "@featul/auth/client";
 import SettingRow from "@/components/settings/global/row";
 import { updateAccountUserInCache } from "./cache";
 import { accountQueryKeys } from "./keys";
+import { plainFieldClass } from "./plain";
+import { cn } from "@featul/ui/lib/utils";
+import { notion } from "@/components/requests/page/notion";
+import { useSettingsPlain } from "@/components/settings/global/plain";
 
 type AccountDetailsProps = {
   initialUser?: { name?: string; email?: string; image?: string | null } | null;
@@ -16,6 +20,7 @@ type AccountDetailsProps = {
 
 export default function AccountDetails({ initialUser }: AccountDetailsProps) {
   const queryClient = useQueryClient();
+  const plain = useSettingsPlain();
   const [name, setName] = React.useState(() =>
     String(initialUser?.name || "").trim(),
   );
@@ -126,6 +131,37 @@ export default function AccountDetails({ initialUser }: AccountDetailsProps) {
       setSaving(false);
     }
   }, [saving, name, user, syncUser]);
+
+  const nameField = (className: string) => (
+    <Input
+      aria-label="Display name"
+      variant={plain ? "plain" : undefined}
+      value={name}
+      onChange={(e) => setName(e.target.value)}
+      onBlur={() => {
+        if (name.trim() !== (user?.name || "").trim()) void onSave();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur();
+      }}
+      className={className}
+      placeholder="Your name"
+    />
+  );
+
+  if (plain) {
+    // Window: the name is a field you type into; the email is read-only, so plain text.
+    return (
+      <>
+        <SettingRow label="Name" description="What people see on your requests and comments.">
+          {nameField(cn(plainFieldClass, "w-auto min-w-24 max-w-full field-sizing-content sm:max-w-72"))}
+        </SettingRow>
+        <SettingRow label="Email" description="Where sign-in codes and notifications go.">
+          <span className={cn("max-w-72 truncate text-sm", notion.label)}>{d.email || "None"}</span>
+        </SettingRow>
+      </>
+    );
+  }
 
   return (
     <>

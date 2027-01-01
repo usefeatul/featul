@@ -18,6 +18,7 @@ import {
 } from "@/hooks/useSignedUpload";
 import { Button } from "@featul/ui/components/button";
 import { updateAccountUserInCache } from "./cache";
+import { useSettingsPlain } from "@/components/settings/global/plain";
 import { accountQueryKeys } from "./keys";
 
 type AvatarUploadProps = {
@@ -26,6 +27,7 @@ type AvatarUploadProps = {
 
 export default function AvatarUpload({ initialUser }: AvatarUploadProps) {
   const queryClient = useQueryClient();
+  const plain = useSettingsPlain();
   const [image, setImage] = React.useState(() =>
     String(initialUser?.image || ""),
   );
@@ -151,6 +153,41 @@ export default function AvatarUpload({ initialUser }: AvatarUploadProps) {
       [onAvatarFile],
     );
 
+  const fileInput = (
+    <input
+      ref={fileInputRef}
+      type="file"
+      accept={ALLOWED_IMAGE_TYPES.join(",")}
+      className="hidden"
+      onChange={onAvatarInputChange}
+    />
+  );
+
+  if (plain) {
+    // Window: the picture itself, then a plain button to change it.
+    return (
+      <SettingsCard layout="row" title="Avatar" description="Shown on your requests, comments and replies.">
+        <div className="flex items-center gap-2.5">
+          <Avatar className="size-[30px]">
+            {image.trim() || d.image ? <AvatarImage src={image.trim() || d.image || ""} alt={d.name} /> : null}
+            <AvatarFallback className="text-xs">{initials}</AvatarFallback>
+          </Avatar>
+          <Button
+            type="button"
+            variant="card"
+            onClick={pickImage}
+            onDrop={onAvatarDrop}
+            onDragOver={onAvatarDragOver}
+            disabled={uploadingImage}
+          >
+            {uploadingImage ? "Uploading…" : "Change"}
+          </Button>
+          {fileInput}
+        </div>
+      </SettingsCard>
+    );
+  }
+
   return (
     <SettingsCard
       layout="row"
@@ -179,13 +216,7 @@ export default function AvatarUpload({ initialUser }: AvatarUploadProps) {
             <span>Change Avatar</span>
           </span>
         </Button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept={ALLOWED_IMAGE_TYPES.join(",")}
-          className="hidden"
-          onChange={onAvatarInputChange}
-        />
+        {fileInput}
       </div>
     </SettingsCard>
   );

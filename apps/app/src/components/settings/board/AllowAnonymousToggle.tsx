@@ -19,6 +19,7 @@ export default function AllowAnonymousToggle({
       title="Allow Anonymous"
       description="Let users submit feedback without logging in."
       switchLabel="Enable anonymous submissions"
+      rowLabel="Anonymous submissions"
       ariaLabel="Allow Anonymous"
       successMessage={(enabled) =>
         enabled

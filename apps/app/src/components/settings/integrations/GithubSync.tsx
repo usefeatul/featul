@@ -1,5 +1,7 @@
 "use client";
 
+import { DotsIcon } from "@/components/requests/page/icons";
+
 import React from "react";
 import Link from "next/link";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
@@ -35,6 +37,12 @@ import { LoadingButton } from "@/components/global/LoadingButton";
 import { useGithubSetupToast } from "@/components/help/GithubRepoField";
 import SectionCard from "../global/SectionCard";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
+import { Button } from "@featul/ui/components/button";
+import { cn } from "@featul/ui/lib/utils";
+import { notion } from "@/components/requests/page/notion";
+import SettingRow from "../global/row";
+import { PlainEmpty, PlainTable, plainRowActionsClass, plainTableRowClass, useSettingsPlain } from "../global/plain";
+import { IntegrationRow } from "./row";
 
 type Settings = {
   autoStatus: boolean;
@@ -125,6 +133,7 @@ function LinkedIssues({ slug, allowed }: { slug: string; allowed: boolean }) {
   const total = data?.pages[0]?.total ?? 0;
   const [menuId, setMenuId] = React.useState<string | null>(null);
   const [syncing, setSyncing] = React.useState(false);
+  const plain = useSettingsPlain();
 
   const sync = async () => {
     setSyncing(true);
@@ -164,6 +173,89 @@ function LinkedIssues({ slug, allowed }: { slug: string; allowed: boolean }) {
     toast.success("Unlinked");
     await refetch();
   };
+
+  if (plain) {
+    return (
+      <SectionCard
+        title="Linked issues"
+        meta={total > 0 ? total.toLocaleString() : undefined}
+        description="Paste a request's link into a GitHub issue description to link them. The request then follows the issue's status."
+        action={
+          <Button type="button" variant="outline" disabled={syncing || !allowed} onClick={sync}>
+            {syncing ? "Syncing…" : "Sync"}
+          </Button>
+        }
+      >
+        {links.length === 0 && !isLoading ? (
+          <PlainEmpty>No linked issues</PlainEmpty>
+        ) : (
+        <PlainTable
+          label="Linked issues"
+          head={
+            <>
+              <span className="flex-1">Request</span>
+              <span className="w-36 shrink-0">Issue</span>
+              <span aria-hidden className="w-7 shrink-0" />
+            </>
+          }
+          footer={
+            hasNextPage ? (
+              <button
+                type="button"
+                disabled={isFetchingNextPage}
+                onClick={() => void fetchNextPage()}
+                className={cn("cursor-pointer text-left text-[13px]", notion.faint, "hover:text-[#37352F] dark:hover:text-[#E6E6E6]")}
+              >
+                {isFetchingNextPage ? "Loading…" : "Load more"}
+              </button>
+            ) : null
+          }
+        >
+          {links.map((link) => (
+            <div key={link.id} role="row" className={plainTableRowClass}>
+              <Link
+                role="cell"
+                href={`/workspaces/${slug}/requests/${link.postSlug}`}
+                className="flex min-w-0 flex-1 items-center gap-2 hover:underline"
+              >
+                <StatusIcon status={link.roadmapStatus || "pending"} className="size-3.5 shrink-0" />
+                <span className="truncate font-medium">{link.postTitle}</span>
+              </Link>
+              <a
+                role="cell"
+                href={link.url}
+                target="_blank"
+                rel="noreferrer"
+                className={cn("inline-flex w-36 shrink-0 items-center gap-1.5 truncate whitespace-nowrap text-xs hover:underline", notion.label)}
+              >
+                <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${stateDotClass(link)}`} />
+                {link.repoFullName.split("/")[1]}#{link.issueNumber}
+              </a>
+              <div role="cell" className={cn("w-7 justify-end", plainRowActionsClass)}>
+                <Popover open={menuId === link.id} onOpenChange={(open) => setMenuId(open ? link.id : null)}>
+                  <ActionTooltip label="More actions">
+                    <PopoverTrigger asChild>
+                      <Button type="button" variant="nav" size="icon-sm" aria-label={`Actions for ${link.postTitle}`}>
+                        <DotsIcon className="size-4" />
+                      </Button>
+                    </PopoverTrigger>
+                  </ActionTooltip>
+                  <PopoverContent list align="end" className="min-w-0 w-fit">
+                    <PopoverList>
+                      <PopoverListItem role="menuitem" onClick={() => void unlink(link)}>
+                        <span className="text-sm text-red-500">Unlink</span>
+                      </PopoverListItem>
+                    </PopoverList>
+                  </PopoverContent>
+                </Popover>
+              </div>
+            </div>
+          ))}
+        </PlainTable>
+        )}
+      </SectionCard>
+    );
+  }
 
   return (
     <SectionCard
@@ -316,15 +408,27 @@ function Row({
   );
 }
 
+/** Answers the GitHub setup redirect. In the window both parts of GitHubSync render, so only one mounts this. */
+function GithubSetupToast() {
+  useGithubSetupToast();
+  return null;
+}
+
 /** Connects GitHub and sets how linked issues move requests along the roadmap. */
 export default function GithubSync({
   slug,
   allowed,
+  part,
 }: {
   slug: string;
   allowed: boolean;
+  /**
+   * Settings window only: "row" is the connection's row in Connections,
+   * "settings" the sync options and linked issues that follow it.
+   */
+  part?: "row" | "settings";
 }) {
-  useGithubSetupToast();
+  const plain = useSettingsPlain();
   const { data, refetch } = useQuery<GithubSettings | null>({
     queryKey: ["github-sync-settings", slug],
     queryFn: async () => {
@@ -420,8 +524,120 @@ export default function GithubSync({
     settings && setDraft({ ...settings, ...patch });
   const connected = Boolean(data?.connected);
 
+  if (plain && part === "row") {
+    return (
+      <>
+      <GithubSetupToast />
+      <IntegrationRow
+        name="GitHub"
+        description={
+          <>
+            {connected
+              ? `Connected as ${data?.accountLogin ?? "your account"}. Linked issues move requests along the roadmap.`
+              : "Linked issues move requests along the roadmap."}{" "}
+            <a href={DOCS_URL} target="_blank" rel="noreferrer" className="text-[#2383e2] hover:underline">
+              How it works
+            </a>
+          </>
+        }
+        state={
+          connected
+            ? { label: "Connected", tone: "success" }
+            : data && !data.configured
+              ? { label: "Unavailable", tone: "neutral" }
+              : null
+        }
+      >
+        {connected ? (
+          <Button type="button" variant="outline" disabled={busy !== null} onClick={disconnect}>
+            {busy === "disconnect" ? "Disconnecting…" : "Disconnect"}
+          </Button>
+        ) : (
+          <Button type="button" disabled={!allowed || !data?.configured || busy !== null} onClick={connect}>
+            {busy === "connect" ? "Connecting…" : "Connect"}
+          </Button>
+        )}
+      </IntegrationRow>
+      </>
+    );
+  }
+
+  if (plain) {
+    if (!connected || !settings) return null;
+    return (
+      <>
+        <SectionCard
+          title="GitHub sync"
+          description="Closed as completed moves a request to Completed. Closed as not planned or duplicate moves it to Closed."
+          action={
+            dirty ? (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy !== null}
+                  onClick={() => {
+                    setDraft(null);
+                    setLabelsText(null);
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button type="button" disabled={busy !== null} onClick={save}>
+                  {busy === "save" ? "Saving…" : "Save"}
+                </Button>
+              </>
+            ) : undefined
+          }
+        >
+          <SettingRow
+            label="Update roadmap status"
+            description="Change a linked request's status when its issue is closed, reopened, or labeled."
+          >
+            <Switch
+              checked={settings.autoStatus}
+              onCheckedChange={(checked) => update({ autoStatus: checked })}
+              aria-label="Update roadmap status from GitHub"
+            />
+          </SettingRow>
+          <SettingRow label="Open issues" description="Status for open issues without an in-progress label.">
+            <Select
+              value={settings.openStatus}
+              onValueChange={(value) => update({ openStatus: value as Settings["openStatus"] })}
+            >
+              <SelectTrigger className="h-[30px] w-36 text-[13px]" aria-label="Status for open issues">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="planned" className="text-xs">
+                  Planned
+                </SelectItem>
+                <SelectItem value="review" className="text-xs">
+                  Review
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </SettingRow>
+          <SettingRow
+            label="In progress labels"
+            description="Open issues with any of these labels are In progress. Separate with commas."
+          >
+            <Input
+              value={labels}
+              onChange={(event) => setLabelsText(event.target.value)}
+              aria-label="In progress labels"
+              className="h-[30px] w-48 text-[13px]"
+            />
+          </SettingRow>
+        </SectionCard>
+        <LinkedIssues slug={slug} allowed={allowed} />
+      </>
+    );
+  }
+
   return (
     <>
+      <GithubSetupToast />
       <SectionCard
         title="GitHub"
         icon={<GitHubIcon className="size-4" />}

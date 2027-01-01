@@ -1,5 +1,7 @@
 "use client";
 
+import { DotsIcon } from "@/components/requests/page/icons";
+
 import React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { boardColorsKey } from "@/components/global/BoardDot";
@@ -34,6 +36,16 @@ import {
 import { getPlanLimits, normalizePlan } from "@/lib/plan";
 import SectionCard from "../global/SectionCard";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
+import BoardDot from "@/components/global/BoardDot";
+import { Button } from "@featul/ui/components/button";
+import { cn } from "@featul/ui/lib/utils";
+import { notion } from "@/components/requests/page/notion";
+import { PlainEmpty, PlainTable, plainRowActionsClass, plainTableRowClass, useSettingsPlain } from "../global/plain";
+
+function planName(plan?: string) {
+  const name = normalizePlan(plan || "free");
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
 
 export default function ManageBoards({
   slug,
@@ -45,6 +57,7 @@ export default function ManageBoards({
   initialBoards?: FeedbackBoardSettings[];
 }) {
   const queryClient = useQueryClient();
+  const plain = useSettingsPlain();
   const {
     data: boards = [],
     isLoading,
@@ -92,6 +105,177 @@ export default function ManageBoards({
       toast.error((e as { message?: string })?.message || "Failed to update");
     }
   };
+
+  const deleteBoard = async (boardSlug: string) => {
+    setActionOpenId(null);
+    try {
+      const res = await client.board.delete.$post({
+        slug,
+        boardSlug,
+      });
+      await assertBoardMutationOk(res, "Delete failed");
+      toast.success("Board deleted");
+      void queryClient.invalidateQueries({ queryKey: boardColorsKey });
+      await refetch();
+    } catch (e: unknown) {
+      toast.error((e as { message?: string })?.message || "Failed to delete board");
+    }
+  };
+
+  const createModal = (
+      <ModalCreateBoard
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        saving={creating}
+        onSave={async ({ name, slug: boardSlug }) => {
+          if (hasReachedBoardLimit) {
+            toast.error(
+              typeof boardLimit === "number"
+                ? `Boards limit reached (${boardLimit})`
+                : "Boards limit reached",
+            );
+            return;
+          }
+
+          const n = String(name || "").trim();
+          const s = String(boardSlug || "").trim();
+          if (!n) return;
+          try {
+            setCreating(true);
+            const res = await client.board.create.$post({
+              slug,
+              name: n,
+              boardSlug: s || undefined,
+            });
+            await assertBoardMutationOk(res, "Create failed");
+            toast.success("Board created");
+            void queryClient.invalidateQueries({ queryKey: boardColorsKey });
+            captureAnalyticsEvent(analyticsEvents.boardCreated, {
+              workspace_slug: slug,
+              board_slug: s || undefined,
+            });
+            setCreateOpen(false);
+            await refetch();
+          } catch (e: unknown) {
+            toast.error(
+              (e as { message?: string })?.message || "Failed to create board",
+            );
+          } finally {
+            setCreating(false);
+          }
+        }}
+      />
+  );
+
+  if (plain) {
+    // Settings window (Paper A · Rows): boards are quiet rows; type stays a
+    // small menu, the row's other actions show on hover.
+    return (
+      <SectionCard
+        title="Boards"
+        description="Boards organize feedback into buckets for a product or feature."
+        meta={
+          typeof boardLimit === "number"
+            ? `${otherBoards.length} of ${boardLimit} on ${planName(plan)}`
+            : otherBoards.length > 0
+              ? `${otherBoards.length}`
+              : undefined
+        }
+        action={
+          <Button type="button" onClick={() => setCreateOpen(true)}>
+            New board
+          </Button>
+        }
+      >
+        {otherBoards.length === 0 && !isLoading ? (
+          <PlainEmpty>No boards</PlainEmpty>
+        ) : (
+        <PlainTable
+          label="Boards"
+          head={
+            <>
+              <span className="flex-1">Name</span>
+              <span className="w-24 shrink-0">Access</span>
+              <span aria-hidden className="w-7 shrink-0" />
+            </>
+          }
+        >
+          {otherBoards.map((b) => (
+            <div key={b.id} role="row" className={plainTableRowClass}>
+              <span role="cell" className="flex min-w-0 flex-1 items-center gap-2.5">
+                <BoardDot boardSlug={b.slug} className="size-[7px]" />
+                <span className="truncate font-medium">{b.name}</span>
+              </span>
+              <span role="cell" className="w-24 shrink-0">
+              <Popover open={menuOpenId === b.id} onOpenChange={(v) => setMenuOpenId(v ? String(b.id) : null)}>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={`${b.name} type`}
+                    className={cn(
+                      "-ml-1.5 flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 text-xs",
+                      notion.label,
+                      notion.hover,
+                    )}
+                  >
+                    {b.isPublic ? "Public" : "Private"}
+                    <svg aria-hidden width="8" height="8" viewBox="0 0 10 10" className="opacity-70">
+                      <path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent list align="end" className="min-w-0 w-fit">
+                  <PopoverList>
+                    <PopoverListItem
+                      role="menuitemradio"
+                      aria-checked={b.isPublic}
+                      onClick={() => {
+                        setMenuOpenId(null);
+                        setVisibility(String(b.slug), true);
+                      }}
+                    >
+                      Public
+                    </PopoverListItem>
+                    <PopoverListItem
+                      role="menuitemradio"
+                      aria-checked={!b.isPublic}
+                      onClick={() => {
+                        setMenuOpenId(null);
+                        setVisibility(String(b.slug), false);
+                      }}
+                    >
+                      Private
+                    </PopoverListItem>
+                  </PopoverList>
+                </PopoverContent>
+              </Popover>
+              </span>
+              <div role="cell" className={cn("w-7 justify-end", plainRowActionsClass)}>
+                <Popover open={actionOpenId === b.id} onOpenChange={(v) => setActionOpenId(v ? String(b.id) : null)}>
+                  <ActionTooltip label="More actions">
+                    <PopoverTrigger asChild>
+                      <Button type="button" variant="nav" size="icon-sm" aria-label={`Actions for ${b.name}`}>
+                        <DotsIcon className="size-4" />
+                      </Button>
+                    </PopoverTrigger>
+                  </ActionTooltip>
+                  <PopoverContent list align="end" className="min-w-0 w-fit">
+                    <PopoverList>
+                      <PopoverListItem role="menuitem" onClick={() => void deleteBoard(String(b.slug))}>
+                        <span className="text-sm text-red-500">Delete</span>
+                      </PopoverListItem>
+                    </PopoverList>
+                  </PopoverContent>
+                </Popover>
+              </div>
+            </div>
+          ))}
+        </PlainTable>
+        )}
+        {createModal}
+      </SectionCard>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -197,27 +381,7 @@ export default function ManageBoards({
                         <PopoverList>
                           <PopoverListItem
                             role="menuitem"
-                            onClick={async () => {
-                              setActionOpenId(null);
-                              try {
-                                const res = await client.board.delete.$post({
-                                  slug,
-                                  boardSlug: String(b.slug),
-                                });
-                                await assertBoardMutationOk(
-                                  res,
-                                  "Delete failed",
-                                );
-                                toast.success("Board deleted");
-                                void queryClient.invalidateQueries({ queryKey: boardColorsKey });
-                                await refetch();
-                              } catch (e: unknown) {
-                                toast.error(
-                                  (e as { message?: string })?.message ||
-                                    "Failed to delete board",
-                                );
-                              }
-                            }}
+                            onClick={() => void deleteBoard(String(b.slug))}
                           >
                             <span className="text-sm text-red-500">Delete</span>
                           </PopoverListItem>
@@ -230,48 +394,7 @@ export default function ManageBoards({
             )}
           </TableBody>
         </Table>
-      <ModalCreateBoard
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        saving={creating}
-        onSave={async ({ name, slug: boardSlug }) => {
-          if (hasReachedBoardLimit) {
-            toast.error(
-              typeof boardLimit === "number"
-                ? `Boards limit reached (${boardLimit})`
-                : "Boards limit reached",
-            );
-            return;
-          }
-
-          const n = String(name || "").trim();
-          const s = String(boardSlug || "").trim();
-          if (!n) return;
-          try {
-            setCreating(true);
-            const res = await client.board.create.$post({
-              slug,
-              name: n,
-              boardSlug: s || undefined,
-            });
-            await assertBoardMutationOk(res, "Create failed");
-            toast.success("Board created");
-            void queryClient.invalidateQueries({ queryKey: boardColorsKey });
-            captureAnalyticsEvent(analyticsEvents.boardCreated, {
-              workspace_slug: slug,
-              board_slug: s || undefined,
-            });
-            setCreateOpen(false);
-            await refetch();
-          } catch (e: unknown) {
-            toast.error(
-              (e as { message?: string })?.message || "Failed to create board",
-            );
-          } finally {
-            setCreating(false);
-          }
-        }}
-      />
+      {createModal}
       </div>
     </SectionCard>
     <PlanNotice

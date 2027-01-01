@@ -4,6 +4,7 @@ import React from "react";
 import SectionCard from "../global/SectionCard";
 import SettingRow from "../global/row";
 import PlanNotice from "../global/PlanNotice";
+import { plainGroupsClass, useSettingsPlain } from "../global/plain";
 import { LoadingButton } from "@/components/global/LoadingButton";
 import {
   loadBrandingBySlug,
@@ -76,6 +77,9 @@ export default function BrandingSection({
     String(initialConfig?.logoUrl || ""),
   );
   const queryClient = useQueryClient();
+  const plain = useSettingsPlain();
+  // Cards pull their rows to the card edge; the window's plain groups have no edge to reach.
+  const rowsClass = plain ? "flex flex-col" : "-mx-5 -my-4 [&>*]:px-5";
   const [plan, setPlan] = React.useState<PlanKey>(normalizePlan(initialPlan || "free"));
   const { loading: brandingAccessLoading, canEditBranding } = useCanEditBranding(slug);
   const workspaceNameInputSize = Math.max(
@@ -272,9 +276,9 @@ export default function BrandingSection({
   };
 
   return (
-    <div className="space-y-8">
+    <div className={plain ? plainGroupsClass : "space-y-8"}>
       <SectionCard title="Brand">
-        <div className="-mx-5 -my-4 [&>*]:px-5">
+        <div className={rowsClass}>
           <SettingRow label="Workspace name" description="The name shown across your workspace and public board.">
             <Input
               aria-label="Workspace name"
@@ -298,7 +302,11 @@ export default function BrandingSection({
               onKeyDown={(e) => {
                 if (e.key === "Enter") e.currentTarget.blur();
               }}
-              className="h-8 w-auto min-w-[4ch] px-2.5 text-right text-xs font-medium md:text-xs"
+              className={
+                plain
+                  ? "h-[30px] w-[180px] rounded-[8px]! [corner-shape:round]! border border-[#e9e9e7] bg-white px-2.5 text-[13px] shadow-none md:text-[13px] dark:border-white/[0.08] dark:bg-white/[0.055]"
+                  : "h-8 w-auto min-w-[4ch] px-2.5 text-right text-xs font-medium md:text-xs"
+              }
               size={workspaceNameInputSize}
               maxLength={15}
               disabled={!canEditBranding}
@@ -318,7 +326,7 @@ export default function BrandingSection({
         </div>
       </SectionCard>
       <SectionCard title="Appearance">
-        <div className="-mx-5 -my-4 [&>*]:px-5">
+        <div className={rowsClass}>
           <SettingRow label="Primary color" description="The accent used across your public board.">
             <ColorPicker
               valueHex={primaryColor}
@@ -335,7 +343,7 @@ export default function BrandingSection({
         </div>
       </SectionCard>
       <SectionCard title="Public board">
-        <div className="-mx-5 -my-4 [&>*]:px-5">
+        <div className={rowsClass}>
           <SettingRow label="Sidebar position" description="Choose which side holds your board navigation.">
             <SidebarPositionPicker value={sidebarPosition} onSelect={setSidebarPosition} disabled={!canEditBranding} />
           </SettingRow>

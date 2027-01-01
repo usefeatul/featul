@@ -7,6 +7,8 @@ import { client } from "@featul/api/client"
 import { toast } from "sonner"
 import { analyticsEvents, captureAnalyticsEvent } from "@/lib/posthog"
 import SectionCard from "../global/SectionCard"
+import SettingRow from "../global/row"
+import { useSettingsPlain } from "../global/plain"
 
 type ChangelogSettingsResponse = {
   isVisible?: boolean
@@ -24,6 +26,7 @@ function readErrorMessage(error: unknown, fallback: string): string {
 
 export default function ChangelogVisibility({ slug, initialIsVisible }: { slug: string; initialIsVisible?: boolean }) {
   const queryClient = useQueryClient()
+  const plain = useSettingsPlain()
   const { data = { isVisible: Boolean(initialIsVisible) } } = useQuery<ChangelogSettingsCache>({
     queryKey: ["changelog-settings", slug],
     queryFn: async () => {
@@ -68,6 +71,16 @@ export default function ChangelogVisibility({ slug, initialIsVisible }: { slug: 
       const m = readErrorMessage(e, "Couldn't update changelog visibility")
       toast.error(m)
     }
+  }
+
+  if (plain) {
+    return (
+      <SectionCard title="Visibility">
+        <SettingRow label="Public changelog" description="Show your changelog on the public site and in the widget.">
+          <Switch checked={visible} onCheckedChange={handleToggleVisible} aria-label="Toggle Changelog Visibility" />
+        </SettingRow>
+      </SectionCard>
+    )
   }
 
   return (

@@ -19,6 +19,7 @@ export default function HidePublicMemberIdentityToggle({
       title="Hide Public Member Identity"
       description="Keep member names hidden on the public site."
       switchLabel="Hide public member names"
+      rowLabel="Hide member names"
       ariaLabel="Hide Public Member Identity"
       successMessage={(enabled) =>
         enabled

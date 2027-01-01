@@ -5,6 +5,7 @@ import type { FeedbackTag } from "@/types/settings";
 export type { FeedbackTag } from "@/types/settings";
 import PlanNotice from "../global/PlanNotice";
 import { TagManagerSection } from "../global/TagManagerSection";
+import { useSettingsPlain } from "../global/plain";
 
 export default function ManageTags({
   slug,
@@ -15,6 +16,7 @@ export default function ManageTags({
   plan?: string;
   initialTags?: FeedbackTag[];
 }) {
+  const plain = useSettingsPlain();
   return (
     <TagManagerSection
       queryKey={["workspace-tags", slug]}
@@ -51,9 +53,13 @@ export default function ManageTags({
       deleteTag={(tag) =>
         client.board.tagsDelete.$post({ slug, tagSlug: String(tag.slug) })
       }
-      title="Manage Tags"
-      description="Tags are additional labels that can be added to feedback. They are useful for categorizing feedback."
-      createButtonLabel="Create tag"
+      title={plain ? "Tags" : "Manage Tags"}
+      description={
+        plain
+          ? "Labels your team and visitors can put on requests."
+          : "Tags are additional labels that can be added to feedback. They are useful for categorizing feedback."
+      }
+      createButtonLabel={plain ? "New tag" : "Create tag"}
       createDialogTitle="Create tag"
       createDialogDescription="Add a new tag to categorize feedback."
       createActionLabel="Create"

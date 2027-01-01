@@ -12,6 +12,10 @@ import { BillingIcon } from "@/components/global/icons";
 import type { BillingUsage } from "@/types/billing";
 import { type BillingCycle, getPlan } from "./data";
 import { analyticsEvents, captureAnalyticsEvent } from "@/lib/posthog";
+import { Button } from "@featul/ui/components/button";
+import { cn } from "@featul/ui/lib/utils";
+import SettingRow from "../global/row";
+import { plainGroupsClass, useSettingsPlain } from "../global/plain";
 
 type BillingSubscription = {
   id: string;
@@ -50,6 +54,7 @@ export default function BillingSection({
   const subscription = initialSubscription;
   const [isOpeningPortal, setIsOpeningPortal] = React.useState(false);
   const { data: session } = useSession();
+  const plain = useSettingsPlain();
 
   const isOwner = Boolean(
     workspaceOwnerId &&
@@ -101,7 +106,7 @@ export default function BillingSection({
       loading={isOpeningPortal}
       disabled={!isOwner || isOpeningPortal}
       onClick={handleOpenPortal}
-      className="min-w-36"
+      className={plain ? undefined : "min-w-36"}
     >
       Manage billing
     </LoadingButton>
@@ -130,6 +135,48 @@ export default function BillingSection({
       year: "numeric",
     }).format(trialEndDate);
   }, [subscription?.status, subscription?.trialEnd]);
+
+  if (plain) {
+    // Window (Paper A · Rows): the plan is one row, its price and cycle as help text.
+    const planHelp = trialEndLabel
+      ? `Trial until ${trialEndLabel}`
+      : normalizedPlan === "free"
+        ? "Free forever. More room for your team, whenever you need it."
+        : `£${currentAmount} ${currentBillingCycle === "yearly" ? "a year" : "a month"} · Billed ${currentBillingCycle === "yearly" ? "annually" : "monthly"}`;
+    const failed = subscription?.status === "past_due" || subscription?.status === "unpaid";
+    const ending = subscription?.cancelAtPeriodEnd && subscription.periodEnd;
+    return (
+      <div className={plainGroupsClass}>
+        <SectionCard title="Plan">
+          <SettingRow label={`${activePlan.label} plan`} description={planHelp}>
+            {billingAction}
+            <Plans
+              trigger={<Button>View plans</Button>}
+              currentPlan={normalizedPlan}
+              currentBillingCycle={currentBillingCycle}
+              workspaceId={workspaceId}
+              workspaceSlug={slug}
+              canManageBilling={isOwner}
+              trialEligible={trialEligible}
+              currentSubscriptionId={subscription?.stripeSubscriptionId || undefined}
+            />
+          </SettingRow>
+          {failed ? (
+            <p role="alert" className="pt-1 text-[13px] leading-5 text-[#D44C47] dark:text-[#F07B74]">
+              Your payment failed. Open Manage billing to update your payment method and pay the outstanding invoice.
+            </p>
+          ) : null}
+          {ending ? (
+            <p className={cn("pt-1 text-[13px] leading-5 text-[#9B9A97] dark:text-[#7F7F7F]")}>
+              Your subscription ends on {new Date(subscription.periodEnd as string | Date).toLocaleDateString()}. You can
+              restore it in Manage billing before then.
+            </p>
+          ) : null}
+        </SectionCard>
+        {usage ? <Usage plan={normalizedPlan} usage={usage} /> : null}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">

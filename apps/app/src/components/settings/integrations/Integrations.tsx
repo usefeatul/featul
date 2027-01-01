@@ -8,6 +8,8 @@ import SuggestIntegrationCard from "./SuggestIntegrationCard";
 import GithubSync from "./GithubSync";
 import { useIntegrations, type Integration } from "@/hooks/useIntegrations";
 import { isIntegrationsAllowed } from "@/lib/plan";
+import SectionCard from "../global/SectionCard";
+import { plainGroupsClass, useSettingsPlain } from "../global/plain";
 
 type Props = {
   slug: string;
@@ -28,6 +30,7 @@ export default function IntegrationsSection({
     ? undefined
     : `/workspaces/${slug}/settings/billing`;
 
+  const plain = useSettingsPlain();
   const { isLoading, connect, disconnect, test, getIntegration } =
     useIntegrations({ workspaceSlug: slug, initialData: initialIntegrations });
 
@@ -91,6 +94,58 @@ export default function IntegrationsSection({
     }
   };
 
+  const slackCard = (
+    <SlackCard
+      upgradeHref={upgradeHref}
+      integration={slackIntegration}
+      onConnect={handleConnectSlack}
+      onDisconnect={handleDisconnectSlack}
+      onTest={allowIntegrations ? handleTestSlack : undefined}
+      isPending={pendingIntegration === "slack"}
+      disabled={
+        isLoading ||
+        (pendingIntegration !== null && pendingIntegration !== "slack") ||
+        !slackActionsEnabled
+      }
+    />
+  );
+  const discordCard = (
+    <DiscordCard
+      upgradeHref={upgradeHref}
+      integration={discordIntegration}
+      onConnect={handleConnectDiscord}
+      onDisconnect={handleDisconnectDiscord}
+      onTest={allowIntegrations ? handleTestDiscord : undefined}
+      isPending={pendingIntegration === "discord"}
+      disabled={
+        isLoading ||
+        (pendingIntegration !== null &&
+          pendingIntegration !== "discord") ||
+        !discordActionsEnabled
+      }
+    />
+  );
+
+  if (plain) {
+    // Settings window (Paper A · Rows): every connection is a row; GitHub's
+    // sync options and linked issues follow as their own groups once connected.
+    return (
+      <div className={plainGroupsClass}>
+        <SectionCard
+          title="Connections"
+          meta={allowIntegrations ? undefined : "Starter plan and up"}
+          description="Send new requests to your team's tools and keep the roadmap in step with GitHub."
+        >
+          {slackCard}
+          {discordCard}
+          <GithubSync slug={slug} allowed={allowIntegrations} part="row" />
+        </SectionCard>
+        <GithubSync slug={slug} allowed={allowIntegrations} part="settings" />
+        <SuggestIntegrationCard />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
       <section aria-labelledby="workspace-connections" className="space-y-4">
@@ -101,33 +156,8 @@ export default function IntegrationsSection({
           Workspace connections
         </h2>
         <div className="space-y-4">
-          <SlackCard
-            upgradeHref={upgradeHref}
-            integration={slackIntegration}
-            onConnect={handleConnectSlack}
-            onDisconnect={handleDisconnectSlack}
-            onTest={allowIntegrations ? handleTestSlack : undefined}
-            isPending={pendingIntegration === "slack"}
-            disabled={
-              isLoading ||
-              (pendingIntegration !== null && pendingIntegration !== "slack") ||
-              !slackActionsEnabled
-            }
-          />
-          <DiscordCard
-            upgradeHref={upgradeHref}
-            integration={discordIntegration}
-            onConnect={handleConnectDiscord}
-            onDisconnect={handleDisconnectDiscord}
-            onTest={allowIntegrations ? handleTestDiscord : undefined}
-            isPending={pendingIntegration === "discord"}
-            disabled={
-              isLoading ||
-              (pendingIntegration !== null &&
-                pendingIntegration !== "discord") ||
-              !discordActionsEnabled
-            }
-          />
+          {slackCard}
+          {discordCard}
           <GithubSync slug={slug} allowed={allowIntegrations} />
         </div>
       </section>

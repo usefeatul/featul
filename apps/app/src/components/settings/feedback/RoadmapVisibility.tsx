@@ -13,6 +13,8 @@ import {
 } from "@/hooks/useFeedbackBoardSettings";
 import { analyticsEvents, captureAnalyticsEvent } from "@/lib/posthog";
 import SectionCard from "../global/SectionCard";
+import SettingRow from "../global/row";
+import { useSettingsPlain } from "../global/plain";
 
 export default function RoadmapVisibility({
   slug,
@@ -22,6 +24,7 @@ export default function RoadmapVisibility({
   initialBoards?: FeedbackBoardSettings[];
 }) {
   const queryClient = useQueryClient();
+  const plain = useSettingsPlain();
   const { data: boards = [], refetch } = useFeedbackBoardsSettings(
     slug,
     initialBoards,
@@ -60,6 +63,20 @@ export default function RoadmapVisibility({
       toast.error((e as { message?: string })?.message || "Failed to update");
     }
   };
+
+  if (plain) {
+    return (
+      <SectionCard title="Roadmap">
+        <SettingRow label="Public roadmap" description="Show your roadmap on the public site and in the widget.">
+          <Switch
+            checked={Boolean(roadmap?.isVisible)}
+            onCheckedChange={(v) => updateRoadmap(v)}
+            aria-label="Toggle Roadmap Visibility"
+          />
+        </SettingRow>
+      </SectionCard>
+    );
+  }
 
   return (
     <SectionCard

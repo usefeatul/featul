@@ -2,6 +2,9 @@
 
 import React from "react";
 import SettingsCard from "../../../global/SettingsCard";
+import SectionCard from "../../global/SectionCard";
+import SettingRow from "../../global/row";
+import { useSettingsPlain } from "../../global/plain";
 
 import { AlertDialogShell } from "@/components/global/AlertDialogShell";
 import {
@@ -37,6 +40,7 @@ type ListWorkspacesResponse = {
 
 export default function DangerZoneCard({ slug, workspaceName }: Props) {
     const router = useRouter();
+    const plain = useSettingsPlain();
     const [open, setOpen] = React.useState(false);
     const [confirmName, setConfirmName] = React.useState("");
     const [isPending, startTransition] = React.useTransition();
@@ -132,15 +136,33 @@ export default function DangerZoneCard({ slug, workspaceName }: Props) {
 
     return (
         <div className="h-full">
-            <SettingsCard
-                icon={<DangerDelete className="size-5 text-primary" />}
-                title="Danger Zone"
-                description="Delete this workspace permanently. This action cannot be undone and will remove all content."
-                buttonLabel="Delete Workspace"
-                buttonVariant="destructive"
-                onAction={() => setOpen(true)}
-                disabled={isPending || !slug}
-            />
+            {plain ? (
+                <SectionCard title="Danger">
+                    <SettingRow
+                        label="Delete workspace"
+                        description="Removes every board, request and article for good."
+                    >
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            onClick={() => setOpen(true)}
+                            disabled={isPending || !slug}
+                        >
+                            Delete workspace
+                        </Button>
+                    </SettingRow>
+                </SectionCard>
+            ) : (
+                <SettingsCard
+                    icon={<DangerDelete className="size-5 text-primary" />}
+                    title="Danger Zone"
+                    description="Delete this workspace permanently. This action cannot be undone and will remove all content."
+                    buttonLabel="Delete Workspace"
+                    buttonVariant="destructive"
+                    onAction={() => setOpen(true)}
+                    disabled={isPending || !slug}
+                />
+            )}
 
             <AlertDialogShell
                 open={open}

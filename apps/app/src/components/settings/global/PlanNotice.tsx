@@ -11,6 +11,9 @@ import {
 } from "@/lib/plan";
 import { fetchWorkspaceBySlug, workspaceQueryKeys } from "@/lib/workspace/client";
 import SectionCard from "./SectionCard";
+import { cn } from "@featul/ui/lib/utils";
+import { notion } from "@/components/requests/page/notion";
+import { useSettingsPlain } from "./plain";
 
 type Feature =
   | "branding"
@@ -169,6 +172,16 @@ export default function PlanNotice({
     changelogTags: changelogTagsCount,
     boards: boardsCount,
   });
+  const plain = useSettingsPlain();
+  if (plain) {
+    // In the window the plan is one quiet line under the group it limits, not a section of its own.
+    return (
+      <p data-settings-plan className={cn("text-[13px] leading-5", notion.faint, className)}>
+        {msg.title}
+        {msg.detail ? ` · ${msg.detail}` : ""}
+      </p>
+    );
+  }
   return (
     <SectionCard title="Plan" className={className}>
       <div className="flex items-center gap-2">

@@ -1,5 +1,7 @@
 "use client";
 
+import { DotsIcon } from "@/components/requests/page/icons";
+
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -28,6 +30,10 @@ import { relativeTime } from "@/lib/time";
 import SectionCard from "../global/SectionCard";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { SettingsDialogShell } from "../global/SettingsDialogShell";
+import { Button } from "@featul/ui/components/button";
+import { cn } from "@featul/ui/lib/utils";
+import { notion } from "@/components/requests/page/notion";
+import { PlainEmpty, PlainTable, plainRowActionsClass, plainTableRowClass, useSettingsPlain } from "../global/plain";
 
 type ApiKey = {
   id: string;
@@ -162,18 +168,32 @@ function CreateKeyDialog({
 }
 
 /** Workspace API keys for the REST API and MCP server, e.g. publishing changelog entries from CI. */
-export default function ApiKeys({ slug, allowed }: { slug: string; allowed: boolean }) {
-  const queryKey = ["api-keys", slug];
-  const { data: keys = [], isLoading, refetch } = useQuery<ApiKey[]>({
-    queryKey,
-    queryFn: async () => {
+/** The workspace's API keys. The settings window loads it ahead of time too. */
+export function apiKeysQuery(slug: string) {
+  return {
+    queryKey: ["api-keys", slug],
+    queryFn: async (): Promise<ApiKey[]> => {
       const res = await client.apiKey.list.$get({ slug });
       if (!res.ok) return [];
       const data = (await res.json()) as { keys?: ApiKey[] };
       return Array.isArray(data.keys) ? data.keys : [];
     },
     staleTime: 30_000,
-  });
+  };
+}
+
+export default function ApiKeys({
+  slug,
+  allowed,
+  meta,
+}: {
+  slug: string;
+  allowed: boolean;
+  /** Window only: quiet text beside the heading, such as the plan it needs. */
+  meta?: React.ReactNode;
+}) {
+  const plain = useSettingsPlain();
+  const { data: keys = [], isLoading, refetch } = useQuery<ApiKey[]>(apiKeysQuery(slug));
 
   const [createOpen, setCreateOpen] = React.useState(false);
   const [actionOpenId, setActionOpenId] = React.useState<string | null>(null);
@@ -195,6 +215,113 @@ export default function ApiKeys({ slug, allowed }: { slug: string; allowed: bool
       setIsRevoking(false);
     }
   };
+
+  const dialogs = (
+    <>
+      <CreateKeyDialog
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        slug={slug}
+        onCreated={() => void refetch()}
+      />
+      <DestructiveConfirmDialog
+        open={Boolean(revoking)}
+        onOpenChange={(open) => {
+          if (!open) setRevoking(null);
+        }}
+        isPending={isRevoking}
+        onConfirm={() => void handleRevoke()}
+        title="Revoke API key?"
+        description={`Anything using "${revoking?.name ?? ""}" will stop working immediately.`}
+        confirmLabel="Revoke"
+        pendingLabel="Revoking..."
+      />
+    </>
+  );
+
+  if (plain) {
+    // Window (Paper A · Rows): keys are quiet rows, revoke sits in the hover menu.
+    const link = cn(notion.text, notion.link);
+    return (
+      <SectionCard
+        title="API keys"
+        meta={meta ?? (keys.length > 0 ? `${keys.length}` : undefined)}
+        description={
+          <>
+            Publish changelog entries from CI, or connect Claude and Cursor to triage feedback.{" "}
+            <a href={DOCS_URL} target="_blank" rel="noreferrer" className={link}>
+              API docs
+            </a>
+            {" · "}
+            <a href={MCP_DOCS_URL} target="_blank" rel="noreferrer" className={link}>
+              MCP setup
+            </a>
+          </>
+        }
+        action={
+          <Button type="button" disabled={!allowed} onClick={() => setCreateOpen(true)}>
+            Create key
+          </Button>
+        }
+      >
+        {keys.length === 0 && !isLoading ? (
+          <PlainEmpty>No API keys yet</PlainEmpty>
+        ) : (
+        <PlainTable
+          label="API keys"
+          head={
+            <>
+              <span className="flex-1">Name</span>
+              <span className="w-28 shrink-0">Key</span>
+              <span className="w-28 shrink-0">Last used</span>
+              <span className="w-28 shrink-0">Created by</span>
+              <span aria-hidden className="w-7 shrink-0" />
+            </>
+          }
+        >
+          {keys.map((key) => (
+            <div key={key.id} role="row" className={plainTableRowClass}>
+              <span role="cell" className="min-w-0 flex-1 truncate font-medium">{key.name}</span>
+              <code role="cell" className={cn("w-28 shrink-0 truncate font-mono text-xs", notion.label)}>{key.prefix}…</code>
+              <span role="cell" className={cn("w-28 shrink-0 truncate text-xs", notion.label)}>
+                {key.lastUsedAt ? relativeTime(new Date(key.lastUsedAt).toISOString()) : "Never"}
+              </span>
+              <span role="cell" className={cn("w-28 shrink-0 truncate text-xs", notion.label)}>{key.createdByName || "None"}</span>
+              <div role="cell" className={cn("w-7 justify-end", plainRowActionsClass)}>
+                <Popover
+                  open={actionOpenId === key.id}
+                  onOpenChange={(open) => setActionOpenId(open ? key.id : null)}
+                >
+                  <ActionTooltip label="More actions">
+                    <PopoverTrigger asChild>
+                      <Button type="button" variant="nav" size="icon-sm" aria-label={`Actions for ${key.name}`}>
+                        <DotsIcon className="size-4" />
+                      </Button>
+                    </PopoverTrigger>
+                  </ActionTooltip>
+                  <PopoverContent list align="end" className="min-w-0 w-fit">
+                    <PopoverList>
+                      <PopoverListItem
+                        role="menuitem"
+                        onClick={() => {
+                          setActionOpenId(null);
+                          setRevoking(key);
+                        }}
+                      >
+                        <span className="text-sm text-red-500">Revoke</span>
+                      </PopoverListItem>
+                    </PopoverList>
+                  </PopoverContent>
+                </Popover>
+              </div>
+            </div>
+          ))}
+        </PlainTable>
+        )}
+        {dialogs}
+      </SectionCard>
+    );
+  }
 
   return (
     <SectionCard
@@ -289,24 +416,7 @@ export default function ApiKeys({ slug, allowed }: { slug: string; allowed: bool
           )}
         </TableBody>
       </Table>
-      <CreateKeyDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        slug={slug}
-        onCreated={() => void refetch()}
-      />
-      <DestructiveConfirmDialog
-        open={Boolean(revoking)}
-        onOpenChange={(open) => {
-          if (!open) setRevoking(null);
-        }}
-        isPending={isRevoking}
-        onConfirm={() => void handleRevoke()}
-        title="Revoke API key?"
-        description={`Anything using "${revoking?.name ?? ""}" will stop working immediately.`}
-        confirmLabel="Revoke"
-        pendingLabel="Revoking..."
-      />
+      {dialogs}
     </SectionCard>
   );
 }

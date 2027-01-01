@@ -50,6 +50,18 @@ export default function EmbedCard({ workspaceId }: Props) {
       <WidgetRow
         icon={<Clipboard className="size-5 text-primary" />}
         title="Embed widget"
+        plainTitle="Embed snippet"
+        plainDescription="Paste it into your app to load the widget with your branding."
+        plainControls={
+          <>
+            <Button variant="card" onClick={handleCopyId} disabled={!workspaceId}>
+              Copy ID
+            </Button>
+            <Button variant="card" onClick={handleCopySnippet} disabled={!workspaceId}>
+              Copy snippet
+            </Button>
+          </>
+        }
         description={
           <div className="space-y-3">
             <p className="break-words">

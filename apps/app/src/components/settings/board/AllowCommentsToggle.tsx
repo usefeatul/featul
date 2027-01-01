@@ -19,6 +19,7 @@ export default function AllowCommentsToggle({
       title="Allow Comments"
       description="Allow commenting on feedback posts."
       switchLabel="Enable comments"
+      rowLabel="Comments"
       ariaLabel="Allow Comments"
       successMessage={(enabled) =>
         enabled ? "Comments enabled." : "Comments disabled."

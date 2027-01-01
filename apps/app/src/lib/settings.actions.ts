@@ -8,17 +8,15 @@ import {
   listServerSessions,
 } from "@featul/auth/session";
 import { getSettingsInitialData, listUserWorkspaces } from "@/lib/workspace";
-import { SECTIONS } from "@/config/sections";
-
-const sectionSchema = z.enum(SECTIONS.map((s) => s.value) as [string, ...string[]]);
 
 /**
- * What one settings section needs to paint, for the settings window. The full
- * settings page loads the same data on the server.
+ * Everything the settings window shows, in one go: every workspace section and
+ * the person's account. The window loads it in the background before it is
+ * opened, so a section paints straight away instead of behind a spinner. The
+ * full settings page loads the same data on the server, one section at a time.
  */
-export async function loadSettingsSection(slugInput: string, sectionInput: string) {
+export async function loadSettingsWindow(slugInput: string) {
   const slug = z.string().min(1).max(64).parse(slugInput);
-  const section = sectionSchema.parse(sectionInput);
   const session = await getServerSession();
   if (!session?.user?.id) throw new Error("Sign in to open settings");
   const workspaces = await listUserWorkspaces(session.user.id);
@@ -26,27 +24,23 @@ export async function loadSettingsSection(slugInput: string, sectionInput: strin
     throw new Error("Workspace access denied");
   }
 
-  if (section === "appearance") return { kind: "appearance" as const };
-
-  if (section === "account") {
-    const [sessions, accounts, passkeys] = await Promise.all([
-      listServerSessions(),
-      listServerAccounts(),
-      listServerPasskeys(),
-    ]);
-    const { name, email, image, twoFactorEnabled } = session.user;
-    return {
-      kind: "account" as const,
+  const [workspace, sessions, accounts, passkeys] = await Promise.all([
+    getSettingsInitialData(slug, session.user.id),
+    listServerSessions(),
+    listServerAccounts(),
+    listServerPasskeys(),
+  ]);
+  const { name, email, image, twoFactorEnabled } = session.user;
+  return {
+    workspace,
+    account: {
       user: { name, email, image },
       twoFactorEnabled: Boolean(twoFactorEnabled),
       sessions,
       accounts,
       passkeys,
-    };
-  }
-
-  const data = await getSettingsInitialData(slug, session.user.id, section);
-  return { kind: "workspace" as const, data };
+    },
+  };
 }
 
-export type SettingsSectionData = Awaited<ReturnType<typeof loadSettingsSection>>;
+export type SettingsWindowData = Awaited<ReturnType<typeof loadSettingsWindow>>;

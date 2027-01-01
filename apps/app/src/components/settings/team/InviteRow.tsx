@@ -1,3 +1,4 @@
+import { DotsIcon } from "@/components/requests/page/icons";
 import React from "react";
 import { TableRow, TableCell } from "@featul/ui/components/table";
 import { Button } from "@featul/ui/components/button";
@@ -5,6 +6,9 @@ import { Avatar, AvatarImage, AvatarFallback } from "@featul/ui/components/avata
 import { Popover, PopoverTrigger, PopoverContent, PopoverList, PopoverListItem } from "@featul/ui/components/popover";
 import { cn } from "@featul/ui/lib/utils";
 import { MoreVertical } from "@/components/global/icons";
+import { notion } from "@/components/requests/page/notion";
+import { plainRowActionsClass, plainTableRowClass, useSettingsPlain } from "../global/plain";
+import { PlainAvatar } from "./plain";
 import type { Invite } from "../../../types/team";
 import { getInitials } from "@/utils/user";
 import { client } from "@featul/api/client";
@@ -25,6 +29,7 @@ export default function InviteRow({
   i,
   onChanged,
 }: InviteRowProps) {
+  const plain = useSettingsPlain();
   const [menuFor, setMenuFor] = React.useState<string | null>(null);
   const updatingRef = React.useRef<boolean>(false);
   const expiryLabel = formatExpiryLabel(i.expiresAt) || "Expires soon";
@@ -106,6 +111,53 @@ export default function InviteRow({
     }
   };
 
+  const menu = (plain: boolean) => (
+    <Popover open={menuFor === i.id} onOpenChange={(v) => setMenuFor(v ? i.id : null)}>
+      <ActionTooltip label="More actions">
+        <PopoverTrigger asChild>
+          <Button type="button" variant="nav" size="icon-sm" aria-label={plain ? `Actions for ${i.email}` : "More"}>
+            {plain ? <DotsIcon className="size-4" /> : <MoreVertical className="size-4" />}
+          </Button>
+        </PopoverTrigger>
+      </ActionTooltip>
+      <PopoverContent list align={plain ? "end" : undefined} className="min-w-0 w-fit">
+        <PopoverList>
+          {(["admin", "member", "viewer"] as const).map((r) => (
+            <PopoverListItem
+              key={r}
+              role="menuitemradio"
+              aria-checked={i.role === r}
+              onClick={() => handleUpdateRole(r)}
+            >
+              <span className="text-sm capitalize">{r}</span>
+              {i.role === r ? <span className="ml-auto text-xs">✓</span> : null}
+            </PopoverListItem>
+          ))}
+          <PopoverListItem role="menuitem" onClick={handleResend}>
+            <span className="text-sm text-primary">Resend</span>
+          </PopoverListItem>
+          <PopoverListItem role="menuitem" onClick={handleRevoke}>
+            <span className="text-sm text-destructive">Revoke</span>
+          </PopoverListItem>
+        </PopoverList>
+      </PopoverContent>
+    </Popover>
+  );
+
+  if (plain) {
+    return (
+      <div role="row" className={plainTableRowClass}>
+        <span role="cell" className="flex min-w-0 flex-[1.2] items-center gap-2.5">
+          <PlainAvatar name={i.email} />
+          <span className="truncate font-medium">{i.email}</span>
+        </span>
+        <span role="cell" className={cn("min-w-0 flex-1 truncate", notion.label)}>{expiryLabel}</span>
+        <span role="cell" className={cn("w-20 shrink-0 text-xs capitalize", notion.label)}>{i.role}</span>
+        <div role="cell" className={cn("w-7 justify-end", plainRowActionsClass)}>{menu(true)}</div>
+      </div>
+    );
+  }
+
   return (
     <TableRow>
       <TableCell className="px-4">
@@ -124,36 +176,7 @@ export default function InviteRow({
         <div className="grid min-h-8 grid-cols-[2rem_1fr_2rem] items-center">
           <span className={cn("col-start-2 text-xs px-2 py-0.5 rounded-lg capitalize justify-self-center", roleBadgeClass(i.role))}>{i.role}</span>
           <div className="col-start-3 justify-self-end">
-            <Popover open={menuFor === i.id} onOpenChange={(v) => setMenuFor(v ? i.id : null)}>
-              <ActionTooltip label="More actions">
-                <PopoverTrigger asChild>
-                  <Button type="button" variant="nav" size="icon-sm" aria-label="More">
-                    <MoreVertical className="size-4" />
-                  </Button>
-                </PopoverTrigger>
-              </ActionTooltip>
-              <PopoverContent list className="min-w-0 w-fit">
-                <PopoverList>
-                  {(["admin", "member", "viewer"] as const).map((r) => (
-                    <PopoverListItem
-                      key={r}
-                      role="menuitemradio"
-                      aria-checked={i.role === r}
-                      onClick={() => handleUpdateRole(r)}
-                    >
-                      <span className="text-sm capitalize">{r}</span>
-                      {i.role === r ? <span className="ml-auto text-xs">✓</span> : null}
-                    </PopoverListItem>
-                  ))}
-                  <PopoverListItem role="menuitem" onClick={handleResend}>
-                    <span className="text-sm text-primary">Resend</span>
-                  </PopoverListItem>
-                  <PopoverListItem role="menuitem" onClick={handleRevoke}>
-                    <span className="text-sm text-destructive">Revoke</span>
-                  </PopoverListItem>
-                </PopoverList>
-              </PopoverContent>
-            </Popover>
+            {menu(false)}
           </div>
         </div>
       </TableCell>

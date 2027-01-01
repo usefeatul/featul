@@ -35,6 +35,7 @@ export default function DiscordCard({
       icon={<DiscordIcon className="w-5 h-5" />}
       connectedDescription="Connected! You'll receive notifications in your Discord channel when new submissions are posted."
       disconnectedDescription="Connect your Discord server to get notified when a new request is submitted."
+      rowDescription="New requests post to a Discord channel."
       integration={integration}
       onConnect={onConnect}
       onDisconnect={onDisconnect}

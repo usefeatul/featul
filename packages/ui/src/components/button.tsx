@@ -74,12 +74,15 @@ function Button({
     return React.cloneElement(child, {
       ...(props as any),
       "data-slot": "button",
+      "data-button": "",
+      "data-variant": variant ?? "default",
+      "data-size": size ?? "default",
       className: cn(baseClass, (child.props as any)?.className),
     } as any);
   }
 
   return (
-    <button data-slot="button" className={baseClass} {...props}>
+    <button data-slot="button" data-button="" data-variant={variant ?? "default"} data-size={size ?? "default"} className={baseClass} {...props}>
       {children}
     </button>
   );

@@ -6,6 +6,7 @@ import { authClient } from "@featul/auth/client";
 import { toast } from "sonner";
 import SettingsCard from "@/components/global/SettingsCard";
 import { GoogleIcon, GitHubIcon } from "@/components/global/icons";
+import { useSettingsPlain } from "@/components/settings/global/plain";
 
 type Account = {
   id: string;
@@ -38,6 +39,7 @@ export default function OAuthConnections({
   initialAccounts?: { id: string; accountId: string; providerId: string }[];
 }) {
   const queryClient = useQueryClient();
+  const plain = useSettingsPlain();
   const [connecting, setConnecting] = React.useState<string | null>(null);
   const [disconnecting, setDisconnecting] = React.useState<string | null>(null);
 
@@ -171,7 +173,8 @@ export default function OAuthConnections({
             description={provider.description}
             isConnected={!!connected}
             buttonLabel={connected ? "Disconnect" : "Connect"}
-            buttonVariant={connected ? "destructive" : "default"}
+            // The window keeps one quiet button style; "Connected" beside the name carries the state.
+            buttonVariant={plain ? "card" : connected ? "destructive" : "default"}
             onAction={() =>
               connected
                 ? handleDisconnect(provider.id)

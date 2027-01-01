@@ -6,6 +6,7 @@ import { FingerprintIcon } from "@/components/global/icons";
 import { authClient } from "@featul/auth/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useSettingsPlain } from "@/components/settings/global/plain";
 
 export type PasskeyItem = {
   id: string;
@@ -20,6 +21,7 @@ export default function Passkeys({
   initialPasskeys?: PasskeyItem[];
 }) {
   const queryClient = useQueryClient();
+  const plain = useSettingsPlain();
   const [loading, setLoading] = React.useState(false);
 
   const { data: passkeys } = useQuery<PasskeyItem[] | null>({
@@ -90,7 +92,7 @@ export default function Passkeys({
       description="Use your fingerprint, face, or device PIN to sign in."
       onAction={hasPasskeys ? onDisconnect : onAddPasskey}
       buttonLabel={hasPasskeys ? "Disconnect" : "Connect"}
-      buttonVariant={hasPasskeys ? "destructive" : "default"}
+      buttonVariant={plain ? "card" : hasPasskeys ? "destructive" : "default"}
       isConnected={!!hasPasskeys}
       isLoading={loading}
       disabled={loading}

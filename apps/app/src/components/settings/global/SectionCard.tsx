@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { cn } from "@featul/ui/lib/utils";
 import {
@@ -10,6 +12,8 @@ import {
   InfoIcon,
   LockIcon,
 } from "@/components/global/icons";
+import { notion } from "@/components/requests/page/notion";
+import { useSettingsPlain } from "./plain";
 
 export type SectionCardStatus = {
   tone: "warning" | "info" | "success" | "neutral";
@@ -66,10 +70,17 @@ export const settingsCardShellClass = `${modalCardShellClass} flex flex-col`;
 
 export const settingsCardInnerClass = `${modalCardInnerClass} flex flex-1 flex-col px-4 py-3`;
 
+const plainStatusText = {
+  neutral: notion.faint,
+  warning: "text-[#D9730D] dark:text-[#E59A5B]",
+  info: "text-[#2383E2] dark:text-[#5B9FE8]",
+  success: "text-[#448361] dark:text-[#6FB38A]",
+};
+
 /**
  * One settings section: a card on the settings page. Inside the settings window
- * (`data-settings-plain`, styled in globals.css) it drops the card for a plain
- * heading over a thin line, like a Notion page.
+ * it is a plain group instead: a small heading (with `meta` beside it and the
+ * action on the right), help text, then its rows, with no card or lines.
  */
 export default function SectionCard({
   title,
@@ -80,6 +91,7 @@ export default function SectionCard({
   className,
   contentClassName,
   status,
+  meta,
 }: {
   title: string;
   description?: React.ReactNode;
@@ -89,7 +101,33 @@ export default function SectionCard({
   className?: string;
   contentClassName?: string;
   status?: SectionCardStatus;
+  /** Quiet text beside the heading in the window, such as a plan's limit. */
+  meta?: React.ReactNode;
 }) {
+  const plain = useSettingsPlain();
+  if (plain) {
+    return (
+      <section data-settings-group className={cn("flex min-w-0 flex-col", className)}>
+        <header className="flex min-h-7 flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-1">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+            <h2 className={cn("text-sm font-semibold", notion.text)}>{title}</h2>
+            {status ? <span className={cn("text-[13px]", plainStatusText[status.tone])}>{status.label}</span> : null}
+            {meta ? <span className={cn("text-[13px]", notion.faint)}>{meta}</span> : null}
+          </div>
+          {action ? <div className="flex shrink-0 items-center gap-1.5">{action}</div> : null}
+        </header>
+        {description ? (
+          <div className={cn("pb-1.5 text-[13px] leading-5 wrap-break-word", notion.label)}>{description}</div>
+        ) : null}
+        {children ? <div className="min-w-0 pt-0.5">{children}</div> : null}
+        {status?.message ? (
+          <div role="status" className={cn("pt-2 text-[13px] leading-5 wrap-break-word", notion.label)}>
+            {status.message}
+          </div>
+        ) : null}
+      </section>
+    );
+  }
   const statusStyle = status ? statusStyles[status.tone] : undefined;
   const StatusIcon = statusStyle?.icon;
 

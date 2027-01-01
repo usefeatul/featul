@@ -1,7 +1,12 @@
+"use client";
+
 import type { ReactNode } from "react";
 import SectionCard from "../../global/SectionCard";
+import SettingRow from "../../global/row";
+import { useSettingsPlain } from "../../global/plain";
 
 export function WidgetSection({ children }: { children: ReactNode }) {
+  if (useSettingsPlain()) return <SectionCard title="Widget">{children}</SectionCard>;
   return (
     <SectionCard
       title="Widget"
@@ -18,13 +23,27 @@ export function WidgetRow({
   description,
   content,
   children,
+  plainTitle,
+  plainDescription,
+  plainControls,
 }: {
   icon: ReactNode;
   title: string;
   description: ReactNode;
   content?: ReactNode;
   children: ReactNode;
+  /** In the settings window the row is one line: no icon, short help, its own controls. */
+  plainTitle?: string;
+  plainDescription?: ReactNode;
+  plainControls?: ReactNode;
 }) {
+  if (useSettingsPlain()) {
+    return (
+      <SettingRow label={plainTitle ?? title} description={plainDescription ?? description}>
+        {plainControls ?? children}
+      </SettingRow>
+    );
+  }
   return (
     <div className="space-y-3 px-5 py-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">

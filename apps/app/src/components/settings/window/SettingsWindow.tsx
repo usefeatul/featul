@@ -3,12 +3,12 @@
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 import React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@featul/ui/components/dialog";
 import { cn } from "@featul/ui/lib/utils";
 import { buildSettingsNavGroups } from "@/config/nav";
 import { getSectionMeta, SECTIONS } from "@/config/sections";
-import { loadSettingsSection } from "@/lib/settings.actions";
+import { loadSettingsWindow, type SettingsWindowData } from "@/lib/settings.actions";
 import {
   SETTINGS_PARAM,
   canOpenSettingsWindow,
@@ -19,7 +19,10 @@ import {
 import SettingsServer from "@/components/settings/global/SettingsServer";
 import AccountServer from "@/components/account/AccountServer";
 import Appearance from "@/components/account/Appearance";
-import { LoadingSpinner } from "@/components/settings/global/LoadingSpinner";
+import { SettingsPlainContext } from "@/components/settings/global/plain";
+import { apiKeysQuery } from "@/components/settings/developers/ApiKeys";
+import { helpImportStatusQuery } from "@/components/settings/help/HelpCenter";
+import { helpGithubStatusQuery } from "@/components/help/GithubRepoField";
 import { notion } from "@/components/requests/page/notion";
 
 const SECTION_KEYS = new Set(SECTIONS.map((s) => s.value));
@@ -42,6 +45,60 @@ export default function SettingsWindow({
   const searchParams = useSearchParams();
   const param = searchParams.get(SETTINGS_PARAM);
   const section = param && SECTION_KEYS.has(param) ? param : null;
+  const queryClient = useQueryClient();
+  // Every section's data loads once, in the background, well before the window
+  // is opened, so opening it or moving between sections paints straight away.
+  const [wanted, setWanted] = React.useState(false);
+  const enabled = wanted || section !== null;
+  const settings = useQuery({
+    queryKey: settingsWindowKey(slug),
+    queryFn: () => loadSettingsWindow(slug),
+    enabled,
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+    retry: 1,
+  });
+
+  React.useEffect(() => {
+    if (wanted) return;
+    if (!canOpenSettingsWindow()) return;
+    const want = () => setWanted(true);
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(want, { timeout: 4000 })
+      : window.setTimeout(want, 1500);
+    // Pointing at a settings link loads it too, in case idle time never came.
+    const onPointer = (event: PointerEvent) => {
+      const anchor = (event.target as Element | null)?.closest?.("a[href]");
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (settingsSectionFromPath(url.pathname, slug)) want();
+    };
+    document.addEventListener("pointerover", onPointer, { passive: true });
+    return () => {
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+      document.removeEventListener("pointerover", onPointer);
+    };
+  }, [slug, wanted]);
+
+  // A few sections load their own lists: warm those too, once.
+  React.useEffect(() => {
+    if (!enabled) return;
+    for (const query of [apiKeysQuery(slug), helpImportStatusQuery(slug), helpGithubStatusQuery(slug)]) {
+      void queryClient.prefetchQuery(query as Parameters<typeof queryClient.prefetchQuery>[0]);
+    }
+  }, [enabled, slug, queryClient]);
+
+  // The sections keep their own state from what loaded, so once the window
+  // closes, load it again quietly: the next open shows what was just saved.
+  const wasOpen = React.useRef(section !== null);
+  React.useEffect(() => {
+    if (wasOpen.current && section === null) {
+      void queryClient.invalidateQueries({ queryKey: settingsWindowKey(slug) });
+    }
+    wasOpen.current = section !== null;
+  }, [section, slug, queryClient]);
 
   // Catch settings links before Next follows them, so they open here.
   React.useEffect(() => {
@@ -76,6 +133,11 @@ export default function SettingsWindow({
         showCloseButton={false}
         fluid
         aria-describedby={undefined}
+        // Focus the window itself, not the first rail item, so nothing shows a ring on open.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          (event.currentTarget as HTMLElement | null)?.focus();
+        }}
         overlayClassName="backdrop-blur-none bg-black/25 dark:bg-black/55"
         className={cn(
           notion.font,
@@ -86,7 +148,13 @@ export default function SettingsWindow({
         {section ? (
           <>
             <Rail slug={slug} section={section} workspaceName={workspaceName} workspaceLogo={workspaceLogo} />
-            <Pane slug={slug} section={section} />
+            <Pane
+              slug={slug}
+              section={section}
+              data={settings.data}
+              isError={settings.isError && !settings.data}
+              retry={() => void settings.refetch()}
+            />
           </>
         ) : null}
       </DialogContent>
@@ -132,7 +200,7 @@ function Rail({
                 aria-current={active ? "page" : undefined}
                 onClick={() => openSettingsWindow(key)}
                 className={cn(
-                  "flex h-[29px] cursor-pointer items-center gap-2.5 rounded-md px-2 text-left text-sm font-medium",
+                  "flex h-[29px] cursor-pointer items-center gap-2.5 rounded-md px-2 text-left text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-[#2383e2]/40",
                   active ? cn("bg-sidebar-accent dark:bg-white/[0.07]", notion.text) : cn(notion.label, notion.hover),
                 )}
               >
@@ -147,17 +215,25 @@ function Rail({
   );
 }
 
-function Pane({ slug, section }: { slug: string; section: string }) {
+function settingsWindowKey(slug: string) {
+  return ["settings-window", slug] as const;
+}
+
+function Pane({
+  slug,
+  section,
+  data,
+  isError,
+  retry,
+}: {
+  slug: string;
+  section: string;
+  data: SettingsWindowData | undefined;
+  isError: boolean;
+  retry: () => void;
+}) {
   const router = useRouter();
   const meta = getSectionMeta(section);
-  // Fresh each time a section opens: the sections keep their own state from what loads here.
-  const { data, isError, refetch } = useQuery({
-    queryKey: ["settings-window", slug, section],
-    queryFn: () => loadSettingsSection(slug, section),
-    staleTime: 0,
-    gcTime: 0,
-    retry: 1,
-  });
 
   return (
     <div className="relative min-w-0 flex-1 overflow-y-auto">
@@ -192,18 +268,22 @@ function Pane({ slug, section }: { slug: string; section: string }) {
           </DialogTitle>
           <DialogDescription className={cn("mt-1.5 text-sm", notion.label)}>{meta.desc}</DialogDescription>
         </div>
-        {data ? (
-          <SectionBody slug={slug} section={section} data={data} />
+        {section === "appearance" ? (
+          <SettingsPlainContext.Provider value>
+            <Appearance />
+          </SettingsPlainContext.Provider>
+        ) : data ? (
+          <SettingsPlainContext.Provider value>
+            <SectionBody slug={slug} section={section} data={data} />
+          </SettingsPlainContext.Provider>
         ) : isError ? (
           <div className={cn("flex flex-col items-start gap-2 py-6 text-sm", notion.label)}>
             This section couldn&apos;t load.
-            <button type="button" onClick={() => refetch()} className={cn("cursor-pointer font-medium", notion.text, notion.link)}>
+            <button type="button" onClick={retry} className={cn("cursor-pointer font-medium", notion.text, notion.link)}>
               Try again
             </button>
           </div>
-        ) : (
-          <LoadingSpinner className="py-16" />
-        )}
+        ) : null}
       </div>
     </div>
   );
@@ -216,19 +296,19 @@ function SectionBody({
 }: {
   slug: string;
   section: string;
-  data: Awaited<ReturnType<typeof loadSettingsSection>>;
+  data: SettingsWindowData;
 }) {
-  if (data.kind === "appearance") return <Appearance />;
-  if (data.kind === "account") {
+  if (section === "account") {
+    const { account } = data;
     return (
       <AccountServer
-        initialUser={data.user}
-        twoFactorEnabled={data.twoFactorEnabled}
-        initialSessions={data.sessions}
-        initialAccounts={data.accounts}
-        initialPasskeys={data.passkeys}
+        initialUser={account.user}
+        twoFactorEnabled={account.twoFactorEnabled}
+        initialSessions={account.sessions}
+        initialAccounts={account.accounts}
+        initialPasskeys={account.passkeys}
       />
     );
   }
-  return <SettingsServer slug={slug} selectedSection={section} {...data.data} />;
+  return <SettingsServer slug={slug} selectedSection={section} {...data.workspace} />;
 }
