@@ -32,6 +32,7 @@ import {
 import { getTopLevelDomain, normalizeDomainHost } from "../validators/domain";
 import { Resolver } from "node:dns/promises";
 import { normalizeStatus } from "../shared/status";
+import { loadRequestInbox } from "../workspace/inbox";
 import { STALE_STATUS_KEY, STALE_THRESHOLD_DAYS } from "../shared/stale";
 import {
   LOW_INTERACTION_MAX_UPVOTES,
@@ -295,6 +296,15 @@ export function createWorkspaceRouter() {
       );
       return c.superjson({ workspaces: Array.from(map.values()) });
     }),
+
+    /** The sidebar inbox: what needs the team now, a few rows per section plus counts. */
+    requestInbox: privateProcedure
+      .input(workspaceSlugInputSchema)
+      .get(async ({ ctx, input, c }) => {
+        const ws = await requireActiveWorkspaceMemberBySlug(ctx, input.slug);
+        const inbox = await loadRequestInbox(ctx.db, ws);
+        return c.superjson(inbox);
+      }),
 
     statusCounts: privateProcedure
       .input(workspaceSlugInputSchema)

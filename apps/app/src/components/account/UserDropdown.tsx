@@ -4,9 +4,7 @@ import React from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { cn } from "@featul/ui/lib/utils";
 import {
-  sidebarActionRowClassName,
   sidebarLeadSlotClassName,
-  sidebarRailRowClassName,
   sidebarRowClassName,
 } from "@/components/sidebar/styles";
 import {
@@ -308,17 +306,24 @@ export default function UserDropdown({
           >
             <DropdownMenuTrigger
               asChild
-              className={cn(collapsed ? "w-9" : "w-full", "cursor-pointer")}
+              className={cn(
+                collapsed ? "w-9" : variant === "nav" ? "w-fit max-w-full" : "w-full",
+                "cursor-pointer",
+              )}
             >
               {variant === "nav" ? (
+                // Drawn like the workspace switcher up top: avatar, name, chevron, no fill until hovered.
                 <button
                   suppressHydrationWarning
                   type="button"
-                  className={cn(sidebarActionRowClassName, collapsed && sidebarRailRowClassName)}
+                  className={cn(
+                    "control-radius flex w-fit min-w-0 max-w-full cursor-pointer items-center gap-2 rounded-[9px]! px-2.5 py-1 text-left transition-colors hover:bg-black/[0.05] focus-visible:outline-2 focus-visible:outline-ring dark:hover:bg-white/[0.06]",
+                    collapsed && "mx-auto size-9 justify-center gap-0 p-0",
+                  )}
                   aria-label={collapsed ? displayUser.name || "Account" : undefined}
                   title={collapsed ? displayUser.name || "Account" : undefined}
                 >
-                  <Avatar className={cn("size-4 shrink-0 text-[8px]", collapsed && "size-5")}>
+                  <Avatar className={cn("size-[22px] shrink-0 text-[9px]", collapsed && "size-6")}>
                     {displayUser.image ? (
                       <AvatarImage
                         key={displayUser.image}
@@ -330,7 +335,7 @@ export default function UserDropdown({
                   </Avatar>
                   {!collapsed ? (
                     <>
-                      <span suppressHydrationWarning className="min-w-0 flex-1 truncate">
+                      <span suppressHydrationWarning className="truncate text-sm font-medium text-foreground">
                         {displayUser.name || "Account"}
                       </span>
                       <ChevronDownIcon

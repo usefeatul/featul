@@ -40,13 +40,9 @@ import Timezone from "./Timezone";
 import Upgrade, { UpgradeRow } from "./upgrade";
 import SidebarEdge from "./edge";
 import { InboxPanel, InboxRoot, InboxTrigger } from "@/components/notifications/Inbox";
+import { RequestInboxBody, RequestInboxRow } from "@/components/request-inbox/RequestInbox";
 import UserDropdown from "@/components/account/UserDropdown";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@featul/ui/components/tooltip";
 import {
   sidebarActionRowClassName,
   sidebarChipActiveClassName,
@@ -270,6 +266,7 @@ export default function Sidebar({
               )}
             </InboxTrigger>
           </ActionTooltip>
+          <RequestInboxRow collapsed={collapsed} />
         </div>
         <div
           className={cn(
@@ -465,33 +462,29 @@ export default function Sidebar({
         </nav>
         <div className={cn("shrink-0 pb-2.5 pt-1", collapsed ? "space-y-2 px-1.5" : "space-y-px px-3")}>
           <UpgradeRow slug={slug} collapsed={collapsed} initialPlan={initialWorkspace?.plan} />
-          {buildBottomNav().map((item) => (
-            <Tooltip key={item.label}>
-              <TooltipTrigger asChild>
+          {/* The account row, with help beside it like Create post beside the workspace up top. */}
+          <div className={cn("flex items-center", collapsed ? "flex-col-reverse gap-2" : "gap-0.5")}>
+            <UserDropdown
+              variant="nav"
+              collapsed={collapsed}
+              initialUser={initialUser}
+              initialDeviceAccounts={initialDeviceAccounts}
+              className={collapsed ? undefined : "min-w-0 flex-1"}
+            />
+            {buildBottomNav().map((item) => (
+              <ActionTooltip key={item.label} label="Help and docs" side={collapsed ? "right" : "top"}>
                 <a
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Help and docs"
-                  className={cn(sidebarActionRowClassName, collapsed && sidebarRailRowClassName)}
+                  className={cn(sidebarHeaderActionClassName, "cursor-pointer")}
                 >
-                  <HelpCircleIcon aria-hidden className={sidebarRowIconClassName} />
-                  {!collapsed ? <span className="min-w-0 flex-1 truncate">Help and docs</span> : null}
+                  <HelpCircleIcon aria-hidden className="size-[18px]" />
                 </a>
-              </TooltipTrigger>
-              {collapsed ? (
-                <TooltipContent side="right" sideOffset={10} className="text-xs">
-                  Help and docs
-                </TooltipContent>
-              ) : null}
-            </Tooltip>
-          ))}
-          <UserDropdown
-            variant="nav"
-            collapsed={collapsed}
-            initialUser={initialUser}
-            initialDeviceAccounts={initialDeviceAccounts}
-          />
+              </ActionTooltip>
+            ))}
+          </div>
         </div>
       </div>
       <SidebarEdge collapsed={collapsed} onToggle={toggleCollapsed} />
@@ -502,7 +495,7 @@ export default function Sidebar({
         user={initialUser}
       />
     </aside>
-    <InboxPanel viewer={initialUser} />
+    <InboxPanel viewer={initialUser} requests={<RequestInboxBody />} />
     </InboxRoot>
     </SidebarChipContext.Provider>
   );

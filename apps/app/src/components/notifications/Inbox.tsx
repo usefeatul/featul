@@ -45,9 +45,16 @@ function groupByDay(items: NotificationItem[]) {
   ].filter((group) => group.items.length > 0);
 }
 
+/** The panel that slides out of the sidebar: notifications, or the requests that need the team. */
+export type InboxDoorKind = "notifications" | "requests";
+
 const InboxContext = React.createContext<{
+  /** Whether notifications are open. */
   open: boolean;
+  /** Opens notifications, or shuts whichever panel is open. */
   setOpen: (open: boolean) => void;
+  door: InboxDoorKind | null;
+  setDoor: (door: InboxDoorKind | null) => void;
   /** Each workspace has its own inbox: only this one's notifications show. */
   workspaceSlug: string;
 } | null>(null);
@@ -63,7 +70,7 @@ export function useInboxDoor() {
   return useInboxContext();
 }
 
-const PANEL_ID = "workspace-inbox";
+export const PANEL_ID = "workspace-inbox";
 
 // The side peek's motion, mirrored: opening eases in, closing is shorter (components/global/PeekDoor).
 const OPEN: KeyframeAnimationOptions = {
@@ -146,10 +153,16 @@ export function InboxRoot({
   workspaceSlug: string;
   children: React.ReactNode;
 }) {
-  const [open, setOpen] = React.useState(false);
+  const [door, setDoor] = React.useState<InboxDoorKind | null>(null);
   const value = React.useMemo(
-    () => ({ open, setOpen, workspaceSlug }),
-    [open, workspaceSlug],
+    () => ({
+      open: door === "notifications",
+      setOpen: (next: boolean) => setDoor(next ? "notifications" : null),
+      door,
+      setDoor,
+      workspaceSlug,
+    }),
+    [door, workspaceSlug],
   );
   return (
     <InboxContext.Provider value={value}>{children}</InboxContext.Provider>
@@ -172,46 +185,67 @@ export function InboxTrigger({
   const { open, setOpen, workspaceSlug } = useInboxContext();
   const unread = useUnreadMentions(workspaceSlug);
   const child = children(unread, open);
-  return React.cloneElement(child as React.ReactElement<Record<string, unknown>>, {
-    ...rest,
-    ref,
-    "aria-expanded": open,
-    "aria-controls": open ? PANEL_ID : undefined,
-    onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
-      child.props.onClick?.(event);
-      if (!event.defaultPrevented) setOpen(!open);
+  return React.cloneElement(
+    child as React.ReactElement<Record<string, unknown>>,
+    {
+      ...rest,
+      ref,
+      "aria-expanded": open,
+      "aria-controls": open ? PANEL_ID : undefined,
+      onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+        onClick?.(event);
+        child.props.onClick?.(event);
+        if (!event.defaultPrevented) setOpen(!open);
+      },
     },
-  });
+  );
 }
 
-export function InboxPanel({ viewer }: { viewer?: InboxViewer }) {
-  const { open } = useInboxContext();
+/**
+ * One door for both panels: switching from notifications to requests swaps what is inside at
+ * once, and only opening and shutting slide.
+ */
+export function InboxPanel({
+  viewer,
+  requests,
+}: {
+  viewer?: InboxViewer;
+  /** What the Inbox row opens: the requests that need the team. */
+  requests?: React.ReactNode;
+}) {
+  const { door } = useInboxContext();
+  const kind = door === "requests" && !requests ? null : door;
   return (
     // Already open when the page arrives, it stands still.
     <AnimatePresence initial={false}>
-      {open ? <InboxDoor key="inbox" viewer={viewer} /> : null}
+      {kind ? (
+        <InboxDoor
+          key="inbox"
+          label={kind === "requests" ? "Requests inbox" : "Inbox"}
+        >
+          {kind === "requests" ? (
+            requests
+          ) : (
+            <NotificationsBody viewer={viewer} />
+          )}
+        </InboxDoor>
+      ) : null}
     </AnimatePresence>
   );
 }
 
-function InboxDoor({ viewer }: { viewer?: InboxViewer }) {
-  const { setOpen, workspaceSlug } = useInboxContext();
+function InboxDoor({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  const { setDoor } = useInboxContext();
   const [present, safeToRemove] = usePresence();
   const reduced = useReducedMotion();
   const panelRef = React.useRef<HTMLDivElement>(null);
-  const [replyingTo, setReplyingTo] = React.useState<string | null>(null);
-  const unread = useUnreadMentions(workspaceSlug);
-  const inbox = useInbox(workspaceSlug, true);
-  const archived = inbox.filter.show === "archived";
-  const groups = React.useMemo(
-    () =>
-      archived
-        ? [{ label: "Archived", items: inbox.items }]
-        : groupByDay(inbox.items),
-    [archived, inbox.items],
-  );
-  const close = React.useCallback(() => setOpen(false), [setOpen]);
+  const close = React.useCallback(() => setDoor(null), [setDoor]);
 
   // In as the door opens, out once it starts to shut. A layout effect, so the slide starts in the
   // same frame as the page's step and the step never shows on its own.
@@ -253,7 +287,7 @@ function InboxDoor({ viewer }: { viewer?: InboxViewer }) {
     // sidebar instead of passing over it. Only the panel inside moves.
     <section
       id={PANEL_ID}
-      aria-label="Inbox"
+      aria-label={label}
       data-inbox-door={present ? "open" : "closing"}
       inert={!present}
       className={inboxDoorClass}
@@ -268,121 +302,147 @@ function InboxDoor({ viewer }: { viewer?: InboxViewer }) {
     >
       {/* No transform left on it at rest, so it isn't the containing block for anything fixed inside. */}
       <div ref={panelRef} className={inboxPanelClass}>
-        <div className="flex h-12 shrink-0 items-center gap-0.5 px-3">
-          <h2 className="m-0 min-w-0 flex-1 truncate pl-2.5 text-sm font-semibold text-foreground">
-            {archived ? "Archived" : "Inbox"}
-          </h2>
-          <InboxFilterMenu filter={inbox.filter} onChange={inbox.setFilter} />
-          {!archived ? (
-            <BarTip label={unread === 0 ? "All caught up" : "Mark all as read"}>
-              {/* aria-disabled, not disabled, so the tooltip still shows when there's nothing to mark. */}
-              <button
-                type="button"
-                aria-label="Mark all as read"
-                aria-disabled={unread === 0}
-                onClick={() => {
-                  if (unread > 0) inbox.markAllRead();
-                }}
-                className={cn(
-                  sidebarHeaderActionClassName,
-                  "cursor-pointer aria-disabled:cursor-default aria-disabled:opacity-40",
-                )}
-              >
-                <CheckCircle className="size-[18px]" />
-              </button>
-            </BarTip>
-          ) : null}
-          <BarTip label="Close" shortcut="Esc">
-            <button
-              type="button"
-              aria-label="Close"
-              onClick={close}
-              className={cn(sidebarHeaderActionClassName, "cursor-pointer")}
-            >
-              <CloseSideLeftIcon className="size-[18px]" />
-            </button>
-          </BarTip>
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3 scrollbar-hide">
-          {inbox.isLoading ? (
-            <p className={cn("m-0 px-2.5 py-2 text-sm", notion.faint)}>
-              Loading…
-            </p>
-          ) : inbox.items.length === 0 ? (
-            <Empty archived={archived} narrowed={inbox.total > 0} />
-          ) : (
-            groups.map((group, index) => (
-              <section
-                key={group.label}
-                aria-label={group.label}
-                className={cn(index > 0 && "pt-2")}
-              >
-                {groups.length > 1 ? (
-                  <h3
-                    className={cn(
-                      sidebarSectionLabelClassName,
-                      "m-0 min-h-[30px]",
-                    )}
-                  >
-                    {group.label}
-                  </h3>
-                ) : null}
-                <ul className="m-0 flex list-none flex-col gap-px p-0">
-                  {group.items.map((item) => (
-                    <InboxRow
-                      key={item.id}
-                      item={item}
-                      viewer={viewer}
-                      open={replyingTo === item.id}
-                      onOpenChange={(next) =>
-                        setReplyingTo(next ? item.id : null)
-                      }
-                      onNavigate={close}
-                      onMarkRead={() => inbox.markRead(item)}
-                      onArchive={(next) => inbox.setArchived(item, next)}
-                      onLike={() => inbox.toggleLike(item)}
-                    />
-                  ))}
-                </ul>
-              </section>
-            ))
-          )}
-        </div>
-
-        {/* Same padding and row as the sidebar's bottom block, so the last rows line up. */}
-        <div className="shrink-0 px-3 pb-2.5 pt-1">
-          <ActionTooltip
-            label={archived ? "Back to all notifications" : "Show archived notifications"}
-            side="top"
-          >
-            <button
-              type="button"
-              aria-pressed={archived}
-              onClick={() =>
-                inbox.setFilter({
-                  ...inbox.filter,
-                  show: archived ? "all" : "archived",
-                })
-              }
-              className={cn(
-                sidebarActionRowClassName,
-                archived && sidebarChipActiveClassName,
-              )}
-            >
-              {archived ? (
-                <Bell aria-hidden className={sidebarRowIconClassName} />
-              ) : (
-                <ArchiveIcon aria-hidden className={sidebarRowIconClassName} />
-              )}
-              <span className="min-w-0 flex-1 truncate">
-                {archived ? "Back to inbox" : "Archived"}
-              </span>
-            </button>
-          </ActionTooltip>
-        </div>
+        {children}
       </div>
     </section>
+  );
+}
+
+function NotificationsBody({ viewer }: { viewer?: InboxViewer }) {
+  const { setOpen, workspaceSlug } = useInboxContext();
+  const [replyingTo, setReplyingTo] = React.useState<string | null>(null);
+  const unread = useUnreadMentions(workspaceSlug);
+  const inbox = useInbox(workspaceSlug, true);
+  const archived = inbox.filter.show === "archived";
+  const groups = React.useMemo(
+    () =>
+      archived
+        ? [{ label: "Archived", items: inbox.items }]
+        : groupByDay(inbox.items),
+    [archived, inbox.items],
+  );
+  const close = React.useCallback(() => setOpen(false), [setOpen]);
+
+  return (
+    <>
+      <div className="flex h-12 shrink-0 items-center gap-0.5 px-3">
+        <h2 className="m-0 min-w-0 flex-1 truncate pl-2.5 text-sm font-semibold text-foreground">
+          {archived ? "Archived" : "Inbox"}
+        </h2>
+        <InboxFilterMenu filter={inbox.filter} onChange={inbox.setFilter} />
+        {!archived ? (
+          <BarTip label={unread === 0 ? "All caught up" : "Mark all as read"}>
+            {/* aria-disabled, not disabled, so the tooltip still shows when there's nothing to mark. */}
+            <button
+              type="button"
+              aria-label="Mark all as read"
+              aria-disabled={unread === 0}
+              onClick={() => {
+                if (unread > 0) inbox.markAllRead();
+              }}
+              className={cn(
+                sidebarHeaderActionClassName,
+                "cursor-pointer aria-disabled:cursor-default aria-disabled:opacity-40",
+              )}
+            >
+              <CheckCircle className="size-[18px]" />
+            </button>
+          </BarTip>
+        ) : null}
+        <BarTip label="Close" shortcut="Esc">
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={close}
+            className={cn(sidebarHeaderActionClassName, "cursor-pointer")}
+          >
+            <CloseSideLeftIcon className="size-[18px]" />
+          </button>
+        </BarTip>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3 scrollbar-hide">
+        {inbox.isLoading ? (
+          <p className={cn("m-0 px-2.5 py-2 text-sm", notion.faint)}>
+            Loading…
+          </p>
+        ) : inbox.items.length === 0 ? (
+          <Empty archived={archived} narrowed={inbox.total > 0} />
+        ) : (
+          groups.map((group, index) => (
+            <section
+              key={group.label}
+              aria-label={group.label}
+              className={cn(index > 0 && "pt-2")}
+            >
+              {groups.length > 1 ? (
+                <h3
+                  className={cn(
+                    sidebarSectionLabelClassName,
+                    "m-0 min-h-[30px]",
+                  )}
+                >
+                  {group.label}
+                </h3>
+              ) : null}
+              <ul className="m-0 flex list-none flex-col gap-px p-0">
+                {group.items.map((item) => (
+                  <InboxRow
+                    key={item.id}
+                    item={item}
+                    viewer={viewer}
+                    open={replyingTo === item.id}
+                    onOpenChange={(next) =>
+                      setReplyingTo(next ? item.id : null)
+                    }
+                    onNavigate={close}
+                    onMarkRead={() => inbox.markRead(item)}
+                    onArchive={(next) => inbox.setArchived(item, next)}
+                    onLike={() => inbox.toggleLike(item)}
+                  />
+                ))}
+              </ul>
+            </section>
+          ))
+        )}
+      </div>
+
+      {/* Same padding and row as the sidebar's bottom block, so the last rows line up. */}
+      <div className="shrink-0 px-3 pb-2.5 pt-1">
+        <ActionTooltip
+          label={
+            archived
+              ? "Back to all notifications"
+              : "Show archived notifications"
+          }
+          side="top"
+        >
+          <button
+            type="button"
+            aria-pressed={archived}
+            onClick={() =>
+              inbox.setFilter({
+                ...inbox.filter,
+                show: archived ? "all" : "archived",
+              })
+            }
+            className={cn(
+              sidebarActionRowClassName,
+              archived && sidebarChipActiveClassName,
+            )}
+          >
+            {archived ? (
+              <Bell aria-hidden className={sidebarRowIconClassName} />
+            ) : (
+              <ArchiveIcon aria-hidden className={sidebarRowIconClassName} />
+            )}
+            <span className="min-w-0 flex-1 truncate">
+              {archived ? "Back to inbox" : "Archived"}
+            </span>
+          </button>
+        </ActionTooltip>
+      </div>
+    </>
   );
 }
 

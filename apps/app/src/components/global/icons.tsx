@@ -109,6 +109,14 @@ import {
   AlignFilledIcon,
   LanguagesIcon,
 } from "./artwork";
+// The sidebar inbox: its row and the icon for each kind of request in it.
+export {
+  InboxTrayIcon,
+  AnnounceIcon,
+  HalfCircleIcon,
+  PieCircleIcon,
+  PlusCircleIcon,
+} from "./artwork";
 export {
   LanguagesIcon,
   LogoutIcon,

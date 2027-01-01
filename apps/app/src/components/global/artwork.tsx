@@ -270,3 +270,83 @@ export function LanguagesIcon({ size = 16, ...props }: IconProps) {
     </svg>
   );
 }
+
+/** The sidebar's request inbox: a filled tray. */
+export function InboxTrayIcon({ size = 18, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden={props["aria-label"] ? undefined : true}
+      {...props}
+    >
+      <path fillRule="evenodd" d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm-1 10v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5h-3.6a.5.5 0 0 0-.45.3 3.2 3.2 0 0 1-5.9 0 .5.5 0 0 0-.45-.3H5Z" />
+    </svg>
+  );
+}
+
+/** Shipped and waiting to be told: a filled megaphone. */
+export function AnnounceIcon({ size = 18, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden={props["aria-label"] ? undefined : true}
+      {...props}
+    >
+      <path fillRule="evenodd" d="M19 3.5v15.9a1 1 0 0 1-1.45.9L11 17H7.5a.5.5 0 0 0-.5.5V20a1.5 1.5 0 0 1-1.5 1.5h-1A1.5 1.5 0 0 1 3 20v-4.4A3.5 3.5 0 0 1 2 13V9.5A3.5 3.5 0 0 1 5.5 6H11l6.55-3.4a1 1 0 0 1 1.45.9ZM21 9a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1Z" />
+    </svg>
+  );
+}
+
+/** Waiting on a review: a circle, half filled. */
+export function HalfCircleIcon({ size = 18, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden={props["aria-label"] ? undefined : true}
+      {...props}
+    >
+      <path fillRule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 3v14a7 7 0 0 0 0-14Z" />
+    </svg>
+  );
+}
+
+/** Being built: a circle, three quarters filled. */
+export function PieCircleIcon({ size = 18, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden={props["aria-label"] ? undefined : true}
+      {...props}
+    >
+      <path fillRule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 3a7 7 0 1 0 7 7h-7V5Z" />
+    </svg>
+  );
+}
+
+/** Just came in: a filled circle with a plus. */
+export function PlusCircleIcon({ size = 18, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden={props["aria-label"] ? undefined : true}
+      {...props}
+    >
+      <path fillRule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm-1 5v4H7v2h4v4h2v-4h4v-2h-4V7h-2Z" />
+    </svg>
+  );
+}
