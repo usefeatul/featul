@@ -29,7 +29,7 @@ import { CollectionDialog } from "../CollectionDialog";
 import type { HelpAdminArticle, HelpAdminCollection, HelpAdminTree, HelpArticleRecord } from "../types";
 import ArticlePeek from "./ArticlePeek";
 import { ArticleTableHeader, ArticleTableTotals } from "./columns";
-import { emptyTrend } from "./trends";
+import { LockedNewCollection, emptyTrend, freeCollectionLimit } from "./trends";
 import { placed, useArticleDrag, type DropTarget } from "./drag";
 import { EmptyArticles } from "./EmptyArticles";
 import { ArticleRow, CollectionHeader, NewArticleRow, type Edges, type Move } from "./rows";
@@ -507,14 +507,25 @@ export default function ArticlesTable({
             />
             {isFiltering ? null : (
               <li className={cn("flex h-10 list-none", tableInset, notion.font)}>
-                <button
-                  type="button"
-                  onClick={() => setCreating(true)}
-                  className={cn("flex cursor-pointer items-center gap-2 rounded-[5px] px-2 text-sm", notion.hover, notion.faint)}
-                >
-                  <Plus aria-hidden className="size-3.5" />
-                  New collection
-                </button>
+                {lockedSlug && freeCollectionLimit !== null && tree.collections.length >= freeCollectionLimit ? (
+                  <LockedNewCollection
+                    workspaceSlug={lockedSlug}
+                    collections={tree.collections.length}
+                    className={cn("flex cursor-pointer items-center gap-2 rounded-[5px] pr-1 pl-2 text-sm", notion.hover, notion.faint)}
+                  >
+                    <Plus aria-hidden className="size-3.5" />
+                    New collection
+                  </LockedNewCollection>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setCreating(true)}
+                    className={cn("flex cursor-pointer items-center gap-2 rounded-[5px] px-2 text-sm", notion.hover, notion.faint)}
+                  >
+                    <Plus aria-hidden className="size-3.5" />
+                    New collection
+                  </button>
+                )}
               </li>
             )}
           </ul>

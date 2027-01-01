@@ -529,3 +529,76 @@ export function PublishCapTag({
     </LockedProperty>
   );
 }
+
+/** How many collections the free plan holds; `null` if it ever has no cap. */
+export const freeCollectionLimit = getPlanLimits("free").maxHelpCollections;
+
+/**
+ * The table's "New collection" row once the free plan's collections are all used: the same row,
+ * faded, with a lock that opens the plans, and a card saying what is left.
+ */
+export function LockedNewCollection({
+  workspaceSlug,
+  collections,
+  className,
+  children,
+}: {
+  workspaceSlug: string;
+  /** Collections the help center has. */
+  collections: number;
+  /** The row button's own look. */
+  className: string;
+  /** The row's icon and label. */
+  children: ReactNode;
+}) {
+  const limit = freeCollectionLimit;
+  const more = getPlanLimits("starter").maxHelpCollections;
+  if (limit === null) return null;
+  const left = limit - collections;
+  return (
+    <LockedProperty
+      workspaceSlug={workspaceSlug}
+      label={`${collections} of ${limit} collections used. Starter has room for ${more ?? "unlimited"}.`}
+      bare
+      wrapperClassName="flex"
+      triggerClassName={className}
+      card={
+        <>
+          <span className="flex items-baseline gap-1.5">
+            <span className={cn("text-[13px] leading-[18px] font-medium tabular-nums", notion.text)}>
+              {collections} of {limit} collections
+            </span>
+            <span className={cn("ml-auto text-xs leading-4 tabular-nums", notion.faint)}>
+              {left > 0 ? `${left} left` : left === 0 ? "Full" : `${-left} over`}
+            </span>
+          </span>
+          <span aria-hidden className="flex gap-[3px]">
+            {Array.from({ length: limit }, (_, index) => (
+              <span
+                key={index}
+                className={cn(
+                  "h-1 flex-1 rounded-[999px]",
+                  index < collections ? "bg-[#4D7A1B]/60 dark:bg-[#8DBA52]/70" : "bg-[#37352F]/[0.08] dark:bg-white/[0.08]",
+                )}
+              />
+            ))}
+          </span>
+          <span className={cn("text-xs leading-4", notion.label)}>Articles can still go in any of them, or in no collection.</span>
+          {more === null ? null : <LockNote>Starter has room for {more}</LockNote>}
+        </>
+      }
+    >
+      {children}
+      <span
+        className={cn(
+          "inline-flex h-5 shrink-0 items-center gap-1 rounded-[5px] pr-[7px] pl-[5px] text-xs font-semibold tabular-nums",
+          tagClass,
+          starterClass,
+        )}
+      >
+        <LockIcon size={11} />
+        {collections}/{limit}
+      </span>
+    </LockedProperty>
+  );
+}
