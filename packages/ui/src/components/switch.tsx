@@ -2,58 +2,241 @@
 
 import * as React from "react";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
-import { cva, type VariantProps } from "class-variance-authority";
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotionConfig,
+  useTransform,
+} from "framer-motion";
 
 import { cn } from "@featul/ui/lib/utils";
 
-const trackVariants = cva(
-  // Recessed track (gradient + inner shadow); green with a lit edge when on. Squircle corners like buttons.
-  "control-radius peer relative inline-flex shrink-0 cursor-pointer items-center overflow-hidden rounded-lg [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[calc(var(--radius)*1.25)] border border-black/[0.1] bg-muted bg-linear-to-b from-[color-mix(in_oklab,var(--muted),var(--foreground)_6%)] to-muted p-px text-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)] outline-none transition-[filter,box-shadow,border-color] hover:brightness-[0.98] focus-visible:ring-[3px] focus-visible:ring-[#22c55e]/40 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/[0.08] dark:from-black/45 dark:to-black/25 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)] dark:hover:brightness-125 data-[checked]:border-[#16a34a] data-[checked]:bg-[#22c55e] data-[checked]:from-[#2bd468] data-[checked]:to-[#1fb153] data-[checked]:shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] dark:data-[checked]:border-[#16a34a] dark:data-[checked]:from-[#22c55e] dark:data-[checked]:to-[#18a049] dark:data-[checked]:shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]",
-  {
-    variants: {
-      size: {
-        sm: "h-4 w-7",
-        default: "h-5 w-8",
-        lg: "h-6 w-11",
-      },
-    },
-    defaultVariants: {
-      size: "default",
-    },
-  },
-);
+/*
+ * Tab thumb switch (Paper "Switch · tooltip twist · options", option 1).
+ * The knob is a tab at the end of the track, a little taller than it, joined to the track top
+ * with the tooltip's curved corner, so knob and track read as one poured shape.
+ *
+ * Motion: the knob's two edges move on their own springs. Pressing pushes the leading edge
+ * toward where the knob will go; on toggle the leading edge springs there quickly and the
+ * trailing edge follows a beat behind, so the knob stretches in flight and settles back to its
+ * size as it lands. Neither edge ever moves backward, so the press flows straight into the
+ * glide. The On colour runs up to the trailing edge, and the curved joint moves to the
+ * knob's other side as it travels. The first paint never animates.
+ */
 
-const thumbVariants = cva(
-  "control-radius pointer-events-none relative z-10 block rounded-md [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[var(--radius)] border border-black/10 bg-white bg-linear-to-b from-white to-[#f1f1f1] shadow-[inset_0_1px_0_#fff,0_1px_2px_rgba(0,0,0,0.2)] transition-transform translate-x-0",
-  {
-    variants: {
-      size: {
-        // Travel = track width − 2px border − 2px padding − thumb.
-        sm: "size-3 data-[checked]:translate-x-3",
-        default: "size-4 data-[checked]:translate-x-3",
-        lg: "size-5 data-[checked]:translate-x-5",
-      },
-    },
-    defaultVariants: {
-      size: "default",
-    },
-  },
-);
+type Size = "sm" | "default" | "lg";
 
-type SwitchProps = React.ComponentProps<typeof BaseSwitch.Root> &
-  VariantProps<typeof trackVariants>;
+type Geometry = {
+  /** Whole switch, knob included. */
+  width: number;
+  height: number;
+  /** The track sits at the bottom; the knob rises height − trackHeight above it. */
+  trackHeight: number;
+  knob: number;
+  /** Track corners, and the knob's corners on the side that is flush with the track end. */
+  radius: number;
+  /** The knob's top corner on the side that faces the track. */
+  innerRadius: number;
+  /** The curved joint where the knob meets the track top. */
+  joint: number;
+};
 
-function Switch({ className, size = "default", ...props }: SwitchProps) {
+const GEOMETRY: Record<Size, Geometry> = {
+  sm: { width: 28, height: 16, trackHeight: 13, knob: 13, radius: 4, innerRadius: 1.25, joint: 1.25 },
+  default: { width: 32, height: 20, trackHeight: 16, knob: 15, radius: 5, innerRadius: 1.5, joint: 1.5 },
+  lg: { width: 44, height: 24, trackHeight: 19, knob: 19, radius: 6, innerRadius: 2, joint: 2 },
+};
+
+/** The edge in front: quick, no overshoot, so it never bumps past the track end. */
+const LEAD = { type: "spring", stiffness: 640, damping: 42, mass: 0.6 } as const;
+/** The edge behind: softer, so it trails and the knob stretches in flight. */
+const TRAIL = { type: "spring", stiffness: 340, damping: 30, mass: 0.6 } as const;
+const PRESS = { duration: 0.16, ease: [0.23, 1, 0.32, 1] } as const;
+const RELEASE = { type: "spring", stiffness: 500, damping: 36, mass: 0.6 } as const;
+/** How much wider the knob gets while pressed. */
+const STRETCH = 1.25;
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const n = (v: number) => Math.round(v * 100) / 100;
+
+/**
+ * Knob outline between its left and right edges. The joint on each side scales with how far
+ * the knob is from that end, so it sits on the inner side at rest and flips across during
+ * the glide.
+ */
+function knobPath(g: Geometry, left: number, right: number) {
+  const centre = (left + right) / 2;
+  const p = Math.min(1, Math.max(0, (centre - g.knob / 2) / (g.width - g.knob)));
+  const s = 0.5;
+  const xl = left + s;
+  const xr = right - s;
+  const top = s;
+  const bottom = g.height - s;
+  const trackTop = g.height - g.trackHeight + s;
+  const rise = trackTop - top;
+  const jl = g.joint * p;
+  const jr = g.joint * (1 - p);
+  const rtl = Math.max(0, Math.min(lerp(g.radius, g.innerRadius, p), rise - jl));
+  const rtr = Math.max(0, Math.min(lerp(g.innerRadius, g.radius, p), rise - jr));
+  const rb = g.radius - s;
+
+  return [
+    `M${n(xl - jl)} ${n(trackTop)}`,
+    `A${n(jl)} ${n(jl)} 0 0 0 ${n(xl)} ${n(trackTop - jl)}`,
+    `V${n(top + rtl)}`,
+    `A${n(rtl)} ${n(rtl)} 0 0 1 ${n(xl + rtl)} ${n(top)}`,
+    `H${n(xr - rtr)}`,
+    `A${n(rtr)} ${n(rtr)} 0 0 1 ${n(xr)} ${n(top + rtr)}`,
+    `V${n(trackTop - jr)}`,
+    `A${n(jr)} ${n(jr)} 0 0 0 ${n(xr + jr)} ${n(trackTop)}`,
+    `H${n(xr)}`,
+    `V${n(bottom - rb)}`,
+    `A${n(rb)} ${n(rb)} 0 0 1 ${n(xr - rb)} ${n(bottom)}`,
+    `H${n(xl + rb)}`,
+    `A${n(rb)} ${n(rb)} 0 0 1 ${n(xl)} ${n(bottom - rb)}`,
+    `V${n(trackTop)}`,
+    "Z",
+  ].join("");
+}
+
+/** Where the knob's edges sit when the switch is at rest. */
+const rest = (on: boolean, geo: Geometry) =>
+  on ? { left: geo.width - geo.knob, right: geo.width } : { left: 0, right: geo.knob };
+
+type SwitchProps = React.ComponentProps<typeof BaseSwitch.Root> & {
+  size?: Size | null;
+};
+
+function Switch({
+  className,
+  size,
+  checked: checkedProp,
+  defaultChecked = false,
+  onCheckedChange,
+  disabled,
+  onPointerDown,
+  style,
+  ...props
+}: SwitchProps) {
+  const g = GEOMETRY[size ?? "default"];
+  const reduceMotion = useReducedMotionConfig();
+  const gradientId = `switch-knob-${React.useId().replace(/:/g, "")}`;
+
+  const [ownChecked, setOwnChecked] = React.useState(defaultChecked);
+  const checked = checkedProp ?? ownChecked;
+
+  const left = useMotionValue(rest(checked, g).left);
+  const right = useMotionValue(rest(checked, g).right);
+  const geometry = React.useRef(g);
+  geometry.current = g;
+  const checkedRef = React.useRef(checked);
+  checkedRef.current = checked;
+
+  const d = useTransform([left, right], ([l, r]) =>
+    knobPath(geometry.current, l as number, r as number),
+  );
+  // The On colour runs from the track's start to the knob's right edge: it pours in behind
+  // the knob as it travels on, and the grey pours back in behind it on the way off.
+  const fillWidth = right;
+  const fillOpacity = useTransform(right, (r) => (r > geometry.current.knob + 0.5 ? 1 : 0));
+
+  const first = React.useRef(true);
+  React.useEffect(() => {
+    const to = rest(checked, geometry.current);
+    if (first.current || reduceMotion) {
+      first.current = false;
+      left.set(to.left);
+      right.set(to.right);
+      return;
+    }
+    // Turning on, the right edge leads; turning off, the left edge does.
+    const a = animate(left, to.left, checked ? TRAIL : LEAD);
+    const b = animate(right, to.right, checked ? LEAD : TRAIL);
+    return () => {
+      a.stop();
+      b.stop();
+    };
+  }, [checked, reduceMotion, left, right, g]);
+
+  const release = React.useCallback(() => {
+    const to = rest(checkedRef.current, geometry.current);
+    if (left.get() === to.left && right.get() === to.right) return;
+    // A toggle that follows this release takes over both edges with the glide.
+    animate(left, to.left, RELEASE);
+    animate(right, to.right, RELEASE);
+  }, [left, right]);
+
+  React.useEffect(() => {
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    return () => {
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+    };
+  }, [release]);
+
   return (
     <BaseSwitch.Root
       data-slot="switch"
-      className={cn(trackVariants({ size, className }))}
+      checked={checked}
+      disabled={disabled}
+      onCheckedChange={(next, details) => {
+        setOwnChecked(next);
+        onCheckedChange?.(next, details);
+      }}
+      onPointerDown={(event) => {
+        onPointerDown?.(event);
+        if (disabled || reduceMotion || event.button !== 0) return;
+        const geo = geometry.current;
+        const reach = geo.knob * (STRETCH - 1);
+        // Stretch toward where the knob will go: the leading edge moves first.
+        if (checkedRef.current) animate(left, geo.width - geo.knob - reach, PRESS);
+        else animate(right, geo.knob + reach, PRESS);
+      }}
+      style={{ width: g.width, height: g.height, ...style }}
+      className={cn(
+        "group/switch peer relative inline-block shrink-0 cursor-pointer rounded-[6px] outline-none",
+        "[--switch-on-from:#2bd468] [--switch-on-to:#1fb153] [--switch-on-edge:#16a34a] dark:[--switch-on-from:#22c55e] dark:[--switch-on-to:#18a049]",
+        "focus-visible:ring-[3px] focus-visible:ring-[#22c55e]/40 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
+        className,
+      )}
       {...props}
     >
-      <BaseSwitch.Thumb
+      {/* Recessed track, with the On colour poured over it. */}
+      <span
+        aria-hidden
+        data-slot="switch-track"
+        style={{ height: g.trackHeight, borderRadius: g.radius }}
+        className="absolute inset-x-0 bottom-0 border border-black/[0.1] bg-muted bg-linear-to-b from-[color-mix(in_oklab,var(--muted),var(--foreground)_6%)] to-muted shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)] transition-[filter] group-hover/switch:brightness-[0.98] dark:border-white/[0.08] dark:from-black/45 dark:to-black/25 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)] dark:group-hover/switch:brightness-125"
+      >
+        <motion.span
+          data-slot="switch-fill"
+          style={{ width: fillWidth, opacity: fillOpacity, borderRadius: g.radius }}
+          className="absolute -top-px -bottom-px -left-px border border-[var(--switch-on-edge)] bg-[var(--switch-on-to)] bg-linear-to-b from-[var(--switch-on-from)] to-[var(--switch-on-to)] shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
+        />
+      </span>
+      {/* The knob: one outline that rises out of the track with a curved joint. */}
+      <svg
+        aria-hidden
         data-slot="switch-thumb"
-        className={cn(thumbVariants({ size }))}
-      />
+        width={g.width}
+        height={g.height}
+        className="pointer-events-none absolute inset-0 overflow-visible drop-shadow-[0_1px_1px_rgba(0,0,0,0.14)]"
+      >
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" className="[stop-color:#ffffff] dark:[stop-color:#f6f6f6]" />
+            <stop offset="1" className="[stop-color:#f1f1f1] dark:[stop-color:#d4d4d4]" />
+          </linearGradient>
+        </defs>
+        <motion.path
+          d={d}
+          fill={`url(#${gradientId})`}
+          className="stroke-black/15 dark:stroke-black/40"
+          strokeWidth={1}
+        />
+      </svg>
     </BaseSwitch.Root>
   );
 }

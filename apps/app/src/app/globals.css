@@ -493,11 +493,6 @@ body .drag-handle::after {
 [data-settings-plain] [data-button]:disabled {
   opacity: 0.5;
 }
-[data-settings-plain] [data-slot="switch"][data-checked] {
-  border-color: #2383e2;
-  background: #2383e2;
-  box-shadow: none;
-}
 
 /*
  * Appearance settings (lib/prefs.ts), set on <html> by the server from the
