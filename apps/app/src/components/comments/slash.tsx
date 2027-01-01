@@ -307,7 +307,7 @@ function SlashMenu({
     >
       {groups.map(({ group, items }, groupIndex) => (
         <div key={group} className="flex flex-col">
-          {groupIndex > 0 ? <div className="my-1 h-px bg-[#EDEDEC] dark:bg-white/[0.08]" /> : null}
+          {groupIndex > 0 ? <div className="-mx-1 my-1 h-px bg-[#EDEDEC] dark:bg-white/[0.08]" /> : null}
           <span className="px-1.5 pt-1 pb-1 text-xs font-medium leading-4 text-[#9B9A97] dark:text-[#7F7F7F]">{group}</span>
           {items.map((command) => {
             const position = commands.indexOf(command);

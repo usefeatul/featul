@@ -24,9 +24,6 @@ import { cn } from "@featul/ui/lib/utils";
 import type { UserDropdownAccount } from "./types";
 import { MAX_DEVICE_ACCOUNTS } from "./constants";
 
-const SIDEBAR_HOVER_ITEM_CLASS =
-  "hover:bg-muted dark:hover:bg-black/40 focus:bg-muted dark:focus:bg-black/40 data-[highlighted]:bg-muted dark:data-[highlighted]:bg-black/40";
-
 type UserDropdownMenuProps = {
   collapsed?: boolean;
   /** Open upwards from a row at the foot of the sidebar. */
@@ -76,7 +73,6 @@ export default function UserDropdownMenu({
         onSelect={onAccount}
         className={cn(
           "h-9 rounded-lg px-2.5 flex items-center gap-2 group",
-          SIDEBAR_HOVER_ITEM_CLASS,
         )}
       >
         <AccountIcon className="size-4 text-foreground transition-colors group-hover:opacity-100 group-hover:text-primary " />
@@ -107,7 +103,6 @@ export default function UserDropdownMenu({
                     disabled={disabled}
                     className={cn(
                       "h-8 rounded-lg px-2.5 flex items-center gap-2 group",
-                      SIDEBAR_HOVER_ITEM_CLASS,
                     )}
                   >
                     <Avatar
@@ -158,7 +153,6 @@ export default function UserDropdownMenu({
               disabled={isAddAccountDisabled}
               className={cn(
                 "mt-1 h-8 rounded-lg px-2.5 flex items-center gap-2 whitespace-nowrap group",
-                SIDEBAR_HOVER_ITEM_CLASS,
               )}
             >
               <PlusIcon className="size-4 text-foreground transition-colors group-hover:text-primary" />
@@ -174,7 +168,6 @@ export default function UserDropdownMenu({
         onSelect={onSignOut}
         className={cn(
           "h-9 rounded-lg px-2.5 flex items-center gap-2 group",
-          SIDEBAR_HOVER_ITEM_CLASS,
         )}
         aria-disabled={loading || isBusy}
       >

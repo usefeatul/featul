@@ -5,9 +5,16 @@ export const subtleOverlayShellClass =
 export const subtleOverlayInnerClass =
   "overflow-hidden rounded-[inherit] bg-transparent"
 
-/** Highlighted row inside a menu surface; concentric with the shell across `p-1`. */
-export const menuItemClass =
-  "menu-row rounded-[0.625rem] [corner-shape:squircle] transition-colors duration-75 focus:bg-foreground/[0.05] focus:text-foreground data-[state=open]:bg-foreground/[0.05] dark:focus:bg-foreground/[0.07] dark:focus:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] dark:data-[state=open]:bg-foreground/[0.07]"
+/** A chosen menu row that stays pressed in, e.g. the current workspace. */
+export const menuPressedClass =
+  "bg-[color-mix(in_oklab,var(--popover),var(--foreground)_5%)] shadow-[inset_0_1px_2px_rgba(0,0,0,0.07),inset_0_0_0_1px_rgba(0,0,0,0.03),0_1px_0_rgba(255,255,255,1)] dark:bg-black/[0.28] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45),inset_0_0_0_1px_rgba(0,0,0,0.15),0_1px_0_rgba(255,255,255,0.04)]"
+
+/** Focused menu row (dropdown, select): pressed in like `menuHighlightClass`. */
+export const menuItemFocusClass =
+  "focus:text-foreground focus:bg-[color-mix(in_oklab,var(--popover),var(--foreground)_5%)] focus:shadow-[inset_0_1px_2px_rgba(0,0,0,0.07),inset_0_0_0_1px_rgba(0,0,0,0.03),0_1px_0_rgba(255,255,255,1)] data-[state=open]:bg-[color-mix(in_oklab,var(--popover),var(--foreground)_5%)] data-[state=open]:shadow-[inset_0_1px_2px_rgba(0,0,0,0.07),inset_0_0_0_1px_rgba(0,0,0,0.03),0_1px_0_rgba(255,255,255,1)] dark:focus:bg-black/[0.28] dark:focus:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45),inset_0_0_0_1px_rgba(0,0,0,0.15),0_1px_0_rgba(255,255,255,0.04)] dark:data-[state=open]:bg-black/[0.28] dark:data-[state=open]:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45),inset_0_0_0_1px_rgba(0,0,0,0.15),0_1px_0_rgba(255,255,255,0.04)]"
+
+/** Row inside a menu surface; concentric with the shell across `p-1`. */
+export const menuItemClass = `menu-row rounded-[0.625rem] [corner-shape:squircle] transition-colors duration-75 ${menuItemFocusClass}`
 
 /** Pressed-in well behind the active item of a popover list; slides between items. */
 export const menuHighlightClass =

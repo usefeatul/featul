@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@featul/ui/lib/utils";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
-import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
+import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverSeparator, PopoverTrigger } from "@featul/ui/components/popover";
 import {
   ArrowUpDownIcon,
   DomainIcon,
@@ -173,7 +173,7 @@ function NewArticleButton({ workspaceSlug }: { workspaceSlug: string }) {
               <HelpCollectionIcon icon="book" className="size-4" />
               <span className="text-sm">New collection</span>
             </PopoverListItem>
-            <div role="separator" className="mx-1 my-1 h-px bg-border" />
+            <PopoverSeparator />
             <PopoverListItem role="menuitem" onClick={pick(openHelpImport)}>
               <SparklesIcon className="size-4" />
               <span className="text-sm">Draft from your website</span>

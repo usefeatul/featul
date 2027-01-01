@@ -214,7 +214,7 @@ function PopoverSeparator({
   return (
     <div
       data-slot="popover-separator"
-      className={cn("my-1 h-px bg-border/60", className)}
+      className={cn("my-1 h-px shrink-0 bg-border/60 [[data-slot=popover-list]>&]:-mx-1", className)}
       {...props}
     />
   );

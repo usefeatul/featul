@@ -31,9 +31,6 @@ import { fetchUserWorkspaces } from "@/lib/workspace/client";
 import { DeleteAccountDialog } from "@/components/account/DeleteAccountDialog";
 import type { UserIdentity } from "./types";
 
-const MENU_HOVER_ITEM_CLASS =
-  "hover:bg-muted dark:hover:bg-black/40 focus:bg-muted dark:focus:bg-black/40 data-[highlighted]:bg-muted dark:data-[highlighted]:bg-black/40";
-
 export default function OnboardingUserMenu({
   className = "",
   initialUser,
@@ -122,7 +119,6 @@ export default function OnboardingUserMenu({
               onSelect={() => router.push(`/workspaces/${workspaceSlug}`)}
               className={cn(
                 "group flex h-9 items-center gap-2 rounded-lg px-2.5",
-                MENU_HOVER_ITEM_CLASS,
               )}
             >
               <BoardIcon className="size-4 text-foreground" />
@@ -133,7 +129,6 @@ export default function OnboardingUserMenu({
             onSelect={onSignOut}
             className={cn(
               "group flex h-9 items-center gap-2 rounded-lg px-2.5",
-              MENU_HOVER_ITEM_CLASS,
             )}
             aria-disabled={loading}
           >
@@ -147,7 +142,6 @@ export default function OnboardingUserMenu({
             onSelect={() => setDeleteDialogOpen(true)}
             className={cn(
               "group flex h-9 items-center gap-2 rounded-lg px-2.5",
-              MENU_HOVER_ITEM_CLASS,
             )}
           >
             <TrashIcon className="size-4 text-foreground transition-colors group-hover:text-red-500 group-hover:opacity-100" />

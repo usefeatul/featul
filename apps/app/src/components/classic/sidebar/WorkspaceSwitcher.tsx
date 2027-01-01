@@ -22,10 +22,7 @@ import { SidebarBadge } from "@/components/sidebar/badge";
 
 import { sidebarLeadSlotClassName, sidebarRowClassName } from "./styles";
 import { getPlanColorClassName, getPlanLabel } from "@/lib/plan";
-import { raisedSurfaceClass } from "@featul/ui/lib/overlay";
-
-const SIDEBAR_HOVER_ITEM_CLASS =
-  "hover:bg-muted dark:hover:bg-white/5 focus:bg-muted dark:focus:bg-black/40 data-[highlighted]:bg-muted dark:data-[highlighted]:bg-black/40";
+import { menuPressedClass, raisedSurfaceClass } from "@featul/ui/lib/overlay";
 
 export default function WorkspaceSwitcher({
   className = "",
@@ -156,8 +153,7 @@ export default function WorkspaceSwitcher({
                         onSelect={() => onSelectWorkspace(w.slug)}
                         className={cn(
                           "flex items-center gap-3 px-2 py-2 cursor-pointer",
-                          SIDEBAR_HOVER_ITEM_CLASS,
-                          isCurrent && "bg-muted dark:bg-black/40",
+                          isCurrent && menuPressedClass,
                         )}
                       >
                         {logoUrl ? (
@@ -200,7 +196,6 @@ export default function WorkspaceSwitcher({
                   onSelect={onCreateNew}
                   className={cn(
                     "flex items-center gap-3 px-2 py-2 cursor-pointer",
-                    SIDEBAR_HOVER_ITEM_CLASS,
                   )}
                 >
                   <div className="relative w-8 h-8 shrink-0 flex items-center justify-center">

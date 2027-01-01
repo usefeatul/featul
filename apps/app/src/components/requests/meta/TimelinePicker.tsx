@@ -142,7 +142,7 @@ export default function TimelinePicker({
             }}
           />
         </div>
-        <div className="flex items-center justify-between gap-3 border-t border-[#E9E9E7] px-3 py-2 text-[13px] leading-4 dark:border-white/[0.08]">
+        <div className="-mx-3 -mb-3 flex items-center justify-between gap-3 border-t border-[#E9E9E7] px-3 py-2 text-[13px] leading-4 dark:border-white/[0.08]">
           <span className={notion.faint}>{range?.from && !range.to ? "Pick the last day" : "First day, then the last"}</span>
           <button
             type="button"

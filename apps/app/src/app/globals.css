@@ -138,7 +138,7 @@
 [data-slot="popover-list-back"]::after {
   content: "";
   position: absolute;
-  inset: auto 4px -5px;
+  inset: auto -4px -5px;
   height: 1px;
   background: var(--border);
 }
