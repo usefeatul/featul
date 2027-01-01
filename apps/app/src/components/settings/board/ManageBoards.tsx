@@ -40,7 +40,8 @@ import BoardDot from "@/components/global/BoardDot";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
-import { PlainEmpty, PlainTable, plainRowActionsClass, plainTableRowClass, useSettingsPlain } from "../global/plain";
+import { PlainEmptyTable } from "../global/empty";
+import { PlainTable, plainRowActionsClass, plainTableRowClass, useSettingsPlain } from "../global/plain";
 
 function planName(plan?: string) {
   const name = normalizePlan(plan || "free");
@@ -188,7 +189,20 @@ export default function ManageBoards({
         }
       >
         {otherBoards.length === 0 && !isLoading ? (
-          <PlainEmpty>No boards</PlainEmpty>
+          <PlainEmptyTable
+            kind="board"
+            label="Boards"
+            head={
+              <>
+                <span className="flex-1">Name</span>
+                <span className="w-24 shrink-0">Access</span>
+                <span aria-hidden className="w-7 shrink-0" />
+              </>
+            }
+            title="No boards yet"
+            line="Boards sort requests, like Features or Bugs."
+            action={{ label: "New board", onClick: () => setCreateOpen(true) }}
+          />
         ) : (
         <PlainTable
           label="Boards"

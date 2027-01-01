@@ -22,7 +22,6 @@ type Feature =
   | "tags"
   | "changelog_tags"
   | "boards"
-  | "integrations"
   | "data_imports";
 
 /** Plan-limit copy for a settings feature, including remaining quota. */
@@ -111,17 +110,6 @@ function buildMessage(
     }
     if (limits.maxNonSystemBoards == null)
       return { title: "Unlimited boards", detail: "No limits on this plan" };
-  }
-  if (feature === "integrations") {
-    if (plan === "free")
-      return {
-        title: "Integrations are only available on our paid plans",
-        detail: "Upgrade to Starter or Professional",
-      };
-    return {
-      title: "Integrations included in your plan",
-      detail: "You can use all available integrations",
-    };
   }
   if (feature === "data_imports") {
     if (plan === "free")

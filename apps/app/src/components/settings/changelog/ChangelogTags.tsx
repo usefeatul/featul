@@ -39,6 +39,8 @@ export default function ChangelogTags({
         plain ? "Labels that sort your updates on the changelog." : "Create and manage tags to categorize your changelog updates."
       }
       createButtonLabel={plain ? "New tag" : "Add tag"}
+      emptyKind="update"
+      emptyLine="Tags group your updates, like New or Fixed."
       createDialogTitle="Add tag"
       createDialogDescription="Create a new tag for your changelog."
       createActionLabel="Save"

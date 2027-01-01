@@ -9,7 +9,8 @@ import {
 } from "@featul/ui/components/table";
 import type { Invite } from "../../../types/team";
 import InviteRow from "./InviteRow";
-import { PlainEmpty, PlainTable, useSettingsPlain } from "../global/plain";
+import { PlainTable, useSettingsPlain } from "../global/plain";
+import { PlainEmptyTable } from "../global/empty";
 
 interface InvitesListProps {
   slug: string;
@@ -26,7 +27,24 @@ export default function InvitesList({
 }: InvitesListProps) {
   const plain = useSettingsPlain();
   if (plain) {
-    if (invites.length === 0 && !loading) return <PlainEmpty>No pending invites</PlainEmpty>;
+    if (invites.length === 0 && !loading) {
+      return (
+        <PlainEmptyTable
+          kind="invite"
+          label="Pending invites"
+          head={
+            <>
+              <span className="flex-[1.2]">Email</span>
+              <span className="flex-1">Expires</span>
+              <span className="w-20 shrink-0">Role</span>
+              <span aria-hidden className="w-7 shrink-0" />
+            </>
+          }
+          title="No pending invites"
+          line="People you invite wait here until they join."
+        />
+      );
+    }
     return (
       <PlainTable
         label="Pending invites"

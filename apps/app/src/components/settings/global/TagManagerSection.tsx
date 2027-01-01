@@ -30,7 +30,8 @@ import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
-import { PlainEmpty, PlainMore, PlainTable, plainRowActionsClass, plainTableRowClass, useSettingsPlain } from "./plain";
+import { PlainEmptyTable, type SettingsEmptyKind } from "./empty";
+import { PlainMore, PlainTable, plainRowActionsClass, plainTableRowClass, useSettingsPlain } from "./plain";
 
 /** How many tags the window shows before "N more". */
 const PLAIN_VISIBLE = 7;
@@ -64,6 +65,10 @@ type TagManagerSectionProps<T extends ManagedTag> = {
   title: string;
   description: string;
   emptyLabel?: string;
+  /** Settings window: one line under the empty state's title. */
+  emptyLine?: string;
+  /** Settings window: the glyph on the empty state's icon. */
+  emptyKind?: SettingsEmptyKind;
   createButtonLabel: string;
   createDialogTitle: string;
   createDialogDescription: string;
@@ -98,7 +103,9 @@ export function TagManagerSection<T extends ManagedTag>({
   limitReachedMessage,
   title,
   description,
-  emptyLabel = "No tags",
+  emptyLabel = "No tags yet",
+  emptyLine = "Tags sort requests by theme, like Mobile or Billing.",
+  emptyKind = "tag",
   createButtonLabel,
   createDialogTitle,
   createDialogDescription,
@@ -214,7 +221,20 @@ export function TagManagerSection<T extends ManagedTag>({
         }
       >
         {tags.length === 0 && !isLoading ? (
-          <PlainEmpty>{emptyLabel}</PlainEmpty>
+          <PlainEmptyTable
+            kind={emptyKind}
+            label={title}
+            head={
+              <>
+                <span className="flex-1">Name</span>
+                {hasCounts ? <span className="w-24 shrink-0 text-right">Requests</span> : null}
+                <span aria-hidden className="w-7 shrink-0" />
+              </>
+            }
+            title={emptyLabel}
+            line={emptyLine}
+            action={{ label: createButtonLabel, onClick: () => setCreateOpen(true) }}
+          />
         ) : (
           <PlainTable
             label={title}

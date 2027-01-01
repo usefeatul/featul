@@ -22,7 +22,8 @@ import InvitesList from "./InvitesList";
 import { analyticsEvents, captureAnalyticsEvent } from "@/lib/posthog";
 import type { Member, Invite } from "../../../types/team";
 import { getPlanLabel, getPlanLimits, normalizePlan } from "@/lib/plan";
-import { PlainEmpty, PlainTable, plainGroupsClass, useSettingsPlain } from "../global/plain";
+import { PlainTable, plainGroupsClass, useSettingsPlain } from "../global/plain";
+import { PlainEmptyTable } from "../global/empty";
 
 interface TeamSectionProps {
   slug: string;
@@ -200,7 +201,21 @@ export default function TeamSection({
       <div className={plainGroupsClass}>
         <SectionCard title="Members" meta={memberMeta} action={inviteButton}>
           {members.length === 0 && !isLoading ? (
-            <PlainEmpty>No members</PlainEmpty>
+            <PlainEmptyTable
+              kind="member"
+              label="Members"
+              head={
+                <>
+                  <span className="flex-[1.2]">Name</span>
+                  <span className="flex-1">Email</span>
+                  <span className="w-20 shrink-0">Role</span>
+                  <span aria-hidden className="w-7 shrink-0" />
+                </>
+              }
+              title="No members yet"
+              line="Bring your team in to triage feedback together."
+              action={{ label: "Invite people", onClick: () => setInviteOpen(true) }}
+            />
           ) : (
           <PlainTable
             label="Members"

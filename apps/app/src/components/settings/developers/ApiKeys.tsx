@@ -14,15 +14,7 @@ import {
   PopoverListItem,
   PopoverTrigger,
 } from "@featul/ui/components/popover";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@featul/ui/components/table";
-import { KeyIcon, MoreVertical } from "@/components/global/icons";
+import { KeyIcon } from "@/components/global/icons";
 import { LoadingButton } from "@/components/global/LoadingButton";
 import { DestructiveConfirmDialog } from "@/components/global/DestructiveConfirmDialog";
 import CopyValueButton from "@/components/settings/domain/CopyValueButton";
@@ -33,7 +25,8 @@ import { SettingsDialogShell } from "../global/SettingsDialogShell";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
-import { PlainEmpty, PlainTable, plainRowActionsClass, plainTableRowClass, useSettingsPlain } from "../global/plain";
+import { PlainEmptyTable } from "../global/empty";
+import { PlainTable, plainRowActionsClass, plainTableRowClass } from "../global/plain";
 
 type ApiKey = {
   id: string;
@@ -44,11 +37,11 @@ type ApiKey = {
   createdByName: string | null;
 };
 
-const DOCS_URL = "https://featul.com/docs/developers/api";
-const MCP_DOCS_URL = "https://featul.com/docs/developers/mcp";
-const MCP_URL = "https://api.featul.com/mcp";
+export const DOCS_URL = "https://featul.com/docs/developers/api";
+export const MCP_DOCS_URL = "https://featul.com/docs/developers/mcp";
+export const MCP_URL = "https://api.featul.com/mcp";
 
-function claudeCodeCommand(key: string) {
+export function claudeCodeCommand(key: string) {
   return `claude mcp add --transport http featul ${MCP_URL} --header "Authorization: Bearer ${key}"`;
 }
 
@@ -189,10 +182,9 @@ export default function ApiKeys({
 }: {
   slug: string;
   allowed: boolean;
-  /** Window only: quiet text beside the heading, such as the plan it needs. */
+  /** Quiet text beside the heading, such as the plan it needs. */
   meta?: React.ReactNode;
 }) {
-  const plain = useSettingsPlain();
   const { data: keys = [], isLoading, refetch } = useQuery<ApiKey[]>(apiKeysQuery(slug));
 
   const [createOpen, setCreateOpen] = React.useState(false);
@@ -239,183 +231,86 @@ export default function ApiKeys({
     </>
   );
 
-  if (plain) {
-    // Window (Paper A · Rows): keys are quiet rows, revoke sits in the hover menu.
-    const link = cn(notion.text, notion.link);
-    return (
-      <SectionCard
-        title="API keys"
-        meta={meta ?? (keys.length > 0 ? `${keys.length}` : undefined)}
-        description={
-          <>
-            Publish changelog entries from CI, or connect Claude and Cursor to triage feedback.{" "}
-            <a href={DOCS_URL} target="_blank" rel="noreferrer" className={link}>
-              API docs
-            </a>
-            {" · "}
-            <a href={MCP_DOCS_URL} target="_blank" rel="noreferrer" className={link}>
-              MCP setup
-            </a>
-          </>
-        }
-        action={
-          <Button type="button" disabled={!allowed} onClick={() => setCreateOpen(true)}>
-            Create key
-          </Button>
-        }
-      >
-        {keys.length === 0 && !isLoading ? (
-          <PlainEmpty>No API keys yet</PlainEmpty>
-        ) : (
-        <PlainTable
+  // Keys are quiet rows, revoke sits in the hover menu. How to use them is in Connect above.
+  return (
+    <SectionCard
+      title="API keys"
+      meta={meta ?? (keys.length > 0 ? `${keys.length}` : undefined)}
+      action={
+        <Button type="button" disabled={!allowed} onClick={() => setCreateOpen(true)}>
+          Create key
+        </Button>
+      }
+    >
+      {keys.length === 0 && !isLoading ? (
+        <PlainEmptyTable
+          kind="key"
           label="API keys"
           head={
             <>
               <span className="flex-1">Name</span>
               <span className="w-28 shrink-0">Key</span>
-              <span className="w-28 shrink-0">Last used</span>
-              <span className="w-28 shrink-0">Created by</span>
+              <span className="hidden w-28 shrink-0 sm:block">Last used</span>
+              <span className="hidden w-28 shrink-0 sm:block">Created by</span>
               <span aria-hidden className="w-7 shrink-0" />
             </>
           }
-        >
-          {keys.map((key) => (
-            <div key={key.id} role="row" className={plainTableRowClass}>
-              <span role="cell" className="min-w-0 flex-1 truncate font-medium">{key.name}</span>
-              <code role="cell" className={cn("w-28 shrink-0 truncate font-mono text-xs", notion.label)}>{key.prefix}…</code>
-              <span role="cell" className={cn("w-28 shrink-0 truncate text-xs", notion.label)}>
-                {key.lastUsedAt ? relativeTime(new Date(key.lastUsedAt).toISOString()) : "Never"}
-              </span>
-              <span role="cell" className={cn("w-28 shrink-0 truncate text-xs", notion.label)}>{key.createdByName || "None"}</span>
-              <div role="cell" className={cn("w-7 justify-end", plainRowActionsClass)}>
-                <Popover
-                  open={actionOpenId === key.id}
-                  onOpenChange={(open) => setActionOpenId(open ? key.id : null)}
-                >
-                  <ActionTooltip label="More actions">
-                    <PopoverTrigger asChild>
-                      <Button type="button" variant="nav" size="icon-sm" aria-label={`Actions for ${key.name}`}>
-                        <DotsIcon className="size-4" />
-                      </Button>
-                    </PopoverTrigger>
-                  </ActionTooltip>
-                  <PopoverContent list align="end" className="min-w-0 w-fit">
-                    <PopoverList>
-                      <PopoverListItem
-                        role="menuitem"
-                        onClick={() => {
-                          setActionOpenId(null);
-                          setRevoking(key);
-                        }}
-                      >
-                        <span className="text-sm text-red-500">Revoke</span>
-                      </PopoverListItem>
-                    </PopoverList>
-                  </PopoverContent>
-                </Popover>
-              </div>
+          title="No API keys yet"
+          line="Create one to publish changelog entries from CI or connect Claude and Cursor."
+          action={allowed ? { label: "Create key", onClick: () => setCreateOpen(true) } : undefined}
+        />
+      ) : (
+      <PlainTable
+        label="API keys"
+        head={
+          <>
+            <span className="flex-1">Name</span>
+            <span className="w-28 shrink-0">Key</span>
+            <span className="hidden w-28 shrink-0 sm:block">Last used</span>
+            <span className="hidden w-28 shrink-0 sm:block">Created by</span>
+            <span aria-hidden className="w-7 shrink-0" />
+          </>
+        }
+      >
+        {keys.map((key) => (
+          <div key={key.id} role="row" className={plainTableRowClass}>
+            <span role="cell" className="min-w-0 flex-1 truncate font-medium">{key.name}</span>
+            <code role="cell" className={cn("w-28 shrink-0 truncate font-mono text-xs", notion.label)}>{key.prefix}…</code>
+            <span role="cell" className={cn("hidden w-28 shrink-0 truncate text-xs sm:block", notion.label)}>
+              {key.lastUsedAt ? relativeTime(new Date(key.lastUsedAt).toISOString()) : "Never"}
+            </span>
+            <span role="cell" className={cn("hidden w-28 shrink-0 truncate text-xs sm:block", notion.label)}>{key.createdByName || "None"}</span>
+            <div role="cell" className={cn("w-7 justify-end", plainRowActionsClass)}>
+              <Popover
+                open={actionOpenId === key.id}
+                onOpenChange={(open) => setActionOpenId(open ? key.id : null)}
+              >
+                <ActionTooltip label="More actions">
+                  <PopoverTrigger asChild>
+                    <Button type="button" variant="nav" size="icon-sm" aria-label={`Actions for ${key.name}`}>
+                      <DotsIcon className="size-4" />
+                    </Button>
+                  </PopoverTrigger>
+                </ActionTooltip>
+                <PopoverContent list align="end" className="min-w-0 w-fit">
+                  <PopoverList>
+                    <PopoverListItem
+                      role="menuitem"
+                      onClick={() => {
+                        setActionOpenId(null);
+                        setRevoking(key);
+                      }}
+                    >
+                      <span className="text-sm text-red-500">Revoke</span>
+                    </PopoverListItem>
+                  </PopoverList>
+                </PopoverContent>
+              </Popover>
             </div>
-          ))}
-        </PlainTable>
-        )}
-        {dialogs}
-      </SectionCard>
-    );
-  }
-
-  return (
-    <SectionCard
-      title="API keys"
-      description={
-        <>
-          Publish changelog entries from CI/CD, or connect Claude and Cursor to triage feedback.{" "}
-          <a href={DOCS_URL} target="_blank" rel="noreferrer" className="text-primary hover:underline">
-            API docs
-          </a>
-          {" · "}
-          <a href={MCP_DOCS_URL} target="_blank" rel="noreferrer" className="text-primary hover:underline">
-            MCP setup
-          </a>
-          .
-        </>
-      }
-      action={
-        <LoadingButton type="button" disabled={!allowed} onClick={() => setCreateOpen(true)}>
-          Create key
-        </LoadingButton>
-      }
-    >
-      <Table variant="settings" containerClassName="-mx-5 w-[calc(100%+2.5rem)]">
-        <TableHeader>
-          <TableRow>
-            <TableHead className="px-4">Name</TableHead>
-            <TableHead className="px-4">Key</TableHead>
-            <TableHead className="px-4">Last used</TableHead>
-            <TableHead className="w-14 px-2 text-right" />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {keys.length === 0 && !isLoading ? (
-            <TableRow>
-              <TableCell colSpan={4} className="px-4 py-8 text-accent">
-                No API keys
-              </TableCell>
-            </TableRow>
-          ) : (
-            keys.map((key) => (
-              <TableRow key={key.id}>
-                <TableCell className="px-4">
-                  <span className="block truncate font-medium">{key.name}</span>
-                  {key.createdByName ? (
-                    <span className="block truncate text-xs text-accent">
-                      Created by {key.createdByName}
-                    </span>
-                  ) : null}
-                </TableCell>
-                <TableCell className="px-4">
-                  <code className="text-xs text-accent">{key.prefix}…</code>
-                </TableCell>
-                <TableCell className="px-4 text-accent">
-                  {key.lastUsedAt ? relativeTime(new Date(key.lastUsedAt).toISOString()) : "Never"}
-                </TableCell>
-                <TableCell className="px-2 text-right">
-                  <Popover
-                    open={actionOpenId === key.id}
-                    onOpenChange={(open) => setActionOpenId(open ? key.id : null)}
-                  >
-                    <ActionTooltip label="More actions">
-                      <PopoverTrigger asChild>
-                        <LoadingButton
-                          type="button"
-                          variant="nav"
-                          size="icon-sm"
-                          aria-label={`Actions for ${key.name}`}
-                          className="ml-auto"
-                        >
-                          <MoreVertical className="size-4 opacity-70" />
-                        </LoadingButton>
-                      </PopoverTrigger>
-                    </ActionTooltip>
-                    <PopoverContent list className="min-w-0 w-fit">
-                      <PopoverList>
-                        <PopoverListItem
-                          role="menuitem"
-                          onClick={() => {
-                            setActionOpenId(null);
-                            setRevoking(key);
-                          }}
-                        >
-                          <span className="text-sm text-red-500">Revoke</span>
-                        </PopoverListItem>
-                      </PopoverList>
-                    </PopoverContent>
-                  </Popover>
-                </TableCell>
-              </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
+          </div>
+        ))}
+      </PlainTable>
+      )}
       {dialogs}
     </SectionCard>
   );

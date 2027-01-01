@@ -23,7 +23,8 @@ import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
-import { PlainEmpty, PlainTable, plainRowActionsClass, plainTableRowClass } from "../global/plain";
+import { PlainEmptyTable } from "../global/empty";
+import { PlainTable, plainRowActionsClass, plainTableRowClass } from "../global/plain";
 import { SentencePicker, SentenceText, ToolAction, ToolActions, ToolRow, ToolSentence } from "./row";
 
 type Settings = {
@@ -167,7 +168,20 @@ function LinkedIssues({ slug, allowed }: { slug: string; allowed: boolean }) {
       }
     >
       {links.length === 0 && !isLoading ? (
-        <PlainEmpty>No linked issues</PlainEmpty>
+        <PlainEmptyTable
+          kind="issue"
+          label="Linked issues"
+          head={
+            <>
+              <span className="flex-1">Request</span>
+              <span className="w-36 shrink-0">Issue</span>
+              <span aria-hidden className="w-7 shrink-0" />
+            </>
+          }
+          title="No linked issues"
+          line="Issues that link a request show up here."
+          action={{ label: "How it works", href: DOCS_URL, external: true }}
+        />
       ) : (
       <PlainTable
         label="Linked issues"

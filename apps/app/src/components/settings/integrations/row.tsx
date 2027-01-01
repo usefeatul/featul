@@ -25,6 +25,7 @@ export function ToolRow({
   icon,
   name,
   status,
+  tick = true,
   open = false,
   onToggle,
   connect,
@@ -34,6 +35,8 @@ export function ToolRow({
   name: string;
   /** Right-hand text for a connected tool, after its green tick. */
   status?: string;
+  /** Show the green tick before the status; off for rows that aren't connections. */
+  tick?: boolean;
   open?: boolean;
   onToggle?: () => void;
   /** For a tool that isn't connected: what it would do, and how to connect it. */
@@ -93,8 +96,12 @@ export function ToolRow({
       >
         {logo}
         <span className={cn("min-w-0 flex-1 truncate font-medium", notion.text)}>{name}</span>
-        <FeatureRing on />
-        {status ? <span className={cn("shrink-0 truncate text-[13px]", notion.label)}>{status}</span> : null}
+        {tick ? <FeatureRing on /> : null}
+        {status ? (
+          <span className={cn("shrink-0 truncate text-[13px]", tick ? notion.label : cn("hidden sm:inline", notion.faint))}>
+            {status}
+          </span>
+        ) : null}
         <svg
           aria-hidden
           viewBox="0 0 12 12"

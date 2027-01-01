@@ -1,27 +1,33 @@
 "use client";
 
 import React from "react";
-import PlanNotice from "../global/PlanNotice";
 import ApiKeys from "./ApiKeys";
+import DevelopersConnect from "./Connect";
 import { isIntegrationsAllowed } from "@/lib/plan";
-import { useSettingsPlain } from "../global/plain";
+import { SettingsPlainContext, plainGroupsClass, useSettingsPlain } from "../global/plain";
 
 type Props = {
   slug: string;
   plan?: string;
 };
 
+/**
+ * Developers (Paper "Developers 1"): what a key connects to, as rows that open,
+ * then the keys themselves. The phone settings page uses the same layout.
+ */
 export default function DevelopersSection({ slug, plan }: Props) {
   const plain = useSettingsPlain();
   const allowed = isIntegrationsAllowed(plan ?? "free");
-  if (plain) {
-    // Window: the plan it needs sits beside the heading instead of a line underneath.
-    return <ApiKeys slug={slug} allowed={allowed} meta={allowed ? undefined : "Starter and Professional"} />;
-  }
-  return (
-    <div className="space-y-8">
-      <ApiKeys slug={slug} allowed={isIntegrationsAllowed(plan ?? "free")} />
-      <PlanNotice slug={slug} plan={plan} feature="integrations" />
+  const section = (
+    <div className={plainGroupsClass}>
+      <DevelopersConnect allowed={allowed} />
+      <ApiKeys slug={slug} allowed={allowed} />
     </div>
+  );
+  if (plain) return section;
+  return (
+    <SettingsPlainContext.Provider value>
+      <div data-settings-plain>{section}</div>
+    </SettingsPlainContext.Provider>
   );
 }
