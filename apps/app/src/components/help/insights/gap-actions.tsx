@@ -115,7 +115,12 @@ export function useGapActions(slug: string) {
     const before = changeOf(gap);
     await save(gap.query, change);
     // Five words at most; the peek already says which search and article.
-    const message = change.status === "answered" ? "Pointed to the article" : change.status === "dismissed" ? "Search gap dismissed" : "Moved back to Open";
+    const message =
+      change.status === "answered"
+        ? "Searches now find this article"
+        : change.status === "dismissed"
+          ? "Dismissed and hidden from gaps"
+          : "Search gap is open again";
     toast(message, { action: { label: "Undo", onClick: () => void save(gap.query, before) } });
   };
 
