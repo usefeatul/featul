@@ -1,6 +1,5 @@
 "use client";
 
-import { DotsIcon } from "@/components/requests/page/icons";
 
 import React from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -19,6 +18,7 @@ import {
   PopoverContent,
   PopoverList,
   PopoverListItem,
+  PopoverSeparator,
 } from "@featul/ui/components/popover";
 import { client } from "@featul/api/client";
 import { toast } from "sonner";
@@ -38,10 +38,8 @@ import SectionCard from "../global/SectionCard";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 import BoardDot from "@/components/global/BoardDot";
 import { Button } from "@featul/ui/components/button";
-import { cn } from "@featul/ui/lib/utils";
-import { notion } from "@/components/requests/page/notion";
 import { PlainEmptyTable } from "../global/empty";
-import { PlainTable, plainRowActionsClass, plainTableRowClass, useSettingsPlain } from "../global/plain";
+import { PlainCellMenu, PlainDangerItem, PlainTable, plainTableRowClass, useSettingsPlain } from "../global/plain";
 
 function planName(plan?: string) {
   const name = normalizePlan(plan || "free");
@@ -195,8 +193,7 @@ export default function ManageBoards({
             head={
               <>
                 <span className="flex-1">Name</span>
-                <span className="w-24 shrink-0">Access</span>
-                <span aria-hidden className="w-7 shrink-0" />
+                <span className="w-24 shrink-0 pr-4 text-right">Access</span>
               </>
             }
             title="No boards yet"
@@ -209,8 +206,7 @@ export default function ManageBoards({
           head={
             <>
               <span className="flex-1">Name</span>
-              <span className="w-24 shrink-0">Access</span>
-              <span aria-hidden className="w-7 shrink-0" />
+              <span className="w-24 shrink-0 pr-4 text-right">Access</span>
             </>
           }
         >
@@ -220,68 +216,37 @@ export default function ManageBoards({
                 <BoardDot boardSlug={b.slug} className="size-[7px]" />
                 <span className="truncate font-medium">{b.name}</span>
               </span>
-              <span role="cell" className="w-24 shrink-0">
-              <Popover open={menuOpenId === b.id} onOpenChange={(v) => setMenuOpenId(v ? String(b.id) : null)}>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label={`${b.name} type`}
-                    className={cn(
-                      "-ml-1.5 flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 text-xs",
-                      notion.label,
-                      notion.hover,
-                    )}
+              <PlainCellMenu
+                className="w-24"
+                value={b.isPublic ? "Public" : "Private"}
+                label={`${b.name} access`}
+                open={menuOpenId === b.id}
+                onOpenChange={(v) => setMenuOpenId(v ? String(b.id) : null)}
+              >
+                {([true, false] as const).map((isPublic) => (
+                  <PopoverListItem
+                    key={String(isPublic)}
+                    role="menuitemradio"
+                    aria-checked={b.isPublic === isPublic}
+                    onClick={() => {
+                      setMenuOpenId(null);
+                      setVisibility(String(b.slug), isPublic);
+                    }}
                   >
-                    {b.isPublic ? "Public" : "Private"}
-                    <svg aria-hidden width="8" height="8" viewBox="0 0 10 10" className="opacity-70">
-                      <path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent list align="end" className="min-w-0 w-fit">
-                  <PopoverList>
-                    <PopoverListItem
-                      role="menuitemradio"
-                      aria-checked={b.isPublic}
-                      onClick={() => {
-                        setMenuOpenId(null);
-                        setVisibility(String(b.slug), true);
-                      }}
-                    >
-                      Public
-                    </PopoverListItem>
-                    <PopoverListItem
-                      role="menuitemradio"
-                      aria-checked={!b.isPublic}
-                      onClick={() => {
-                        setMenuOpenId(null);
-                        setVisibility(String(b.slug), false);
-                      }}
-                    >
-                      Private
-                    </PopoverListItem>
-                  </PopoverList>
-                </PopoverContent>
-              </Popover>
-              </span>
-              <div role="cell" className={cn("w-7 justify-end", plainRowActionsClass)}>
-                <Popover open={actionOpenId === b.id} onOpenChange={(v) => setActionOpenId(v ? String(b.id) : null)}>
-                  <ActionTooltip label="More actions">
-                    <PopoverTrigger asChild>
-                      <Button type="button" variant="nav" size="icon-sm" aria-label={`Actions for ${b.name}`}>
-                        <DotsIcon className="size-4" />
-                      </Button>
-                    </PopoverTrigger>
-                  </ActionTooltip>
-                  <PopoverContent list align="end" className="min-w-0 w-fit">
-                    <PopoverList>
-                      <PopoverListItem role="menuitem" onClick={() => void deleteBoard(String(b.slug))}>
-                        <span className="text-sm text-red-500">Delete</span>
-                      </PopoverListItem>
-                    </PopoverList>
-                  </PopoverContent>
-                </Popover>
-              </div>
+                    <span className="text-sm">{isPublic ? "Public" : "Private"}</span>
+                    {b.isPublic === isPublic ? <span className="ml-auto pl-6 text-xs">✓</span> : null}
+                  </PopoverListItem>
+                ))}
+                <PopoverSeparator />
+                <PlainDangerItem
+                  onClick={() => {
+                    setMenuOpenId(null);
+                    void deleteBoard(String(b.slug));
+                  }}
+                >
+                  Delete board
+                </PlainDangerItem>
+              </PlainCellMenu>
             </div>
           ))}
         </PlainTable>

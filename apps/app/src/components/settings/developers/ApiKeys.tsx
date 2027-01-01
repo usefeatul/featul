@@ -1,33 +1,24 @@
 "use client";
 
 import { apiKeysKey } from "@/lib/settings/keys";
-import { DotsIcon } from "@/components/requests/page/icons";
 
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { client } from "@featul/api/client";
 import { Input } from "@featul/ui/components/input";
-import {
-  Popover,
-  PopoverContent,
-  PopoverList,
-  PopoverListItem,
-  PopoverTrigger,
-} from "@featul/ui/components/popover";
 import { KeyIcon } from "@/components/global/icons";
 import { LoadingButton } from "@/components/global/LoadingButton";
 import { DestructiveConfirmDialog } from "@/components/global/DestructiveConfirmDialog";
 import CopyValueButton from "@/components/settings/domain/CopyValueButton";
 import { useTimeLabel } from "@/components/providers/PrefsProvider";
 import SectionCard from "../global/SectionCard";
-import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { SettingsDialogShell } from "../global/SettingsDialogShell";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
 import { PlainEmptyTable } from "../global/empty";
-import { PlainTable, plainRowActionsClass, plainTableRowClass } from "../global/plain";
+import { PlainCellMenu, PlainDangerItem, PlainTable, plainTableRowClass } from "../global/plain";
 
 type ApiKey = {
   id: string;
@@ -251,10 +242,9 @@ export default function ApiKeys({
           head={
             <>
               <span className="flex-1">Name</span>
-              <span className="w-28 shrink-0">Key</span>
               <span className="hidden w-28 shrink-0 sm:block">Last used</span>
               <span className="hidden w-28 shrink-0 sm:block">Created by</span>
-              <span aria-hidden className="w-7 shrink-0" />
+              <span className="w-28 shrink-0 pr-4 text-right">Key</span>
             </>
           }
           title="No API keys yet"
@@ -267,48 +257,35 @@ export default function ApiKeys({
         head={
           <>
             <span className="flex-1">Name</span>
-            <span className="w-28 shrink-0">Key</span>
             <span className="hidden w-28 shrink-0 sm:block">Last used</span>
             <span className="hidden w-28 shrink-0 sm:block">Created by</span>
-            <span aria-hidden className="w-7 shrink-0" />
+            <span className="w-28 shrink-0 pr-4 text-right">Key</span>
           </>
         }
       >
         {keys.map((key) => (
           <div key={key.id} role="row" className={plainTableRowClass}>
             <span role="cell" className="min-w-0 flex-1 truncate font-medium">{key.name}</span>
-            <code role="cell" className={cn("w-28 shrink-0 truncate font-mono text-xs", notion.label)}>{key.prefix}…</code>
             <span role="cell" className={cn("hidden w-28 shrink-0 truncate text-xs sm:block", notion.label)}>
               {key.lastUsedAt ? timeLabel(new Date(key.lastUsedAt).toISOString()) : "Never"}
             </span>
             <span role="cell" className={cn("hidden w-28 shrink-0 truncate text-xs sm:block", notion.label)}>{key.createdByName || "None"}</span>
-            <div role="cell" className={cn("w-7 justify-end", plainRowActionsClass)}>
-              <Popover
-                open={actionOpenId === key.id}
-                onOpenChange={(open) => setActionOpenId(open ? key.id : null)}
+            <PlainCellMenu
+              className="w-28"
+              value={<span className="font-mono">{key.prefix}…</span>}
+              label={`${key.name} key`}
+              open={actionOpenId === key.id}
+              onOpenChange={(open) => setActionOpenId(open ? key.id : null)}
+            >
+              <PlainDangerItem
+                onClick={() => {
+                  setActionOpenId(null);
+                  setRevoking(key);
+                }}
               >
-                <ActionTooltip label="More actions">
-                  <PopoverTrigger asChild>
-                    <Button type="button" variant="nav" size="icon-sm" aria-label={`Actions for ${key.name}`}>
-                      <DotsIcon className="size-4" />
-                    </Button>
-                  </PopoverTrigger>
-                </ActionTooltip>
-                <PopoverContent list align="end" className="min-w-0 w-fit">
-                  <PopoverList>
-                    <PopoverListItem
-                      role="menuitem"
-                      onClick={() => {
-                        setActionOpenId(null);
-                        setRevoking(key);
-                      }}
-                    >
-                      <span className="text-sm text-red-500">Revoke</span>
-                    </PopoverListItem>
-                  </PopoverList>
-                </PopoverContent>
-              </Popover>
-            </div>
+                Revoke key
+              </PlainDangerItem>
+            </PlainCellMenu>
           </div>
         ))}
       </PlainTable>

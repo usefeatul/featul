@@ -1,13 +1,16 @@
 import React from "react";
 import { TableRow, TableCell } from "@featul/ui/components/table";
 import { Avatar, AvatarImage, AvatarFallback } from "@featul/ui/components/avatar";
-import RoleCell, { MemberMenu } from "./RoleCell";
+import RoleCell from "./RoleCell";
+import { PopoverListItem, PopoverSeparator } from "@featul/ui/components/popover";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
-import { plainRowActionsClass, plainTableRowClass, useSettingsPlain } from "../global/plain";
+import { PlainCellMenu, PlainCellText, PlainDangerItem, plainTableRowClass, useSettingsPlain } from "../global/plain";
 import { PlainAvatar } from "./plain";
 import type { Member } from "../../../types/team";
 import { getInitials } from "@/utils/user";
+
+const ROLES = ["admin", "member", "viewer"] as const;
 
 interface MemberRowProps {
   m: Member;
@@ -36,17 +39,41 @@ export default function MemberRow({
         <span role="cell" className={cn("min-w-0 flex-1 truncate", notion.label)}>
           {m.email && m.name ? m.email : ""}
         </span>
-        <span role="cell" className={cn("w-20 shrink-0 text-xs capitalize", notion.label)}>{m.isOwner ? "owner" : m.role}</span>
-        <div role="cell" className={cn("w-7 justify-end", plainRowActionsClass, m.isOwner && "invisible")}>
-          <MemberMenu
-            plain
-            m={m}
-            menuFor={menuFor}
-            setMenuFor={setMenuFor}
-            onRoleChange={onRoleChange}
-            onRemoveMember={onRemoveMember}
-          />
-        </div>
+        {m.isOwner ? (
+          <PlainCellText className="w-24">Owner</PlainCellText>
+        ) : (
+          <PlainCellMenu
+            className="w-24"
+            value={<span className="capitalize">{m.role}</span>}
+            label={`${name}'s role`}
+            open={menuFor === m.userId}
+            onOpenChange={(v) => setMenuFor(v ? m.userId : null)}
+          >
+            {ROLES.map((r) => (
+              <PopoverListItem
+                key={r}
+                role="menuitemradio"
+                aria-checked={m.role === r}
+                onClick={() => {
+                  setMenuFor(null);
+                  onRoleChange(m.userId, r);
+                }}
+              >
+                <span className="text-sm capitalize">{r}</span>
+                {m.role === r ? <span className="ml-auto pl-6 text-xs">✓</span> : null}
+              </PopoverListItem>
+            ))}
+            <PopoverSeparator />
+            <PlainDangerItem
+              onClick={() => {
+                setMenuFor(null);
+                onRemoveMember(m.userId);
+              }}
+            >
+              Remove from workspace
+            </PlainDangerItem>
+          </PlainCellMenu>
+        )}
       </div>
     );
   }

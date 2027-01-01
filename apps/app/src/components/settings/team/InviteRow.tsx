@@ -1,13 +1,12 @@
-import { DotsIcon } from "@/components/requests/page/icons";
 import React from "react";
 import { TableRow, TableCell } from "@featul/ui/components/table";
 import { Button } from "@featul/ui/components/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@featul/ui/components/avatar";
-import { Popover, PopoverTrigger, PopoverContent, PopoverList, PopoverListItem } from "@featul/ui/components/popover";
+import { Popover, PopoverTrigger, PopoverContent, PopoverList, PopoverListItem, PopoverSeparator } from "@featul/ui/components/popover";
 import { cn } from "@featul/ui/lib/utils";
 import { MoreVertical } from "@/components/global/icons";
 import { notion } from "@/components/requests/page/notion";
-import { plainRowActionsClass, plainTableRowClass, useSettingsPlain } from "../global/plain";
+import { PlainCellMenu, PlainDangerItem, plainTableRowClass, useSettingsPlain } from "../global/plain";
 import { PlainAvatar } from "./plain";
 import type { Invite } from "../../../types/team";
 import { getInitials } from "@/utils/user";
@@ -111,28 +110,30 @@ export default function InviteRow({
     }
   };
 
-  const menu = (plain: boolean) => (
+  const roleItems = (["admin", "member", "viewer"] as const).map((r) => (
+    <PopoverListItem
+      key={r}
+      role="menuitemradio"
+      aria-checked={i.role === r}
+      onClick={() => handleUpdateRole(r)}
+    >
+      <span className="text-sm capitalize">{r}</span>
+      {i.role === r ? <span className="ml-auto pl-6 text-xs">✓</span> : null}
+    </PopoverListItem>
+  ));
+
+  const menu = (
     <Popover open={menuFor === i.id} onOpenChange={(v) => setMenuFor(v ? i.id : null)}>
       <ActionTooltip label="More actions">
         <PopoverTrigger asChild>
-          <Button type="button" variant="nav" size="icon-sm" aria-label={plain ? `Actions for ${i.email}` : "More"}>
-            {plain ? <DotsIcon className="size-4" /> : <MoreVertical className="size-4" />}
+          <Button type="button" variant="nav" size="icon-sm" aria-label="More">
+            <MoreVertical className="size-4" />
           </Button>
         </PopoverTrigger>
       </ActionTooltip>
-      <PopoverContent list align={plain ? "end" : undefined} className="min-w-0 w-fit">
+      <PopoverContent list className="min-w-0 w-fit">
         <PopoverList>
-          {(["admin", "member", "viewer"] as const).map((r) => (
-            <PopoverListItem
-              key={r}
-              role="menuitemradio"
-              aria-checked={i.role === r}
-              onClick={() => handleUpdateRole(r)}
-            >
-              <span className="text-sm capitalize">{r}</span>
-              {i.role === r ? <span className="ml-auto text-xs">✓</span> : null}
-            </PopoverListItem>
-          ))}
+          {roleItems}
           <PopoverListItem role="menuitem" onClick={handleResend}>
             <span className="text-sm text-primary">Resend</span>
           </PopoverListItem>
@@ -152,8 +153,20 @@ export default function InviteRow({
           <span className="truncate font-medium">{i.email}</span>
         </span>
         <span role="cell" className={cn("min-w-0 flex-1 truncate", notion.label)}>{expiryLabel}</span>
-        <span role="cell" className={cn("w-20 shrink-0 text-xs capitalize", notion.label)}>{i.role}</span>
-        <div role="cell" className={cn("w-7 justify-end", plainRowActionsClass)}>{menu(true)}</div>
+        <PlainCellMenu
+          className="w-24"
+          value={<span className="capitalize">{i.role}</span>}
+          label={`Invite for ${i.email}`}
+          open={menuFor === i.id}
+          onOpenChange={(v) => setMenuFor(v ? i.id : null)}
+        >
+          {roleItems}
+          <PopoverSeparator />
+          <PopoverListItem role="menuitem" onClick={handleResend}>
+            <span className="text-sm">Resend invite</span>
+          </PopoverListItem>
+          <PlainDangerItem onClick={handleRevoke}>Revoke invite</PlainDangerItem>
+        </PlainCellMenu>
       </div>
     );
   }
@@ -176,7 +189,7 @@ export default function InviteRow({
         <div className="grid min-h-8 grid-cols-[2rem_1fr_2rem] items-center">
           <span className={cn("col-start-2 text-xs px-2 py-0.5 rounded-lg capitalize justify-self-center", roleBadgeClass(i.role))}>{i.role}</span>
           <div className="col-start-3 justify-self-end">
-            {menu(false)}
+            {menu}
           </div>
         </div>
       </TableCell>

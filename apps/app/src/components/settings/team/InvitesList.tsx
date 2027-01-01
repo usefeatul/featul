@@ -36,8 +36,7 @@ export default function InvitesList({
             <>
               <span className="flex-[1.2]">Email</span>
               <span className="flex-1">Expires</span>
-              <span className="w-20 shrink-0">Role</span>
-              <span aria-hidden className="w-7 shrink-0" />
+              <span className="w-24 shrink-0 pr-4 text-right">Role</span>
             </>
           }
           title="No pending invites"
@@ -52,8 +51,7 @@ export default function InvitesList({
           <>
             <span className="flex-[1.2]">Email</span>
             <span className="flex-1">Expires</span>
-            <span className="w-20 shrink-0">Role</span>
-            <span aria-hidden className="w-7 shrink-0" />
+            <span className="w-24 shrink-0 pr-4 text-right">Role</span>
           </>
         }
       >

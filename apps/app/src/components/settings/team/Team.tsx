@@ -208,8 +208,7 @@ export default function TeamSection({
                 <>
                   <span className="flex-[1.2]">Name</span>
                   <span className="flex-1">Email</span>
-                  <span className="w-20 shrink-0">Role</span>
-                  <span aria-hidden className="w-7 shrink-0" />
+                  <span className="w-24 shrink-0 pr-4 text-right">Role</span>
                 </>
               }
               title="No members yet"
@@ -223,8 +222,7 @@ export default function TeamSection({
               <>
                 <span className="flex-[1.2]">Name</span>
                 <span className="flex-1">Email</span>
-                <span className="w-20 shrink-0">Role</span>
-                <span aria-hidden className="w-7 shrink-0" />
+                <span className="w-24 shrink-0 pr-4 text-right">Role</span>
               </>
             }
           >

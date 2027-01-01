@@ -3,6 +3,8 @@
 import React from "react";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
+import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
+import { CaretDownIcon } from "@/components/global/icons";
 
 /**
  * Set inside the settings window (Paper "Settings window · one design for every
@@ -19,9 +21,82 @@ export function useSettingsPlain() {
 /** The gap between groups in the window. */
 export const plainGroupsClass = "flex flex-col gap-7";
 
-/** A list row's trailing actions: shown on hover or focus, like the tag mock. */
-export const plainRowActionsClass =
-  "flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 has-[[aria-expanded=true]]:opacity-100 max-sm:opacity-100";
+/**
+ * A table's last cell that is also the row's menu (Paper "Table 1 · Role is the
+ * menu"): quiet text at the right edge that shows as a picker on row hover, with
+ * the row's actions in its menu. Tables keep no empty column for a "⋯" button.
+ */
+export function PlainCellMenu({
+  value,
+  label,
+  open,
+  onOpenChange,
+  children,
+  className,
+  start = false,
+}: {
+  /** What the cell says, such as the role. */
+  value: React.ReactNode;
+  /** The trigger's name for screen readers, such as "Maya's role". */
+  label: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** The menu's PopoverList items. */
+  children: React.ReactNode;
+  className?: string;
+  /** The row's only column: the menu sits on the left, on the name. */
+  start?: boolean;
+}) {
+  return (
+    <span role="cell" className={cn("flex min-w-0", start ? "flex-1 justify-start" : "shrink-0 justify-end", className)}>
+      <Popover open={open} onOpenChange={onOpenChange}>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            aria-label={label}
+            className={cn(
+              "flex h-6 min-w-0 cursor-pointer items-center gap-1 rounded-md px-1.5 outline-none",
+              start ? "-ml-1.5 text-[13px]" : cn("-mr-1.5 text-xs", notion.label),
+              "group-hover/row:bg-[#37352F]/[0.06] group-hover/row:text-[#37352F] aria-expanded:bg-[#37352F]/[0.06] aria-expanded:text-[#37352F]",
+              "dark:group-hover/row:bg-white/[0.08] dark:group-hover/row:text-[#E6E6E6] dark:aria-expanded:bg-white/[0.08] dark:aria-expanded:text-[#E6E6E6]",
+              "focus-visible:ring-2 focus-visible:ring-[#2383E2]/40",
+            )}
+          >
+            <span className="truncate">{value}</span>
+            <CaretDownIcon
+              aria-hidden
+              className="size-3 shrink-0 opacity-0 transition-opacity group-hover/row:opacity-60 group-focus-within/row:opacity-60 max-sm:opacity-60"
+            />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent list align={start ? "start" : "end"} className="w-fit min-w-0">
+          <PopoverList>{children}</PopoverList>
+        </PopoverContent>
+      </Popover>
+    </span>
+  );
+}
+
+/** A quiet last cell with no menu, lined up with the PlainCellMenu cells above and below it. */
+export function PlainCellText({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <span role="cell" className={cn("flex shrink-0 justify-end", className)}>
+      <span className={cn("flex h-6 min-w-0 items-center gap-1 text-xs", notion.label)}>
+        <span className="truncate">{children}</span>
+        <span aria-hidden className="size-3 shrink-0" />
+      </span>
+    </span>
+  );
+}
+
+/** A menu item that removes or deletes, in red. */
+export function PlainDangerItem({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
+  return (
+    <PopoverListItem role="menuitem" onClick={onClick}>
+      <span className="text-sm text-red-500">{children}</span>
+    </PopoverListItem>
+  );
+}
 
 /** An empty list: one faint line. */
 export function PlainEmpty({ children }: { children: React.ReactNode }) {

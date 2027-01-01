@@ -1,19 +1,12 @@
 "use client";
 
-import { DotsIcon } from "@/components/requests/page/icons";
 
 import React from "react";
 import Link from "next/link";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { client } from "@featul/api/client";
-import {
-  Popover,
-  PopoverContent,
-  PopoverList,
-  PopoverListItem,
-  PopoverTrigger,
-} from "@featul/ui/components/popover";
+import { PopoverListItem, PopoverSeparator } from "@featul/ui/components/popover";
 import { Switch } from "@featul/ui/components/switch";
 import { BoltIcon, GitHubIcon, IssueClosedIcon, IssueOpenIcon, TagIcon } from "@/components/global/icons";
 import { StatusTag, Tag } from "@/components/global/peek/blocks";
@@ -33,7 +26,7 @@ import {
   propertyTextClass,
 } from "../global/properties";
 import { PlainEmptyTable } from "../global/empty";
-import { PlainTable, plainRowActionsClass, plainTableRowClass } from "../global/plain";
+import { PlainCellMenu, PlainDangerItem, PlainTable, plainTableRowClass } from "../global/plain";
 import { SentencePicker, SentenceText } from "./row";
 
 type Settings = {
@@ -189,8 +182,7 @@ function LinkedIssues({ slug, allowed }: { slug: string; allowed: boolean }) {
           head={
             <>
               <span className="flex-1">Request</span>
-              <span className="w-36 shrink-0">Issue</span>
-              <span aria-hidden className="w-7 shrink-0" />
+              <span className="w-36 shrink-0 pr-4 text-right">Issue</span>
             </>
           }
           title="No linked issues"
@@ -203,8 +195,7 @@ function LinkedIssues({ slug, allowed }: { slug: string; allowed: boolean }) {
         head={
           <>
             <span className="flex-1">Request</span>
-            <span className="w-36 shrink-0">Issue</span>
-            <span aria-hidden className="w-7 shrink-0" />
+            <span className="w-36 shrink-0 pr-4 text-right">Issue</span>
           </>
         }
         footer={
@@ -230,34 +221,36 @@ function LinkedIssues({ slug, allowed }: { slug: string; allowed: boolean }) {
               <StatusIcon status={link.roadmapStatus || "pending"} className="size-3.5 shrink-0" />
               <span className="truncate font-medium">{link.postTitle}</span>
             </Link>
-            <a
-              role="cell"
-              href={link.url}
-              target="_blank"
-              rel="noreferrer"
-              className={cn("inline-flex w-36 shrink-0 items-center gap-1.5 truncate whitespace-nowrap text-xs hover:underline", notion.label)}
+            <PlainCellMenu
+              className="w-36"
+              value={
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${stateDotClass(link)}`} />
+                  <span className="truncate">
+                    {link.repoFullName.split("/")[1]}#{link.issueNumber}
+                  </span>
+                </span>
+              }
+              label={`Issue for ${link.postTitle}`}
+              open={menuId === link.id}
+              onOpenChange={(open) => setMenuId(open ? link.id : null)}
             >
-              <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${stateDotClass(link)}`} />
-              {link.repoFullName.split("/")[1]}#{link.issueNumber}
-            </a>
-            <div role="cell" className={cn("w-7 justify-end", plainRowActionsClass)}>
-              <Popover open={menuId === link.id} onOpenChange={(open) => setMenuId(open ? link.id : null)}>
-                <ActionTooltip label="More actions">
-                  <PopoverTrigger asChild>
-                    <Button type="button" variant="nav" size="icon-sm" aria-label={`Actions for ${link.postTitle}`}>
-                      <DotsIcon className="size-4" />
-                    </Button>
-                  </PopoverTrigger>
-                </ActionTooltip>
-                <PopoverContent list align="end" className="min-w-0 w-fit">
-                  <PopoverList>
-                    <PopoverListItem role="menuitem" onClick={() => void unlink(link)}>
-                      <span className="text-sm text-red-500">Unlink</span>
-                    </PopoverListItem>
-                  </PopoverList>
-                </PopoverContent>
-              </Popover>
-            </div>
+              <PopoverListItem role="menuitem" onClick={() => {
+                setMenuId(null);
+                window.open(link.url, "_blank", "noopener,noreferrer");
+              }}>
+                <span className="text-sm">Open on GitHub</span>
+              </PopoverListItem>
+              <PopoverSeparator />
+              <PlainDangerItem
+                onClick={() => {
+                  setMenuId(null);
+                  void unlink(link);
+                }}
+              >
+                Unlink issue
+              </PlainDangerItem>
+            </PlainCellMenu>
           </div>
         ))}
       </PlainTable>

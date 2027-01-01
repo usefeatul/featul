@@ -1,4 +1,3 @@
-import { DotsIcon } from "@/components/requests/page/icons";
 import React from "react";
 import { TableCell } from "@featul/ui/components/table";
 import { Popover, PopoverTrigger, PopoverContent, PopoverList, PopoverListItem } from "@featul/ui/components/popover";
@@ -17,15 +16,14 @@ interface RoleCellProps {
   onRemoveMember: (userId: string) => void;
 }
 
-/** The member's menu: pick a role, or remove them. In the window it is a quiet "…" shown on row hover. */
-export function MemberMenu({
+/** The member's menu: pick a role, or remove them. */
+function MemberMenu({
   m,
   menuFor,
   setMenuFor,
   onRoleChange,
   onRemoveMember,
-  plain = false,
-}: RoleCellProps & { plain?: boolean }) {
+}: RoleCellProps) {
   return (
     <Popover open={menuFor === m.userId} onOpenChange={(v) => setMenuFor(v ? m.userId : null)}>
       <ActionTooltip label="More actions">
@@ -35,13 +33,13 @@ export function MemberMenu({
             variant="nav"
             size="icon-sm"
             disabled={m.isOwner === true}
-            aria-label={plain ? `Actions for ${m.name || m.email || "member"}` : "More"}
+            aria-label="More"
           >
-            {plain ? <DotsIcon className="size-4" /> : <MoreVertical className="size-4" />}
+            <MoreVertical className="size-4" />
           </Button>
         </PopoverTrigger>
       </ActionTooltip>
-      <PopoverContent list align={plain ? "end" : undefined} className="min-w-0 w-fit">
+      <PopoverContent list className="min-w-0 w-fit">
         <PopoverList>
           {(["admin", "member", "viewer"] as const).map((r) => (
             <PopoverListItem
