@@ -24,6 +24,7 @@ import type { Role } from "@/types/team";
 import { InviteDialog } from "./InviteDialog";
 import MemberPeek from "./MemberPeek";
 import { InviteByEmailRow, InviteRow, MemberGroupHeader, MemberRow, MemberTableHeader } from "./MemberRows";
+import { LockedInviteByEmailRow, useSeats } from "./seats";
 import { RoleItems } from "./RoleMenu";
 import { canChange, useDirectory, useMemberActions, useMemberCounts, useMemberViewState } from "./use-members";
 
@@ -92,6 +93,8 @@ export default function MembersTable({ workspaceSlug }: { workspaceSlug: string 
     group === "invited" ? shownInvites.length : ordered.filter((member) => memberGroupOf(member) === group).length;
 
   const nothing = ordered.length === 0 && shownInvites.length === 0;
+  // On the free plan with every seat taken, inviting is a plan change.
+  const seatsFull = useSeats(workspaceSlug).full;
 
   return (
     <>
@@ -151,7 +154,13 @@ export default function MembersTable({ workspaceSlug }: { workspaceSlug: string 
             </React.Fragment>
           );
         })}
-        {canManage && !nothing ? <InviteByEmailRow onClick={() => setInvite({ role: "member", open: true })} /> : null}
+        {canManage && !nothing ? (
+          seatsFull ? (
+            <LockedInviteByEmailRow workspaceSlug={workspaceSlug} />
+          ) : (
+            <InviteByEmailRow onClick={() => setInvite({ role: "member", open: true })} />
+          )
+        ) : null}
       </ul>
 
       {nothing && !isLoading ? (

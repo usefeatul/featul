@@ -6,6 +6,7 @@ import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger }
 import { ArrowUpDownIcon, FilterIcon } from "@/components/global/icons";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 import PageMenu from "@/components/global/PageMenu";
+import Pricing from "@/components/sidebar/pricing";
 import { notion } from "@/components/requests/page/notion";
 import { ViewTab, toolButton } from "@/components/requests/RequestsPageHead";
 import { useInBrowser } from "@/hooks/useInBrowser";
@@ -13,6 +14,7 @@ import { MEMBER_GROUPS, MEMBER_GROUP_LABELS, MEMBER_SORT_LABELS, type MemberSort
 import type { Role } from "@/types/team";
 import { InviteDialog } from "./InviteDialog";
 import { RoleItems } from "./RoleMenu";
+import { useSeats } from "./seats";
 import { useDirectory, useMemberViewState } from "./use-members";
 
 const TableViewIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -65,7 +67,10 @@ export function InviteButton({ workspaceSlug, className }: { workspaceSlug: stri
   const disabled = !inBrowser || !canManage;
   const [menu, setMenu] = useState(false);
   const [dialog, setDialog] = useState<{ role: Role | null; open: boolean }>({ role: null, open: false });
-  const invite = (role: Role) => setDialog({ role, open: true });
+  // With every free seat taken, both halves open the plans instead of an invite the server would refuse.
+  const seatsFull = useSeats(workspaceSlug).full;
+  const [plansOpen, setPlansOpen] = useState(false);
+  const invite = (role: Role) => (seatsFull ? setPlansOpen(true) : setDialog({ role, open: true }));
   const half =
     "flex h-7 cursor-pointer items-center text-white transition-colors hover:bg-[#0077D4] disabled:cursor-default disabled:hover:bg-transparent";
 
@@ -107,6 +112,9 @@ export function InviteButton({ workspaceSlug, className }: { workspaceSlug: stri
         open={dialog.open}
         onOpenChange={(open) => setDialog((current) => ({ ...current, open }))}
       />
+      {seatsFull ? (
+        <Pricing slug={workspaceSlug} collapsed={false} plan="free" open={plansOpen} onOpenChange={setPlansOpen} />
+      ) : null}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avatar";
 import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
@@ -175,6 +175,42 @@ function LockedSeat({ className }: { className?: string }) {
  * The Authors total on the free plan: everyone who writes, then an empty locked seat.
  * Hovering shows how many of the plan's member seats are taken, as authors come from members.
  */
+/** How full the member seats are: the faces in them, the open ones, and the ones Starter adds. */
+export function SeatsCard({ people, note }: { people: HelpPerson[]; note: ReactNode }) {
+  const limit = getPlanLimits("free").maxMembers;
+  const more = getPlanLimits("starter").maxMembers;
+  if (limit === null) return null;
+  const used = people.length;
+  const left = limit - used;
+  return (
+    <>
+      <span className="flex items-baseline gap-1.5">
+        <span className={cn("text-[13px] leading-[18px] font-medium tabular-nums", notion.text)}>
+          {used} of {limit} seats used
+        </span>
+        <span className={cn("ml-auto text-xs leading-4 tabular-nums", notion.faint)}>
+          {left > 0 ? `${left} left` : left === 0 ? "Full" : `${-left} over`}
+        </span>
+      </span>
+      <span aria-hidden className="flex flex-wrap items-center gap-1.5">
+        {people.map((person) => (
+          <Face key={person.id} person={person} className="size-[22px]" />
+        ))}
+        {Array.from({ length: Math.max(0, left) }, (_, index) => (
+          <span key={`open-${index}`} className={cn(seatClass, "size-[22px] border-[#37352F]/25 dark:border-white/25")} />
+        ))}
+        {more === null
+          ? null
+          : Array.from({ length: Math.max(0, more - Math.max(limit, used)) }, (_, index) => (
+              <LockedSeat key={`more-${index}`} className="size-[22px]" />
+            ))}
+      </span>
+      <span className={cn("text-xs leading-4", notion.label)}>{note}</span>
+      {more === null ? null : <LockNote>Starter has room for {more}</LockNote>}
+    </>
+  );
+}
+
 export function LockedSeatsTotal({ workspaceSlug, writers }: { workspaceSlug: string; writers: HelpPerson[] }) {
   const { data: members } = useQuery({
     queryKey: teamQueryKeys.members(workspaceSlug),
@@ -188,42 +224,14 @@ export function LockedSeatsTotal({ workspaceSlug, writers }: { workspaceSlug: st
   const people: HelpPerson[] = members
     .filter((member) => member.userId)
     .map((member) => ({ id: member.userId, name: member.name || member.email?.split("@")[0] || null, image: member.image ?? null }));
-  const used = people.length;
-  const left = limit - used;
   return (
     <LockedProperty
       workspaceSlug={workspaceSlug}
-      label={`${used} of ${limit} member seats used. Starter has room for ${more ?? "more"}.`}
+      label={`${people.length} of ${limit} member seats used. Starter has room for ${more ?? "more"}.`}
       side="top"
       align="end"
       triggerClassName="min-h-[26px] gap-1"
-      card={
-        <>
-          <span className="flex items-baseline gap-1.5">
-            <span className={cn("text-[13px] leading-[18px] font-medium tabular-nums", notion.text)}>
-              {used} of {limit} seats used
-            </span>
-            <span className={cn("ml-auto text-xs leading-4 tabular-nums", notion.faint)}>
-              {left > 0 ? `${left} left` : left === 0 ? "Full" : `${-left} over`}
-            </span>
-          </span>
-          <span aria-hidden className="flex flex-wrap items-center gap-1.5">
-            {people.map((person) => (
-              <Face key={person.id} person={person} className="size-[22px]" />
-            ))}
-            {Array.from({ length: Math.max(0, left) }, (_, index) => (
-              <span key={`open-${index}`} className={cn(seatClass, "size-[22px] border-[#37352F]/25 dark:border-white/25")} />
-            ))}
-            {more === null
-              ? null
-              : Array.from({ length: Math.max(0, more - Math.max(limit, used)) }, (_, index) => (
-                  <LockedSeat key={`more-${index}`} className="size-[22px]" />
-                ))}
-          </span>
-          <span className={cn("text-xs leading-4", notion.label)}>Authors come from your members.</span>
-          {more === null ? null : <LockNote>Starter has room for {more}</LockNote>}
-        </>
-      }
+      card={<SeatsCard people={people} note="Authors come from your members." />}
     >
       {writers.length > 0 ? <AuthorFaces people={writers} /> : null}
       <LockedSeat />
