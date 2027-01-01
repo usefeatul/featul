@@ -1,3 +1,4 @@
+import { EditorTip } from "./ui/editor-tip";
 import { Button } from "@featul/ui/components/button";
 import { Input } from "@featul/ui/components/input";
 import { cn } from "@featul/ui/lib/utils";
@@ -70,34 +71,37 @@ export const ColorPicker = ({
           placeholder="#000000"
           value={hexInput}
         />
-        <Button
-          className="h-9 shrink-0"
-          onClick={onClear}
-          size="icon"
-          title="Reset color"
-          type="button"
-          variant="plain"
-        >
-          <Undo2 className="size-4" />
-        </Button>
+        <EditorTip label="Reset color">
+          <Button
+            className="h-9 shrink-0"
+            onClick={onClear}
+            size="icon"
+            aria-label="Reset color"
+            type="button"
+            variant="plain"
+          >
+            <Undo2 className="size-4" />
+          </Button>
+        </EditorTip>
       </div>
 
       {/* Preset Colors */}
       <div className="flex items-center gap-1 flex-wrap">
         {PRESET_COLORS.map((presetColor) => (
-          <button
-            className={cn(
-              "size-8 rounded-md border transition-colors",
-              color === presetColor
-                ? "border-primary ring-2 ring-primary/20"
-                : "border-border hover:border-primary/50"
-            )}
-            key={presetColor}
-            onClick={() => handleColorChange(presetColor)}
-            style={{ backgroundColor: presetColor }}
-            title={presetColor}
-            type="button"
-          />
+          <EditorTip key={presetColor} label={presetColor}>
+            <button
+              className={cn(
+                "size-8 rounded-md border transition-colors",
+                color === presetColor
+                  ? "border-primary ring-2 ring-primary/20"
+                  : "border-border hover:border-primary/50"
+              )}
+              onClick={() => handleColorChange(presetColor)}
+              style={{ backgroundColor: presetColor }}
+              aria-label={presetColor}
+              type="button"
+            />
+          </EditorTip>
         ))}
       </div>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import React from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@featul/ui/lib/utils";
@@ -65,53 +66,54 @@ export default function WorkspaceSwitcher({
   return (
     <div className={cn(className)}>
       <DropdownMenu open={open} onOpenChange={setOpen}>
-        <DropdownMenuTrigger asChild>
-          <button
-            type="button"
-            className={cn(
-              "control-radius flex w-fit min-w-0 max-w-full cursor-pointer items-center gap-2 rounded-[9px]! px-2.5 py-1 text-left transition-colors hover:bg-black/[0.05] focus-visible:outline-2 focus-visible:outline-ring dark:hover:bg-white/[0.06]",
-              collapsed && "mx-auto size-9 justify-center gap-0 p-0",
-            )}
-            aria-label={
-              collapsed ? `Switch workspace: ${currentName}` : undefined
-            }
-            title={collapsed ? currentName : undefined}
-          >
-            <span
+        <ActionTooltip label={currentName} side="right" off={!collapsed}>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
               className={cn(
-                "flex size-[22px] shrink-0 items-center justify-center overflow-hidden rounded-[0.375rem]",
-                collapsed && "size-6",
+                "control-radius flex w-fit min-w-0 max-w-full cursor-pointer items-center gap-2 rounded-[9px]! px-2.5 py-1 text-left transition-colors hover:bg-black/[0.05] focus-visible:outline-2 focus-visible:outline-ring dark:hover:bg-white/[0.06]",
+                collapsed && "mx-auto size-9 justify-center gap-0 p-0",
               )}
+              aria-label={
+                collapsed ? `Switch workspace: ${currentName}` : undefined
+              }
             >
-              {currentLogo ? (
-                <Image
-                  key={currentLogo}
-                  src={currentLogo}
-                  alt=""
-                  width={24}
-                  height={24}
-                  sizes="24px"
-                  className="size-full object-contain"
-                  priority
-                  unoptimized={currentLogo.startsWith("data:")}
-                />
-              ) : (
-                <FeatulLogoIcon className="size-full text-primary" />
-              )}
-            </span>
-            {!collapsed ? (
-              <>
-                <span className="truncate text-sm font-medium text-foreground">
-                  {currentName}
-                </span>
-                <ChevronDownIcon
-                  aria-hidden
-                  className="size-3.5 shrink-0 text-foreground"
-                />
-              </>
-            ) : null}
-          </button>
-        </DropdownMenuTrigger>
+              <span
+                className={cn(
+                  "flex size-[22px] shrink-0 items-center justify-center overflow-hidden rounded-[0.375rem]",
+                  collapsed && "size-6",
+                )}
+              >
+                {currentLogo ? (
+                  <Image
+                    key={currentLogo}
+                    src={currentLogo}
+                    alt=""
+                    width={24}
+                    height={24}
+                    sizes="24px"
+                    className="size-full object-contain"
+                    priority
+                    unoptimized={currentLogo.startsWith("data:")}
+                  />
+                ) : (
+                  <FeatulLogoIcon className="size-full text-primary" />
+                )}
+              </span>
+              {!collapsed ? (
+                <>
+                  <span className="truncate text-sm font-medium text-foreground">
+                    {currentName}
+                  </span>
+                  <ChevronDownIcon
+                    aria-hidden
+                    className="size-3.5 shrink-0 text-foreground"
+                  />
+                </>
+              ) : null}
+            </button>
+          </DropdownMenuTrigger>
+        </ActionTooltip>
         <DropdownMenuContent
           className="w-46 max-w-[95vw]"
           side={collapsed ? "right" : "bottom"}

@@ -1,3 +1,4 @@
+import { EditorTip } from "../ui/editor-tip";
 import { Button } from "@featul/ui/components/button";
 import {
 	Popover,
@@ -138,6 +139,47 @@ export const EditorLinkSelector = ({
 						/>
 						{editor.getAttributes("link").href ? (
 							<>
+								<EditorTip label="Save link">
+									<Button
+										className="h-8.5 w-8.5 rounded-md px-0"
+										onClick={() => {
+											const href = getUrlFromString(url);
+											if (href) {
+												editor
+													.chain()
+													.focus()
+													.setLink({
+														href,
+														target: openInNewTab ? "_blank" : "_self",
+													})
+													.run();
+												onOpenChange?.(false);
+											}
+										}}
+										size="sm"
+										type="button"
+										variant="plain"
+									>
+										<CheckIcon size={14} />
+									</Button>
+								</EditorTip>
+								<EditorTip label="Remove link">
+									<Button
+										className="h-8.5 w-8.5 rounded-md px-0 text-destructive hover:text-destructive"
+										onClick={() => {
+											editor.chain().focus().unsetLink().run();
+											onOpenChange?.(false);
+										}}
+										size="sm"
+										type="button"
+										variant="plain"
+									>
+										<TrashIcon size={14} />
+									</Button>
+								</EditorTip>
+							</>
+						) : (
+							<EditorTip label="Save link">
 								<Button
 									className="h-8.5 w-8.5 rounded-md px-0"
 									onClick={() => {
@@ -160,42 +202,7 @@ export const EditorLinkSelector = ({
 								>
 									<CheckIcon size={14} />
 								</Button>
-								<Button
-									className="h-8.5 w-8.5 rounded-md px-0 text-destructive hover:text-destructive"
-									onClick={() => {
-										editor.chain().focus().unsetLink().run();
-										onOpenChange?.(false);
-									}}
-									size="sm"
-									type="button"
-									variant="plain"
-								>
-									<TrashIcon size={14} />
-								</Button>
-							</>
-						) : (
-							<Button
-								className="h-8.5 w-8.5 rounded-md px-0"
-								onClick={() => {
-									const href = getUrlFromString(url);
-									if (href) {
-										editor
-											.chain()
-											.focus()
-											.setLink({
-												href,
-												target: openInNewTab ? "_blank" : "_self",
-											})
-											.run();
-										onOpenChange?.(false);
-									}
-								}}
-								size="sm"
-								type="button"
-								variant="plain"
-							>
-								<CheckIcon size={14} />
-							</Button>
+							</EditorTip>
 						)}
 						<Separator
 							className="mx-1 h-full min-h-[1.5rem] w-[1px]"

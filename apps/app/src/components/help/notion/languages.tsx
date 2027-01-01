@@ -1,5 +1,6 @@
 "use client";
 
+import { BarTip } from "@/components/requests/page/RequestBar";
 import { useState, type ReactNode } from "react";
 import { HELP_ORIGINAL_LOCALE, HELP_TRANSLATION_LOCALES, helpLocale, sortByLocale } from "@featul/api/help/locales";
 import {
@@ -36,6 +37,7 @@ export function LanguageMenu({
   onCreate,
   addOnly = false,
   align = "start",
+  tip,
   children,
 }: {
   languages: HelpArticleLanguage[];
@@ -46,6 +48,8 @@ export function LanguageMenu({
   /** Leaves out the languages the article already has. */
   addOnly?: boolean;
   align?: "start" | "end";
+  /** Names the button on hover, when it is only an icon or a flag. */
+  tip?: string;
   /** The button that opens it. */
   children: ReactNode;
 }) {
@@ -76,7 +80,13 @@ export function LanguageMenu({
         if (!next) setAdding(null);
       }}
     >
-      <PopoverTrigger asChild>{children}</PopoverTrigger>
+      {tip ? (
+        <BarTip label={tip}>
+          <PopoverTrigger asChild>{children}</PopoverTrigger>
+        </BarTip>
+      ) : (
+        <PopoverTrigger asChild>{children}</PopoverTrigger>
+      )}
       <PopoverContent list align={align} className="w-fit min-w-0">
         {adding ? (
           <PopoverList key="from">
@@ -187,8 +197,8 @@ export function LanguagesValue({
           </button>
         );
       })}
-      <LanguageMenu languages={languages} locale={HELP_ORIGINAL_LOCALE} onOpen={onOpen} onCreate={onCreate} addOnly>
-        <button type="button" aria-label="Add a language" title="Add a language" className={cn(chip, "px-1.5", notion.label)}>
+      <LanguageMenu languages={languages} locale={HELP_ORIGINAL_LOCALE} onOpen={onOpen} onCreate={onCreate} addOnly tip="Add a language">
+        <button type="button" aria-label="Add a language" className={cn(chip, "px-1.5", notion.label)}>
           <Plus className="size-3.5" />
         </button>
       </LanguageMenu>

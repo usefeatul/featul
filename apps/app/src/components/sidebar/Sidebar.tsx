@@ -244,31 +244,32 @@ export default function Sidebar({
                 : ""
             }
           />
-          <InboxTrigger>
-            {(unread, open) => (
-              <button
-                type="button"
-                suppressHydrationWarning
-                aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
-                title={collapsed ? "Notifications" : undefined}
-                className={cn(sidebarActionRowClassName, collapsed && sidebarRailRowClassName, open && sidebarChipActiveClassName)}
-              >
-                <Bell aria-hidden className={sidebarRowIconClassName} />
-                {!collapsed ? <span className="min-w-0 flex-1 truncate">Notifications</span> : null}
-                {unread > 0 ? (
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-primary px-1 text-[11px] font-semibold leading-none text-primary-foreground",
-                      collapsed && "absolute right-0.5 top-0.5 size-2 h-2 min-w-2 rounded-full p-0 text-[0px]",
-                    )}
-                  >
-                    {unread > 99 ? "99+" : unread}
-                  </span>
-                ) : null}
-              </button>
-            )}
-          </InboxTrigger>
+          <ActionTooltip label="Notifications" side="right" off={!collapsed}>
+            <InboxTrigger>
+              {(unread, open) => (
+                <button
+                  type="button"
+                  suppressHydrationWarning
+                  aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
+                  className={cn(sidebarActionRowClassName, collapsed && sidebarRailRowClassName, open && sidebarChipActiveClassName)}
+                >
+                  <Bell aria-hidden className={sidebarRowIconClassName} />
+                  {!collapsed ? <span className="min-w-0 flex-1 truncate">Notifications</span> : null}
+                  {unread > 0 ? (
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-primary px-1 text-[11px] font-semibold leading-none text-primary-foreground",
+                        collapsed && "absolute right-0.5 top-0.5 size-2 h-2 min-w-2 rounded-full p-0 text-[0px]",
+                      )}
+                    >
+                      {unread > 99 ? "99+" : unread}
+                    </span>
+                  ) : null}
+                </button>
+              )}
+            </InboxTrigger>
+          </ActionTooltip>
         </div>
         <div
           className={cn(

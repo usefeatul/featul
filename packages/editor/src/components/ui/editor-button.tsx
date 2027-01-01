@@ -1,3 +1,4 @@
+import { EditorTip } from "./editor-tip";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
 import { useCurrentEditor } from "@tiptap/react";
@@ -16,32 +17,34 @@ export const BubbleMenuButton = ({
 	hideName,
 }: EditorButtonProps) => {
 	return (
-		<Button
-			className={cn(
-				"flex h-8.5 items-center gap-1.5 px-2.5 text-xs font-medium",
-				hideName
-					? "w-8.5 justify-center px-0 rounded-md"
-					: "w-full justify-between rounded-none",
-				isActive()
-					? "text-foreground"
-					: "text-muted-foreground hover:text-foreground",
-			)}
-			onClick={() => command()}
-			size="sm"
-			variant="plain"
-		>
-			<Icon
+		<EditorTip label={name} off={!hideName}>
+			<Button
 				className={cn(
-					"shrink-0",
-					isActive() ? "text-foreground" : "text-muted-foreground",
+					"flex h-8.5 items-center gap-1.5 px-2.5 text-xs font-medium",
+					hideName
+						? "w-8.5 justify-center px-0 rounded-md"
+						: "w-full justify-between rounded-none",
+					isActive()
+						? "text-foreground"
+						: "text-muted-foreground hover:text-foreground",
 				)}
-				size={14}
-			/>
-			{!hideName && <span className="truncate flex-1 text-left">{name}</span>}
-			{isActive() && !hideName && (
-				<CheckIcon className="shrink-0 text-blue-600 ml-auto" size={14} />
-			)}
-		</Button>
+				onClick={() => command()}
+				size="sm"
+				variant="plain"
+			>
+				<Icon
+					className={cn(
+						"shrink-0",
+						isActive() ? "text-foreground" : "text-muted-foreground",
+					)}
+					size={14}
+				/>
+				{!hideName && <span className="truncate flex-1 text-left">{name}</span>}
+				{isActive() && !hideName && (
+					<CheckIcon className="shrink-0 text-blue-600 ml-auto" size={14} />
+				)}
+			</Button>
+		</EditorTip>
 	);
 };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@featul/ui/components/button";
@@ -76,27 +77,28 @@ export function RoadmapStatusFilter({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="plain"
-          aria-label="Filter by roadmap status"
-          aria-pressed={selected.length > 0}
-          title={label}
-          className={cn(
-            toolbarItemClass,
-            "h-8 justify-start gap-2 px-3",
-            compact && "w-8 justify-center px-2",
-            selected.length > 0 &&
-              "bg-primary/10 text-primary dark:bg-primary/15",
-            className,
-          )}
-        >
-          <ListFilterIcon className="size-4" size={16} />
-          <span className={compact ? "sr-only" : "truncate"}>{label}</span>
-          {!compact ? <ChevronDownIcon className="ml-auto size-3" /> : null}
-        </Button>
-      </PopoverTrigger>
+      <ActionTooltip label={label} off={!compact}>
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="plain"
+            aria-label="Filter by roadmap status"
+            aria-pressed={selected.length > 0}
+            className={cn(
+              toolbarItemClass,
+              "h-8 justify-start gap-2 px-3",
+              compact && "w-8 justify-center px-2",
+              selected.length > 0 &&
+                "bg-primary/10 text-primary dark:bg-primary/15",
+              className,
+            )}
+          >
+            <ListFilterIcon className="size-4" size={16} />
+            <span className={compact ? "sr-only" : "truncate"}>{label}</span>
+            {!compact ? <ChevronDownIcon className="ml-auto size-3" /> : null}
+          </Button>
+        </PopoverTrigger>
+      </ActionTooltip>
       <PopoverContent align="start" list className="w-fit min-w-0">
         <PopoverList>
           <PopoverListItem

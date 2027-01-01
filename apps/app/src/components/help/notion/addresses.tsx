@@ -1,5 +1,6 @@
 "use client";
 
+import { BarTip } from "@/components/requests/page/RequestBar";
 import { Fragment, useState } from "react";
 import { toast } from "sonner";
 import { client } from "@featul/api/client";
@@ -190,20 +191,21 @@ function AddressLine({
           <span className={cn("shrink-0 text-xs", notion.faint)}>Same as English</span>
         ) : null}
         {live && !changed ? (
-          <a
-            href={href}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`Open the ${name} article`}
-            title={`Open the ${name} article`}
-            className={cn(
-              "flex size-6 shrink-0 items-center justify-center [border-radius:6px] opacity-0 transition-opacity group-hover/address:opacity-100 focus-visible:opacity-100",
-              notion.hover,
-              notion.faint,
-            )}
-          >
-            <ExternalLink className="size-3.5" />
-          </a>
+          <BarTip label={`Open the ${name} article`}>
+            <a
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Open the ${name} article`}
+              className={cn(
+                "flex size-6 shrink-0 items-center justify-center [border-radius:6px] opacity-0 transition-opacity group-hover/address:opacity-100 focus-visible:opacity-100",
+                notion.hover,
+                notion.faint,
+              )}
+            >
+              <ExternalLink className="size-3.5" />
+            </a>
+          </BarTip>
         ) : null}
       </span>
       {live && changed ? (

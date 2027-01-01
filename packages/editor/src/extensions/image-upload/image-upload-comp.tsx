@@ -1,3 +1,4 @@
+import { EditorTip } from "../../components/ui/editor-tip";
 import { Button } from "@featul/ui/components/button";
 import { Input } from "@featul/ui/components/input";
 import { LoaderIcon } from "@featul/ui/icons/loader";
@@ -232,33 +233,37 @@ export const ImageUploadComp = ({
 								placeholder="Paste image URL"
 								value={embedUrl}
 							/>
-							<Button
-								className="shrink-0"
-								disabled={!embedUrl || isValidatingUrl || loading}
-								onClick={() => handleEmbedUrl(embedUrl)}
-								size="sm"
-								type="button"
-							>
-								{isValidatingUrl ? (
-									<LoaderIcon className="size-4 animate-spin" />
-								) : (
-									<CheckIcon className="size-4" />
-								)}
-							</Button>
-							<Button
-								className="shrink-0"
-								disabled={loading}
-								onClick={() => {
-									setShowEmbedInput(false);
-									setEmbedUrl("");
-									setUrlError(null);
-								}}
-								size="sm"
-								type="button"
-								variant="card"
-							>
-								<XIcon className="size-4" />
-							</Button>
+							<EditorTip label="Add image">
+								<Button
+									className="shrink-0"
+									disabled={!embedUrl || isValidatingUrl || loading}
+									onClick={() => handleEmbedUrl(embedUrl)}
+									size="sm"
+									type="button"
+								>
+									{isValidatingUrl ? (
+										<LoaderIcon className="size-4 animate-spin" />
+									) : (
+										<CheckIcon className="size-4" />
+									)}
+								</Button>
+							</EditorTip>
+							<EditorTip label="Cancel">
+								<Button
+									className="shrink-0"
+									disabled={loading}
+									onClick={() => {
+										setShowEmbedInput(false);
+										setEmbedUrl("");
+										setUrlError(null);
+									}}
+									size="sm"
+									type="button"
+									variant="card"
+								>
+									<XIcon className="size-4" />
+								</Button>
+							</EditorTip>
 						</div>
 					) : (
 						<div className="flex items-center gap-2">

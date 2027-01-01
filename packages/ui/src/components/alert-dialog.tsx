@@ -14,6 +14,7 @@ import {
   overlayRoundedInnerClass,
 } from "@featul/ui/lib/overlay"
 import { XMarkIcon } from "@featul/ui/icons/xmark"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@featul/ui/components/tooltip"
 
 function AlertDialog({
   open,
@@ -103,13 +104,18 @@ function AlertDialogContent({
       >
         {children}
         {showCloseButton && (
-          <BaseAlertDialog.Close
-            data-slot="alert-dialog-close"
-            className="ring-offset-background focus:ring-ring absolute top-3 right-3 rounded-md opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 cursor-pointer"
-          >
-            <XMarkIcon size={14} />
-            <span className="sr-only">Close</span>
-          </BaseAlertDialog.Close>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <BaseAlertDialog.Close
+                data-slot="alert-dialog-close"
+                className="ring-offset-background focus:ring-ring absolute top-3 right-3 rounded-md opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 cursor-pointer"
+              >
+                <XMarkIcon size={14} />
+                <span className="sr-only">Close</span>
+              </BaseAlertDialog.Close>
+            </TooltipTrigger>
+            <TooltipContent className="px-2 py-1.5 text-xs font-medium">Close</TooltipContent>
+          </Tooltip>
         )}
       </BaseAlertDialog.Popup>
     </AlertDialogPortal>

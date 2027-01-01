@@ -1,5 +1,6 @@
 "use client"
 
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { Button } from "@featul/ui/components/button"
 import { Popover, PopoverTrigger, PopoverContent, PopoverList, PopoverListItem } from "@featul/ui/components/popover"
 import { DropdownIcon } from "@/components/global/icons";
@@ -11,18 +12,21 @@ export default function ColorPicker({ valueHex, onSelect, disabled }: { valueHex
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="selector"
-          size="sm"
-          className="h-8 gap-1.5 px-2.5 text-xs font-medium"
-          disabled={disabled}
-        >
-          <span className="size-4 rounded-lg border" style={{ background: valueHex }} />
-          <DropdownIcon className="size-3" />
-        </Button>
-      </PopoverTrigger>
+      <ActionTooltip label="Brand color">
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="selector"
+            size="sm"
+            aria-label="Brand color"
+            className="h-8 gap-1.5 px-2.5 text-xs font-medium"
+            disabled={disabled}
+          >
+            <span className="size-4 rounded-lg border" style={{ background: valueHex }} />
+            <DropdownIcon className="size-3" />
+          </Button>
+        </PopoverTrigger>
+      </ActionTooltip>
       <PopoverContent list className="w-fit">
         <PopoverList className="max-h-60 overflow-y-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {BRANDING_COLORS.map((c) => (

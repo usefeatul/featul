@@ -772,22 +772,22 @@ export function ScreenshotAnnotator({
                     {colors.map((value) => {
                       const active = color.toLowerCase() === value.toLowerCase();
                       return (
-                        <button
-                          key={value}
-                          type="button"
-                          title="Ink color"
-                          aria-label={`Color ${value}`}
-                          aria-pressed={active}
-                          onClick={() => setColor(value)}
-                          className={widgetChipShellClass}
-                        >
-                          <span
-                            className={`${widgetChipInnerClass} ${
-                              active ? "ring-1 ring-inset ring-[rgb(var(--widget-fg)/0.35)]" : ""
-                            }`}
-                            style={{ background: value }}
-                          />
-                        </button>
+                        <ActionTooltip key={value} label="Ink color" side="top">
+                          <button
+                            type="button"
+                            aria-label={`Color ${value}`}
+                            aria-pressed={active}
+                            onClick={() => setColor(value)}
+                            className={widgetChipShellClass}
+                          >
+                            <span
+                              className={`${widgetChipInnerClass} ${
+                                active ? "ring-1 ring-inset ring-[rgb(var(--widget-fg)/0.35)]" : ""
+                              }`}
+                              style={{ background: value }}
+                            />
+                          </button>
+                        </ActionTooltip>
                       );
                     })}
                   </div>

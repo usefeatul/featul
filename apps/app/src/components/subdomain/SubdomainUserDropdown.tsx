@@ -1,5 +1,6 @@
 "use client"
 
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import React from "react"
 import { useRouter } from "next/navigation"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@featul/ui/components/dropdown-menu"
@@ -95,24 +96,27 @@ export default function SubdomainUserDropdown({
   return (
     <div className={cn(className)}>
       <DropdownMenu open={open} onOpenChange={setOpen}>
-        <DropdownMenuTrigger asChild className="w-full cursor-pointer">
-          <button
-            suppressHydrationWarning
-            type="button"
-            className={cn(
-              toolbarItemClass,
-              "inline-flex h-full items-center px-2 text-xs text-foreground md:text-sm",
-            )}
-          >
-            <Avatar className="size-5.5">
-              {d.image ? (
-                <AvatarImage src={d.image} alt={d.name} loading="eager" />
-              ) : (
-                <AvatarFallback>{initials}</AvatarFallback>
+        <ActionTooltip label="Account">
+          <DropdownMenuTrigger asChild className="w-full cursor-pointer">
+            <button
+              suppressHydrationWarning
+              type="button"
+              aria-label="Account"
+              className={cn(
+                toolbarItemClass,
+                "inline-flex h-full items-center px-2 text-xs text-foreground md:text-sm",
               )}
-            </Avatar>
-          </button>
-        </DropdownMenuTrigger>
+            >
+              <Avatar className="size-5.5">
+                {d.image ? (
+                  <AvatarImage src={d.image} alt={d.name} loading="eager" />
+                ) : (
+                  <AvatarFallback>{initials}</AvatarFallback>
+                )}
+              </Avatar>
+            </button>
+          </DropdownMenuTrigger>
+        </ActionTooltip>
         <DropdownMenuContent
           className="w-max min-w-0 max-w-[85vw]"
           side="bottom"

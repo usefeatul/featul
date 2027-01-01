@@ -7,6 +7,7 @@ import { XIcon } from "lucide-react"
 import { cn } from "@featul/ui/lib/utils"
 import { useBackgroundScaleLock, useOverlayOpenState } from "@featul/ui/hooks/use-background-scale"
 import { modalShellClass, modalInnerClass } from "@featul/ui/lib/overlay"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@featul/ui/components/tooltip"
 
 function Sheet({
   open,
@@ -98,10 +99,15 @@ function SheetContent({
         <div className={cn(modalInnerClass, "flex min-h-0 flex-1 flex-col")}>
           {children}
         </div>
-        <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-3 right-3 z-10 rounded-md opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
-          <XIcon className="size-4" />
-          <span className="sr-only">Close</span>
-        </SheetPrimitive.Close>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-3 right-3 z-10 rounded-md opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
+              <XIcon className="size-4" />
+              <span className="sr-only">Close</span>
+            </SheetPrimitive.Close>
+          </TooltipTrigger>
+          <TooltipContent className="px-2 py-1.5 text-xs font-medium">Close</TooltipContent>
+        </Tooltip>
       </SheetPrimitive.Content>
     </SheetPortal>
   )

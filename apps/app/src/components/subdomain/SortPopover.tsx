@@ -1,5 +1,6 @@
 "use client"
 
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import * as React from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@featul/ui/components/button"
@@ -46,27 +47,28 @@ export function SortPopover({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="plain"
-          className={cn(
-            toolbarItemClass,
-            "h-8 justify-start gap-2 px-3",
-            compact && "w-8 justify-center px-2",
-            className,
-          )}
-          aria-label="Sort"
-          title={label}
-        >
-          <ArrowUpDownIcon className="size-4 text-muted-foreground" />
-          <span className={compact ? "sr-only" : "truncate"}>
-            <span className="text-muted-foreground">Sort: </span>
-            {label}
-          </span>
-          {!compact ? <ChevronDownIcon className="size-3 ml-auto" /> : null}
-        </Button>
-      </PopoverTrigger>
+      <ActionTooltip label={`Sort: ${label}`} off={!compact}>
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="plain"
+            className={cn(
+              toolbarItemClass,
+              "h-8 justify-start gap-2 px-3",
+              compact && "w-8 justify-center px-2",
+              className,
+            )}
+            aria-label="Sort"
+          >
+            <ArrowUpDownIcon className="size-4 text-muted-foreground" />
+            <span className={compact ? "sr-only" : "truncate"}>
+              <span className="text-muted-foreground">Sort: </span>
+              {label}
+            </span>
+            {!compact ? <ChevronDownIcon className="size-3 ml-auto" /> : null}
+          </Button>
+        </PopoverTrigger>
+      </ActionTooltip>
       <PopoverContent id={`popover-${subdomain}-${slug}-sort`} align="end" list className="w-fit">
         <PopoverList>
           <PopoverListItem onClick={() => go("newest")}> 

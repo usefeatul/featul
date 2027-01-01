@@ -87,7 +87,10 @@ function TooltipContent({
 }: TooltipContentProps) {
 	return (
 		<BaseTooltip.Portal>
-			<BaseTooltip.Positioner className="isolate z-50" sideOffset={sideOffset} side={side} align={align}>
+			{/* Fixed, not absolute: an open dialog locks the body (relative, overflow hidden,
+			    no height), which would clip an absolute tooltip away. And above every dialog,
+			    popover and menu (the editor's float highest, at 140). */}
+			<BaseTooltip.Positioner positionMethod="fixed" className="isolate z-[150]" sideOffset={sideOffset} side={side} align={align}>
 				<BaseTooltip.Popup
 					data-slot="tooltip-content"
 					className={cn(

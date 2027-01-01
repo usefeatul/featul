@@ -7,12 +7,16 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@featul/ui/components/t
 export function ActionTooltip({
   label,
   side = "bottom",
+  off = false,
   children,
 }: {
   label: React.ReactNode;
   side?: "top" | "bottom" | "left" | "right";
+  /** Skips the tooltip, for a button that is showing its name anyway. */
+  off?: boolean;
   children: React.ReactElement;
 }) {
+  if (off) return children;
   return (
     <Tooltip>
       <TooltipTrigger asChild>{children}</TooltipTrigger>

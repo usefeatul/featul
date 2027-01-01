@@ -112,19 +112,19 @@ export default function TeamFilter({ workspaceSlug, className }: { workspaceSlug
       {shown.map((member, index) => {
         const active = selected.includes(member.userId);
         return (
-          <motion.button
-            key={member.userId}
-            {...place(index)}
-            type="button"
-            onClick={() => toggle(member.userId)}
-            aria-pressed={active}
-            aria-label={`Posts by ${memberName(member)}`}
-            title={memberName(member)}
-            className={cn(TILE, active && "z-10", selected.length > 0 && !active && TILE_DIMMED)}
-          >
-            <Face key="face" member={member} index={index} />
-            <SelectedBorder key="border" active={active} transition={spring} />
-          </motion.button>
+          <ActionTooltip key={member.userId} label={memberName(member)}>
+            <motion.button
+              {...place(index)}
+              type="button"
+              onClick={() => toggle(member.userId)}
+              aria-pressed={active}
+              aria-label={`Posts by ${memberName(member)}`}
+              className={cn(TILE, active && "z-10", selected.length > 0 && !active && TILE_DIMMED)}
+            >
+              <Face key="face" member={member} index={index} />
+              <SelectedBorder key="border" active={active} transition={spring} />
+            </motion.button>
+          </ActionTooltip>
         );
       })}
       {rest.length > 0 ? (

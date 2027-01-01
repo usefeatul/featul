@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -270,25 +271,26 @@ export function ImportNotraDialog({
   return (
     <>
       {isControlled ? null : (
-        <Button
-          type="button"
-          variant="plain"
-          size={iconOnly ? "icon-sm" : undefined}
-          className={cn(
-            // A custom trigger style replaces the toolbar segment look entirely.
-            !triggerClassName && toolbarItemClass,
-            iconOnly
-              ? "size-8 p-0"
-              : "px-3 text-xs font-medium text-muted-foreground hover:text-foreground",
-            triggerClassName,
-          )}
-          onClick={openDialog}
-          aria-label="Import from Notra"
-          title={iconOnly ? "Import from Notra" : undefined}
-        >
-          <NotraIcon className={cn("size-4", !iconOnly && "mr-2")} />
-          <span className={iconOnly ? "sr-only" : undefined}>Import Notra</span>
-        </Button>
+        <ActionTooltip label="Import from Notra" off={!iconOnly}>
+          <Button
+            type="button"
+            variant="plain"
+            size={iconOnly ? "icon-sm" : undefined}
+            className={cn(
+              // A custom trigger style replaces the toolbar segment look entirely.
+              !triggerClassName && toolbarItemClass,
+              iconOnly
+                ? "size-8 p-0"
+                : "px-3 text-xs font-medium text-muted-foreground hover:text-foreground",
+              triggerClassName,
+            )}
+            onClick={openDialog}
+            aria-label="Import from Notra"
+          >
+            <NotraIcon className={cn("size-4", !iconOnly && "mr-2")} />
+            <span className={iconOnly ? "sr-only" : undefined}>Import Notra</span>
+          </Button>
+        </ActionTooltip>
       )}
 
       <SettingsDialogShell

@@ -162,10 +162,12 @@ function HelpAskModal({ slug, open, onOpenChange, initialQuestion }: AskProps) {
               aria-label="Your question"
               className="h-10 flex-1"
             />
-            <Button type="submit" size="sm" disabled={busy || question.trim().length < 3} className="h-10">
-              {busy ? <LoaderIcon className="size-4" /> : <ArrowRight className="size-4" />}
-              <span className="sr-only">Ask</span>
-            </Button>
+            <BarTip label="Ask">
+              <Button type="submit" size="sm" disabled={busy || question.trim().length < 3} className="h-10">
+                {busy ? <LoaderIcon className="size-4" /> : <ArrowRight className="size-4" />}
+                <span className="sr-only">Ask</span>
+              </Button>
+            </BarTip>
           </form>
 
           {asked ? (

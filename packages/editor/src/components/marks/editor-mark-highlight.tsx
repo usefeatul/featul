@@ -1,3 +1,4 @@
+import { EditorTip } from "../ui/editor-tip";
 import { Button } from "@featul/ui/components/button";
 import {
 	Popover,
@@ -74,29 +75,31 @@ export const EditorMarkHighlight = ({
 	if (hideName) {
 		return (
 			<Popover open={open} onOpenChange={setOpen} modal={false}>
-				<PopoverTrigger asChild>
-					<Button
-						className={cn(
-							"flex h-8.5 w-8.5 items-center justify-center  px-0",
-							isActive && "text-primary",
-						)}
-						size="sm"
-						type="button"
-						variant="plain"
-						onClick={(e) => {
-							e.stopPropagation();
-							setOpen(!open);
-						}}
-					>
-						<Highlighter
+				<EditorTip label="Highlight">
+					<PopoverTrigger asChild>
+						<Button
 							className={cn(
-								"shrink-0",
-								isActive ? "text-primary" : "text-muted-foreground",
+								"flex h-8.5 w-8.5 items-center justify-center  px-0",
+								isActive && "text-primary",
 							)}
-							size={14}
-						/>
-					</Button>
-				</PopoverTrigger>
+							size="sm"
+							type="button"
+							variant="plain"
+							onClick={(e) => {
+								e.stopPropagation();
+								setOpen(!open);
+							}}
+						>
+							<Highlighter
+								className={cn(
+									"shrink-0",
+									isActive ? "text-primary" : "text-muted-foreground",
+								)}
+								size={14}
+							/>
+						</Button>
+					</PopoverTrigger>
+				</EditorTip>
 				<PopoverContent
 					unstyled
 					align="start"

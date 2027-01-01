@@ -1,3 +1,4 @@
+import { EditorTip } from "../ui/editor-tip";
 import { Button } from "@featul/ui/components/button";
 import {
 	Popover,
@@ -70,29 +71,31 @@ export const EditorMarkTextColor = ({
 
 	return (
 		<Popover modal>
-			<PopoverTrigger asChild>
-				<Button
-					className={cn(
-						hideName
-							? "h-8.5 w-8.5 rounded-md px-0"
-							: "h-8.5 w-full rounded-md px-2.5",
-						isActive &&
-							"bg-primary/20 text-primary hover:bg-primary/30 hover:text-primary",
-					)}
-					size="sm"
-					type="button"
-					variant="plain"
-				>
-					<Palette
+			<EditorTip label="Text color" off={!hideName}>
+				<PopoverTrigger asChild>
+					<Button
 						className={cn(
-							"shrink-0",
-							isActive ? "text-primary" : "text-muted-foreground",
+							hideName
+								? "h-8.5 w-8.5 rounded-md px-0"
+								: "h-8.5 w-full rounded-md px-2.5",
+							isActive &&
+								"bg-primary/20 text-primary hover:bg-primary/30 hover:text-primary",
 						)}
-						size={14}
-					/>
-					{!hideName && <span className="flex-1 text-left">Text Color</span>}
-				</Button>
-			</PopoverTrigger>
+						size="sm"
+						type="button"
+						variant="plain"
+					>
+						<Palette
+							className={cn(
+								"shrink-0",
+								isActive ? "text-primary" : "text-muted-foreground",
+							)}
+							size={14}
+						/>
+						{!hideName && <span className="flex-1 text-left">Text Color</span>}
+					</Button>
+				</PopoverTrigger>
+			</EditorTip>
 			<PopoverContent
 				unstyled
 				align="start"

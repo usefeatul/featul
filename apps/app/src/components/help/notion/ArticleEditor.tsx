@@ -267,7 +267,7 @@ export function ArticleEditor({
   /* History and the other languages need a saved article. */
   const controls = id ? (
     <>
-      <LanguageMenu languages={languages} locale={locale} onOpen={openLanguage} onCreate={createLanguage} align="end">
+      <LanguageMenu languages={languages} locale={locale} onOpen={openLanguage} onCreate={createLanguage} align="end" tip="Language">
         <button
           type="button"
           aria-label={`Language: ${helpLocale(locale).english}`}
