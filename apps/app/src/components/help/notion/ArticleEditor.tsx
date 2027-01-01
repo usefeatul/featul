@@ -448,6 +448,7 @@ export function ArticleEditor({
       title={article.title}
       summary={article.summary}
       status={status}
+      publishedCount={workspace?.plan === "free" && tree ? published : undefined}
       collectionId={collectionId}
       collections={collections}
       slug={article.slug}

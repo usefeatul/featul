@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import type { HelpArticleTrend } from "@featul/api/help/analytics";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@featul/ui/components/hover-card";
 import { LockIcon } from "@/components/global/icons";
@@ -599,8 +599,7 @@ export function LockedNewCollection({
   );
 }
 
-/** A green lock with a count against a cap, as in "5/5". */
-export function CountLockTag({ count, limit, className }: { count: number; limit: number; className?: string }) {
+function LockTag({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <span
       className={cn(
@@ -611,7 +610,46 @@ export function CountLockTag({ count, limit, className }: { count: number; limit
       )}
     >
       <LockIcon size={11} />
-      {count}/{limit}
+      {children}
     </span>
+  );
+}
+
+/** A green lock with a count against a cap, as in "5/5". */
+export function CountLockTag({ count, limit, className }: { count: number; limit: number; className?: string }) {
+  return (
+    <LockTag className={className}>
+      {count}/{limit}
+    </LockTag>
+  );
+}
+
+/** A green lock saying "Full". */
+export function FullLockTag({ className }: { className?: string }) {
+  return <LockTag className={className}>Full</LockTag>;
+}
+
+/** Whether the free plan's published articles are all used, so a draft can't go live. */
+export function publishFull(published: number) {
+  const limit = getPlanLimits("free").maxHelpArticles;
+  return limit !== null && published >= limit;
+}
+
+/** Shows the published cap beside a locked Published option on hover. */
+export function PublishFullHover({ published, children }: { published: number; children: ReactElement }) {
+  const limit = getPlanLimits("free").maxHelpArticles;
+  if (limit === null) return children;
+  return (
+    <HoverCard>
+      <HoverCardTrigger asChild>{children}</HoverCardTrigger>
+      <HoverCardContent
+        side="right"
+        align="start"
+        className={cn("w-[232px]", notion.font)}
+        innerClassName="flex flex-col gap-2.5 p-3"
+      >
+        <PublishedCapCard published={published} limit={limit} note="This one stays a draft. Unpublish another to make room." />
+      </HoverCardContent>
+    </HoverCard>
   );
 }

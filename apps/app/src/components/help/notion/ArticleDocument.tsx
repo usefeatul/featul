@@ -28,7 +28,8 @@ import { Tag, peekColumn, peekTitleClass } from "@/components/global/peek/blocks
 import { HelpCollectionIcon } from "../icons";
 import { helpfulRatio, type HelpAdminArticle, type HelpAdminCollection } from "../types";
 import { ArticleStatusChip, Meter, ShortDay, articleUrl } from "./bits";
-import { HelpfulProperty, ViewsProperty } from "./trends";
+import Pricing from "@/components/sidebar/pricing";
+import { FullLockTag, HelpfulProperty, PublishFullHover, ViewsProperty, publishFull } from "./trends";
 import { ARTICLE_STATUS_LABELS, type ArticleStatus } from "./view";
 
 export type ArticleDocumentProps = {
@@ -56,6 +57,8 @@ export type ArticleDocumentProps = {
   onTitleEnter?: () => void;
   onSummaryChange?: (summary: string) => void;
   onStatusChange?: (status: ArticleStatus) => void;
+  /** On the free plan, how many articles are live: a draft can't pick Published once they fill it. */
+  publishedCount?: number;
   onCollectionChange?: (collectionId: string | null) => void;
   /** Opens the analytics panel from the Views property. */
   onOpenAnalytics?: () => void;
@@ -101,38 +104,75 @@ function Check({ on }: { on: boolean }) {
   return on ? <span className="ml-auto pl-3 text-xs">✓</span> : null;
 }
 
-function StatusValue({ status, onChange }: { status: ArticleStatus; onChange?: (status: ArticleStatus) => void }) {
+function StatusValue({
+  workspaceSlug,
+  status,
+  publishedCount,
+  onChange,
+}: {
+  workspaceSlug: string;
+  status: ArticleStatus;
+  publishedCount?: number;
+  onChange?: (status: ArticleStatus) => void;
+}) {
   const [open, setOpen] = useState(false);
+  const [plansOpen, setPlansOpen] = useState(false);
   const shown = (
     <Tag className={notionChip[status === "published" ? "green" : "gray"].chip}>{ARTICLE_STATUS_LABELS[status]}</Tag>
   );
   if (!onChange) return shown;
+  const full = status === "draft" && publishedCount !== undefined && publishFull(publishedCount);
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button type="button" aria-label={`Status: ${ARTICLE_STATUS_LABELS[status]}`} className={valueClass}>
-          {shown}
-        </button>
-      </PopoverTrigger>
-      <PopoverContent list align="start" className="w-fit min-w-0">
-        <PopoverList>
-          {(["draft", "published"] as const).map((option) => (
-            <PopoverListItem
-              key={option}
-              role="menuitemradio"
-              aria-checked={option === status}
-              onClick={() => {
-                setOpen(false);
-                onChange(option);
-              }}
-            >
-              <ArticleStatusChip status={option} large />
-              <Check on={option === status} />
-            </PopoverListItem>
-          ))}
-        </PopoverList>
-      </PopoverContent>
-    </Popover>
+    <>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <button type="button" aria-label={`Status: ${ARTICLE_STATUS_LABELS[status]}`} className={valueClass}>
+            {shown}
+          </button>
+        </PopoverTrigger>
+        <PopoverContent list align="start" className="w-fit min-w-0">
+          <PopoverList>
+            {(["draft", "published"] as const).map((option) => {
+              const locked = full && option === "published";
+              const item = (
+                <PopoverListItem
+                  key={option}
+                  role="menuitemradio"
+                  aria-checked={option === status}
+                  onClick={() => {
+                    setOpen(false);
+                    if (locked) setPlansOpen(true);
+                    else onChange(option);
+                  }}
+                >
+                  <span className={cn("inline-flex", locked && "mr-3 opacity-60")}>
+                    <ArticleStatusChip status={option} large />
+                  </span>
+                  {locked ? (
+                    <>
+                      <FullLockTag className="ml-auto" />
+                      <span className="sr-only">. Every published spot on the free plan is taken. View plans</span>
+                    </>
+                  ) : (
+                    <Check on={option === status} />
+                  )}
+                </PopoverListItem>
+              );
+              return locked ? (
+                <PublishFullHover key={option} published={publishedCount}>
+                  {item}
+                </PublishFullHover>
+              ) : (
+                item
+              );
+            })}
+          </PopoverList>
+        </PopoverContent>
+      </Popover>
+      {full ? (
+        <Pricing slug={workspaceSlug} collapsed={false} plan="free" open={plansOpen} onOpenChange={setPlansOpen} />
+      ) : null}
+    </>
   );
 }
 
@@ -209,6 +249,7 @@ export function ArticleDocument({
   onTitleEnter,
   onSummaryChange,
   onStatusChange,
+  publishedCount,
   onCollectionChange,
   onOpenAnalytics,
   autoFocusTitle,
@@ -243,7 +284,7 @@ export function ArticleDocument({
 
       <dl aria-label="Article properties" className="flex flex-col pb-3.5 [&>div]:min-h-8">
         <Row icon={StatusPropIcon} label="Status">
-          <StatusValue status={status} onChange={onStatusChange} />
+          <StatusValue workspaceSlug={workspaceSlug} status={status} publishedCount={publishedCount} onChange={onStatusChange} />
         </Row>
         <Row icon={DocsIcon} label="Collection">
           <CollectionValue collections={collections} value={collectionId} onChange={onCollectionChange} />
