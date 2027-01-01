@@ -30,7 +30,7 @@ type CommandDialogProps = Omit<
   React.ComponentProps<typeof Dialog>,
   "children"
 > & {
-  title?: string
+  title?: React.ReactNode
   children?: React.ReactNode
   footer?: React.ReactNode
   width?: "default" | "wide" | "search" | "widest" | "xl" | "xxl"

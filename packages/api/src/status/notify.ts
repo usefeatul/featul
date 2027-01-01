@@ -17,7 +17,7 @@ type NotifyPostStatusChangeParams = {
   actorUserId: string
 }
 
-async function collectRecipientEmails(
+export async function collectRecipientEmails(
   db: any,
   postId: string,
   authorId: string | null,

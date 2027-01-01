@@ -9,6 +9,7 @@ import {
   renderStatusChangeEmail,
   type StatusChangeEmailProps,
 } from "./email/statuschangeemail"
+import { renderMergedEmail, type MergedEmailProps } from "./email/mergedemail"
 import {
   renderChangelogPublishedEmail,
   type ChangelogPublishedEmailProps,
@@ -180,6 +181,16 @@ export async function sendPostStatusChangeEmail(
   const recipientName = await resolveRecipientName(to, props.recipientName)
   const subject = `Status update: ${props.postTitle}`
   const { html, text } = await renderStatusChangeEmail({
+    ...props,
+    recipientName,
+  })
+  await sendEmail({ to, subject, html, text })
+}
+
+export async function sendPostMergedEmail(to: string, props: MergedEmailProps) {
+  const recipientName = await resolveRecipientName(to, props.recipientName)
+  const subject = `Now tracked in: ${props.targetTitle}`
+  const { html, text } = await renderMergedEmail({
     ...props,
     recipientName,
   })

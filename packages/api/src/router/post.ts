@@ -6,8 +6,8 @@ import { listPublicVoters, listRecentVoters } from "../post/voters"
 import { requirePostAccess, findSimilarVisiblePosts } from "../post/access"
 import { eq, and, sql, isNull, ilike, or, inArray, type SQL } from "drizzle-orm"
 import { j, privateProcedure, publicProcedure } from "../jstack"
-import { vote, post, workspace, board, postTag, workspaceMember, postReport, postMerge, comment, activityLog, tag, user } from "@featul/db"
-import { votePostSchema, createPostSchema, updatePostSchema, byIdSchema, reportPostSchema, getSimilarSchema, mergePostSchema, mergeHerePostSchema, searchMergeCandidatesSchema, transcribePostAudioSchema, setMemberVoteSchema } from "../validators/post"
+import { vote, post, workspace, board, postTag, workspaceMember, postReport, activityLog, tag, user } from "@featul/db"
+import { votePostSchema, createPostSchema, updatePostSchema, byIdSchema, reportPostSchema, getSimilarSchema, mergePostSchema, mergeHerePostSchema, mergePreviewSchema, searchMergeCandidatesSchema, transcribePostAudioSchema, setMemberVoteSchema } from "../validators/post"
 import { HTTPException } from "hono/http-exception"
 import { auth } from "@featul/auth"
 import { headers } from "next/headers"
@@ -17,7 +17,7 @@ import { reserveVoiceTranscription } from "./comment/voice-quota"
 import { transcribeOpenRouterAudio } from "../services/openrouter"
 import { applyRateLimitHeaders, limitCommentTranscribe } from "../services/ratelimiter"
 import { createPostAtomically } from "../post/creation"
-import { mergePostInto, mergeWouldPublish, PRIVATE_MERGE_MESSAGE } from "../post/merge"
+import { collectMergeRecipients, getMergePreview, mergePostInto, mergeWouldPublish, notifyMergedVoters, PRIVATE_MERGE_MESSAGE } from "../post/merge"
 import { notifyPostStatusChange } from "../status/notify"
 import { normalizeStatus } from "../shared/status"
 import { enforceTrustedBrowserOrigin } from "../request/origin"
@@ -91,6 +91,42 @@ async function resolveWorkspaceTags(
       slug: row.slug || null,
     })),
   }
+}
+
+/** Owners, and members who can moderate every board, may merge. */
+async function canMergeIn(db: any, workspaceId: string, userId: string) {
+  const [ws] = await db
+    .select({ id: workspace.id, ownerId: workspace.ownerId })
+    .from(workspace)
+    .where(eq(workspace.id, workspaceId))
+    .limit(1)
+  if (!ws) throw new HTTPException(404, { message: "Workspace not found" })
+  if (ws.ownerId === userId) return true
+  const [member] = await db
+    .select({ role: workspaceMember.role })
+    .from(workspaceMember)
+    .where(and(eq(workspaceMember.workspaceId, workspaceId), eq(workspaceMember.userId, userId), eq(workspaceMember.isActive, true)))
+    .limit(1)
+  return !!member && mapPermissions(member.role).canModerateAllBoards
+}
+
+/** Both posts and the workspace they share, or an error saying why not. */
+async function loadMergePair(db: any, postId: string, otherPostId: string, userId: string) {
+  if (postId === otherPostId) throw new HTTPException(400, { message: "Cannot merge a post with itself" })
+  const rows = (await db.select().from(post).where(inArray(post.id, [postId, otherPostId]))) as Array<typeof post.$inferSelect>
+  const first = rows.find((r) => r.id === postId)
+  const second = rows.find((r) => r.id === otherPostId)
+  if (!first || !second) throw new HTTPException(404, { message: "One or both posts not found" })
+  const boards = (await db
+    .select({ id: board.id, workspaceId: board.workspaceId })
+    .from(board)
+    .where(inArray(board.id, [first.boardId, second.boardId]))) as Array<{ id: string; workspaceId: string }>
+  const firstWs = boards.find((b) => b.id === first.boardId)?.workspaceId
+  const secondWs = boards.find((b) => b.id === second.boardId)?.workspaceId
+  if (!firstWs || !secondWs) throw new HTTPException(404, { message: "Board not found" })
+  if (firstWs !== secondWs) throw new HTTPException(400, { message: "Cannot merge posts from different workspaces" })
+  if (!(await canMergeIn(db, firstWs, userId))) throw new HTTPException(403, { message: "You don't have permission to merge posts" })
+  return { first, second, workspaceId: firstWs }
 }
 
 function buildTitleSearchCondition(title: string): SQL {
@@ -811,100 +847,33 @@ export function createPostRouter() {
     merge: privateProcedure
       .input(mergePostSchema)
       .post(async ({ ctx, input, c }) => {
-        const { postId, targetPostId, mergeType, reason } = input
+        const { postId, targetPostId, mergeType, reason, notifyVoters } = input
         const userId = ctx.session.user.id
-
-        // Get both posts
-        const [sourcePost] = await ctx.db
-          .select()
-          .from(post)
-          .where(eq(post.id, postId))
-          .limit(1)
-
-        const [targetPost] = await ctx.db
-          .select()
-          .from(post)
-          .where(eq(post.id, targetPostId))
-          .limit(1)
-
-        if (!sourcePost || !targetPost) {
-          throw new HTTPException(404, { message: "One or both posts not found" })
-        }
-
-        if (sourcePost.id === targetPost.id) {
-          throw new HTTPException(400, { message: "Cannot merge a post with itself" })
-        }
-
-        // Check permissions - user must be able to moderate both posts
-        const [sourceBoard] = await ctx.db
-          .select({ workspaceId: board.workspaceId })
-          .from(board)
-          .where(eq(board.id, sourcePost.boardId))
-          .limit(1)
-
-        const [targetBoard] = await ctx.db
-          .select({ workspaceId: board.workspaceId })
-          .from(board)
-          .where(eq(board.id, targetPost.boardId))
-          .limit(1)
-
-        if (!sourceBoard || !targetBoard) {
-          throw new HTTPException(404, { message: "Board not found" })
-        }
-
-        if (sourceBoard.workspaceId !== targetBoard.workspaceId) {
-          throw new HTTPException(400, { message: "Cannot merge posts from different workspaces" })
-        }
-
-        // Check workspace permissions
-        const [ws] = await ctx.db
-          .select({ id: workspace.id, ownerId: workspace.ownerId })
-          .from(workspace)
-          .where(eq(workspace.id, sourceBoard.workspaceId))
-          .limit(1)
-
-        if (!ws) {
-          throw new HTTPException(404, { message: "Workspace not found" })
-        }
-
-        let allowed = ws.ownerId === userId
-        if (!allowed) {
-          const [member] = await ctx.db
-            .select({ role: workspaceMember.role })
-            .from(workspaceMember)
-            .where(and(eq(workspaceMember.workspaceId, sourceBoard.workspaceId), eq(workspaceMember.userId, userId), eq(workspaceMember.isActive, true)))
-            .limit(1)
-
-          if (member) {
-            const perms = mapPermissions(member.role)
-            if (perms.canModerateAllBoards) {
-              allowed = true
-            }
-          }
-        }
-
-        if (!allowed) {
-          throw new HTTPException(403, { message: "You don't have permission to merge posts" })
-        }
+        const { first: sourcePost, second: targetPost, workspaceId } = await loadMergePair(ctx.db, postId, targetPostId, userId)
 
         if (mergeWouldPublish(sourcePost, targetPost)) {
           throw new HTTPException(400, { message: PRIVATE_MERGE_MESSAGE })
         }
 
+        // Read before the merge moves the votes over.
+        const recipients = notifyVoters ? await collectMergeRecipients(ctx.db, sourcePost, userId) : []
+
         const mergeRecord = await mergePostInto(ctx.db, {
           sourcePost,
           targetPost,
-          workspaceId: ws.id,
+          workspaceId,
           userId,
           mergeType,
           reason,
         })
 
         if (!mergeRecord) {
-          throw new HTTPException(400, { message: "These posts are already merged" })
+          throw new HTTPException(400, { message: "One of these posts is already merged" })
         }
 
-        return c.superjson({ success: true, merge: mergeRecord })
+        if (notifyVoters) await notifyMergedVoters(ctx.db, recipients, sourcePost, targetPost, workspaceId)
+
+        return c.superjson({ success: true, merge: mergeRecord, notified: targetPost.isPrivate ? 0 : recipients.length })
       }),
 
     mergeHere: privateProcedure
@@ -912,161 +881,32 @@ export function createPostRouter() {
       .post(async ({ ctx, input, c }) => {
         const { postId, sourcePostIds, reason } = input
         const userId = ctx.session.user.id
+        const sourceIds = [...new Set(sourcePostIds)].filter((id) => id !== postId)
 
-        // Resolve target post
-        const [targetPost] = await ctx.db
-          .select()
-          .from(post)
-          .where(eq(post.id, postId))
-          .limit(1)
-        if (!targetPost) throw new HTTPException(404, { message: "Target post not found" })
-
-        const [targetBoard] = await ctx.db
-          .select({ workspaceId: board.workspaceId })
-          .from(board)
-          .where(eq(board.id, targetPost.boardId))
-          .limit(1)
-        if (!targetBoard) throw new HTTPException(404, { message: "Board not found" })
-
-        const [ws] = await ctx.db
-          .select({ id: workspace.id, ownerId: workspace.ownerId })
-          .from(workspace)
-          .where(eq(workspace.id, targetBoard.workspaceId))
-          .limit(1)
-        if (!ws) throw new HTTPException(404, { message: "Workspace not found" })
-
-        let allowed = ws.ownerId === userId
-        if (!allowed) {
-          const [member] = await ctx.db
-            .select({ role: workspaceMember.role })
-            .from(workspaceMember)
-            .where(and(eq(workspaceMember.workspaceId, targetBoard.workspaceId), eq(workspaceMember.userId, userId), eq(workspaceMember.isActive, true)))
-            .limit(1)
-          if (member) {
-            const perms = mapPermissions(member.role)
-            if (perms.canModerateAllBoards) {
-              allowed = true
-            }
-          }
-        }
-        if (!allowed) throw new HTTPException(403, { message: "You don't have permission to merge posts" })
-
-        // Refuse before merging anything, so a batch never half-applies.
-        if (!targetPost.isPrivate && sourcePostIds.length > 0) {
-          const [privateSource] = await ctx.db
-            .select({ id: post.id })
-            .from(post)
-            .innerJoin(board, eq(post.boardId, board.id))
-            .where(and(inArray(post.id, sourcePostIds), eq(board.workspaceId, ws.id), eq(post.isPrivate, true)))
-            .limit(1)
-          if (privateSource) throw new HTTPException(400, { message: PRIVATE_MERGE_MESSAGE })
+        // Check every pair before merging anything, so a batch never half-applies on a refusal.
+        const pairs = []
+        for (const sourceId of sourceIds) {
+          const { first: targetPost, second: sourcePost, workspaceId } = await loadMergePair(ctx.db, postId, sourceId, userId)
+          if (mergeWouldPublish(sourcePost, targetPost)) throw new HTTPException(400, { message: PRIVATE_MERGE_MESSAGE })
+          pairs.push({ sourcePost, targetPost, workspaceId })
         }
 
-        // Process each source post
-        for (const sourceId of sourcePostIds) {
-          if (sourceId === postId) continue
-
-          const [sourcePost] = await ctx.db
-            .select()
-            .from(post)
-            .where(eq(post.id, sourceId))
-            .limit(1)
-          if (!sourcePost) continue
-
-          const [sourceBoard] = await ctx.db
-            .select({ workspaceId: board.workspaceId })
-            .from(board)
-            .where(eq(board.id, sourcePost.boardId))
-            .limit(1)
-          if (!sourceBoard) continue
-          if (sourceBoard.workspaceId !== targetBoard.workspaceId) continue
-
-          // Skip if already merged
-          const [existingMerge] = await ctx.db
-            .select()
-            .from(postMerge)
-            .where(and(eq(postMerge.sourcePostId, sourcePost.id), eq(postMerge.targetPostId, targetPost.id)))
-            .limit(1)
-          if (existingMerge) continue
-
-          // Create merge record
-          await ctx.db.insert(postMerge).values({
-            sourcePostId: sourcePost.id,
-            targetPostId: targetPost.id,
-            mergedBy: userId,
-            mergeType: 'merge_here',
-            reason: reason || null,
-            metadata: {
-              consolidatedVotes: true,
-              transferredComments: true,
-              transferredTags: true,
-            }
-          })
-
-          // Consolidate votes into target
-          await ctx.db
-            .update(post)
-            .set({
-              upvotes: sql`${post.upvotes} + ${sourcePost.upvotes}`
-            })
-            .where(eq(post.id, targetPost.id))
-
-          // Archive the source post
-          await ctx.db
-            .update(post)
-            .set({
-              status: 'archived',
-              duplicateOfId: targetPost.id
-            })
-            .where(eq(post.id, sourcePost.id))
-
-          // Transfer comments
-          await ctx.db
-            .update(comment)
-            .set({ postId: targetPost.id })
-            .where(eq(comment.postId, sourcePost.id))
-
-          // Transfer tags avoiding duplicates
-          const sourceTags = await ctx.db
-            .select({ tagId: postTag.tagId })
-            .from(postTag)
-            .where(eq(postTag.postId, sourcePost.id))
-
-          const targetTags = await ctx.db
-            .select({ tagId: postTag.tagId })
-            .from(postTag)
-            .where(eq(postTag.postId, targetPost.id))
-
-          const targetTagIds = new Set((targetTags as Array<{ tagId: string }>).map((t) => t.tagId))
-          const tagsToTransfer = (sourceTags as Array<{ tagId: string }>).filter((st) => !targetTagIds.has(st.tagId))
-
-          if (tagsToTransfer.length > 0) {
-            await ctx.db.insert(postTag).values(
-              (tagsToTransfer as Array<{ tagId: string }>).map((st) => ({
-                postId: targetPost.id,
-                tagId: st.tagId,
-              }))
-            )
-          }
-
-          await ctx.db.insert(activityLog).values({
-            workspaceId: ws.id,
-            userId,
-            action: ACTIVITY_ACTIONS.POST_MERGED,
-            actionType: "update",
-            entity: "post",
-            entityId: String(targetPost.id),
-            title: targetPost.title,
-            metadata: {
-              sourcePostId: sourcePost.id,
-              sourcePostTitle: sourcePost.title,
-              mergeType: "merge_here",
-              reason: reason || null,
-            },
-          })
+        let merged = 0
+        for (const pair of pairs) {
+          const result = await mergePostInto(ctx.db, { ...pair, userId, mergeType: "merge_here", reason })
+          if (result) merged++
         }
 
-        return c.superjson({ success: true })
+        return c.superjson({ success: true, merged })
+      }),
+
+    mergePreview: privateProcedure
+      .input(mergePreviewSchema)
+      .get(async ({ ctx, input, c }) => {
+        c.header("Cache-Control", "private, no-store")
+        const userId = ctx.session.user.id
+        const { first, second } = await loadMergePair(ctx.db, input.postId, input.otherPostId, userId)
+        return c.superjson({ preview: await getMergePreview(ctx.db, first, second, userId) })
       }),
 
     searchMergeCandidates: privateProcedure
@@ -1075,13 +915,11 @@ export function createPostRouter() {
         const { postId, query, excludeSelf } = input
         const userId = ctx.session.user.id
 
-        // Get the current post to find its workspace
         const [currentPost] = await ctx.db
           .select()
           .from(post)
           .where(eq(post.id, postId))
           .limit(1)
-
         if (!currentPost) {
           throw new HTTPException(404, { message: "Post not found" })
         }
@@ -1091,75 +929,61 @@ export function createPostRouter() {
           .from(board)
           .where(eq(board.id, currentPost.boardId))
           .limit(1)
-
         if (!currentBoard) {
           throw new HTTPException(404, { message: "Board not found" })
         }
-
-        const [ws] = await ctx.db
-          .select({ ownerId: workspace.ownerId })
-          .from(workspace)
-          .where(eq(workspace.id, currentBoard.workspaceId))
-          .limit(1)
-        if (!ws) {
-          throw new HTTPException(404, { message: "Workspace not found" })
-        }
-
-        let allowed = ws.ownerId === userId
-        if (!allowed) {
-          const [member] = await ctx.db
-            .select({ role: workspaceMember.role })
-            .from(workspaceMember)
-            .where(
-              and(
-                eq(workspaceMember.workspaceId, currentBoard.workspaceId),
-                eq(workspaceMember.userId, userId),
-                eq(workspaceMember.isActive, true)
-              )
-            )
-            .limit(1)
-          if (member) {
-            const perms = mapPermissions(member.role)
-            if (perms.canModerateAllBoards) {
-              allowed = true
-            }
-          }
-        }
-        if (!allowed) {
+        if (!(await canMergeIn(ctx.db, currentBoard.workspaceId, userId))) {
           throw new HTTPException(403, { message: "Forbidden" })
         }
 
-        let searchCondition = sql`true`
+        const fields = {
+          id: post.id,
+          title: post.title,
+          slug: post.slug,
+          upvotes: post.upvotes,
+          commentCount: post.commentCount,
+          createdAt: post.createdAt,
+          roadmapStatus: post.roadmapStatus,
+          isPrivate: post.isPrivate,
+          boardName: board.name,
+        }
+        const base = [
+          eq(board.workspaceId, currentBoard.workspaceId),
+          eq(post.status, "published"),
+          isNull(post.duplicateOfId),
+          excludeSelf ? sql`${post.id} != ${postId}` : sql`true`,
+        ]
+        const list = (where: SQL | undefined, limit: number) =>
+          ctx.db
+            .select(fields)
+            .from(post)
+            .innerJoin(board, eq(post.boardId, board.id))
+            .where(and(...base, where ?? sql`true`))
+            .orderBy(sql`${post.upvotes} desc`, sql`${post.createdAt} desc`)
+            .limit(limit)
 
-        if (query && query.trim().length > 0) {
-          const searchTerm = `%${query}%`
-          searchCondition = sql`(${post.title} ilike ${searchTerm} or ${post.content} ilike ${searchTerm})`
-        } else {
-          searchCondition = buildTitleSearchCondition(currentPost.title)
+        // Lets the check step draw at once, before its preview arrives.
+        const currentSummary = {
+          id: currentPost.id,
+          title: currentPost.title,
+          isPrivate: currentPost.isPrivate,
+          upvotes: Math.max(0, Number(currentPost.upvotes) || 0),
+          roadmapStatus: currentPost.roadmapStatus ?? null,
+          commentCount: Number(currentPost.commentCount) || 0,
+        }
+        const trimmed = query?.trim() || ""
+        if (trimmed.length > 0) {
+          const searchTerm = `%${trimmed}%`
+          const candidates = await list(sql`(${post.title} ilike ${searchTerm} or ${post.content} ilike ${searchTerm})`, 20)
+          return c.superjson({ candidates, mostVoted: [], current: currentSummary })
         }
 
-        let candidates = await ctx.db
-          .select({
-            id: post.id,
-            title: post.title,
-            slug: post.slug,
-            upvotes: post.upvotes,
-            commentCount: post.commentCount,
-            createdAt: post.createdAt,
-            boardName: board.name,
-          })
-          .from(post)
-          .innerJoin(board, eq(post.boardId, board.id))
-          .where(and(
-            eq(board.workspaceId, currentBoard.workspaceId),
-            eq(post.status, 'published'),
-            excludeSelf ? sql`${post.id} != ${postId}` : sql`true`,
-            searchCondition
-          ))
-          .orderBy(sql`${post.upvotes} desc`)
-          .limit(10)
+        // With no query: posts that look the same by title, then the most voted of the rest.
+        const candidates = await list(buildTitleSearchCondition(currentPost.title), 6)
+        const seen = candidates.map((r: { id: string }) => r.id)
+        const mostVoted = await list(seen.length > 0 ? sql`${post.id} not in (${sql.join(seen.map((id: string) => sql`${id}`), sql`, `)})` : undefined, 6)
 
-        return c.superjson({ candidates })
+        return c.superjson({ candidates, mostVoted, current: currentSummary })
       }),
   })
 }

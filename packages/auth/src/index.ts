@@ -8,6 +8,7 @@ export * from "./email/verifyemail"
 export * from "./email/inviteemail"
 export * from "./email/reportemail"
 export * from "./email/statuschangeemail"
+export * from "./email/mergedemail"
 export * from "./email/changelogemail"
 export * from "./trust"
 

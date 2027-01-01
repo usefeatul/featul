@@ -133,6 +133,13 @@ export const mergePostSchema = z.object({
   targetPostId: z.string().min(1),
   mergeType: z.enum(["merge_into", "merge_here"]),
   reason: z.string().max(500).optional(),
+  /** Email the closed request's voters that it now lives in the target. */
+  notifyVoters: z.boolean().optional(),
+})
+
+export const mergePreviewSchema = z.object({
+  postId: z.string().min(1),
+  otherPostId: z.string().min(1),
 })
 
 export const mergeHerePostSchema = z.object({
