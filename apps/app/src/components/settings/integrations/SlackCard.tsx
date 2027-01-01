@@ -13,8 +13,6 @@ interface SlackCardProps {
   onTest?: () => Promise<boolean>;
   isPending?: boolean;
   disabled?: boolean;
-  open?: boolean;
-  onToggle?: () => void;
 }
 
 /**
@@ -28,24 +26,20 @@ export default function SlackCard({
   onTest,
   isPending = false,
   disabled = false,
-  open,
-  onToggle,
 }: SlackCardProps) {
   return (
     <WebhookIntegrationCard
       upgradeHref={upgradeHref}
       type="slack"
       title="Slack"
-      icon={<SlackIcon className="size-4" />}
-      rowDescription="Each new request is posted to your Slack channel"
+      icon={SlackIcon}
+      rowDescription="Posts each new request"
       integration={integration}
       onConnect={onConnect}
       onDisconnect={onDisconnect}
       onTest={onTest}
       isPending={isPending}
       disabled={disabled}
-      open={open}
-      onToggle={onToggle}
     />
   );
 }

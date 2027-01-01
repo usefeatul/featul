@@ -15,17 +15,27 @@ import {
   PopoverTrigger,
 } from "@featul/ui/components/popover";
 import { Switch } from "@featul/ui/components/switch";
-import { GitHubIcon } from "@/components/global/icons";
+import { BoltIcon, GitHubIcon, IssueClosedIcon, IssueOpenIcon, TagIcon } from "@/components/global/icons";
+import { StatusTag, Tag } from "@/components/global/peek/blocks";
 import StatusIcon from "@/components/requests/StatusIcon";
 import { useGithubSetupToast } from "@/components/help/GithubRepoField";
 import SectionCard from "../global/SectionCard";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
-import { notion } from "@/components/requests/page/notion";
+import { notion, notionChip } from "@/components/requests/page/notion";
+import { FeatureRing } from "../billing/usage";
+import {
+  PropertyEmpty,
+  PropertyList,
+  PropertyMuted,
+  PropertyRow,
+  propertyActionClass,
+  propertyTextClass,
+} from "../global/properties";
 import { PlainEmptyTable } from "../global/empty";
 import { PlainTable, plainRowActionsClass, plainTableRowClass } from "../global/plain";
-import { SentencePicker, SentenceText, ToolAction, ToolActions, ToolRow, ToolSentence } from "./row";
+import { SentencePicker, SentenceText } from "./row";
 
 type Settings = {
   autoStatus: boolean;
@@ -90,15 +100,9 @@ function syncMessage(summary: SyncSummary) {
     : `${read}. Everything was up to date.`;
 }
 
-function LinkedIssues({ slug, allowed }: { slug: string; allowed: boolean }) {
-  const {
-    data,
-    isLoading,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useInfiniteQuery<LinksPage>({
+/** Requests linked from GitHub issues, a page at a time. GitHub's row reads the total from it too. */
+function useGithubLinks(slug: string, enabled = true) {
+  return useInfiniteQuery<LinksPage>({
     queryKey: ["github-links", slug],
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
@@ -111,7 +115,19 @@ function LinkedIssues({ slug, allowed }: { slug: string; allowed: boolean }) {
     },
     getNextPageParam: (page) => page.nextOffset ?? undefined,
     staleTime: 30_000,
+    enabled,
   });
+}
+
+function LinkedIssues({ slug, allowed }: { slug: string; allowed: boolean }) {
+  const {
+    data,
+    isLoading,
+    refetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useGithubLinks(slug);
   const links = data?.pages.flatMap((page) => page.links) ?? [];
   const total = data?.pages[0]?.total ?? 0;
   const [menuId, setMenuId] = React.useState<string | null>(null);
@@ -272,16 +288,11 @@ export default function GithubSync({
   slug,
   allowed,
   part,
-  open,
-  onToggle,
 }: {
   slug: string;
   allowed: boolean;
-  /** "row" is GitHub's row in Connections; "settings" the linked issues table that follows it. */
-  part: "row" | "settings";
-  /** Whether the GitHub row is open, and how to open or close it. */
-  open?: boolean;
-  onToggle?: () => void;
+  /** "row" is GitHub's property in the tool list, "rules" how issues move requests, "settings" the linked issues table. */
+  part: "row" | "rules" | "settings";
 }) {
   const { data, refetch } = useQuery<GithubSettings | null>({
     queryKey: ["github-sync-settings", slug],
@@ -366,44 +377,68 @@ export default function GithubSync({
 
   if (part === "row") {
     if (!connected || !settings) {
+      const unavailable = allowed && data && !data.configured;
       return (
         <>
           <GithubSetupToast />
-          <ToolRow
-            icon={<GitHubIcon />}
-            name="GitHub"
-            connect={
-              !allowed
-                ? { hint: "Would move requests along the roadmap", label: "Upgrade", href: `/workspaces/${slug}/settings/billing` }
-                : data && !data.configured
-                  ? { hint: "Not set up on this server", label: "Connect", disabled: true }
-                  : {
-                      hint: "Would move requests along the roadmap",
-                      label: busy === "connect" ? "Connecting…" : "Connect",
-                      onClick: connect,
-                      disabled: !data?.configured || busy !== null,
-                    }
+          <PropertyRow
+            icon={GitHubIcon}
+            label="GitHub"
+            action={
+              !allowed ? (
+                <ConnectAction href={`/workspaces/${slug}/settings/billing`}>Upgrade</ConnectAction>
+              ) : unavailable ? (
+                <ActionTooltip label="GitHub isn't set up on this server">
+                  <span>
+                    <ConnectAction disabled>Connect</ConnectAction>
+                  </span>
+                </ActionTooltip>
+              ) : (
+                <ConnectAction onClick={() => void connect()} disabled={!data?.configured || busy !== null}>
+                  {busy === "connect" ? "Connecting…" : "Connect"}
+                </ConnectAction>
+              )
             }
-          />
+          >
+            <PropertyEmpty />
+          </PropertyRow>
         </>
       );
     }
-    const paused = !settings.autoStatus;
     return (
       <>
         <GithubSetupToast />
-        <ToolRow
-          icon={<GitHubIcon />}
-          name="GitHub"
-          status={data?.accountLogin ?? "Connected"}
-          open={open}
-          onToggle={onToggle}
+        <PropertyRow
+          icon={GitHubIcon}
+          label="GitHub"
+          action={
+            <button type="button" onClick={() => void disconnect()} disabled={busy !== null} className={propertyActionClass}>
+              {busy === "disconnect" ? "Disconnecting…" : "Disconnect"}
+            </button>
+          }
         >
-          <ToolSentence
-            strong
-            control={
+          <ConnectedValue>
+            {data?.accountLogin ?? "Connected"}
+            <LinkedCount slug={slug} />
+          </ConnectedValue>
+        </PropertyRow>
+      </>
+    );
+  }
+
+  if (!connected || !settings) return null;
+
+  if (part === "rules") {
+    const paused = !settings.autoStatus;
+    const rule = cn("flex min-w-0 flex-wrap items-center gap-1.5", propertyTextClass, paused && "opacity-50");
+    return (
+      <SectionCard title="Roadmap from GitHub" description="Linked requests follow their issue.">
+        <PropertyList label="How GitHub moves requests">
+          <PropertyRow
+            icon={BoltIcon}
+            label="Sync status"
+            action={
               <Switch
-                size="sm"
                 checked={settings.autoStatus}
                 disabled={busy !== null}
                 onCheckedChange={(checked) => void saveNow({ autoStatus: checked })}
@@ -411,55 +446,132 @@ export default function GithubSync({
               />
             }
           >
-            Keep linked requests in step with their issue
-          </ToolSentence>
-          <ToolSentence muted={paused}>
-            An open issue moves its request to{" "}
-            <SentencePicker
-              label="Status for open issues"
-              value={settings.openStatus}
-              options={[
-                { key: "planned", label: "Planned" },
-                { key: "review", label: "Review" },
-              ]}
-              disabled={busy !== null}
-              onPick={(openStatus) => void saveNow({ openStatus })}
-            />
-          </ToolSentence>
-          <ToolSentence muted={paused}>
-            A label like{" "}
-            <SentenceText
-              label="In progress labels"
-              value={settings.progressLabels.join(", ")}
-              placeholder="any label you name"
-              help="Open issues with any of these labels are In progress. Separate with commas."
-              disabled={busy !== null}
-              onSave={(text) =>
-                void saveNow({
-                  progressLabels: text
-                    .split(",")
-                    .map((label) => label.trim())
-                    .filter(Boolean),
-                })
-              }
-            />{" "}
-            moves it to In progress
-          </ToolSentence>
-          <ToolSentence muted>
-            Closing the issue moves it to Completed, or Closed if it&apos;s not planned or a duplicate
-          </ToolSentence>
-          <ToolActions>
-            <ToolAction href={DOCS_URL}>How it works</ToolAction>
-            <ToolAction onClick={() => void disconnect()} disabled={busy !== null}>
-              {busy === "disconnect" ? "Disconnecting…" : "Disconnect"}
-            </ToolAction>
-          </ToolActions>
-        </ToolRow>
-      </>
+            {paused ? (
+              <PropertyMuted>Paused, requests keep their status</PropertyMuted>
+            ) : (
+              <span className={cn("truncate", propertyTextClass)}>Requests move when their issue does</span>
+            )}
+          </PropertyRow>
+          <PropertyRow icon={IssueOpenIcon} label="Issue opened">
+            <span className={rule}>
+              <span className={notion.label}>Moves to</span>
+              <SentencePicker
+                label="Status for open issues"
+                value={settings.openStatus}
+                options={[
+                  { key: "planned", label: "Planned" },
+                  { key: "review", label: "Review" },
+                ]}
+                disabled={busy !== null || paused}
+                onPick={(openStatus) => void saveNow({ openStatus })}
+                className={chipButtonClass}
+              >
+                <StatusTag status={settings.openStatus} />
+              </SentencePicker>
+            </span>
+          </PropertyRow>
+          <PropertyRow icon={TagIcon} label="Labelled">
+            <span className={rule}>
+              <SentenceText
+                label="In progress labels"
+                value={settings.progressLabels.join(", ")}
+                placeholder="any label you name"
+                help="Open issues with any of these labels are In progress. Separate with commas."
+                disabled={busy !== null || paused}
+                onSave={(text) =>
+                  void saveNow({
+                    progressLabels: text
+                      .split(",")
+                      .map((label) => label.trim())
+                      .filter(Boolean),
+                  })
+                }
+                className={chipButtonClass}
+              >
+                {settings.progressLabels.length > 0 ? (
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    {settings.progressLabels.map((label) => (
+                      <Tag key={label} className={notionChip.gray.chip}>
+                        {label}
+                      </Tag>
+                    ))}
+                  </span>
+                ) : (
+                  <PropertyEmpty>Add a label</PropertyEmpty>
+                )}
+              </SentenceText>
+              <span className={notion.label}>moves to</span>
+              <StatusTag status="progress" />
+            </span>
+          </PropertyRow>
+          <PropertyRow icon={IssueClosedIcon} label="Issue closed">
+            <span className={rule}>
+              <span className={notion.label}>Moves to</span>
+              <StatusTag status="completed" />
+              <span className={notion.faint}>or Closed if not planned</span>
+            </span>
+          </PropertyRow>
+        </PropertyList>
+      </SectionCard>
     );
   }
 
-  // GitHub's sync options live in its row; linked issues follow as their own table.
-  if (!connected) return null;
+  // Linked issues follow as their own table.
   return <LinkedIssues slug={slug} allowed={allowed} />;
+}
+
+/** A chip you can click to change, lighting up on hover like a Notion property value. */
+const chipButtonClass = cn(
+  "-mx-1 inline-flex min-h-[26px] cursor-pointer items-center rounded-[4px] px-1 transition-colors disabled:cursor-default",
+  notion.hover,
+);
+
+/** A connected tool's value: a green tick, then what it is or does. */
+export function ConnectedValue({ children }: { children: React.ReactNode }) {
+  return (
+    <span className={cn("flex min-w-0 items-center gap-2", propertyTextClass)}>
+      <FeatureRing on />
+      <span className="truncate">{children}</span>
+    </span>
+  );
+}
+
+/** Connect, or Upgrade on a plan without integrations, in link blue at a row's right edge. */
+export function ConnectAction({
+  children,
+  onClick,
+  href,
+  disabled,
+}: {
+  children: React.ReactNode;
+  onClick?: () => void;
+  href?: string;
+  disabled?: boolean;
+}) {
+  const className = cn(propertyActionClass, "text-[#2383E2] hover:text-[#2383E2] hover:underline dark:text-[#5B9FE8] dark:hover:text-[#5B9FE8]");
+  if (href) {
+    return (
+      <Link href={href} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} className={className}>
+      {children}
+    </button>
+  );
+}
+
+/** " · 12 linked issues" after the account, once any are linked. */
+function LinkedCount({ slug }: { slug: string }) {
+  const { data } = useGithubLinks(slug);
+  const total = data?.pages[0]?.total ?? 0;
+  if (total === 0) return null;
+  return (
+    <span className={notion.faint}>
+      {" "}
+      · {total.toLocaleString()} linked issue{total === 1 ? "" : "s"}
+    </span>
+  );
 }

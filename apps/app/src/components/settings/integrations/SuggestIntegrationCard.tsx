@@ -1,19 +1,21 @@
 "use client";
 
-import { Button } from "@featul/ui/components/button";
-import SectionCard from "../global/SectionCard";
-import SettingRow from "../global/row";
+import { cn } from "@featul/ui/lib/utils";
+import { notion } from "@/components/requests/page/notion";
 
+/** The last line of Integrations: a way to ask for a tool that isn't there. */
 export default function SuggestIntegrationCard() {
   return (
-    <SectionCard title="Suggest">
-      <SettingRow label="Missing a connection?" description="Tell us which tool would make your feedback workflow better.">
-        <Button asChild variant="outline">
-          <a href="https://feedback.featul.com" target="_blank" rel="noopener noreferrer">
-            Suggest integration
-          </a>
-        </Button>
-      </SettingRow>
-    </SectionCard>
+    <p className={cn("border-t pt-4 text-[13px] leading-[18px]", notion.divider, notion.faint)}>
+      Missing a tool?{" "}
+      <a
+        href="https://feedback.featul.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn(notion.text, notion.link)}
+      >
+        Suggest one
+      </a>
+    </p>
   );
 }

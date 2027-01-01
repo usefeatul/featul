@@ -154,27 +154,33 @@ export function ToolSentence({
 const pickerClass =
   "cursor-pointer font-medium underline decoration-[#37352F]/25 underline-offset-[3px] hover:decoration-[#37352F]/60 disabled:cursor-default dark:decoration-white/25 dark:hover:decoration-white/60";
 
-/** An underlined word in a sentence that opens a short menu of choices. */
+/** An underlined word in a sentence, or any trigger, that opens a short menu of choices. */
 export function SentencePicker<K extends string>({
   label,
   value,
   options,
   onPick,
   disabled,
+  className,
+  children,
 }: {
   label: string;
   value: K;
   options: Array<{ key: K; label: string }>;
   onPick: (key: K) => void;
   disabled?: boolean;
+  /** Replaces the underlined word's look, e.g. for a property value. */
+  className?: string;
+  /** Replaces the chosen option's label as the trigger. */
+  children?: React.ReactNode;
 }) {
   const [open, setOpen] = React.useState(false);
   const current = options.find((option) => option.key === value);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" aria-label={label} disabled={disabled} className={cn(pickerClass, notion.text)}>
-          {current?.label ?? value}
+        <button type="button" aria-label={label} disabled={disabled} className={className ?? cn(pickerClass, notion.text)}>
+          {children ?? current?.label ?? value}
         </button>
       </PopoverTrigger>
       <PopoverContent list align="start" className="w-fit min-w-0">
@@ -199,7 +205,7 @@ export function SentencePicker<K extends string>({
   );
 }
 
-/** An underlined word in a sentence that opens a small box to type into; saves on Enter or when closed. */
+/** An underlined word in a sentence, or any trigger, that opens a small box to type into; saves on Enter or when closed. */
 export function SentenceText({
   label,
   value,
@@ -207,6 +213,8 @@ export function SentenceText({
   help,
   onSave,
   disabled,
+  className,
+  children,
 }: {
   label: string;
   value: string;
@@ -214,6 +222,10 @@ export function SentenceText({
   help: string;
   onSave: (value: string) => void;
   disabled?: boolean;
+  /** Replaces the underlined word's look, e.g. for a property value. */
+  className?: string;
+  /** Replaces the value as the trigger. */
+  children?: React.ReactNode;
 }) {
   const [open, setOpen] = React.useState(false);
   const [text, setText] = React.useState(value);
@@ -232,8 +244,13 @@ export function SentenceText({
       }}
     >
       <PopoverTrigger asChild>
-        <button type="button" aria-label={label} disabled={disabled} className={cn(pickerClass, value ? notion.text : notion.faint)}>
-          {value || placeholder}
+        <button
+          type="button"
+          aria-label={label}
+          disabled={disabled}
+          className={className ?? cn(pickerClass, value ? notion.text : notion.faint)}
+        >
+          {children ?? (value || placeholder)}
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-64 p-2">

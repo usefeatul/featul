@@ -10,6 +10,8 @@ import {
   IconCodeCircleFilled,
   IconFileRssFilled,
   IconGhostFilled,
+  IconCircleDotFilled,
+  IconCircleCheckFilled,
   IconMailFilled,
   IconLayoutBoardFilled,
   IconMessageFilled,
@@ -279,6 +281,8 @@ export const EyeIcon = solid(IconEyeFilled);
 export const IdCardIcon = solid(IconIdFilled);
 export const RssFeedIcon = solid(IconFileRssFilled);
 export const AnonymousIcon = solid(IconGhostFilled);
+export const IssueOpenIcon = solid(IconCircleDotFilled);
+export const IssueClosedIcon = solid(IconCircleCheckFilled);
 export const SnippetIcon = solid(IconCodeCircleFilled);
 
 export function PanelIcon({

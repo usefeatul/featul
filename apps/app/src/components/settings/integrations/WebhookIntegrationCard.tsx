@@ -1,21 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
-import type { ReactNode } from "react";
 import type { Integration, IntegrationType } from "@/hooks/useIntegrations";
 import WebhookDialog from "./WebhookDialog";
-import { ToolAction, ToolActions, ToolRow, ToolSentence } from "./row";
+import { ConnectAction, ConnectedValue } from "./GithubSync";
+import { PropertyEmpty, PropertyRow, propertyActionClass } from "../global/properties";
 
 type WebhookIntegrationCardProps = {
   upgradeHref?: string;
   type: IntegrationType;
   title: string;
-  icon: ReactNode;
-  /** What it does, as a sentence, when its row is open. */
+  /** The tool's logo, drawn where a property's icon goes. */
+  icon: React.ComponentType<{ className?: string }>;
+  /** What it does once connected, after the green tick. */
   rowDescription: string;
-  /** Whether its row is open, and how to open or close it. */
-  open?: boolean;
-  onToggle?: () => void;
   integration?: Integration;
   onConnect?: (webhookUrl: string) => Promise<boolean>;
   onDisconnect?: () => Promise<boolean>;
@@ -24,15 +22,13 @@ type WebhookIntegrationCardProps = {
   disabled?: boolean;
 };
 
-/** A webhook tool (Slack, Discord) as a row in Integrations, with the dialog to connect it. */
+/** A webhook tool (Slack, Discord) as a property in Integrations, with the dialog to connect it. */
 export default function WebhookIntegrationCard({
   upgradeHref,
   type,
   title,
-  icon,
+  icon: Logo,
   rowDescription,
-  open,
-  onToggle,
   integration,
   onConnect,
   onDisconnect,
@@ -50,44 +46,34 @@ export default function WebhookIntegrationCard({
     return false;
   };
 
+  const action = isConnected ? (
+    <>
+      {onTest && !upgradeHref ? (
+        <button type="button" onClick={() => void onTest()} disabled={disabled || isPending} className={propertyActionClass}>
+          Send test
+        </button>
+      ) : null}
+      <button type="button" onClick={() => void onDisconnect?.()} disabled={disabled || isPending} className={propertyActionClass}>
+        Disconnect
+      </button>
+    </>
+  ) : upgradeHref ? (
+    <ConnectAction href={upgradeHref}>Upgrade</ConnectAction>
+  ) : (
+    <ConnectAction onClick={() => setDialogOpen(true)} disabled={disabled || isPending}>
+      {isPending ? "Connecting…" : "Connect"}
+    </ConnectAction>
+  );
+
   return (
     <>
-      {isConnected ? (
-        <ToolRow
-          icon={icon}
-          name={title}
-          status={isPending ? "Working…" : "Posting new requests"}
-          open={open}
-          onToggle={onToggle}
-        >
-          <ToolSentence strong>{rowDescription}</ToolSentence>
-          <ToolActions>
-            {onTest && !upgradeHref ? (
-              <ToolAction onClick={() => void onTest()} disabled={disabled || isPending}>
-                Send a test
-              </ToolAction>
-            ) : null}
-            <ToolAction onClick={() => void onDisconnect?.()} disabled={disabled || isPending}>
-              Disconnect
-            </ToolAction>
-          </ToolActions>
-        </ToolRow>
-      ) : (
-        <ToolRow
-          icon={icon}
-          name={title}
-          connect={
-            upgradeHref
-              ? { hint: "Would post new requests", label: "Upgrade", href: upgradeHref }
-              : {
-                  hint: "Would post new requests",
-                  label: isPending ? "Connecting…" : "Connect",
-                  onClick: () => setDialogOpen(true),
-                  disabled: disabled || isPending,
-                }
-          }
-        />
-      )}
+      <PropertyRow icon={Logo} label={title} action={action}>
+        {isConnected ? (
+          <ConnectedValue>{isPending ? "Working…" : rowDescription}</ConnectedValue>
+        ) : (
+          <PropertyEmpty />
+        )}
+      </PropertyRow>
       <WebhookDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}

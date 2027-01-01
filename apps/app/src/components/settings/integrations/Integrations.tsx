@@ -7,7 +7,7 @@ import SuggestIntegrationCard from "./SuggestIntegrationCard";
 import GithubSync from "./GithubSync";
 import { useIntegrations, type Integration } from "@/hooks/useIntegrations";
 import { isIntegrationsAllowed } from "@/lib/plan";
-import SectionCard from "../global/SectionCard";
+import { PropertyList } from "../global/properties";
 import { SettingsPlainContext, plainGroupsClass, useSettingsPlain } from "../global/plain";
 
 type Props = {
@@ -30,10 +30,6 @@ export default function IntegrationsSection({
     : `/workspaces/${slug}/settings/billing`;
 
   const plain = useSettingsPlain();
-  // One tool open at a time, GitHub first since it has the most to set.
-  const [openTool, setOpenTool] = React.useState<string | null>("github");
-  const toggleTool = (tool: string) => () =>
-    setOpenTool((current) => (current === tool ? null : tool));
   const { isLoading, connect, disconnect, test, getIntegration } =
     useIntegrations({ workspaceSlug: slug, initialData: initialIntegrations });
 
@@ -105,8 +101,6 @@ export default function IntegrationsSection({
       onDisconnect={handleDisconnectSlack}
       onTest={allowIntegrations ? handleTestSlack : undefined}
       isPending={pendingIntegration === "slack"}
-      open={openTool === "slack"}
-      onToggle={toggleTool("slack")}
       disabled={
         isLoading ||
         (pendingIntegration !== null && pendingIntegration !== "slack") ||
@@ -122,8 +116,6 @@ export default function IntegrationsSection({
       onDisconnect={handleDisconnectDiscord}
       onTest={allowIntegrations ? handleTestDiscord : undefined}
       isPending={pendingIntegration === "discord"}
-      open={openTool === "discord"}
-      onToggle={toggleTool("discord")}
       disabled={
         isLoading ||
         (pendingIntegration !== null &&
@@ -133,30 +125,21 @@ export default function IntegrationsSection({
     />
   );
 
-  // The phone settings page uses the window's rows too (Paper "1 + 4 · B"): every
-  // tool is a row that opens in place; GitHub's linked issues follow as a table.
+  // Paper "Settings · Integrations options", 1 · Tool properties: each tool is
+  // a property with a green tick and what it does, its actions at the right
+  // edge; GitHub's roadmap rules follow as their own properties, then its
+  // linked issues. The phone settings page uses the same layout.
   const section = (
-      <div className={plainGroupsClass}>
-        <SectionCard
-          title="Connections"
-          meta={allowIntegrations ? undefined : "Starter plan and up"}
-          description="Send new requests to your team's tools and keep the roadmap in step with GitHub."
-        >
-          <div className="flex flex-col gap-0.5 pt-1">
-            <GithubSync
-              slug={slug}
-              allowed={allowIntegrations}
-              part="row"
-              open={openTool === "github"}
-              onToggle={toggleTool("github")}
-            />
-            {slackCard}
-            {discordCard}
-          </div>
-        </SectionCard>
-        <GithubSync slug={slug} allowed={allowIntegrations} part="settings" />
-        <SuggestIntegrationCard />
-      </div>
+    <div className={plainGroupsClass}>
+      <PropertyList label="Connected tools">
+        <GithubSync slug={slug} allowed={allowIntegrations} part="row" />
+        {slackCard}
+        {discordCard}
+      </PropertyList>
+      <GithubSync slug={slug} allowed={allowIntegrations} part="rules" />
+      <GithubSync slug={slug} allowed={allowIntegrations} part="settings" />
+      <SuggestIntegrationCard />
+    </div>
   );
   if (plain) return section;
   return (

@@ -13,8 +13,6 @@ interface DiscordCardProps {
   onTest?: () => Promise<boolean>;
   isPending?: boolean;
   disabled?: boolean;
-  open?: boolean;
-  onToggle?: () => void;
 }
 
 /**
@@ -28,24 +26,20 @@ export default function DiscordCard({
   onTest,
   isPending = false,
   disabled = false,
-  open,
-  onToggle,
 }: DiscordCardProps) {
   return (
     <WebhookIntegrationCard
       upgradeHref={upgradeHref}
       type="discord"
       title="Discord"
-      icon={<DiscordIcon className="size-4" />}
-      rowDescription="Each new request is posted to your Discord channel"
+      icon={DiscordIcon}
+      rowDescription="Posts each new request"
       integration={integration}
       onConnect={onConnect}
       onDisconnect={onDisconnect}
       onTest={onTest}
       isPending={isPending}
       disabled={disabled}
-      open={open}
-      onToggle={onToggle}
     />
   );
 }
