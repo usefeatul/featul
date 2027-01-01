@@ -21,3 +21,10 @@ export type DeviceAccount = {
 };
 
 export type UserDropdownAccount = DeviceAccount;
+
+export type PasskeyItem = {
+  id: string;
+  name?: string | null;
+  createdAt?: string | Date | null;
+  deviceType?: string | null;
+};

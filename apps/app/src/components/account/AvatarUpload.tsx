@@ -6,7 +6,6 @@ import {
   AvatarImage,
   AvatarFallback,
 } from "@featul/ui/components/avatar";
-import SettingsCard from "@/components/global/SettingsCard";
 import { useQueryClient } from "@tanstack/react-query";
 import { getInitials, getDisplayUser } from "@/utils/user";
 import { toast } from "sonner";
@@ -16,18 +15,20 @@ import {
   ALLOWED_IMAGE_TYPES,
   getImageUploadValidationError,
 } from "@/hooks/useSignedUpload";
-import { Button } from "@featul/ui/components/button";
+import { cn } from "@featul/ui/lib/utils";
+import { AccountIcon } from "@/components/global/icons";
+import { notion } from "@/components/requests/page/notion";
+import { PropertyRow, propertyValueClass } from "@/components/settings/global/properties";
 import { updateAccountUserInCache } from "./cache";
-import { useSettingsPlain } from "@/components/settings/global/plain";
 import { accountQueryKeys } from "./keys";
 
 type AvatarUploadProps = {
   initialUser?: { name?: string; email?: string; image?: string | null } | null;
 };
 
+/** Profile → Photo: your picture, and a click (or a dropped image) changes it. */
 export default function AvatarUpload({ initialUser }: AvatarUploadProps) {
   const queryClient = useQueryClient();
-  const plain = useSettingsPlain();
   const [image, setImage] = React.useState(() =>
     String(initialUser?.image || ""),
   );
@@ -55,7 +56,7 @@ export default function AvatarUpload({ initialUser }: AvatarUploadProps) {
       reader.readAsDataURL(file);
 
       setUploadingImage(true);
-      const toastId = toast.loading("Uploading avatar...");
+      const toastId = toast.loading("Uploading photo…");
       try {
         const res = await client.storage.getAvatarUploadUrl.$post({
           fileName: file.name,
@@ -85,7 +86,7 @@ export default function AvatarUpload({ initialUser }: AvatarUploadProps) {
           image: publicUrl,
         });
         if (error) {
-          throw new Error(error.message || "Failed to save avatar");
+          throw new Error(error.message || "Couldn't save the photo");
         }
         const cachedUser = queryClient.getQueryData<{
           user: {
@@ -111,9 +112,9 @@ export default function AvatarUpload({ initialUser }: AvatarUploadProps) {
         } catch (e: unknown) {
           console.error(e);
         }
-        toast.success("Avatar updated", { id: toastId });
+        toast.success("Photo updated", { id: toastId });
       } catch (e: unknown) {
-        const msg = e instanceof Error ? e.message : "Failed to upload avatar";
+        const msg = e instanceof Error ? e.message : "Couldn't upload the photo";
         toast.error(msg, { id: toastId });
         setImage(previousImage);
       } finally {
@@ -153,71 +154,30 @@ export default function AvatarUpload({ initialUser }: AvatarUploadProps) {
       [onAvatarFile],
     );
 
-  const fileInput = (
-    <input
-      ref={fileInputRef}
-      type="file"
-      accept={ALLOWED_IMAGE_TYPES.join(",")}
-      className="hidden"
-      onChange={onAvatarInputChange}
-    />
-  );
-
-  if (plain) {
-    // Window: the picture itself, then a plain button to change it.
-    return (
-      <SettingsCard layout="row" title="Avatar" description="Shown on your requests, comments and replies.">
-        <div className="flex items-center gap-2.5">
-          <Avatar className="size-[30px]">
-            {image.trim() || d.image ? <AvatarImage src={image.trim() || d.image || ""} alt={d.name} /> : null}
-            <AvatarFallback className="text-xs">{initials}</AvatarFallback>
-          </Avatar>
-          <Button
-            type="button"
-            variant="card"
-            onClick={pickImage}
-            onDrop={onAvatarDrop}
-            onDragOver={onAvatarDragOver}
-            disabled={uploadingImage}
-          >
-            {uploadingImage ? "Uploading…" : "Change"}
-          </Button>
-          {fileInput}
-        </div>
-      </SettingsCard>
-    );
-  }
-
   return (
-    <SettingsCard
-      layout="row"
-      title="Avatar"
-      description="This is your public display avatar."
-    >
-      <div className="flex items-center gap-2">
-        <Button
-          type="button"
-          onClick={pickImage}
-          onDrop={onAvatarDrop}
-          onDragOver={onAvatarDragOver}
-          aria-label="Change avatar"
-          disabled={uploadingImage}
-          variant="plain"
-          size="sm"
-          className="relative bg-muted border ring-1 ring-border overflow-hidden"
-        >
-          <span className="flex items-center gap-2">
-            <Avatar className="size-5">
-              {image.trim() || d.image ? (
-                <AvatarImage src={image.trim() || d.image || ""} alt={d.name} />
-              ) : null}
-              <AvatarFallback className="text-xs">{initials}</AvatarFallback>
-            </Avatar>
-            <span>Change Avatar</span>
-          </span>
-        </Button>
-        {fileInput}
-      </div>
-    </SettingsCard>
+    <PropertyRow icon={AccountIcon} label="Photo">
+      <button
+        type="button"
+        onClick={pickImage}
+        onDrop={onAvatarDrop}
+        onDragOver={onAvatarDragOver}
+        disabled={uploadingImage}
+        aria-label="Change photo"
+        className={cn(propertyValueClass, "gap-2.5")}
+      >
+        <Avatar className="size-7">
+          {image.trim() || d.image ? <AvatarImage src={image.trim() || d.image || ""} alt={d.name} /> : null}
+          <AvatarFallback className="text-xs">{initials}</AvatarFallback>
+        </Avatar>
+        <span className={notion.label}>{uploadingImage ? "Uploading…" : "Click to change"}</span>
+      </button>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept={ALLOWED_IMAGE_TYPES.join(",")}
+        className="hidden"
+        onChange={onAvatarInputChange}
+      />
+    </PropertyRow>
   );
 }

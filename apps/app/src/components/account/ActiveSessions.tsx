@@ -5,30 +5,41 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { authClient } from "@featul/auth/client"
 import { client } from "@featul/api/client"
-import SettingsCard from "@/components/global/SettingsCard"
-import { LoaderIcon } from "@/components/global/icons";
-import { Button } from "@featul/ui/components/button"
+import { DesktopIcon, PhoneIcon, TabletIcon } from "@/components/global/icons"
 
 import type { SessionItem } from "@/types/session"
 import { parseUserAgent } from "@/utils/agent"
 import SectionCard from "@/components/settings/global/SectionCard"
-import { ActionTooltip } from "@/components/global/ActionTooltip"
 import { cn } from "@featul/ui/lib/utils"
 import { notion } from "@/components/requests/page/notion"
-import { PlainEmpty, PlainMore, PlainTable, plainRowActionsClass, plainTableRowClass, useSettingsPlain } from "@/components/settings/global/plain"
+import { PlainEmpty, PlainMore } from "@/components/settings/global/plain"
+import { PropertyList, PropertyRow, propertyDangerActionClass, propertyTextClass } from "@/components/settings/global/properties"
+import { useTimeLabel } from "@/components/providers/PrefsProvider"
 
-/** How many sessions the window lists before "N more". */
-const PLAIN_VISIBLE = 6
+/** How many devices show before "N more". */
+const VISIBLE = 6
 
+/** A phone, a tablet or a computer, from the browser's user agent. */
+function deviceIcon(userAgent: string | null | undefined) {
+    const ua = String(userAgent || "")
+    if (/iPad|Tablet/i.test(ua)) return TabletIcon
+    if (/iPhone|Android.*Mobile|Mobile/i.test(ua)) return PhoneIcon
+    return DesktopIcon
+}
+
+/*
+ * Settings → Account → Signed in on (Paper "Settings · Account options", 3): one
+ * property per device, named by browser and system, this device first.
+ */
 
 
 export default function ActiveSessions({ initialSessions }: { initialSessions?: SessionItem[] | null }) {
     const queryClient = useQueryClient()
-    const plain = useSettingsPlain()
+    const timeLabel = useTimeLabel()
     const [revoking, setRevoking] = React.useState<string | null>(null)
     const [expanded, setExpanded] = React.useState(false)
 
-    const { data: sessions, isFetching } = useQuery<SessionItem[] | null>({
+    const { data: sessions } = useQuery<SessionItem[] | null>({
         queryKey: ["sessions"],
         queryFn: async () => {
             const res = await client.account.listSessions.$get()
@@ -44,20 +55,20 @@ export default function ActiveSessions({ initialSessions }: { initialSessions?: 
     })
 
     const onSignOutAll = React.useCallback(async () => {
-        const toastId = toast.loading("Signing out...")
+        const toastId = toast.loading("Signing out the other devices…")
         try {
             await authClient.revokeOtherSessions()
-            toast.success("Signed out of other devices", { id: toastId })
+            toast.success("Signed out everywhere else", { id: toastId })
             queryClient.invalidateQueries({ queryKey: ["sessions"] })
         } catch {
-            toast.error("Failed to sign out other devices", { id: toastId })
+            toast.error("Couldn't sign out the other devices", { id: toastId })
         }
     }, [queryClient])
 
     const revokeOne = React.useCallback(async (sessionId: string, isCurrent: boolean) => {
         if (revoking) return
         setRevoking(sessionId)
-        const toastId = toast.loading("Removing session...")
+        const toastId = toast.loading("Signing out…")
         try {
             const res = await client.account.revokeSession.$post({ sessionId })
             const data = (await res.json().catch(() => null)) as { revokedCurrentSession?: boolean } | null
@@ -67,167 +78,74 @@ export default function ActiveSessions({ initialSessions }: { initialSessions?: 
                 toast.success("Signed out", { id: toastId })
                 window.location.reload()
             } else {
-                toast.success("Session removed", { id: toastId })
+                toast.success("Signed out that device", { id: toastId })
                 queryClient.invalidateQueries({ queryKey: ["sessions"] })
             }
         } catch {
-            toast.error("Failed to remove session", { id: toastId })
+            toast.error("Couldn't sign that device out", { id: toastId })
         } finally {
             setRevoking(null)
         }
     }, [revoking, queryClient])
 
-    if (plain) {
-        // Window (A · Rows): one quiet row per device, this device first and marked in
-        // faint text, Remove only on hover.
-        const all = [...(sessions || [])].sort((a, b) => Number(Boolean(b.isCurrent)) - Number(Boolean(a.isCurrent)))
-        const visible = expanded ? all : all.slice(0, PLAIN_VISIBLE)
-        const hidden = all.length - visible.length
-        const others = all.some((s) => !s.isCurrent)
-        return (
-            <SectionCard
-                title="Sessions"
-                meta={all.length > 0 ? String(all.length) : undefined}
-                description="Browsers and devices signed in to your account."
-                action={
-                    others ? (
-                        <Button type="button" variant="card" onClick={onSignOutAll}>
-                            Sign out other devices
-                        </Button>
-                    ) : undefined
-                }
-            >
-                {all.length === 0 ? <PlainEmpty>No active sessions.</PlainEmpty> : (
-                <PlainTable
-                    label="Sessions"
-                    head={
-                        <>
-                            <span className="flex-[1.2]">Device</span>
-                            <span className="flex-1">IP address</span>
-                            <span className="w-24 shrink-0">Expires</span>
-                            <span aria-hidden className="w-[76px] shrink-0" />
-                        </>
-                    }
-                    footer={hidden > 0 || expanded ? <PlainMore hidden={hidden} open={expanded} onToggle={() => setExpanded((v) => !v)} /> : null}
-                >
-                    {visible.map((s) => {
-                        const isCurrent = Boolean(s.isCurrent)
-                        const deviceName = parseUserAgent(s.userAgent)
-                        const exp = s.expiresAt
-                            ? new Date(s.expiresAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })
-                            : null
-                        return (
-                            <div key={s.id} role="row" className={plainTableRowClass}>
-                                <span role="cell" className="flex min-w-0 flex-[1.2] items-center gap-2">
-                                    <span className="truncate font-medium">{deviceName}</span>
-                                    {isCurrent ? <span className="shrink-0 text-xs text-[#448361] dark:text-[#6FB38A]">This device</span> : null}
-                                </span>
-                                <span role="cell" className={cn("min-w-0 flex-1 truncate tabular-nums", notion.label)}>{s.ipAddress || "Unknown"}</span>
-                                <span role="cell" className={cn("w-24 shrink-0 text-xs tabular-nums", notion.label)}>{exp ?? "Never"}</span>
-                                <div role="cell" className={cn("w-[76px] justify-end", plainRowActionsClass)}>
-                                    <ActionTooltip label={isCurrent ? "Sign out of this device" : "Sign this device out"}>
-                                        <Button
-                                            type="button"
-                                            variant="card"
-                                            onClick={() => revokeOne(s.id, isCurrent)}
-                                            disabled={!!revoking}
-                                        >
-                                            {revoking === s.id ? "Removing…" : isCurrent ? "Sign out" : "Remove"}
-                                        </Button>
-                                    </ActionTooltip>
-                                </div>
-                            </div>
-                        )
-                    })}
-                </PlainTable>
-                )}
-            </SectionCard>
-        )
-    }
+    // This device first, then the rest; a long list folds after a few.
+    const all = [...(sessions || [])].sort((a, b) => Number(Boolean(b.isCurrent)) - Number(Boolean(a.isCurrent)))
+    const visible = expanded ? all : all.slice(0, VISIBLE)
+    const hidden = all.length - visible.length
+    const others = all.some((s) => !s.isCurrent)
 
     return (
-        <SettingsCard
-            title="Active Sessions"
-            description={
-                <div className="space-y-3">
-                    <div className="text-sm text-accent mb-2">
-                        Manage your active sessions on other devices and browsers.
-                    </div>
-                    {isFetching ? (
-                        <div className="flex items-center gap-2 text-sm text-accent py-4">
-                            <LoaderIcon className="size-4" />
-                            Loading sessions...
-                        </div>
-                    ) : (
-                        <div className="-mx-5 flex flex-col [&>div]:px-5">
-                            {(sessions || []).slice(0, expanded ? undefined : 8).map((s) => {
-                                const isCurrent = Boolean(s.isCurrent)
-                                const deviceName = parseUserAgent(s.userAgent)
-
-                                const ip = String(s.ipAddress || "-")
-                                const exp = s.expiresAt
-                                    ? new Date(s.expiresAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })
-                                    : "-"
-
-                                return (
-                                    <div
-                                        key={s.id}
-                                        className="flex flex-col sm:flex-row sm:items-center justify-between py-4 gap-3"
-                                    >
-                                        <div className="flex items-center gap-3 overflow-hidden">
-                                            <div className="min-w-0 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-sm font-medium truncate">{deviceName}</span>
-                                                    {isCurrent && (
-                                                        <span className="text-xs px-1.5 py-0.5 rounded-lg bg-primary/10 text-primary border border-primary/20 font-medium shrink-0">
-                                                            Current
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <div className="flex items-center gap-3 text-xs text-accent">
-                                                    <span className="hidden sm:inline text-border">•</span>
-                                                    <span>{ip}</span>
-                                                    <span className="text-border">•</span>
-                                                    <span>Exp: {exp}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="flex justify-end sm:ml-auto shrink-0">
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                className="text-destructive hover:text-destructive hover:bg-destructive/10 h-8 text-xs"
-                                                onClick={() => revokeOne(s.id, isCurrent)}
-                                                disabled={!!revoking}
-                                            >
-                                                {revoking === s.id ? "Removing..." : "Remove"}
-                                            </Button>
-                                        </div>
-                                    </div>
-                                )
-                            })}
-
-                            {sessions && sessions.length > 8 && !expanded && (
-                                <Button
-                                    variant="card"
-                                    className="w-full text-accent mt-2 gap-2"
-                                    onClick={() => setExpanded(true)}
-                                >
-                                    <LoaderIcon className="size-4" />
-                                    Load more sessions
-                                </Button>
-                            )}
-
-                            {(!sessions || sessions.length === 0) && (
-                                <div className="text-sm text-accent py-2">No active sessions found.</div>
-                            )}
-                        </div>
-                    )}
-                </div>
+        <SectionCard
+            title="Signed in on"
+            action={
+                others ? (
+                    <button type="button" onClick={onSignOutAll} className={propertyDangerActionClass}>
+                        Sign out the others
+                    </button>
+                ) : undefined
             }
-            buttonLabel="Sign out all other devices"
-            buttonVariant="destructive"
-            onAction={onSignOutAll}
-        />
+        >
+            {all.length === 0 ? (
+                <PlainEmpty>No devices are signed in.</PlainEmpty>
+            ) : (
+                <PropertyList label="Signed in on">
+                    {visible.map((s) => {
+                        const isCurrent = Boolean(s.isCurrent)
+                        const since = s.createdAt ? timeLabel(String(s.createdAt)) : ""
+                        return (
+                            <PropertyRow
+                                key={s.id}
+                                icon={deviceIcon(s.userAgent)}
+                                label={parseUserAgent(s.userAgent)}
+                                action={
+                                    isCurrent ? (
+                                        <span className="px-1.5 text-[13px] leading-4 font-medium text-[#448361] dark:text-[#6FB38A]">This device</span>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={() => revokeOne(s.id, isCurrent)}
+                                            disabled={!!revoking}
+                                            className={propertyDangerActionClass}
+                                        >
+                                            {revoking === s.id ? "Signing out…" : "Sign out"}
+                                        </button>
+                                    )
+                                }
+                            >
+                                <span className={cn("truncate", propertyTextClass)}>
+                                    {isCurrent ? "Active now" : since ? `Signed in ${since}` : "Signed in"}
+                                    {s.ipAddress ? <span className={cn("tabular-nums", notion.label)}>{` · ${s.ipAddress}`}</span> : null}
+                                </span>
+                            </PropertyRow>
+                        )
+                    })}
+                    {hidden > 0 || expanded ? (
+                        <div className="pt-1">
+                            <PlainMore hidden={hidden} open={expanded} onToggle={() => setExpanded((v) => !v)} />
+                        </div>
+                    ) : null}
+                </PropertyList>
+            )}
+        </SectionCard>
     )
 }

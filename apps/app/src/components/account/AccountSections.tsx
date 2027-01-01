@@ -1,12 +1,13 @@
 "use client"
 
 import React from "react"
-import ProfileSection from "./Profile"
-import SecuritySection from "./Security"
+import Profile from "./Profile"
+import SignInMethods from "./SignInMethods"
+import ActiveSessions from "./ActiveSessions"
 import DeleteAccount from "./DeleteAccount"
-import type { PasskeyItem } from "./Passkeys"
+import type { PasskeyItem } from "./types"
 import type { SessionItem } from "@/types/session"
-import { plainGroupsClass, useSettingsPlain } from "@/components/settings/global/plain"
+import { SettingsPlainContext, plainGroupsClass } from "@/components/settings/global/plain"
 
 type Props = {
   initialUser?: { name?: string; email?: string; image?: string | null } | null
@@ -16,23 +17,20 @@ type Props = {
   initialPasskeys?: PasskeyItem[]
 }
 
-/**
- * The account page's groups. In the settings window (A · Rows) they are plain
- * groups: Profile, Sign-in methods (password and two-factor included), Sessions
- * and Danger. The full page keeps its cards.
+/*
+ * Settings → Account (Paper "Settings · Account options", 3 · Sign in with
+ * logos): Profile, Sign in and Signed in on as properties, then Delete account.
+ * The same design in the window and on the phone page.
  */
 export default function AccountSections({ initialUser, twoFactorEnabled, initialSessions, initialAccounts, initialPasskeys }: Props) {
-  const plain = useSettingsPlain()
   return (
-    <section className={plain ? plainGroupsClass : "mx-auto flex w-full max-w-4xl flex-col gap-8"}>
-      <ProfileSection
-        initialUser={initialUser || undefined}
-        initialAccounts={initialAccounts}
-        initialPasskeys={initialPasskeys}
-        twoFactorEnabled={twoFactorEnabled}
-      />
-      <SecuritySection initialSessions={initialSessions} initialAccounts={initialAccounts} twoFactorEnabled={twoFactorEnabled} />
-      <DeleteAccount />
-    </section>
+    <SettingsPlainContext.Provider value>
+      <section className={plainGroupsClass}>
+        <Profile initialUser={initialUser || undefined} />
+        <SignInMethods initialAccounts={initialAccounts} initialPasskeys={initialPasskeys} twoFactorEnabled={twoFactorEnabled} />
+        <ActiveSessions initialSessions={initialSessions} />
+        <DeleteAccount />
+      </section>
+    </SettingsPlainContext.Provider>
   )
 }

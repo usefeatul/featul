@@ -2,22 +2,25 @@
 
 import React from "react"
 import { usePathname } from "next/navigation"
-import SettingsCard from "@/components/global/SettingsCard"
+import { Switch } from "@featul/ui/components/switch"
+import { cn } from "@featul/ui/lib/utils"
+import { ShieldIcon } from "@/components/global/icons"
+import { notion } from "@/components/requests/page/notion"
+import { PropertyMuted, PropertyRow, propertyTextClass, propertyValueClass } from "@/components/settings/global/properties"
 import { authClient } from "@featul/auth/client"
 import { useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { EnableTwoFactorDialog, DisableTwoFactorDialog, BackupCodesDialog } from "./twofactor"
-import { useSettingsPlain } from "@/components/settings/global/plain"
 
 type TwoFactorAuthProps = {
     twoFactorEnabled?: boolean
     hasPassword?: boolean
 }
 
+/** Sign in → Two-factor: a switch that opens the set-up or turn-off dialog; it waits for a password. */
 export default function TwoFactorAuth({ twoFactorEnabled = false, hasPassword = true }: TwoFactorAuthProps) {
     const pathname = usePathname()
     const queryClient = useQueryClient()
-    const plain = useSettingsPlain()
     const [loading, setLoading] = React.useState(false)
     const [isEnabled, setIsEnabled] = React.useState(twoFactorEnabled)
 
@@ -158,33 +161,36 @@ export default function TwoFactorAuth({ twoFactorEnabled = false, hasPassword = 
         if (!open) setBackupCodes([])
     }, [])
 
-    // If no password, show message to set up password first
-    if (!hasPassword && !isEnabled) {
-        return (
-            <SettingsCard
-                layout="stacked"
-                title={plain ? "Two-factor authentication" : "Two-Factor Auth"}
-                description={plain ? "Set a password first, then add a code from an authenticator app." : "To enable 2FA, first set a password for your account."}
-                isConnected={false}
-                buttonLabel={plain ? "Set password" : "Set Password"}
-                onAction={() => window.location.href = `/auth/setpassword?redirect=${encodeURIComponent(pathname)}`}
-            />
-        )
-    }
+    const needsPassword = !hasPassword && !isEnabled
 
     return (
         <>
-            <SettingsCard
-                layout="stacked"
-                title={plain ? "Two-factor authentication" : "Two-Factor Auth"}
-                description={plain ? "Ask for a code from an authenticator app when you sign in." : "Add an extra layer of security with TOTP authentication."}
-                onAction={handleAction}
-                buttonLabel={isEnabled ? "Disable" : "Enable"}
-                buttonVariant="card"
-                isConnected={isEnabled}
-                isLoading={loading}
-                disabled={loading}
-            />
+            <PropertyRow
+                icon={ShieldIcon}
+                label="Two-factor"
+                action={
+                    <Switch
+                        checked={isEnabled}
+                        onCheckedChange={handleAction}
+                        disabled={loading || needsPassword}
+                        aria-label="Two-factor authentication"
+                    />
+                }
+            >
+                {isEnabled ? (
+                    <span className={cn("truncate", propertyTextClass)}>A code from your authenticator app at sign-in</span>
+                ) : needsPassword ? (
+                    <button
+                        type="button"
+                        onClick={() => { window.location.href = `/auth/setpassword?redirect=${encodeURIComponent(pathname)}` }}
+                        className={cn(propertyValueClass, notion.label)}
+                    >
+                        Set a password first
+                    </button>
+                ) : (
+                    <PropertyMuted>Off</PropertyMuted>
+                )}
+            </PropertyRow>
 
             <EnableTwoFactorDialog
                 open={showEnableDialog}

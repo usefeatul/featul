@@ -87,6 +87,10 @@ import {
   IconCalendarEventFilled,
   IconCaretDownFilled,
   IconClipboardCheckFilled,
+  IconDeviceDesktopFilled,
+  IconDeviceMobileFilled,
+  IconDeviceTabletFilled,
+  IconCircleKeyFilled,
   type Icon as TablerIcon,
   type IconProps as TablerIconProps,
 } from "@tabler/icons-react";
@@ -302,6 +306,10 @@ export const PeekIcon = solid(IconLayoutSidebarRightFilled);
 export const TextSizeIcon = solid(IconSquareLetterAFilled);
 export const StartPageIcon = solid(IconHomeFilled);
 export const PauseIcon = solid(IconPlayerPauseFilled);
+export const DesktopIcon = solid(IconDeviceDesktopFilled);
+export const PhoneIcon = solid(IconDeviceMobileFilled);
+export const TabletIcon = solid(IconDeviceTabletFilled);
+export const PasskeyIcon = solid(IconCircleKeyFilled);
 
 export function PanelIcon({
   side = "left",

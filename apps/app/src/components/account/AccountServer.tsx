@@ -1,6 +1,6 @@
 import React from "react"
 import AccountSections from "./AccountSections"
-import type { PasskeyItem } from "./Passkeys"
+import type { PasskeyItem } from "./types"
 import type { SessionItem } from "@/types/session"
 
 type Props = {

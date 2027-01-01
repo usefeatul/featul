@@ -1,6 +1,6 @@
 /** Parse a User-Agent into `"Browser on OS"`. Unknown both: first 30 chars of the raw string. */
 export function parseUserAgent(userAgent: string | null | undefined): string {
-    const ua = String(userAgent || "Unknown Device")
+    const ua = String(userAgent || "Unknown device")
     let browser = "Unknown Browser"
     let os = "Unknown OS"
 
@@ -12,11 +12,13 @@ export function parseUserAgent(userAgent: string | null | undefined): string {
     else if (ua.indexOf("Chrome") > -1) browser = "Chrome"
     else if (ua.indexOf("Safari") > -1) browser = "Safari"
 
-    if (ua.indexOf("Mac") > -1) os = "macOS"
-    else if (ua.indexOf("Win") > -1) os = "Windows"
+    // Phones first: an iPhone says "like Mac OS X" and Android says "Linux".
+    if (ua.indexOf("iPhone") > -1) os = "iPhone"
+    else if (ua.indexOf("iPad") > -1) os = "iPad"
     else if (ua.indexOf("Android") > -1) os = "Android"
+    else if (ua.indexOf("Mac") > -1) os = "Mac"
+    else if (ua.indexOf("Win") > -1) os = "Windows"
     else if (ua.indexOf("Linux") > -1) os = "Linux"
-    else if (ua.indexOf("iPhone") > -1 || ua.indexOf("iPad") > -1) os = "iOS"
 
     if (browser !== "Unknown Browser" || os !== "Unknown OS") {
         return `${browser} on ${os}`

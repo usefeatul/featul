@@ -3,24 +3,21 @@
 import React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getDisplayUser } from "@/utils/user";
-import { Input } from "@featul/ui/components/input";
 import { toast } from "sonner";
 import { authClient } from "@featul/auth/client";
-import SettingRow from "@/components/settings/global/row";
+import { MailIcon, IdCardIcon } from "@/components/global/icons";
+import { PropertyRow, propertyInputClass, propertyTextClass } from "@/components/settings/global/properties";
 import { updateAccountUserInCache } from "./cache";
 import { accountQueryKeys } from "./keys";
-import { plainFieldClass } from "./plain";
 import { cn } from "@featul/ui/lib/utils";
-import { notion } from "@/components/requests/page/notion";
-import { useSettingsPlain } from "@/components/settings/global/plain";
 
 type AccountDetailsProps = {
   initialUser?: { name?: string; email?: string; image?: string | null } | null;
 };
 
+/** Profile → Name and Email: the name saves when you leave the field; the email is read-only. */
 export default function AccountDetails({ initialUser }: AccountDetailsProps) {
   const queryClient = useQueryClient();
-  const plain = useSettingsPlain();
   const [name, setName] = React.useState(() =>
     String(initialUser?.name || "").trim(),
   );
@@ -98,7 +95,7 @@ export default function AccountDetails({ initialUser }: AccountDetailsProps) {
     // Optimistic update - instant UI feedback
     const optimisticUser = { ...(user || {}), name: nextName || previousName };
     syncUser(optimisticUser);
-    toast.success("Saved");
+    toast.success("Name saved");
 
     try {
       const { error, data: saveData } = await authClient.updateUser({
@@ -132,45 +129,11 @@ export default function AccountDetails({ initialUser }: AccountDetailsProps) {
     }
   }, [saving, name, user, syncUser]);
 
-  const nameField = (className: string) => (
-    <Input
-      aria-label="Display name"
-      variant={plain ? "plain" : undefined}
-      value={name}
-      onChange={(e) => setName(e.target.value)}
-      onBlur={() => {
-        if (name.trim() !== (user?.name || "").trim()) void onSave();
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") e.currentTarget.blur();
-      }}
-      className={className}
-      placeholder="Your name"
-    />
-  );
-
-  if (plain) {
-    // Window: the name is a field you type into; the email is read-only, so plain text.
-    return (
-      <>
-        <SettingRow label="Name" description="What people see on your requests and comments.">
-          {nameField(cn(plainFieldClass, "w-auto min-w-24 max-w-full field-sizing-content sm:max-w-72"))}
-        </SettingRow>
-        <SettingRow label="Email" description="Where sign-in codes and notifications go.">
-          <span className={cn("max-w-72 truncate text-sm", notion.label)}>{d.email || "None"}</span>
-        </SettingRow>
-      </>
-    );
-  }
-
   return (
     <>
-      <SettingRow
-        label="Display name"
-        description="The name people see on your posts and comments."
-      >
-        <Input
-          aria-label="Display name"
+      <PropertyRow icon={IdCardIcon} label="Name">
+        <input
+          aria-label="Name"
           value={name}
           onChange={(e) => setName(e.target.value)}
           onBlur={() => {
@@ -179,21 +142,13 @@ export default function AccountDetails({ initialUser }: AccountDetailsProps) {
           onKeyDown={(e) => {
             if (e.key === "Enter") e.currentTarget.blur();
           }}
-          className="h-9 w-auto min-w-16 max-w-full field-sizing-content sm:max-w-80 placeholder:text-accent"
           placeholder="Your name"
+          className={propertyInputClass}
         />
-      </SettingRow>
-      <SettingRow
-        label="Email address"
-        description="The email associated with your account."
-      >
-        <Input
-          aria-label="Email address"
-          value={d.email || ""}
-          readOnly
-          className="h-9 w-auto min-w-16 max-w-full field-sizing-content sm:max-w-80 text-muted-foreground"
-        />
-      </SettingRow>
+      </PropertyRow>
+      <PropertyRow icon={MailIcon} label="Email">
+        <span className={cn("truncate", propertyTextClass)}>{d.email || "None"}</span>
+      </PropertyRow>
     </>
   );
 }
