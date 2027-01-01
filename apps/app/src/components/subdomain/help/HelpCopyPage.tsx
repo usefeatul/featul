@@ -77,14 +77,14 @@ function Item({
     <PopoverListItem
       {...(props as React.ComponentProps<typeof PopoverListItem>)}
       aria-disabled={"disabled" in props && props.disabled ? true : undefined}
-      className="items-start gap-3 py-2 pr-4 pl-2.5 disabled:cursor-default disabled:opacity-50"
+      className="items-start gap-2.5 py-1.5 pr-3 pl-2 disabled:cursor-default disabled:opacity-50"
     >
-      <span aria-hidden className={cn("mt-px flex size-[18px] shrink-0 items-center justify-center [&_svg]:size-[18px]", notion.icon)}>
+      <span aria-hidden className={cn("mt-px flex size-4 shrink-0 items-center justify-center [&_svg]:size-4", notion.icon)}>
         {icon}
       </span>
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className={cn("text-sm leading-[18px] font-medium", notion.text)}>{title}</span>
-        <span className={cn("text-[13px] leading-4", notion.faint)}>{hint}</span>
+      <span className="flex min-w-0 flex-col gap-px">
+        <span className={cn("text-[13px] leading-4 font-medium", notion.text)}>{title}</span>
+        <span className={cn("text-xs leading-4", notion.faint)}>{hint}</span>
       </span>
     </PopoverListItem>
   );
@@ -179,7 +179,8 @@ export function CopyPageButton({
           {copied ? "Copied" : "Copy page"}
         </span>
       </button>
-      {bar ? null : <span aria-hidden className="h-4 w-px bg-[#E9E9E7] dark:bg-white/[0.09]" />}
+      {/* Top to bottom, splitting the pill in two. */}
+      {bar ? null : <span aria-hidden className="w-px self-stretch bg-[#E9E9E7] dark:bg-white/[0.09]" />}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <button type="button" aria-label="More ways to use this page" className={cn(half, "justify-center", bar ? "w-6" : "w-8")}>
