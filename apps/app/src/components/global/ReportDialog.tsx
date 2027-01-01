@@ -117,7 +117,7 @@ export function ReportDialog({
               </Button>
             </PopoverTrigger>
             <PopoverContent
-              className="w-[320px] max-w-var(--radix-popover-trigger-width) p-0"
+              className="w-fit min-w-0 p-0"
               align="start"
               list
             >

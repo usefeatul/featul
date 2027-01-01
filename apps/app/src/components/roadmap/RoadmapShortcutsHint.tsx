@@ -40,7 +40,7 @@ export default function RoadmapShortcutsHint({
           </Button>
         </PopoverTrigger>
       </ActionTooltip>
-      <PopoverContent align="end" className="w-72 p-3">
+      <PopoverContent align="end" className="w-max p-3">
         <p className="mb-2 text-sm font-medium">Roadmap shortcuts</p>
         <ul className="space-y-2">
           {SHORTCUTS.map((shortcut) => (

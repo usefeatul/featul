@@ -183,7 +183,7 @@ function MenuPicker<K extends string>({
           </svg>
         </button>
       </PopoverTrigger>
-      <PopoverContent list align="end" className="w-fit min-w-44">
+      <PopoverContent list align="end" className="w-fit min-w-0">
         <PopoverList>
           {options.map((option) => (
             <PopoverListItem

@@ -66,7 +66,7 @@ export default function UserDropdownMenu({
 
   return (
     <DropdownMenuContent
-      className="w-40 max-w-[85vw]"
+      className="w-max min-w-0 max-w-[85vw]"
       side={collapsed ? "right" : placement === "above" ? "top" : "bottom"}
       align={collapsed ? "end" : placement === "above" ? "start" : "center"}
       sideOffset={collapsed ? 12 : 8}

@@ -105,7 +105,7 @@ export function MergePopover({ postId, workspaceSlug, className }: MergePopoverP
             </Button>
           </PopoverTrigger>
         </ActionTooltip>
-        <PopoverContent align="end" list className="fit min-w-0">
+        <PopoverContent align="end" list className="w-fit min-w-0">
           <PopoverList>
             <PopoverListItem onClick={() => start("merge_into")}>
               <span className="text-sm">Merge with other</span>

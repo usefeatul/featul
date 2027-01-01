@@ -115,7 +115,7 @@ export default function WorkspaceSwitcher({
           </DropdownMenuTrigger>
         </ActionTooltip>
         <DropdownMenuContent
-          className="w-46 max-w-[95vw]"
+          className="w-max min-w-0 max-w-[min(16rem,95vw)]"
           side={collapsed ? "right" : "bottom"}
           align="start"
           sideOffset={collapsed ? 12 : 8}

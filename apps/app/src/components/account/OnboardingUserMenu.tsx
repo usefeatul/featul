@@ -101,7 +101,7 @@ export default function OnboardingUserMenu({
           </DropdownMenuTrigger>
         </ActionTooltip>
         <DropdownMenuContent
-          className="pointer-events-auto z-[70] w-48 max-w-[85vw]"
+          className="pointer-events-auto z-[70] w-max min-w-0 max-w-[85vw]"
           side="bottom"
           align="start"
           sideOffset={8}
