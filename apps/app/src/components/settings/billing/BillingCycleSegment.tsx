@@ -12,15 +12,19 @@ const OPTIONS: { value: BillingCycle; label: string }[] = [
 type BillingCycleSegmentProps = {
   billingCycle: BillingCycle
   onChange: (value: BillingCycle) => void
+  className?: string
+  itemClassName?: string
 }
 
-export default function BillingCycleSegment({ billingCycle, onChange }: BillingCycleSegmentProps) {
+export default function BillingCycleSegment({ billingCycle, onChange, className, itemClassName }: BillingCycleSegmentProps) {
   return (
     <SegmentedControl
       aria-label="Billing cycle"
       value={billingCycle}
       onValueChange={onChange}
       options={OPTIONS}
+      className={className}
+      itemClassName={itemClassName}
     />
   )
 }

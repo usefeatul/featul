@@ -13,18 +13,7 @@ import { PostContent, type PostContentProps } from "../post/PostContent"
 import type { BoardSummary, SimilarPost } from "@/types/post"
 import type { ImageUploadResult } from "@/hooks/useSignedUpload"
 
-/** True on a phone, where the composer takes the whole screen. */
-export function usePhone() {
-  return React.useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia("(max-width: 47.99rem)")
-      query.addEventListener("change", onChange)
-      return () => query.removeEventListener("change", onChange)
-    },
-    () => window.matchMedia("(max-width: 47.99rem)").matches,
-    () => false,
-  )
-}
+export { usePhone } from "@/hooks/usePhone"
 
 /** The height left above the on-screen keyboard, so the bottom bar sits on top of it. */
 export function useVisibleHeight(active: boolean) {

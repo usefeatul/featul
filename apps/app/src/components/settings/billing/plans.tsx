@@ -15,8 +15,10 @@ import { XMarkIcon } from "@/components/global/icons";
 import type { PlanKey } from "@/lib/plan";
 import { cn } from "@featul/ui/lib/utils";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
+import { usePhone } from "@/hooks/usePhone";
 import BillingCycleSegment from "./BillingCycleSegment";
 import PlanCheckoutButton from "./PlanCheckoutButton";
+import PlansSheet from "./PlansSheet";
 import Comparison, { folderQuietButtonClass } from "./comparison";
 import { plansDialogSurfaceClass } from "./styles";
 import { getPlan, type BillingCycle } from "./data";
@@ -38,6 +40,41 @@ type Props = {
 export default function Plans(props: Props) {
   const [selectedBillingCycle, setBillingCycle] = useState<BillingCycle | null>(null);
   const billingCycle = selectedBillingCycle ?? props.currentBillingCycle;
+  const phone = usePhone();
+
+  const renderAction = (key: PlanKey) => (
+    <PlanCheckoutButton
+      {...props}
+      plan={getPlan(key)}
+      billingCycle={billingCycle}
+      isCurrent={key === props.currentPlan && (key === "free" || billingCycle === props.currentBillingCycle)}
+      className="h-10 w-full rounded-[10px] text-[13px] font-semibold"
+      quietClassName={folderQuietButtonClass}
+    />
+  );
+
+  const notes =
+    !props.canManageBilling || props.currentPlan !== "free" ? (
+      <>
+        {!props.canManageBilling ? <p>Only the workspace owner can change the subscription.</p> : null}
+        {props.currentPlan !== "free" ? <p>To move to Free, cancel your subscription in Manage billing.</p> : null}
+      </>
+    ) : null;
+
+  if (phone) {
+    return (
+      <PlansSheet
+        currentPlan={props.currentPlan}
+        billingCycle={billingCycle}
+        onBillingCycleChange={setBillingCycle}
+        trigger={props.trigger === null ? null : (props.trigger ?? <Button>View plans</Button>)}
+        open={props.open}
+        onOpenChange={props.onOpenChange}
+        renderAction={renderAction}
+        notes={notes}
+      />
+    );
+  }
 
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
@@ -81,29 +118,12 @@ export default function Plans(props: Props) {
           <Comparison
             currentPlan={props.currentPlan}
             billingCycle={billingCycle}
-            renderAction={(key) => (
-              <PlanCheckoutButton
-                {...props}
-                plan={getPlan(key)}
-                billingCycle={billingCycle}
-                isCurrent={
-                  key === props.currentPlan &&
-                  (key === "free" || billingCycle === props.currentBillingCycle)
-                }
-                className="h-10 w-full rounded-[10px] text-[13px] font-semibold"
-                quietClassName={folderQuietButtonClass}
-              />
-            )}
+            renderAction={renderAction}
           />
         </div>
-        {!props.canManageBilling || props.currentPlan !== "free" ? (
+        {notes ? (
           <div className="shrink-0 space-y-1 border-t border-border/50 bg-muted/20 px-7 py-3.5 text-xs leading-relaxed text-muted-foreground">
-            {!props.canManageBilling ? (
-              <p>Only the workspace owner can change the subscription.</p>
-            ) : null}
-            {props.currentPlan !== "free" ? (
-              <p>To move to Free, cancel your subscription in Manage billing.</p>
-            ) : null}
+            {notes}
           </div>
         ) : null}
       </DialogContent>

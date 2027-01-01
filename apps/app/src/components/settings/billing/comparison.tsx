@@ -116,8 +116,6 @@ type Props = {
 };
 
 export default function Comparison({ currentPlan, billingCycle, renderAction }: Props) {
-  const yearly = billingCycle === "yearly";
-
   return (
     <div className="px-5 pt-4 sm:px-7">
       {/*
@@ -125,70 +123,27 @@ export default function Comparison({ currentPlan, billingCycle, renderAction }: 
         shares the grid's rows, so a row lines up across plans even when its text wraps.
       */}
       <div className="flex flex-col gap-4 sm:grid sm:grid-cols-3 sm:gap-x-3 sm:gap-y-0">
-        {PLAN_ORDER.map((key) => {
-          const plan = getPlan(key);
-          const colors = TONES[planTones[key]];
-          const amount = yearly ? plan.yearlyPrice : plan.monthlyPrice;
-          const saving = plan.monthlyPrice * 12 - plan.yearlyPrice;
-
-          return (
+        {PLAN_ORDER.map((key) => (
             <section
               key={key}
               aria-labelledby={`plan-${key}`}
               className="flex flex-col overflow-hidden rounded-lg bg-[color-mix(in_oklab,var(--tint)_32%,var(--background))] sm:grid sm:grid-rows-subgrid dark:bg-[color-mix(in_oklab,var(--tint)_14%,var(--background))]"
-              style={{ "--tint": colors.fill, gridRow: `span ${ROW_COUNT}` } as CSSProperties}
+              style={{ "--tint": TONES[planTones[key]].fill, gridRow: `span ${ROW_COUNT}` } as CSSProperties}
             >
-              <div
-                className="relative flex flex-col rounded-t-lg p-5"
-                style={{
-                  color: INK,
-                  backgroundColor: colors.fill,
-                  boxShadow: `inset 0 1.5px 0 rgba(255,255,255,${colors.shine}), inset 0 0 0 1px ${colors.line}`,
-                }}
-              >
-                <Sand grain={colors.grain} />
-                <h3 id={`plan-${key}`} className="relative pb-1 text-sm font-semibold">
-                  {plan.label}
-                  {currentPlan === key ? <span className="sr-only"> (current plan)</span> : null}
-                </h3>
-                <p className="relative flex flex-wrap items-baseline gap-x-1.5">
-                  <span
-                    className={cn(
-                      displayClass,
-                      "text-[48px] leading-[56px] tracking-[-0.02em] whitespace-nowrap lg:text-[64px] lg:leading-[68px]",
-                    )}
-                  >
-                    £<Counter value={amount} />
-                  </span>
-                  <span className="text-[13px]" style={{ color: colors.sub }}>
-                    / {yearly ? "year" : "month"}
-                  </span>
-                </p>
-                <p className="relative pt-1 pb-4 text-[13px] leading-snug" style={{ color: colors.sub }}>
-                  {yearly && saving > 0 ? `Save £${saving} a year` : plan.tagline}
-                </p>
-                <div
-                  className="relative mt-auto"
-                  style={
-                    {
-                      "--primary": INK,
-                      "--primary-foreground": "#FFFFFF",
-                      "--line": colors.line,
-                      "--sub": colors.sub,
-                    } as CSSProperties
-                  }
-                >
-                  {renderAction(key)}
-                </div>
-              </div>
+              <PlanCard
+                planKey={key}
+                currentPlan={currentPlan}
+                billingCycle={billingCycle}
+                action={renderAction(key)}
+                className="rounded-t-lg"
+              />
 
               {comparison.map((group) => (
                 <PlanGroup key={group.title} title={group.title} features={group.rows.map((row) => row(key))} />
               ))}
               <div aria-hidden className="h-5" />
             </section>
-          );
-        })}
+        ))}
       </div>
 
       <div className="max-w-[34rem] pt-5 pb-6">
@@ -199,8 +154,75 @@ export default function Comparison({ currentPlan, billingCycle, renderAction }: 
   );
 }
 
-/** A group heading and its rows. `contents` leaves each one as its own row of the column's subgrid. */
-function PlanGroup({ title, features }: { title: string; features: Feature[] }) {
+/** A plan's coloured price card: name, price for the cycle, tagline or yearly saving, and its button. */
+export function PlanCard({
+  planKey,
+  currentPlan,
+  billingCycle,
+  action,
+  className,
+  priceClassName = "text-[48px] leading-[56px] lg:text-[64px] lg:leading-[68px]",
+}: {
+  planKey: PlanKey;
+  currentPlan: PlanKey;
+  billingCycle: BillingCycle;
+  action: ReactNode;
+  className?: string;
+  priceClassName?: string;
+}) {
+  const plan = getPlan(planKey);
+  const colors = TONES[planTones[planKey]];
+  const yearly = billingCycle === "yearly";
+  const amount = yearly ? plan.yearlyPrice : plan.monthlyPrice;
+  const saving = plan.monthlyPrice * 12 - plan.yearlyPrice;
+
+  return (
+    <div
+      className={cn("relative flex flex-col p-5", className)}
+      style={{
+        color: INK,
+        backgroundColor: colors.fill,
+        boxShadow: `inset 0 1.5px 0 rgba(255,255,255,${colors.shine}), inset 0 0 0 1px ${colors.line}`,
+      }}
+    >
+      <Sand grain={colors.grain} />
+      <h3 id={`plan-${planKey}`} className="relative pb-1 text-sm font-semibold">
+        {plan.label}
+        {currentPlan === planKey ? <span className="sr-only"> (current plan)</span> : null}
+      </h3>
+      <p className="relative flex flex-wrap items-baseline gap-x-1.5">
+        <span className={cn(displayClass, "tracking-[-0.02em] whitespace-nowrap", priceClassName)}>
+          £<Counter value={amount} />
+        </span>
+        <span className="text-[13px]" style={{ color: colors.sub }}>
+          / {yearly ? "year" : "month"}
+        </span>
+      </p>
+      <p className="relative pt-1 pb-4 text-[13px] leading-snug" style={{ color: colors.sub }}>
+        {yearly && saving > 0 ? `Save £${saving} a year` : plan.tagline}
+      </p>
+      <div
+        className="relative mt-auto"
+        style={
+          {
+            "--primary": INK,
+            "--primary-foreground": "#FFFFFF",
+            "--line": colors.line,
+            "--sub": colors.sub,
+          } as CSSProperties
+        }
+      >
+        {action}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A group heading and its rows. `contents` leaves each one as its own row of the
+ * column's subgrid, or of whatever flex column holds it.
+ */
+export function PlanGroup({ title, features }: { title: string; features: Feature[] }) {
   return (
     <>
       <p className="px-5 pt-5 pb-1.5 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
