@@ -2,21 +2,15 @@
 
 import type React from "react";
 import { getPlanLimits } from "@featul/api/shared/plan";
-import {
-  ArticleIcon,
-  BoardIcon,
-  BookIcon,
-  MemberIcon,
-  TagIcon,
-  IntegrationIcon,
-} from "@/components/global/icons";
 import type { PlanKey } from "@/lib/plan";
 import type { BillingUsage } from "@/types/billing";
 import { cn } from "@featul/ui/lib/utils";
 import SectionCard from "../global/SectionCard";
 import { usageFillClass, usageTrackClass } from "./styles";
 import { notion } from "@/components/requests/page/notion";
-import { useSettingsPlain } from "../global/plain";
+import { PlainTable, plainCellClass, plainTableRowClass, useSettingsPlain } from "../global/plain";
+import { Button } from "@featul/ui/components/button";
+import { type BillingCycle, getPlan, PLAN_ORDER } from "./data";
 
 /*
  * The window's usage (Paper "Settings · Usage and Data options", Usage 4): quiet
@@ -203,80 +197,154 @@ export function UsageMeter({
   );
 }
 
+type UsageTableRow = {
+  label: string;
+  used: number;
+  limit: number | null;
+  /** The next plan's limit; `undefined` when there is no next plan. */
+  next?: number | null;
+};
+
+/** What the next plan adds beyond bigger limits, in the table's last row. */
+const NEXT_PLAN_ADDS: Partial<Record<PlanKey, string>> = {
+  starter: "Starter also adds branding, your own domain and integrations",
+  professional: "Professional also adds Ask AI and help search insights",
+};
+
+const nearText = "text-[#D9730D] dark:text-[#E59A5B]";
+
+/*
+ * Billing's usage (Paper "Settings · Billing options", Billing 4): a table of what
+ * you use on your plan beside what the next plan would give you, fullest first.
+ * Nearly full limits are amber and their next-plan value is bright. On the top
+ * plan the last column and the upgrade row go away.
+ */
 export default function Usage({
   plan,
   usage,
+  billingCycle,
+  onUpgrade,
 }: {
   plan: PlanKey;
   usage: BillingUsage;
+  billingCycle: BillingCycle;
+  onUpgrade: () => void;
 }) {
-  const plain = useSettingsPlain();
   const limits = getPlanLimits(plan);
-  const rows = [
-    {
-      label: "Feedback boards",
-      icon: BoardIcon,
-      used: usage.boards,
-      limit: limits.maxNonSystemBoards,
-    },
-    {
-      label: "Team members",
-      icon: MemberIcon,
-      used: usage.members,
-      limit: limits.maxMembers,
-    },
-    {
-      label: "Feedback tags",
-      icon: TagIcon,
-      used: usage.tags,
-      limit: limits.maxTags,
-    },
-    {
-      label: "Help collections",
-      icon: BookIcon,
-      used: usage.helpCollections,
-      limit: limits.maxHelpCollections,
-    },
-    {
-      label: "Published help articles",
-      icon: ArticleIcon,
-      used: usage.helpArticles,
-      limit: limits.maxHelpArticles,
-    },
+  const nextKey = PLAN_ORDER[PLAN_ORDER.indexOf(plan) + 1];
+  const nextLimits = nextKey ? getPlanLimits(nextKey) : null;
+  const nextPlan = nextKey ? getPlan(nextKey) : null;
+  const rows: UsageTableRow[] = [
+    { label: "Feedback boards", used: usage.boards, limit: limits.maxNonSystemBoards, next: nextLimits?.maxNonSystemBoards },
+    { label: "Team members", used: usage.members, limit: limits.maxMembers, next: nextLimits?.maxMembers },
+    { label: "Feedback tags", used: usage.tags, limit: limits.maxTags, next: nextLimits?.maxTags },
+    { label: "Help collections", used: usage.helpCollections, limit: limits.maxHelpCollections, next: nextLimits?.maxHelpCollections },
+    { label: "Published help articles", used: usage.helpArticles, limit: limits.maxHelpArticles, next: nextLimits?.maxHelpArticles },
   ];
-
-  if (plain) {
-    return (
-      <SectionCard title="Usage">
-        <PlainUsageList rows={rows.map(({ label, used, limit }) => ({ label, used, limit }))}>
-          <PlainFeatureRow label="Integrations" on={limits.allowIntegrations}>
-            {limits.allowIntegrations
-              ? `${usage.integrations === 0 ? "None" : usage.integrations} connected · no limit`
-              : "Paid plans"}
-          </PlainFeatureRow>
-        </PlainUsageList>
-      </SectionCard>
-    );
-  }
+  const sorted = rows
+    .map((row, index) => ({ row, index, ratio: usageRatio(row.used, row.limit) }))
+    .sort((a, b) => (b.ratio ?? -1) - (a.ratio ?? -1) || a.index - b.index);
+  const fullCount = sorted.filter(({ row }) => row.limit !== null && row.used >= row.limit).length;
+  const nearCount = sorted.filter(({ ratio }) => ratio !== null && ratio >= 0.8).length - fullCount;
+  const meta = [
+    fullCount > 0 ? `${fullCount} ${fullCount === 1 ? "limit" : "limits"} full` : null,
+    nearCount > 0 ? `${nearCount}${fullCount > 0 ? "" : nearCount === 1 ? " limit" : " limits"} nearly full` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const price = nextPlan
+    ? billingCycle === "yearly"
+      ? `£${nextPlan.yearlyPrice}/yr`
+      : `£${nextPlan.monthlyPrice}/mo`
+    : null;
+  // On phones the columns narrow and long labels wrap instead of being cut off.
+  const nextCell = "w-[4.5rem] shrink-0 truncate sm:w-32";
+  const usedCell = "flex w-24 shrink-0 items-center gap-2 sm:w-32";
+  const rowClass = cn(plainTableRowClass, "max-sm:h-auto max-sm:min-h-9 max-sm:py-2");
+  const labelClass = cn(plainCellClass, "flex-1 max-sm:whitespace-normal");
+  const wrap = "max-sm:whitespace-normal";
 
   return (
-    <SectionCard title="Workspace usage" contentClassName="py-0">
-      <div className="-mx-5">
-        {rows.map((row) => (
-          <UsageMeter key={row.label} {...row} />
-        ))}
-        <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 text-sm">
-          <div className="flex items-center gap-3">
-            <IntegrationIcon className="size-4 text-muted-foreground" />
-            Integrations
-          </div>
-          <span className="text-xs text-muted-foreground">
-            {limits.allowIntegrations
-              ? `${usage.integrations} connected · Included`
-              : `${usage.integrations} connected · Paid plans`}
+    <SectionCard
+      title="Usage"
+      meta={meta || undefined}
+    >
+      <PlainTable
+        label="Usage"
+        head={
+          <>
+            <span className="flex-1">Limit</span>
+            <span className={cn(usedCell, "truncate", wrap)}>{nextPlan ? `${getPlan(plan).label}, yours` : "Used"}</span>
+            {nextPlan ? (
+              <span className={cn(nextCell, wrap, "text-[#2383E2] dark:text-[#5B9FE8]")}>On {nextPlan.label}</span>
+            ) : null}
+          </>
+        }
+        footer={
+          nextPlan && nextKey ? (
+            <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
+              <span className={cn("min-w-0 text-[13px] leading-5", notion.label)}>{NEXT_PLAN_ADDS[nextKey]}</span>
+              <Button size="sm" onClick={onUpgrade}>
+                Upgrade for {price}
+              </Button>
+            </div>
+          ) : undefined
+        }
+        footerClassName="h-auto min-h-11 bg-[#F4F4F2] dark:bg-[#242424]"
+      >
+        {sorted.map(({ row, ratio }) => {
+          const near = ratio !== null && ratio >= 0.8;
+          return (
+            <div key={row.label} role="row" className={rowClass}>
+              <span role="cell" className={labelClass}>{row.label}</span>
+              <span role="cell" className={usedCell}>
+                {row.limit === null ? (
+                  <UsageRing ratio={null} />
+                ) : (
+                  <span
+                    role="progressbar"
+                    aria-label={row.label}
+                    aria-valuemin={0}
+                    aria-valuemax={row.limit}
+                    aria-valuenow={Math.min(row.used, row.limit)}
+                    aria-valuetext={`${row.used} of ${row.limit}${row.used >= row.limit ? ", limit reached" : ""}`}
+                    className="flex"
+                  >
+                    <UsageRing ratio={ratio} near={near} />
+                  </span>
+                )}
+                <span className={cn("truncate tabular-nums", near ? nearText : row.limit === null ? notion.faint : notion.label)}>
+                  {row.limit === null ? `${row.used} · no limit` : `${row.used} of ${row.limit}`}
+                </span>
+              </span>
+              {nextPlan ? (
+                <span role="cell" className={cn(nextCell, "tabular-nums", near ? "font-medium" : notion.label)}>
+                  {row.next === null ? "No limit" : row.next}
+                </span>
+              ) : null}
+            </div>
+          );
+        })}
+        <div role="row" className={rowClass}>
+          <span role="cell" className={labelClass}>Integrations</span>
+          <span role="cell" className={usedCell}>
+            <FeatureRing on={limits.allowIntegrations} />
+            <span className={cn("truncate", wrap, limits.allowIntegrations ? notion.label : notion.faint)}>
+              {limits.allowIntegrations
+                ? `${usage.integrations === 0 ? "None" : usage.integrations} connected`
+                : "Not included"}
+            </span>
           </span>
+          {nextLimits ? (
+            <span
+              role="cell"
+              className={cn(nextCell, wrap, !limits.allowIntegrations && nextLimits.allowIntegrations ? "font-medium" : notion.label)}
+            >
+              {nextLimits.allowIntegrations ? "Included" : "Not included"}
+            </span>
+          ) : null}
         </div>
-      </div>
+      </PlainTable>
     </SectionCard>
   );
 }

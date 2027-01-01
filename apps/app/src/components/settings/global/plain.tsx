@@ -50,6 +50,7 @@ export function PlainTable({
   footer,
   label,
   className,
+  footerClassName,
 }: {
   /** The header row's cells, laid out like the rows' cells. */
   head: React.ReactNode;
@@ -58,6 +59,7 @@ export function PlainTable({
   footer?: React.ReactNode;
   label?: string;
   className?: string;
+  footerClassName?: string;
 }) {
   return (
     <div
@@ -69,7 +71,9 @@ export function PlainTable({
         {head}
       </div>
       <div role="rowgroup">{children}</div>
-      {footer ? <div className={cn("flex h-9 items-center border-t px-3.5 text-[13px]", wellLine)}>{footer}</div> : null}
+      {footer ? (
+        <div className={cn("flex h-9 items-center border-t px-3.5 text-[13px]", wellLine, footerClassName)}>{footer}</div>
+      ) : null}
     </div>
   );
 }
