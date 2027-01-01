@@ -30,6 +30,8 @@ import { useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { prefetchRequestPage, type RequestPageData } from "@/lib/request/page-cache";
 import RequestPeek from "./page/RequestPeek";
+import { placeAfterPin } from "@/lib/request/pin-order";
+import { parseSortOrder } from "@/types/sort";
 import type { RoadmapStatus } from "@/lib/roadmap";
 
 interface RequestListProps {
@@ -119,10 +121,17 @@ function RequestListBase(props: RequestListProps) {
       setListItems((current) => current.map((item) => (item.id === postId ? { ...item, upvotes, hasVoted } : item))),
     [setListItems],
   );
+  const sortOrder = parseSortOrder(searchParams.get("order"));
   const handlePeekPatch = useCallback(
     (postId: string, patch: RequestPatch) =>
-      setListItems((current) => current.map((item) => (item.id === postId ? { ...item, ...patch } : item))),
-    [setListItems],
+      setListItems((current) => {
+        const was = current.find((item) => item.id === postId);
+        const patched = current.map((item) => (item.id === postId ? { ...item, ...patch } : item));
+        // Pinned rows lead their group, so a pin or unpin moves the row as a refresh would.
+        const pinChanged = patch.isPinned !== undefined && Boolean(was?.isPinned) !== patch.isPinned;
+        return pinChanged ? placeAfterPin(patched, postId, Boolean(patch.isPinned), sortOrder) : patched;
+      }),
+    [setListItems, sortOrder],
   );
   const [newPostStatus, setNewPostStatus] = useState<RequestGroupStatus | null>(null);
   const [collapsed, setCollapsed] = useState<ReadonlySet<RequestGroupStatus>>(() => new Set());
