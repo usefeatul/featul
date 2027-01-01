@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { HelpArticleTrend } from "@featul/api/help/analytics";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@featul/ui/components/hover-card";
 import { LockIcon } from "@/components/global/icons";
@@ -136,45 +137,108 @@ export function ViewsProperty({
 const sampleLine = [6, 8, 5, 9, 12, 10, 7, 11, 14, 12, 9, 13, 16, 12, 15, 18, 14, 19, 22, 25];
 const blockClass = "rounded-[4px] bg-[#37352F]/[0.09] dark:bg-white/[0.12]";
 const starterClass = "text-[#4D7A1B] dark:text-[#8DBA52]";
+const tagClass = "bg-[#4D7A1B]/10 dark:bg-[#8DBA52]/[0.14]";
+const greenBlockClass = "bg-[#4D7A1B]/20 dark:bg-[#8DBA52]/[0.28]";
 
-/** Views on a plan without analytics: the count, a faint line and a Starter tag that opens the plans. */
-function LockedViews({ workspaceSlug, viewCount }: { workspaceSlug: string; viewCount: number }) {
+/** A property that opens the plans on click and shows what Starter adds on hover. */
+function LockedProperty({
+  workspaceSlug,
+  label,
+  card,
+  cardClassName,
+  children,
+}: {
+  workspaceSlug: string;
+  /** Read out after the value, saying what is locked. */
+  label: string;
+  card: ReactNode;
+  cardClassName?: string;
+  children: ReactNode;
+}) {
   return (
     <HoverCard>
       <HoverCardTrigger asChild>
         <span className="-mx-1.5 inline-flex min-w-0 max-w-[calc(100%+0.75rem)]">
           <Pricing slug={workspaceSlug} collapsed={false} plan="free" triggerClassName={cn(buttonClass, "mx-0 max-w-full")}>
-            <span className="tabular-nums">{number(viewCount)}</span>
-            <span className={cn("-ml-1 shrink-0 whitespace-nowrap", notion.faint)}>all time</span>
-            <Sparkline values={sampleLine} className={cn("max-sm:hidden", notion.placeholder)} />
-            <span
-              className={cn(
-                "inline-flex h-5 shrink-0 items-center gap-1 rounded-[5px] bg-[#4D7A1B]/10 pr-[7px] pl-[5px] text-xs font-semibold dark:bg-[#8DBA52]/[0.14]",
-                starterClass,
-              )}
-            >
-              <LockIcon size={11} />
-              Starter
-            </span>
-            <span className="sr-only">. Views per day come with Starter. View plans</span>
+            {children}
+            <span className="sr-only">. {label} View plans</span>
           </Pricing>
         </span>
       </HoverCardTrigger>
-      <HoverCardContent side="bottom" align="start" className={cn("w-[232px]", notion.font)} innerClassName="flex flex-col gap-2.5 p-3">
-        <span aria-hidden className="flex items-center gap-2">
-          <span className={cn("h-3.5 w-[38px]", blockClass)} />
-          <span className={cn("text-[13px] leading-[18px]", notion.label)}>in 30 days</span>
-          <span className={cn("ml-auto flex items-center gap-[3px] text-xs font-semibold", starterClass)}>
-            ↑<span className="h-2.5 w-[22px] rounded-[3px] bg-[#4D7A1B]/20 dark:bg-[#8DBA52]/[0.28]" />
-          </span>
-        </span>
-        <Sparkline values={sampleLine} stretch className={cn("h-8 w-full", notion.faint)} />
-        <span className={cn("flex items-center gap-1.5 text-xs leading-4", notion.label)}>
-          <LockIcon size={11} className={starterClass} />
-          Starter fills these in
-        </span>
+      <HoverCardContent
+        side="bottom"
+        align="start"
+        className={cn("w-[232px]", notion.font, cardClassName)}
+        innerClassName="flex flex-col gap-2.5 p-3"
+      >
+        {card}
       </HoverCardContent>
     </HoverCard>
+  );
+}
+
+function LockNote({ children }: { children: ReactNode }) {
+  return (
+    <span className={cn("flex items-center gap-1.5 text-xs leading-4", notion.label)}>
+      <LockIcon size={11} className={starterClass} />
+      {children}
+    </span>
+  );
+}
+
+/** Views on a plan without analytics: the count, a faint line and a Starter tag that opens the plans. */
+function LockedViews({ workspaceSlug, viewCount }: { workspaceSlug: string; viewCount: number }) {
+  return (
+    <LockedProperty
+      workspaceSlug={workspaceSlug}
+      label="Views per day come with Starter."
+      card={
+        <>
+          <span aria-hidden className="flex items-center gap-2">
+            <span className={cn("h-3.5 w-[38px]", blockClass)} />
+            <span className={cn("text-[13px] leading-[18px]", notion.label)}>in 30 days</span>
+            <span className={cn("ml-auto flex items-center gap-[3px] text-xs font-semibold", starterClass)}>
+              ↑<span className={cn("h-2.5 w-[22px] rounded-[3px]", greenBlockClass)} />
+            </span>
+          </span>
+          <Sparkline values={sampleLine} stretch className={cn("h-8 w-full", notion.faint)} />
+          <LockNote>Starter fills these in</LockNote>
+        </>
+      }
+    >
+      <span className="tabular-nums">{number(viewCount)}</span>
+      <span className={cn("-ml-1 shrink-0 whitespace-nowrap", notion.faint)}>all time</span>
+      <Sparkline values={sampleLine} className={cn("max-sm:hidden", notion.placeholder)} />
+      <span
+        className={cn(
+          "inline-flex h-5 shrink-0 items-center gap-1 rounded-[5px] pr-[7px] pl-[5px] text-xs font-semibold",
+          tagClass,
+          starterClass,
+        )}
+      >
+        <LockIcon size={11} />
+        Starter
+      </span>
+    </LockedProperty>
+  );
+}
+
+/** One side of the locked before and after: a hidden share over a bar. */
+function EditSide({ label, width, after = false }: { label: string; width: string; after?: boolean }) {
+  return (
+    <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <span className={cn("text-xs leading-4", notion.faint)}>{label}</span>
+      <span className={cn("h-3.5 w-[34px]", after ? cn("rounded-[4px]", greenBlockClass) : blockClass)} />
+      <span className="flex h-1 overflow-hidden rounded-[999px] bg-[#37352F]/[0.08] dark:bg-white/[0.08]">
+        <span
+          className={cn(
+            "h-full rounded-[999px]",
+            after ? "bg-[#4D7A1B]/40 dark:bg-[#8DBA52]/45" : "bg-[#37352F]/[0.18] dark:bg-white/[0.22]",
+          )}
+          style={{ width }}
+        />
+      </span>
+    </span>
   );
 }
 
@@ -192,7 +256,7 @@ export function HelpfulProperty({
   articleId?: string;
   stats: Pick<HelpAdminArticle, "helpfulCount" | "notHelpfulCount">;
 }) {
-  const { trend, days } = useArticleTrend(workspaceSlug, articleId);
+  const { known, allowed, trend, days } = useArticleTrend(workspaceSlug, articleId);
   const ratio = helpfulRatio(stats);
   if (ratio === null) return <span className={cn("inline-flex", textClass, notion.placeholder)}>No votes</span>;
   // What it was before the recent votes, when there were votes both before and since.
@@ -203,13 +267,44 @@ export function HelpfulProperty({
       })
     : null;
   const recent = trend ? trend.helpful + trend.notHelpful : 0;
-  return (
-    <span className={cn("inline-flex min-w-0 flex-wrap items-center gap-x-2", textClass)}>
+  const value = (
+    <>
       <Meter value={ratio} color={helpfulColor(ratio)} className="w-16" />
       <span className="font-medium tabular-nums">{ratio}%</span>
       <span className={cn("tabular-nums", notion.label)}>
         {stats.helpfulCount} yes · {stats.notHelpfulCount} no
       </span>
+    </>
+  );
+  if (articleId && known && !allowed) {
+    // The Views row above already names Starter, so this row carries only the lock.
+    return (
+      <LockedProperty
+        workspaceSlug={workspaceSlug}
+        label="Whether your edits help comes with Starter."
+        cardClassName="w-[236px]"
+        card={
+          <>
+            <span className={cn("text-[13px] leading-[18px] font-medium", notion.text)}>Since your last edit</span>
+            <span aria-hidden className="flex items-center gap-2.5">
+              <EditSide label="Before" width="55%" />
+              <span className={cn("text-sm", notion.placeholder)}>→</span>
+              <EditSide label="After" width="80%" after />
+            </span>
+            <LockNote>See if edits help, on Starter</LockNote>
+          </>
+        }
+      >
+        {value}
+        <span className={cn("inline-flex size-5 shrink-0 items-center justify-center rounded-[5px]", tagClass, starterClass)}>
+          <LockIcon size={11} />
+        </span>
+      </LockedProperty>
+    );
+  }
+  return (
+    <span className={cn("inline-flex min-w-0 flex-wrap items-center gap-x-2", textClass)}>
+      {value}
       {before !== null && recent > 0 && before !== ratio ? (
         <span className={cn("tabular-nums", notion.faint)} title={`Before the last ${days} days`}>
           · was {before}%
