@@ -114,12 +114,8 @@ export function useGapActions(slug: string) {
   const set = async (gap: HelpSearchGap, change: GapChange) => {
     const before = changeOf(gap);
     await save(gap.query, change);
-    const message =
-      change.status === "answered"
-        ? `Pointed ${quoted(gap.query)} to ${change.article.title}`
-        : change.status === "dismissed"
-          ? `Dismissed ${quoted(gap.query)}`
-          : `Moved ${quoted(gap.query)} back to Open`;
+    // Five words at most; the peek already says which search and article.
+    const message = change.status === "answered" ? "Pointed to the article" : change.status === "dismissed" ? "Search gap dismissed" : "Moved back to Open";
     toast(message, { action: { label: "Undo", onClick: () => void save(gap.query, before) } });
   };
 
@@ -153,6 +149,9 @@ export function useClosestArticles(slug: string, query: string) {
   }, [tree.data, query]);
 }
 
+/** Enough to choose from without the list scrolling inside the menu; typing finds the rest. */
+const PICKER_ROWS = 6;
+
 const DocGlyph = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" aria-hidden className={className}>
     <path fill="currentColor" d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6Zm2 16H8v-2h8v2Zm0-4H8v-2h8v2Zm-3-5V3.5L18.5 9H13Z" />
@@ -174,9 +173,14 @@ export function ArticlePicker({
   const [text, setText] = React.useState("");
   const { terms, articles, loading } = useClosestArticles(slug, query);
   const needle = text.trim().toLowerCase();
-  const shown = (needle ? articles.filter(({ article }) => article.title.toLowerCase().includes(needle)) : articles).slice(0, 8);
+  const matching = needle ? articles.filter(({ article }) => article.title.toLowerCase().includes(needle)) : articles;
+  // The article it points to now leads, so the menu opens on what's already chosen.
+  const shown = [...matching.filter(({ article }) => article.id === currentId), ...matching.filter(({ article }) => article.id !== currentId)].slice(
+    0,
+    PICKER_ROWS,
+  );
   return (
-    <div className={cn("flex w-[360px] max-w-[calc(100vw-32px)] flex-col", notion.font)}>
+    <div className={cn("flex w-[400px] max-w-[calc(100vw-32px)] flex-col", notion.font)}>
       <label className={cn("flex h-10 items-center gap-2 border-b px-3", notion.divider)}>
         <svg viewBox="0 0 24 24" aria-hidden className={cn("size-3.5 shrink-0", notion.icon)}>
           <path
@@ -195,25 +199,29 @@ export function ArticlePicker({
       </label>
       <p className={cn("m-0 truncate px-3 pt-2 pb-1 text-xs", notion.faint)}>{needle ? "Articles" : `Closest to ${quoted(query)}`}</p>
       {shown.length ? (
-        <PopoverList className="px-1 pb-1">
-          {shown.map(({ article, shared }) => (
-            <PopoverListItem
-              key={article.id}
-              role="menuitemradio"
-              aria-checked={article.id === currentId}
-              onClick={() => onPick(article)}
-              className="gap-2 py-[7px]"
-            >
-              <DocGlyph className={cn("size-3.5 shrink-0", notion.icon)} />
-              <span className={cn("min-w-0 flex-1 truncate text-sm", notion.text)}>{article.title}</span>
-              {article.collectionName ? <span className={cn("max-w-28 truncate pl-2 text-xs", notion.faint)}>{article.collectionName}</span> : null}
-              {shared ? (
-                <span className={cn("w-[72px] shrink-0 text-right text-xs tabular-nums", notion.faint)}>
-                  {shared} of {terms.length} {terms.length === 1 ? "word" : "words"}
+        // Full width and no inner scroll: the list shows a handful of rows, each cut to fit.
+        <PopoverList className="w-full max-h-none overflow-visible px-1 pb-1 sm:max-h-none">
+          {shown.map(({ article, shared }) => {
+            const current = article.id === currentId;
+            return (
+              <PopoverListItem
+                key={article.id}
+                role="menuitemradio"
+                aria-checked={current}
+                onClick={() => onPick(article)}
+                className="w-full min-w-0 gap-2 py-[7px] pr-2"
+              >
+                <DocGlyph className={cn("size-3.5 shrink-0", notion.icon)} />
+                <span className={cn("min-w-0 flex-1 truncate text-sm", notion.text)}>{article.title}</span>
+                {article.collectionName ? (
+                  <span className={cn("max-w-[112px] min-w-0 shrink truncate text-xs", notion.faint)}>{article.collectionName}</span>
+                ) : null}
+                <span className={cn("w-[74px] shrink-0 text-right text-xs tabular-nums", current ? notion.text : notion.faint)}>
+                  {current ? "✓ Pointed" : shared ? `${shared} of ${terms.length} ${terms.length === 1 ? "word" : "words"}` : ""}
                 </span>
-              ) : null}
-            </PopoverListItem>
-          ))}
+              </PopoverListItem>
+            );
+          })}
         </PopoverList>
       ) : (
         <p className={cn("m-0 px-3 py-2 text-sm", notion.label)}>
@@ -221,7 +229,9 @@ export function ArticlePicker({
         </p>
       )}
       <p className={cn("m-0 border-t px-3 py-2.5 text-xs leading-[17px] whitespace-normal", notion.divider, notion.faint)}>
-        The article you pick comes up for this search from now on, and the gap moves to Answered.
+        {currentId
+          ? "Searches for it show the article you pick from now on, in place of this one."
+          : "The article you pick comes up for this search from now on, and the gap moves to Answered."}
       </p>
     </div>
   );
