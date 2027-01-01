@@ -137,12 +137,12 @@ export function ViewsProperty({
 /** A made-up rise for the locked line: it only hints at the shape of the real one. */
 const sampleLine = [6, 8, 5, 9, 12, 10, 7, 11, 14, 12, 9, 13, 16, 12, 15, 18, 14, 19, 22, 25];
 const blockClass = "rounded-[4px] bg-[#37352F]/[0.09] dark:bg-white/[0.12]";
-const starterClass = "text-[#4D7A1B] dark:text-[#8DBA52]";
+export const starterClass = "text-[#4D7A1B] dark:text-[#8DBA52]";
 const tagClass = "bg-[#4D7A1B]/10 dark:bg-[#8DBA52]/[0.14]";
 const greenBlockClass = "bg-[#4D7A1B]/20 dark:bg-[#8DBA52]/[0.28]";
 
 /** A property that opens the plans on click and shows what Starter adds on hover. */
-function LockedProperty({
+export function LockedProperty({
   workspaceSlug,
   label,
   card,
@@ -194,7 +194,7 @@ function LockedProperty({
   );
 }
 
-function LockNote({ children }: { children: ReactNode }) {
+export function LockNote({ children }: { children: ReactNode }) {
   return (
     <span className={cn("flex items-center gap-1.5 text-xs leading-4", notion.label)}>
       <LockIcon size={11} className={starterClass} />

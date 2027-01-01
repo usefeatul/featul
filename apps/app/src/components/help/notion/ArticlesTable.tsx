@@ -503,7 +503,7 @@ export default function ArticlesTable({
               articles={visible.flatMap((group) => group.shown)}
               trends={trends}
               lockedSlug={lockedSlug}
-              published={tree.articles.filter((article) => article.status === "published").length}
+              everyArticle={tree.articles}
             />
             {isFiltering ? null : (
               <li className={cn("flex h-10 list-none", tableInset, notion.font)}>

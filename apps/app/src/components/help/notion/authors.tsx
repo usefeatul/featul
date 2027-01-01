@@ -1,14 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avatar";
 import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
 import { cn } from "@featul/ui/lib/utils";
-import { Plus } from "@/components/global/icons";
+import { LockIcon, Plus } from "@/components/global/icons";
+import { fetchWorkspaceMembers } from "@/lib/team/client";
+import { teamQueryKeys } from "@/lib/team/keys";
+import { getPlanLimits } from "@/lib/plan";
 import { notion } from "@/components/requests/page/notion";
 import { randomAvatarUrl } from "@/utils/avatar";
 import { getInitials } from "@/utils/user";
 import type { HelpPerson } from "../types";
+import { LockNote, LockedProperty, starterClass } from "./trends";
 
 function Face({ person, className }: { person: HelpPerson; className?: string }) {
   return (
@@ -151,5 +156,77 @@ export function AuthorsValue({
         </button>
       ) : null}
     </span>
+  );
+}
+
+const seatClass = "inline-flex size-5 shrink-0 items-center justify-center rounded-[999px] border border-dashed";
+const lockedSeatClass = cn(seatClass, "border-[#4D7A1B]/40 dark:border-[#8DBA52]/45", starterClass);
+
+/** An empty seat that Starter adds. */
+function LockedSeat({ className }: { className?: string }) {
+  return (
+    <span aria-hidden className={cn(lockedSeatClass, className)}>
+      <LockIcon size={9} />
+    </span>
+  );
+}
+
+/**
+ * The Authors total on the free plan: everyone who writes, then an empty locked seat.
+ * Hovering shows how many of the plan's member seats are taken, as authors come from members.
+ */
+export function LockedSeatsTotal({ workspaceSlug, writers }: { workspaceSlug: string; writers: HelpPerson[] }) {
+  const { data: members } = useQuery({
+    queryKey: teamQueryKeys.members(workspaceSlug),
+    queryFn: () => fetchWorkspaceMembers(workspaceSlug),
+    staleTime: 30_000,
+  });
+  const limit = getPlanLimits("free").maxMembers;
+  const more = getPlanLimits("starter").maxMembers;
+  // Until the seats are known there is nothing true to say about them.
+  if (!members || limit === null) return null;
+  const people: HelpPerson[] = members
+    .filter((member) => member.userId)
+    .map((member) => ({ id: member.userId, name: member.name || member.email?.split("@")[0] || null, image: member.image ?? null }));
+  const used = people.length;
+  const left = limit - used;
+  return (
+    <LockedProperty
+      workspaceSlug={workspaceSlug}
+      label={`${used} of ${limit} member seats used. Starter has room for ${more ?? "more"}.`}
+      side="top"
+      align="end"
+      triggerClassName="min-h-[26px] gap-1"
+      card={
+        <>
+          <span className="flex items-baseline gap-1.5">
+            <span className={cn("text-[13px] leading-[18px] font-medium tabular-nums", notion.text)}>
+              {used} of {limit} seats used
+            </span>
+            <span className={cn("ml-auto text-xs leading-4 tabular-nums", notion.faint)}>
+              {left > 0 ? `${left} left` : left === 0 ? "Full" : `${-left} over`}
+            </span>
+          </span>
+          <span aria-hidden className="flex flex-wrap items-center gap-1.5">
+            {people.map((person) => (
+              <Face key={person.id} person={person} className="size-[22px]" />
+            ))}
+            {Array.from({ length: Math.max(0, left) }, (_, index) => (
+              <span key={`open-${index}`} className={cn(seatClass, "size-[22px] border-[#37352F]/25 dark:border-white/25")} />
+            ))}
+            {more === null
+              ? null
+              : Array.from({ length: Math.max(0, more - Math.max(limit, used)) }, (_, index) => (
+                  <LockedSeat key={`more-${index}`} className="size-[22px]" />
+                ))}
+          </span>
+          <span className={cn("text-xs leading-4", notion.label)}>Authors come from your members.</span>
+          {more === null ? null : <LockNote>Starter has room for {more}</LockNote>}
+        </>
+      }
+    >
+      {writers.length > 0 ? <AuthorFaces people={writers} /> : null}
+      <LockedSeat />
+    </LockedProperty>
   );
 }

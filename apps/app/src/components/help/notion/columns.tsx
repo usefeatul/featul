@@ -17,6 +17,7 @@ import { RowLead, TableCheckbox, gridLine, tableInset } from "@/components/reque
 import type { HelpArticleTrend } from "@featul/api/help/analytics";
 import type { HelpAdminArticle } from "../types";
 import { ArticleAuthor, ArticleStatusChip } from "./bits";
+import { LockedSeatsTotal } from "./authors";
 import { Change, LockedHelpfulHeading, LockedPublishedTotal, LockedViewsHeading, totalsOf } from "./trends";
 import { ARTICLE_STATUS_LABELS, useArticleViewState } from "./view";
 
@@ -218,17 +219,19 @@ export function ArticleTableTotals({
   articles,
   trends,
   lockedSlug,
-  published,
+  everyArticle,
 }: {
   articles: HelpAdminArticle[];
   /** Recent views by article id; without them the views are all-time. */
   trends?: Record<string, HelpArticleTrend>;
-  /** Set on the free plan: the Status total then shows the published articles against the plan's cap. */
+  /** Set on the free plan: the Status and Authors totals then show the plan's caps. */
   lockedSlug?: string;
-  /** Live articles across the whole help center. */
-  published: number;
+  /** Every article in the help center, whatever the table shows: what the plan's caps count. */
+  everyArticle: HelpAdminArticle[];
 }) {
   const totals = totalsOf(articles, trends);
+  const published = everyArticle.filter((article) => article.status === "published").length;
+  const writers = [...new Map(everyArticle.flatMap((article) => article.authors).map((person) => [person.id, person])).values()];
   return (
     <li aria-label="Totals" className={cn("flex h-9 list-none text-[13px]", tableInset, notion.font, notion.label)}>
       <div className="flex min-w-0 flex-1">
@@ -259,7 +262,9 @@ export function ArticleTableTotals({
             </>
           )}
         </ArticleCell>
-        <ArticleCell column="author" last />
+        <ArticleCell column="author" last>
+          {lockedSlug ? <LockedSeatsTotal workspaceSlug={lockedSlug} writers={writers} /> : null}
+        </ArticleCell>
         <ArticleCell column="languages" last />
         <ArticleCell column="updated" last />
       </div>
