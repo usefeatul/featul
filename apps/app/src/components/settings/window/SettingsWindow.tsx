@@ -142,7 +142,7 @@ export default function SettingsWindow({
         overlayClassName="backdrop-blur-none bg-black/25 dark:bg-black/55"
         className={cn(
           notion.font,
-          "flex h-[min(720px,calc(100dvh-4rem))] w-[min(1080px,calc(100vw-2rem))] gap-0 lg:w-[min(1080px,calc(100vw-4rem))] overflow-hidden rounded-xl border-0 bg-background bg-none p-0",
+          "flex h-[min(820px,calc(100dvh-4rem))] w-[min(1200px,calc(100vw-2rem))] gap-0 lg:w-[min(1200px,calc(100vw-4rem))] overflow-hidden rounded-xl border-0 bg-background bg-none p-0",
           "shadow-[0_0_0_1px_rgba(15,15,15,0.06),0_24px_64px_rgba(15,15,15,0.18)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.07),0_24px_64px_rgba(0,0,0,0.6)]",
         )}
       >
@@ -247,7 +247,7 @@ function Pane({
           </button>
         </ActionTooltip>
       </div>
-      <div data-settings-plain className="mx-auto w-full max-w-[720px] px-6 pt-11 pb-16 lg:px-10">
+      <div data-settings-plain className="mx-auto w-full max-w-[760px] px-6 pt-11 pb-16 lg:px-10">
         <div className="pb-7">
           <DialogTitle className={cn("text-[26px] leading-8 font-bold tracking-[-0.02em]", notion.text)}>
             {meta.label}
