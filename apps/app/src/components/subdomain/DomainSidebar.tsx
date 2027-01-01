@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import { cn } from "@featul/ui/lib/utils"
-import { BoardIcon, ChangelogIcon, RoadmapIcon, RssIcon } from "@/components/global/icons"
+import { BoardIcon, ChangelogIcon, RoadmapIcon, RssIcon, SparklesIcon } from "@/components/global/icons"
 import StatusIcon from "@/components/requests/StatusIcon"
 import { usePortalData } from "./PortalDataProvider"
 import type { PortalStatusCounts } from "@/app/[subdomain]/data"
@@ -173,7 +173,7 @@ export function DomainSidebar({
       </RailGroup>
 
       {data.changelogVisible ? (
-        <RailGroup title="Updates" icon={<ChangelogIcon className="size-3.5" />}>
+        <RailGroup title="Updates" icon={<SparklesIcon className="size-3.5" />}>
           <RailLink
             href="/changelog"
             active={isChangelog}
