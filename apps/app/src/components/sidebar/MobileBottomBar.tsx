@@ -8,23 +8,37 @@ import { notion } from "@/components/requests/page/notion";
 import SearchAction from "@/components/requests/actions/SearchAction";
 import RoadmapSearchAction from "@/components/roadmap/actions/RoadmapSearchAction";
 import { InboxTrigger, useInboxDoor } from "@/components/notifications/Inbox";
+import MobileSettingsBar, { rememberSettingsReturn } from "./MobileSettingsBar";
+import React from "react";
 
 const tabClassName = cn(
   "relative flex h-11 w-14 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 outline-none",
   "transition-transform active:scale-90 focus-visible:ring-2 focus-visible:ring-ring/50",
 );
 
-/** Notion's mobile bar: four icons, no labels. Home opens the drawer, which holds every page. */
+/**
+ * Notion's mobile bar: four icons, no labels. Home opens the drawer, which holds
+ * every page. On settings pages the same bar lists the settings pages instead.
+ */
 export default function MobileBottomBar({ onCreate }: { onCreate: () => void }) {
   const pathname = usePathname() || "";
   const inbox = useInboxDoor();
-  const Search = pathname.split("/")[3] === "roadmap" ? RoadmapSearchAction : SearchAction;
+  const [, , slug, page, section] = pathname.split("/");
+  const Search = page === "roadmap" ? RoadmapSearchAction : SearchAction;
+  const settings = page === "settings" && slug && section ? { slug, section } : null;
+
+  React.useEffect(() => {
+    if (page !== "settings") rememberSettingsReturn(pathname + window.location.search);
+  }, [page, pathname]);
 
   return (
     <nav
-      aria-label="Primary navigation"
+      aria-label={settings ? "Settings" : "Primary navigation"}
       className="fixed inset-x-0 bottom-0 z-50 border-t border-[#E9E9E7] bg-sidebar pb-[env(safe-area-inset-bottom)] dark:border-white/[0.07]"
     >
+      {settings ? (
+        <MobileSettingsBar slug={settings.slug} section={settings.section} />
+      ) : (
       <div className="flex h-14 items-center justify-around px-3">
         <DrawerTrigger asChild>
           <button
@@ -73,6 +87,7 @@ export default function MobileBottomBar({ onCreate }: { onCreate: () => void }) 
           <EditIcon aria-hidden className="size-6" />
         </button>
       </div>
+      )}
     </nav>
   );
 }

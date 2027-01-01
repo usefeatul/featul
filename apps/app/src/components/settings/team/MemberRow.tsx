@@ -36,7 +36,7 @@ export default function MemberRow({
           <PlainAvatar src={m.image} name={name} />
           <span className="truncate font-medium">{name}</span>
         </span>
-        <span role="cell" className={cn("min-w-0 flex-1 truncate", notion.label)}>
+        <span role="cell" className={cn("min-w-0 flex-1 truncate max-sm:hidden", notion.label)}>
           {m.email && m.name ? m.email : ""}
         </span>
         {m.isOwner ? (

@@ -35,7 +35,7 @@ export default function InvitesList({
           head={
             <>
               <span className="flex-[1.2]">Email</span>
-              <span className="flex-1">Expires</span>
+              <span className="flex-1 max-sm:hidden">Expires</span>
               <span className="w-24 shrink-0 pr-4 text-right">Role</span>
             </>
           }
@@ -50,7 +50,7 @@ export default function InvitesList({
         head={
           <>
             <span className="flex-[1.2]">Email</span>
-            <span className="flex-1">Expires</span>
+            <span className="flex-1 max-sm:hidden">Expires</span>
             <span className="w-24 shrink-0 pr-4 text-right">Role</span>
           </>
         }

@@ -152,7 +152,7 @@ export default function InviteRow({
           <PlainAvatar name={i.email} />
           <span className="truncate font-medium">{i.email}</span>
         </span>
-        <span role="cell" className={cn("min-w-0 flex-1 truncate", notion.label)}>{expiryLabel}</span>
+        <span role="cell" className={cn("min-w-0 flex-1 truncate max-sm:hidden", notion.label)}>{expiryLabel}</span>
         <PlainCellMenu
           className="w-24"
           value={<span className="capitalize">{i.role}</span>}

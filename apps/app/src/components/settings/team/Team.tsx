@@ -207,7 +207,7 @@ export default function TeamSection({
               head={
                 <>
                   <span className="flex-[1.2]">Name</span>
-                  <span className="flex-1">Email</span>
+                  <span className="flex-1 max-sm:hidden">Email</span>
                   <span className="w-24 shrink-0 pr-4 text-right">Role</span>
                 </>
               }
@@ -221,7 +221,7 @@ export default function TeamSection({
             head={
               <>
                 <span className="flex-[1.2]">Name</span>
-                <span className="flex-1">Email</span>
+                <span className="flex-1 max-sm:hidden">Email</span>
                 <span className="w-24 shrink-0 pr-4 text-right">Role</span>
               </>
             }

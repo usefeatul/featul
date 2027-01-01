@@ -2,7 +2,10 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import { SECTIONS } from "@/config/sections";
+import { SECTIONS, getSectionMeta } from "@/config/sections";
+import { cn } from "@featul/ui/lib/utils";
+import { SettingsPlainContext } from "@/components/settings/global/plain";
+import { notion } from "@/components/requests/page/notion";
 import { SETTINGS_PARAM, canOpenSettingsWindow } from "@/lib/settings/window";
 
 /**
@@ -10,6 +13,8 @@ import { SETTINGS_PARAM, canOpenSettingsWindow } from "@/lib/settings/window";
  * address (a link in an email, the way back from Stripe or GitHub) opens the
  * window over the requests list instead, keeping any query it came with.
  * The page underneath stays hidden on wide screens while that happens.
+ * On phones the page is the window's design: its heading, then the section in
+ * plain rows and table wells.
  */
 export default function SettingsPageToWindow({
   slug,
@@ -30,5 +35,14 @@ export default function SettingsPageToWindow({
   }, [router, slug, section]);
 
   const known = SECTIONS.some((s) => s.value === section);
-  return <div className={known ? "lg:hidden" : undefined}>{children}</div>;
+  const meta = getSectionMeta(section);
+  return (
+    <div data-settings-plain className={cn("mx-auto w-full max-w-[720px] pt-5", known && "lg:hidden")}>
+      <div className="pb-6">
+        <h1 className={cn("text-[24px] leading-[30px] font-bold tracking-[-0.02em]", notion.text)}>{meta.label}</h1>
+        <p className={cn("mt-1 text-sm", notion.label)}>{meta.desc}</p>
+      </div>
+      <SettingsPlainContext.Provider value>{children}</SettingsPlainContext.Provider>
+    </div>
+  );
 }

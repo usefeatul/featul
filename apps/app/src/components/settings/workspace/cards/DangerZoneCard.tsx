@@ -140,7 +140,7 @@ export default function DangerZoneCard({ slug, workspaceName }: Props) {
             >
                 <DangerDelete className="size-4 shrink-0 text-[#E03E3E] dark:text-[#F07A7A]" />
                 <span className="font-medium text-[#E03E3E] group-hover/delete:underline dark:text-[#F07A7A]">Delete workspace</span>
-                <span className={notion.faint}>· removes every board, request and article for good</span>
+                <span className={`max-sm:hidden ${notion.faint}`}>· removes every board, request and article for good</span>
             </button>
 
             <AlertDialogShell

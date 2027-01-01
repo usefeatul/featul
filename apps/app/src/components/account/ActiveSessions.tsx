@@ -132,7 +132,8 @@ export default function ActiveSessions({ initialSessions }: { initialSessions?: 
                                     )
                                 }
                             >
-                                <span className={cn("truncate", propertyTextClass)}>
+                                {/* Sized by the row, not its text, so a long address truncates instead of pushing the row onto two lines on phones. */}
+                                <span className={cn("min-w-0 flex-1 truncate [contain:inline-size]", propertyTextClass)}>
                                     {isCurrent ? "Active now" : since ? `Signed in ${since}` : "Signed in"}
                                     {s.ipAddress ? <span className={cn("tabular-nums", notion.label)}>{` · ${s.ipAddress}`}</span> : null}
                                 </span>

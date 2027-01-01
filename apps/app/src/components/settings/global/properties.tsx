@@ -68,17 +68,19 @@ export function PropertyRow({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-start gap-3", className)}>
-      <dt className={cn("flex h-9 w-32 shrink-0 items-center gap-2 text-sm leading-[18px] sm:w-40", notion.label)}>
+    // On phones a value that can't fit beside its label (tiles, swatches, long
+    // lines) drops under it; everything else stays on one line.
+    <div className={cn("flex items-start gap-3 max-sm:flex-wrap max-sm:gap-y-0", className)}>
+      <dt className={cn("flex h-9 w-32 shrink-0 items-center gap-2 text-sm leading-[18px] max-sm:!h-9 sm:w-40", notion.label)}>
         <Icon className={cn("size-4 shrink-0", notion.icon)} />
         <span className="truncate">{label}</span>
       </dt>
-      <dd className="flex min-w-0 flex-1 flex-col">
+      <dd className="flex min-w-0 flex-1 flex-col max-sm:basis-auto">
         <div className="flex min-h-9 min-w-0 items-center gap-2">
           <div className="flex min-w-0 flex-1 items-center">{children}</div>
           {action ? <div className="flex shrink-0 items-center gap-1">{action}</div> : null}
         </div>
-        {note ? <p className={cn("-mt-1 pb-1.5 text-xs leading-4", notion.faint)}>{note}</p> : null}
+        {note ? <p className={cn("-mt-1 pb-1.5 text-xs leading-4 [contain:inline-size]", notion.faint)}>{note}</p> : null}
       </dd>
     </div>
   );

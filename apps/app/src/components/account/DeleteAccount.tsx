@@ -24,7 +24,7 @@ export default function DeleteAccount() {
                     <TrashIcon className="size-4 shrink-0" />
                     Delete account
                 </span>
-                <span className={cn("min-w-0 truncate", notion.label)}>Deletes your account and the workspaces you own</span>
+                <span className={cn("min-w-0 truncate max-sm:hidden", notion.label)}>Deletes your account and the workspaces you own</span>
             </button>
             <DeleteAccountDialog open={open} onOpenChange={setOpen} redirectTo="/" />
         </>

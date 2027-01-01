@@ -7,9 +7,8 @@ import { Button } from "@featul/ui/components/button";
 
 import { Switch } from "@featul/ui/components/switch";
 import { Plus } from "@/components/global/icons";
-import { notion } from "@/components/requests/page/notion";
 import { BackButton } from "@/components/global/BackButton";
-import { SECTIONS, WORKSPACE_TITLES, getSectionMeta } from "@/config/sections";
+import { SECTIONS, WORKSPACE_TITLES } from "@/config/sections";
 import HeaderActions from "@/components/requests/HeaderActions";
 import FilterDynamicIsland from "@/components/requests/FilterDynamicIsland";
 import RequestsPageHead from "@/components/requests/RequestsPageHead";
@@ -49,8 +48,6 @@ const HELP_PAGE_TITLES: Record<string, string> = {
   "search-gaps": "Search gaps",
   "broken-links": "Broken links",
 };
-
-const pageTitleClass = "m-0 truncate text-[32px] leading-10 font-bold tracking-[-0.02em]";
 
 // Matches the requests/roadmap header buttons.
 const compactActionButtonClass = cn(
@@ -130,18 +127,13 @@ export default function WorkspaceHeader({
   const isMembersSection = rest[0] === "members";
   const isMemberDetail = isMembersSection && rest.length > 1;
   const isSettingsSection = rest[0] === "settings";
-  const settingsMeta = isSettingsSection
-    ? getSectionMeta(rest[1] || "branding")
-    : null;
   const editorContext = useEditorHeaderActionsOptional();
   const actions = editorActions ?? editorContext?.actions ?? [];
   const hasEmbeddedEditorHeader =
     (rest[0] === "changelog" || rest[0] === "help") &&
     (rest[1] === "new" || rest[2] === "edit");
   let title = rest.length === 0 ? "Requests" : "";
-  if (isSettingsSection) {
-    title = settingsMeta?.label || "Settings";
-  } else if (rest.length > 0) {
+  if (rest.length > 0) {
     const t = resolveTitle(rest[0] ?? "");
     title = t || "";
   }
@@ -227,6 +219,9 @@ export default function WorkspaceHeader({
     (isMembersSection && !isMemberDetail);
   const showHeaderUtilityRow =
     showFilterSummary || Boolean(pageActions) || !showPageHeading;
+
+  // Settings pages (phones only) draw the settings window's own heading.
+  if (isSettingsSection) return null;
 
   if (isCompactListHeader) {
     const editorSection = showHelpEditActions
@@ -350,7 +345,6 @@ export default function WorkspaceHeader({
         className={cn(
           "px-4 sm:px-8 lg:px-12 xl:px-16",
           showPageHeading ? "pt-5 sm:pt-9" : "pt-3",
-          isSettingsSection && "lg:pt-12",
         )}
       >
         {showPageHeading ? (
@@ -358,11 +352,6 @@ export default function WorkspaceHeader({
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
               {title}
             </h1>
-            {settingsMeta?.desc ? (
-              <p className="mt-2 text-sm text-accent">
-                {settingsMeta?.desc}
-              </p>
-            ) : null}
           </div>
         ) : null}
         {showHeaderUtilityRow ? (
@@ -370,20 +359,13 @@ export default function WorkspaceHeader({
             className={cn(
               "flex min-h-11 flex-wrap items-center justify-between gap-2 pb-2",
               !showPageHeading && "mb-5",
-              isSettingsSection &&
-                "mx-auto w-full max-w-4xl",
             )}
           >
             {showFilterSummary ? (
               <FilterDynamicIsland />
             ) : (
               <div className="min-w-0">
-                {isSettingsSection ? (
-                  <h1 className={cn("hidden pb-1 lg:block", pageTitleClass, notion.font, notion.text)}>{title}</h1>
-                ) : null}
-                <span className="text-sm text-accent">
-                  {settingsMeta?.desc || title}
-                </span>
+                <span className="text-sm text-accent">{title}</span>
               </div>
             )}
             {showPageHeading ? pageActions : null}
