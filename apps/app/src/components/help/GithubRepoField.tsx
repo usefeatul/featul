@@ -1,5 +1,6 @@
 "use client";
 
+import { helpGithubStatusKey } from "@/lib/settings/keys";
 import React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -41,7 +42,7 @@ const CHANNEL = "featul:github-setup";
 /** Whether the help center can read private GitHub repos. The settings window loads it ahead of time too. */
 export function helpGithubStatusQuery(workspaceSlug: string) {
   return {
-    queryKey: ["help-github-status", workspaceSlug],
+    queryKey: helpGithubStatusKey(workspaceSlug),
     queryFn: async (): Promise<GithubStatus> => {
       const res = await client.help.githubStatus.$get({ slug: workspaceSlug });
       await expectOk(res, "Couldn't load GitHub status");

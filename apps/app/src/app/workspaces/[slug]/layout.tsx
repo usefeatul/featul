@@ -28,8 +28,12 @@ import { EditorHeaderProvider } from "@/components/changelog/EditorHeaderContext
 import { WelcomeTourGate } from "@/components/onboarding/WelcomeTourGate";
 import SettingsWindow from "@/components/settings/window/SettingsWindow";
 import { Suspense } from "react";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { parseSidebarPins, sidebarPinsCookieName } from "@/lib/sidebar/pins";
+import { loadSettingsWindow } from "@/lib/settings.actions";
+import { loadSettingsSectionExtras } from "@/lib/settings/server-api";
+import { SETTINGS_SECTION_HEADER, settingsWindowKey } from "@/lib/settings/keys";
+import { SECTIONS } from "@/config/sections";
 
 export const revalidate = 30;
 
@@ -61,6 +65,10 @@ export default async function WorkspaceLayout({
   const initialSidebarPins = parseSidebarPins(
     cookieStore.get(sidebarPinsCookieName(slug))?.value,
   );
+  // A refresh with the settings window open loads its data with the page, so
+  // the window paints filled in instead of empty for a moment.
+  const settingsSection = (await headers()).get(SETTINGS_SECTION_HEADER);
+  const settingsOpen = SECTIONS.some((s) => s.value === settingsSection && s.value !== "appearance");
   const session = await getServerSession();
   const userId = session?.user?.id || null;
   if (!userId) {
@@ -76,6 +84,8 @@ export default async function WorkspaceLayout({
     deviceAccounts,
     helpSettings,
     members,
+    settingsWindow,
+    settingsExtras,
   ] = await Promise.all([
     getBrandingColorsBySlug(slug),
     getWorkspaceStatusCounts(slug),
@@ -87,6 +97,8 @@ export default async function WorkspaceLayout({
     getWorkspaceHelpSettings(slug),
     // The requests header shows the team's faces; load them now so a refresh paints them.
     listWorkspaceMembersForSeed(slug).catch(() => null),
+    settingsOpen ? loadSettingsWindow(slug).catch(() => null) : Promise.resolve(null),
+    settingsOpen && settingsSection ? loadSettingsSectionExtras(slug, settingsSection) : Promise.resolve([]),
   ]);
   const hasAccess = workspaceList.some((w) => w.slug === slug);
   const fallbackSlug = workspaceList[0]?.slug || null;
@@ -131,6 +143,9 @@ export default async function WorkspaceLayout({
         <style>{`:root{--primary:${p};--ring:${p};--sidebar-primary:${p};--workspace-mobile-nav-height:calc(3.5rem + env(safe-area-inset-bottom));--workspace-frame-height:100dvh;} html:has(.workspace-shell),body:has(.workspace-shell){overflow:hidden;overscroll-behavior:none;}`}</style>
         <BrandVarsEffect primary={p} />
         {members ? <QuerySeed entries={[{ queryKey: teamQueryKeys.members(slug), data: members }]} /> : null}
+        {settingsWindow ? (
+          <QuerySeed entries={[{ queryKey: settingsWindowKey(slug), data: settingsWindow }, ...settingsExtras]} />
+        ) : null}
         <WorkspaceEvents slug={slug} />
         <Sidebar {...sidebarProps} initialClosedSections={initialClosedSections} />
         <main data-peek-frame className={workspacePanelClass}>

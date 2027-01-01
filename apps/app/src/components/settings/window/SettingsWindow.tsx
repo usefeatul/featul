@@ -9,6 +9,7 @@ import { cn } from "@featul/ui/lib/utils";
 import { buildSettingsNavGroups } from "@/config/nav";
 import { getSectionMeta, SECTIONS } from "@/config/sections";
 import { loadSettingsWindow, type SettingsWindowData } from "@/lib/settings.actions";
+import { settingsWindowKey } from "@/lib/settings/keys";
 import {
   SETTINGS_PARAM,
   canOpenSettingsWindow,
@@ -213,10 +214,6 @@ function Rail({
       ))}
     </nav>
   );
-}
-
-function settingsWindowKey(slug: string) {
-  return ["settings-window", slug] as const;
 }
 
 function Pane({

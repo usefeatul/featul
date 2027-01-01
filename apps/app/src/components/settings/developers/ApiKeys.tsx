@@ -1,5 +1,6 @@
 "use client";
 
+import { apiKeysKey } from "@/lib/settings/keys";
 import { DotsIcon } from "@/components/requests/page/icons";
 
 import React from "react";
@@ -164,7 +165,7 @@ function CreateKeyDialog({
 /** The workspace's API keys. The settings window loads it ahead of time too. */
 export function apiKeysQuery(slug: string) {
   return {
-    queryKey: ["api-keys", slug],
+    queryKey: apiKeysKey(slug),
     queryFn: async (): Promise<ApiKey[]> => {
       const res = await client.apiKey.list.$get({ slug });
       if (!res.ok) return [];

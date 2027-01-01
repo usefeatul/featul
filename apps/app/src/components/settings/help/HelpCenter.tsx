@@ -1,5 +1,6 @@
 "use client";
 
+import { helpImportStatusKey } from "@/lib/settings/keys";
 import React from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -51,7 +52,7 @@ type ImportStatus = {
 /** What the help center's drafting has used. The settings window loads it ahead of time too. */
 export function helpImportStatusQuery(slug: string) {
   return {
-    queryKey: ["help-import-status", slug],
+    queryKey: helpImportStatusKey(slug),
     queryFn: async (): Promise<ImportStatus> => {
       const res = await client.help.importStatus.$get({ slug });
       await expectOk(res, "Couldn't load help center settings");
