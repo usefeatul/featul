@@ -146,6 +146,7 @@ function LockedProperty({
   label,
   card,
   cardClassName,
+  triggerClassName,
   children,
 }: {
   workspaceSlug: string;
@@ -153,13 +154,14 @@ function LockedProperty({
   label: string;
   card: ReactNode;
   cardClassName?: string;
+  triggerClassName?: string;
   children: ReactNode;
 }) {
   return (
     <HoverCard>
       <HoverCardTrigger asChild>
         <span className="-mx-1.5 inline-flex min-w-0 max-w-[calc(100%+0.75rem)]">
-          <Pricing slug={workspaceSlug} collapsed={false} plan="free" triggerClassName={cn(buttonClass, "mx-0 max-w-full")}>
+          <Pricing slug={workspaceSlug} collapsed={false} plan="free" triggerClassName={cn(buttonClass, "mx-0 max-w-full", triggerClassName)}>
             {children}
             <span className="sr-only">. {label} View plans</span>
           </Pricing>
@@ -192,33 +194,59 @@ function LockedViews({ workspaceSlug, viewCount }: { workspaceSlug: string; view
     <LockedProperty
       workspaceSlug={workspaceSlug}
       label="Views per day come with Starter."
-      card={
-        <>
-          <span aria-hidden className="flex items-center gap-2">
-            <span className={cn("h-3.5 w-[38px]", blockClass)} />
-            <span className={cn("text-[13px] leading-[18px]", notion.label)}>in 30 days</span>
-            <span className={cn("ml-auto flex items-center gap-[3px] text-xs font-semibold", starterClass)}>
-              ↑<span className={cn("h-2.5 w-[22px] rounded-[3px]", greenBlockClass)} />
-            </span>
-          </span>
-          <Sparkline values={sampleLine} stretch className={cn("h-8 w-full", notion.faint)} />
-          <LockNote>Starter fills these in</LockNote>
-        </>
-      }
+      card={<ViewsTeaser />}
     >
       <span className="tabular-nums">{number(viewCount)}</span>
       <span className={cn("-ml-1 shrink-0 whitespace-nowrap", notion.faint)}>all time</span>
       <Sparkline values={sampleLine} className={cn("max-sm:hidden", notion.placeholder)} />
-      <span
-        className={cn(
-          "inline-flex h-5 shrink-0 items-center gap-1 rounded-[5px] pr-[7px] pl-[5px] text-xs font-semibold",
-          tagClass,
-          starterClass,
-        )}
-      >
-        <LockIcon size={11} />
-        Starter
+      <StarterTag />
+    </LockedProperty>
+  );
+}
+
+/** The locked views card: the 30-day number and its change hidden over a grey line. */
+function ViewsTeaser() {
+  return (
+    <>
+      <span aria-hidden className="flex items-center gap-2">
+        <span className={cn("h-3.5 w-[38px]", blockClass)} />
+        <span className={cn("text-[13px] leading-[18px]", notion.label)}>in 30 days</span>
+        <span className={cn("ml-auto flex items-center gap-[3px] text-xs font-semibold", starterClass)}>
+          ↑<span className={cn("h-2.5 w-[22px] rounded-[3px]", greenBlockClass)} />
+        </span>
       </span>
+      <Sparkline values={sampleLine} stretch className={cn("h-8 w-full", notion.faint)} />
+      <LockNote>Starter fills these in</LockNote>
+    </>
+  );
+}
+
+function StarterTag() {
+  return (
+    <span
+      className={cn(
+        "inline-flex h-5 shrink-0 items-center gap-1 rounded-[5px] pr-[7px] pl-[5px] text-xs font-semibold",
+        tagClass,
+        starterClass,
+      )}
+    >
+      <LockIcon size={11} />
+      Starter
+    </span>
+  );
+}
+
+/** The table's Views heading on a plan without analytics: the name, a Starter tag and the locked views card. */
+export function LockedViewsHeading({ workspaceSlug, children }: { workspaceSlug: string; children: ReactNode }) {
+  return (
+    <LockedProperty
+      workspaceSlug={workspaceSlug}
+      label="Views per day for every article come with Starter."
+      triggerClassName={cn("min-h-[26px] text-[13px] leading-4", notion.label)}
+      card={<ViewsTeaser />}
+    >
+      {children}
+      <StarterTag />
     </LockedProperty>
   );
 }

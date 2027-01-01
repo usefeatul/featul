@@ -392,6 +392,7 @@ export default function ArticlesTable({
     <ArticleTableHeader
       articles={tree.articles}
       trendDays={trends ? trendData?.days : undefined}
+      lockedSlug={trendData && !trendData.allowed ? workspaceSlug : undefined}
       isSelecting={isSelectingForRender}
       allSelected={selection.allSelected}
       onToggleAll={() => {

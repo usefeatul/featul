@@ -17,7 +17,7 @@ import { RowLead, TableCheckbox, gridLine, tableInset } from "@/components/reque
 import type { HelpArticleTrend } from "@featul/api/help/analytics";
 import type { HelpAdminArticle } from "../types";
 import { ArticleAuthor, ArticleStatusChip } from "./bits";
-import { Change, totalsOf } from "./trends";
+import { Change, LockedViewsHeading, totalsOf } from "./trends";
 import { ARTICLE_STATUS_LABELS, useArticleViewState } from "./view";
 
 export const ARTICLE_COLUMNS = {
@@ -139,6 +139,7 @@ const HEADINGS: {
 export function ArticleTableHeader({
   articles,
   trendDays,
+  lockedSlug,
   isSelecting,
   allSelected,
   onToggleAll,
@@ -146,6 +147,8 @@ export function ArticleTableHeader({
   articles: HelpAdminArticle[];
   /** Set when the Views column shows recent views rather than all-time ones. */
   trendDays?: number;
+  /** Set on plans without analytics: the Views heading then offers Starter. */
+  lockedSlug?: string;
   isSelecting: boolean;
   allSelected: boolean;
   onToggleAll: () => void;
@@ -167,6 +170,11 @@ export function ArticleTableHeader({
               <StatusFilter />
             ) : column === "author" && (mode || view.author) ? (
               <AuthorFilter articles={articles} />
+            ) : column === "views" && lockedSlug ? (
+              <LockedViewsHeading workspaceSlug={lockedSlug}>
+                <Icon className={cn("size-3.5 shrink-0", notion.icon)} />
+                <span className="truncate">{label}</span>
+              </LockedViewsHeading>
             ) : (
               <>
                 {column === "article" ? (
