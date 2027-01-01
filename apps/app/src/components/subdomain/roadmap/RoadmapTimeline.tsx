@@ -17,6 +17,8 @@ import { LoadMore } from "@/components/global/LoadMore";
 import { PortalRequestPeek } from "../portal/RequestPeek";
 import { RoadmapFilterSheet } from "./RoadmapFilterSheet";
 import { RoadmapMobileList } from "./RoadmapMobileList";
+import { GhostMessage, ghostBar, ghostTitle } from "@/components/global/GhostEmpty";
+import { RoadmapMobileGhost, useShareIdea, type GhostMessageProps } from "../ghosts";
 
 const MONTH = 160;
 const ROW = 36;
@@ -32,6 +34,19 @@ const LIST = "w-[180px] sm:w-[300px]";
 const WELL = "bg-[#F9F9F8] dark:bg-[#202020]";
 const WELL_LINE = "border-[#EDEDEB] dark:border-white/[0.07]";
 const ROW_ON = "bg-white dark:bg-[#262626]";
+
+/** The empty timeline: fourteen rows, as tall as a filled one, fading out as they go down. */
+const GHOST_ROWS = [0.95, 0.9, 0.84, 0.78, 0.71, 0.64, 0.57, 0.5, 0.43, 0.36, 0.29, 0.22, 0.15, 0.09];
+/** Its faded rows' title widths, and bars set around today. */
+const GHOST_TITLES = ["w-[58%]", "w-[44%]", "w-[52%]", "w-[38%]", "w-[48%]", "w-[40%]"];
+const GHOST_BARS = [
+  [-150, 180],
+  [-60, 240],
+  [40, 170],
+  [-110, 210],
+  [90, 150],
+  [-20, 260],
+] as const;
 
 const MONTH_NAME = new Intl.DateTimeFormat("en-US", { month: "short" });
 
@@ -294,7 +309,30 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
   };
 
   const activeFilters = (filter !== "all" ? 1 : 0) + (board !== "all" ? 1 : 0);
-  const emptyText = entries.length === 0 ? "Nothing on the roadmap yet." : "No ideas match. Try another search or filter.";
+  const { share, modal: shareModal } = useShareIdea();
+  const emptyMessage: GhostMessageProps =
+    entries.length === 0
+      ? {
+          kind: "roadmap",
+          title: "Nothing on the roadmap yet",
+          line: "Ideas the team plans show up here with rough dates.",
+          action: { label: "Share an idea", onClick: () => share() },
+        }
+      : {
+          kind: "search",
+          badge: false,
+          title: "No ideas match",
+          line: "Nothing on the roadmap fits this search or filter.",
+          action: {
+            label: "Clear filters",
+            onClick: () => {
+              setQuery("");
+              setFilter("all");
+              setBoard("all");
+              setLimit(PAGE);
+            },
+          },
+        };
   const searchPlaceholder = `Search ${entries.length} ${entries.length === 1 ? "idea" : "ideas"}`;
 
   const fromDate = dayToDate(from);
@@ -369,7 +407,7 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
           sortLabel={SORTS.find((s) => s.value === sort)?.label ?? ""}
           hrefFor={pageHref}
           onOpen={open}
-          empty={emptyText}
+          empty={<RoadmapMobileGhost {...emptyMessage} />}
         />
         <LoadMore hasMore={hasMore} onLoad={showMore} />
       </div>
@@ -467,7 +505,7 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
         role="region"
         aria-label="Roadmap timeline"
         className={cn(
-          "relative hidden max-h-[min(560px,calc(100dvh-240px))] min-h-[220px] overflow-auto overscroll-contain rounded-xl [scrollbar-width:thin] md:block",
+          "@container relative hidden max-h-[min(560px,calc(100dvh-240px))] min-h-[220px] overflow-auto overscroll-contain rounded-xl [scrollbar-width:thin] md:block",
           "[--roadmap-grid:#EFEFED] dark:[--roadmap-grid:rgba(255,255,255,0.045)]",
           WELL,
         )}
@@ -584,13 +622,42 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
               );
             })}
           </ol>
-          <LoadMore hasMore={hasMore} onLoad={showMore} className="min-h-6 py-0" />
-
           {shown.length === 0 ? (
-            <p className={cn("sticky left-0 m-0 w-fit px-3.5 py-6 text-[13px]", notion.faint)}>
-              {emptyText}
-            </p>
+            <>
+              <ol aria-hidden className="m-0 list-none p-0">
+                {GHOST_ROWS.map((opacity, i) => (
+                  <li key={i} className="flex" style={{ height: ROW }}>
+                    {/* Only what's in the row fades; the idea column stays solid over the month lines. */}
+                    <div className={cn(LIST, "sticky left-0 z-10 flex shrink-0 items-center border-r", WELL, WELL_LINE)}>
+                      <span className="flex min-w-0 flex-1 items-center gap-2 px-3.5" style={{ opacity }}>
+                        <span className="size-3.5 shrink-0 rounded-full border-[1.5px] border-[#37352F]/[0.16] dark:border-white/[0.16]" />
+                        <span className={cn("h-2", ghostTitle, GHOST_TITLES[i % GHOST_TITLES.length])} />
+                        <span className={cn("ml-auto h-1.5 w-5 shrink-0", ghostBar)} />
+                      </span>
+                    </div>
+                    <div className="relative shrink-0" style={{ width }}>
+                      <span
+                        className="absolute top-[7px] h-[22px] rounded-[5px] bg-[#37352F]/[0.06] dark:bg-white/[0.06]"
+                        style={{
+                          left: Math.max(8, todayX + (GHOST_BARS[i % GHOST_BARS.length]?.[0] ?? 0)),
+                          width: GHOST_BARS[i % GHOST_BARS.length]?.[1] ?? 160,
+                          opacity,
+                        }}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              {/* Over the rows, held to the part of the timeline in view. */}
+              <div
+                className="sticky left-0 z-[15] flex w-[100cqw] items-center justify-center"
+                style={{ height: GHOST_ROWS.length * ROW, marginTop: -GHOST_ROWS.length * ROW }}
+              >
+                <GhostMessage {...emptyMessage} />
+              </div>
+            </>
           ) : null}
+          <LoadMore hasMore={hasMore} onLoad={showMore} className="min-h-6 py-0" />
         </div>
       </div>
 
@@ -611,6 +678,7 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
         onClose={closePeek}
         onVoteChange={handleVote}
       />
+      {shareModal}
     </div>
   );
 }

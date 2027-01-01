@@ -6,9 +6,8 @@ import type { RequestItemData } from "@/types/request";
 
 import { BoardsDropdown } from "./BoardsDropdown";
 import { SubdomainListLayout } from "./SubdomainListLayout";
-import { SubdomainListEmptyState } from "./SubdomainListEmptyState";
 import { SubdomainActiveSearchHeader } from "./SubdomainActiveSearchHeader";
-import EmptyDomainPosts from "./EmptyPosts";
+import { BoardEmpty } from "./ghosts";
 import { Toolbar } from "@featul/ui/components/toolbar";
 import { parseRoadmapStatusFilter } from "@/utils/subdomain/status";
 import { useRequestPeek } from "@/hooks/useRequestPeek";
@@ -160,28 +159,14 @@ export function MainContent({
           />
         </div>
 
-        <div className="has-[[data-page-empty]]:flex has-[[data-page-empty]]:flex-1 has-[[data-page-empty]]:flex-col">
+        <div>
           {searchQuery ? (
             <div className="max-md:hidden">
               <SubdomainActiveSearchHeader query={searchQuery} totalCount={totalCount} />
             </div>
           ) : null}
           {items.length === 0 ? (
-            searchQuery ? (
-              <SubdomainListEmptyState
-                illustration="search"
-                title="No results found"
-                description="Try different keywords or clear your search."
-              />
-            ) : selectedStatuses.length > 0 ? (
-              <SubdomainListEmptyState
-                illustration="search"
-                title="No posts found"
-                description="Try another roadmap status or clear the filter."
-              />
-            ) : (
-              <EmptyDomainPosts subdomain={subdomain} slug={slug} />
-            )
+            <BoardEmpty boardSlug={activeBoard} searchQuery={searchQuery} statuses={selectedStatuses} />
           ) : (
             <div className="flex flex-col max-md:hidden">
               {allItems.map((p) => {

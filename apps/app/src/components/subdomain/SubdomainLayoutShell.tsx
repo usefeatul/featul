@@ -113,7 +113,7 @@ export function SubdomainLayoutShell({
             <main className="flex flex-1 flex-col overflow-x-clip">
               <Container
                 maxWidth={maxWidth}
-                className="flex w-full flex-1 flex-col py-6 sm:py-8 has-[[data-page-empty]]:flex has-[[data-page-empty]]:flex-col"
+                className="flex w-full flex-1 flex-col py-6 sm:py-8"
               >
                 {children}
               </Container>

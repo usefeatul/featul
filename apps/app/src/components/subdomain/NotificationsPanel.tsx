@@ -8,6 +8,7 @@ import { relativeTime } from "@/lib/time"
 import { modalInnerClass, modalShellClass, overlayRoundedClass, overlayRoundedInnerClass } from "@featul/ui/lib/overlay"
 import { cn } from "@featul/ui/lib/utils"
 import { motion, type HTMLMotionProps } from "framer-motion"
+import { NotificationsGhost } from "./ghosts"
 
 export interface NotificationItem {
   id: string
@@ -102,9 +103,7 @@ const NotificationsPanel = React.forwardRef<
       </header>
       <div className={cn(modalInnerClass, overlayRoundedInnerClass, "p-0", linkMode === "workspace" && "flex min-h-0 flex-1 flex-col overflow-y-auto")}>
         {notifications.length === 0 ? (
-          <div className={cn("px-5 py-5 text-sm text-muted-foreground flex justify-center", linkMode === "workspace" && "flex-1 items-center")}>
-            No notifications
-          </div>
+          <NotificationsGhost />
         ) : (
           <ul className="list-none">
             {notifications.map((n) => (

@@ -6,6 +6,7 @@ import { notion, notionIcon } from "@/components/requests/page/notion";
 import { ChevronRightIcon } from "@/components/global/icons";
 import { HelpAskButton } from "./HelpAskButton";
 import { HelpSearch } from "./HelpSearch";
+import { HelpHomeEmpty } from "../ghosts";
 import { HelpArticleRows, HelpShell } from "./HelpSidebar";
 import { helpCollectionHref, helpCoverTint, helpIconColor } from "./content";
 
@@ -16,6 +17,7 @@ import { helpCollectionHref, helpCoverTint, helpIconColor } from "./content";
  */
 export function HelpCenterHome({ data, slug }: { data: HelpHomeData; slug: string }) {
   const { workspace, collections, popular, uncategorized } = data;
+  const empty = collections.length === 0 && popular.length === 0 && uncategorized.length === 0;
   return (
     <HelpShell slug={slug} askAi={workspace.askAi} tree={data}>
       <header className="relative z-10">
@@ -41,10 +43,14 @@ export function HelpCenterHome({ data, slug }: { data: HelpHomeData; slug: strin
       <HelpArticleRows articles={popular} label="Popular articles" className="mt-12 max-md:mt-7" />
       <HelpArticleRows articles={uncategorized} label="More articles" className="mt-10 max-md:mt-7" />
 
-      <p className={cn("m-0 mt-12 max-md:mt-9 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm", notion.faint)}>
-        Can&apos;t find what you need?
-        <HelpAskButton />
-      </p>
+      {empty ? (
+        <HelpHomeEmpty feedbackHref="/" />
+      ) : (
+        <p className={cn("m-0 mt-12 max-md:mt-9 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm", notion.faint)}>
+          Can&apos;t find what you need?
+          <HelpAskButton />
+        </p>
+      )}
     </HelpShell>
   );
 }

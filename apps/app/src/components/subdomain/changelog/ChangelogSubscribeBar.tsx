@@ -16,8 +16,8 @@ const actionClass = cn(
   notion.font,
 )
 
-/** RSS link and a sign-in-gated "Subscribe" toggle for changelog emails, beside the page title. */
-export function ChangelogSubscribeBar({ slug }: { slug: string }) {
+/** Whether the visitor gets changelog emails, a toggle that asks them to sign in first, and the sign-in modal to render. */
+export function useChangelogSubscription(slug: string) {
   const { data: session } = useSession()
   const signedIn = Boolean(session?.user)
   const queryClient = useQueryClient()
@@ -68,6 +68,22 @@ export function ChangelogSubscribeBar({ slug }: { slug: string }) {
     }
   }
 
+  const authModal = (
+    <SubdomainAuthModal
+      open={isAuthOpen}
+      onOpenChange={setAuthOpen}
+      mode={authMode}
+      onModeChange={setAuthMode}
+      redirectTo={authRedirect}
+    />
+  )
+
+  return { subscribed, pending, toggle, authModal }
+}
+
+/** RSS link and a sign-in-gated "Subscribe" toggle for changelog emails, beside the page title. */
+export function ChangelogSubscribeBar({ slug }: { slug: string }) {
+  const { subscribed, pending, toggle, authModal } = useChangelogSubscription(slug)
   return (
     <>
       <a
@@ -95,13 +111,7 @@ export function ChangelogSubscribeBar({ slug }: { slug: string }) {
         {subscribed ? <CheckIcon /> : <Bell />}
         {subscribed ? "Subscribed" : "Subscribe"}
       </button>
-      <SubdomainAuthModal
-        open={isAuthOpen}
-        onOpenChange={setAuthOpen}
-        mode={authMode}
-        onModeChange={setAuthMode}
-        redirectTo={authRedirect}
-      />
+      {authModal}
     </>
   )
 }

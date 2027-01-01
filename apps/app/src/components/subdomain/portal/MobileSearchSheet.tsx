@@ -3,7 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import { Drawer } from "vaul";
-import { Illustration, type IllustrationName } from "@featul/ui/components/illustration";
 import { cn } from "@featul/ui/lib/utils";
 import { CommentsIcon, IdeaIcon, LoaderIcon, SearchIcon } from "@/components/global/icons";
 import StatusIcon from "@/components/requests/StatusIcon";
@@ -15,6 +14,7 @@ import { encodeArray } from "@/utils/request";
 import type { RequestItemData } from "@/types/request";
 import { useVisibleHeight } from "../CreatePostPage";
 import { portalStatusLabel } from "../StatusChip";
+import { SearchSheetGhost } from "../ghosts";
 
 /** The statuses offered to browse by, in the order people look for them. */
 const BROWSE: RoadmapStatus[] = ["planned", "progress", "completed", "review", "pending"];
@@ -87,28 +87,6 @@ function CrossIcon({ className }: { className?: string }) {
     <svg aria-hidden viewBox="0 0 10 10" className={className}>
       <path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
-  );
-}
-
-/** A search that found nothing (Paper "Search 1c" and "1e"): the drawing, what happened, what to do next. */
-function SearchEmpty({
-  illustration,
-  title,
-  text,
-  children,
-}: {
-  illustration: IllustrationName;
-  title: string;
-  text: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center px-8 py-10 text-center">
-      <Illustration name={illustration} size={80} />
-      <p className={cn("m-0 mt-4 text-base font-semibold leading-[22px] [overflow-wrap:anywhere]", notion.text)}>{title}</p>
-      <p className={cn("m-0 mt-1.5 max-w-[270px] text-sm leading-5 text-balance", notion.label)}>{text}</p>
-      <div className="mt-5 flex flex-col items-center gap-3">{children}</div>
-    </div>
   );
 }
 
@@ -513,46 +491,18 @@ export function MobileSearchSheet({
               </div>
             ) : shown.scope && (shown.elsewhere ?? 0) > 0 ? (
               // Paper "Search 1e": nothing in this status, but other statuses have some.
-              <SearchEmpty
-                illustration="search"
-                title={`No ${portalStatusLabel(shown.scope)} ideas match “${shown.query}”`}
-                text={`${shown.elsewhere} ${shown.elsewhere === 1 ? "idea in another status does" : "ideas in other statuses do"}.`}
-              >
-                <button
-                  type="button"
-                  onClick={() => setScope(null)}
-                  className={cn(
-                    "flex h-[42px] cursor-pointer items-center gap-2 rounded-[11px] bg-background px-4 text-[15px] font-semibold leading-5 shadow-[inset_0_0_0_1px_#E3E2E0,0_1px_2px_rgba(0,0,0,0.04)] focus-visible:outline-2 focus-visible:outline-ring dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)]",
-                    notion.text,
-                  )}
-                >
-                  <SearchIcon aria-hidden className="size-3.5" />
-                  Search every status
-                  <span className={cn("text-[13px] font-medium tabular-nums", notion.faint)}>{shown.elsewhere}</span>
-                </button>
-                <button type="button" onClick={() => share(shown.query)} className={cn("cursor-pointer text-sm leading-5", notion.label)}>
-                  or <span className="font-semibold text-primary">share “{shown.query}”</span>
-                </button>
-              </SearchEmpty>
+              <SearchSheetGhost
+                title={`No ${portalStatusLabel(shown.scope).toLowerCase()} ideas match “${shown.query}”`}
+                line={`${shown.elsewhere} ${shown.elsewhere === 1 ? "idea in another status does" : "ideas in other statuses do"}.`}
+                action={{ label: "Search every status", onClick: () => setScope(null) }}
+              />
             ) : (
               // Paper "Search 1c": nothing anywhere, so offer to share it.
-              <SearchEmpty
-                illustration="noMatch"
+              <SearchSheetGhost
                 title={`No ideas match “${shown.query}”`}
-                text="Try fewer or different words, or share it so others can vote."
-              >
-                <button
-                  type="button"
-                  onClick={() => share(shown.query)}
-                  className="flex h-[42px] max-w-[300px] cursor-pointer items-center gap-2 rounded-[11px] bg-primary px-[18px] text-[15px] font-semibold leading-5 text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  <IdeaIcon aria-hidden className="size-4 shrink-0" />
-                  <span className="truncate">Share “{shown.query}”</span>
-                </button>
-                <button type="button" onClick={clear} className={cn("cursor-pointer text-sm font-medium leading-5", notion.label)}>
-                  Clear search
-                </button>
-              </SearchEmpty>
+                line="Try other words, or share it so others can vote."
+                action={{ label: `Share “${shown.query}”`, onClick: () => share(shown.query) }}
+              />
             )}
           </div>
         </Drawer.Content>

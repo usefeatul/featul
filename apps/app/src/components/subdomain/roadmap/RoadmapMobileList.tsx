@@ -65,7 +65,8 @@ export function RoadmapMobileList({
   sortLabel: string;
   hrefFor: (slug: string) => string;
   onOpen: (event: React.MouseEvent, slug: string) => void;
-  empty: string;
+  /** What shows when nothing is listed. */
+  empty: React.ReactNode;
 }) {
   const { at, months } = React.useMemo(() => makePosition(today), [today]);
   const now = at(today);
@@ -147,7 +148,7 @@ export function RoadmapMobileList({
           );
         })}
       </ol>
-      {entries.length === 0 ? <p className={cn("m-0 px-3 py-6 text-sm sm:px-4", notion.faint)}>{empty}</p> : null}
+      {entries.length === 0 ? empty : null}
     </div>
   );
 }

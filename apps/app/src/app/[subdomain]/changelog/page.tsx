@@ -8,7 +8,7 @@ import { ChangelogSubscribeBar } from "@/components/subdomain/changelog/Changelo
 import { ChangelogTimeline } from "@/components/subdomain/changelog/ChangelogTimeline"
 import { toPortalEntry } from "@/lib/changelog/portal"
 import { SubdomainListLayout } from "@/components/subdomain/SubdomainListLayout"
-import { SubdomainListEmptyState } from "@/components/subdomain/SubdomainListEmptyState"
+import { ChangelogEmpty } from "@/components/subdomain/ghosts"
 import {
   parsePositiveIntSearchParam,
   resolveSearchParams,
@@ -50,13 +50,7 @@ export default async function ChangelogPage({
     >
       <div className="flex flex-1 flex-col pt-6">
         {entries.length === 0 ? (
-          <div className="flex flex-1 flex-col">
-            <SubdomainListEmptyState
-              illustration="announcements"
-              title="No changelog entries yet"
-              description="Check back soon for updates."
-            />
-          </div>
+          <ChangelogEmpty slug={slug} />
         ) : (
           <ChangelogTimeline slug={slug} entries={entries} totalCount={totalCount} offset={offset} pageSize={PAGE_SIZE} />
         )}

@@ -5,6 +5,7 @@ import CommentForm from "./CommentForm";
 import RichCommentForm from "./RichCommentForm";
 import { EmptyNote } from "@/components/requests/page/empty";
 import { EmptyCommentsIcon } from "@/components/requests/page/icons";
+import { CommentsGhost } from "@/components/subdomain/ghosts";
 import CommentThread from "./CommentThread";
 import { useSession } from "@featul/auth/client";
 import type { CommentData } from "../../types/comment";
@@ -75,6 +76,8 @@ export default function CommentList({
   const { data: session } = useSession();
   const currentUserId = session?.user?.id || null;
   const [fingerprint, setFingerprint] = useState<string | null>(null);
+  /** Bumped by the empty state's "Write the first comment" to open the portal comment box. */
+  const [composerRequest, setComposerRequest] = useState(0);
 
   useEffect(() => {
     getBrowserFingerprint().then(setFingerprint);
@@ -162,12 +165,15 @@ export default function CommentList({
             surface={surface}
             hidePublicMemberIdentity={hidePublicMemberIdentity}
           />
-        ) : !isLoading ? (
+        ) : isLoading ? null : surface === "public" ? (
+          <CommentsGhost onWrite={() => setComposerRequest((n) => n + 1)} />
+        ) : (
           <EmptyNote icon={EmptyCommentsIcon} className="h-8">
             No comments yet
           </EmptyNote>
-        ) : null}
+        )}
         <InlineComposer
+          openRequest={composerRequest}
           postId={postId}
           onSuccess={handleCommentSuccess}
           workspaceSlug={workspaceSlug}
@@ -230,6 +236,7 @@ const COMPOSER_EASE = { duration: 0.2, ease: [0.2, 0, 0, 1] } as const;
 
 /** "Add a comment…" beside your avatar; the full box opens once you click it. */
 function InlineComposer({
+  openRequest = 0,
   postId,
   onSuccess,
   workspaceSlug,
@@ -237,6 +244,8 @@ function InlineComposer({
   name,
   image,
 }: {
+  /** Goes up each time something outside, such as the empty state, asks for the box. */
+  openRequest?: number;
   postId: string;
   onSuccess: () => void;
   workspaceSlug?: string;
@@ -247,6 +256,9 @@ function InlineComposer({
   // The team writes on a plain line ("ghost line"); the portal keeps its click-to-open box.
   const [open, setOpen] = useState(false);
   const boxRef = React.useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (openRequest > 0) setOpen(true);
+  }, [openRequest]);
 
   // A click anywhere else, or Escape, folds an empty box back to the plain line. A draft stays open.
   useEffect(() => {

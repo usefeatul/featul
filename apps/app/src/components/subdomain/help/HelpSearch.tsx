@@ -1,6 +1,6 @@
 "use client";
 
-import { Illustration } from "@featul/ui/components/illustration";
+import { HelpSearchGhost } from "../ghosts";
 import React from "react";
 import { useRouter } from "next/navigation";
 import { client } from "@featul/api/client";
@@ -192,8 +192,8 @@ export function HelpSearch({
           id={listId}
           role="listbox"
           className={cn(
-            "absolute top-full left-0 z-30 mt-1.5 overflow-hidden rounded-[10px] bg-popover p-1 shadow-[0_0_0_1px_rgba(15,15,15,0.05),0_3px_6px_rgba(15,15,15,0.1),0_9px_24px_rgba(15,15,15,0.2)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_9px_24px_rgba(0,0,0,0.5)]",
-            large ? "right-0" : "w-[22rem] max-w-[calc(100vw-2rem)]",
+            // As wide as the field: the sidebar's own edge would cut off anything wider.
+            "absolute top-full right-0 left-0 z-30 mt-1.5 overflow-hidden rounded-[10px] bg-popover p-1 shadow-[0_0_0_1px_rgba(15,15,15,0.05),0_3px_6px_rgba(15,15,15,0.1),0_9px_24px_rgba(15,15,15,0.2)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_9px_24px_rgba(0,0,0,0.5)]",
           )}
         >
           {canAsk ? (
@@ -217,10 +217,14 @@ export function HelpSearch({
             </button>
           ) : null}
           {results.length === 0 ? (
-            <div className="flex flex-col items-center px-3 py-6 text-center text-sm text-muted-foreground">
-              {loading || debounced !== trimmed ? null : <Illustration name="search" className="mb-3" />}
-              {loading || debounced !== trimmed ? "Searching…" : `No articles match "${trimmed}"`}
-            </div>
+            loading || debounced !== trimmed ? (
+              <div className="px-3 py-6 text-center text-sm text-muted-foreground">Searching…</div>
+            ) : (
+              // Keeps focus in the field, so the list stays open while Ask AI is clicked.
+              <div onMouseDown={(e) => e.preventDefault()}>
+                <HelpSearchGhost query={trimmed} onAsk={canAsk ? () => choose({ kind: "ask" }) : undefined} />
+              </div>
+            )
           ) : (
             results.map((result, index) => (
               <button

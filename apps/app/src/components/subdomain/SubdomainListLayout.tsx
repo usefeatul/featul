@@ -57,7 +57,7 @@ export function SubdomainListLayout({
           <PortalPageHeader actions={headerActions} />
           {/* The feedback list has its own composer, so it goes without. */}
           {!hideSubmitButton ? <ShareIdeaButton className="mb-4 w-full md:hidden" /> : null}
-          <div className="flex flex-1 flex-col has-[[data-page-empty]]:flex-1 [&>div:has([data-page-empty])]:flex [&>div:has([data-page-empty])]:flex-1 [&>div:has([data-page-empty])]:flex-col">
+          <div className="flex flex-1 flex-col">
             {children}
           </div>
           <PoweredBy className="md:hidden" />
