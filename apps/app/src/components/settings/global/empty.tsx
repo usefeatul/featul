@@ -3,7 +3,7 @@
 import React from "react";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
-import { GHOST_FADE, GhostMessage, ghostBar, type GhostAction, type GhostKind } from "@/components/global/GhostEmpty";
+import { GHOST_FADE, GhostMessage, ghostBar, type GhostAction, type GhostBadge, type GhostKind } from "@/components/global/GhostEmpty";
 
 /* An empty settings list (Paper "Empty 3 · Ghost rows"): the table keeps its
    column names, faded rows run down the well to show what will fill it, and the
@@ -21,12 +21,16 @@ function EmptyOverlay({
   title,
   line,
   action,
+  badge,
+  children,
   className,
 }: {
   kind: SettingsEmptyKind;
   title: string;
   line: React.ReactNode;
   action?: GhostAction;
+  badge?: GhostBadge;
+  children?: React.ReactNode;
   className?: string;
 }) {
   return (
@@ -37,10 +41,13 @@ function EmptyOverlay({
       title={title}
       line={line}
       action={action}
+      badge={badge}
       // As wide as its words, so the spot fades out around them; the extra room above is the
       // message's own padding, which keeps the words where they were.
       className={cn("absolute left-1/2 -top-1.5 w-max max-w-full -translate-x-1/2", className)}
-    />
+    >
+      {children}
+    </GhostMessage>
   );
 }
 
@@ -120,12 +127,18 @@ export function PlainEmptySentences({
   line,
   action,
   label,
+  badge,
+  children,
 }: {
   kind: SettingsEmptyKind;
   title: string;
   line: React.ReactNode;
   action?: GhostAction;
   label?: string;
+  /** "lock" when it comes with a paid plan. */
+  badge?: GhostBadge;
+  /** Under the line, such as a See plans button. */
+  children?: React.ReactNode;
 }) {
   const chip = "h-3.5 rounded-full bg-[#37352F]/[0.1] dark:bg-white/[0.12]";
   return (
@@ -145,7 +158,9 @@ export function PlainEmptySentences({
           </div>
         ))}
       </div>
-      <EmptyOverlay kind={kind} title={title} line={line} action={action} className="top-2.5" />
+      <EmptyOverlay kind={kind} title={title} line={line} action={action} badge={badge} className={children ? "-top-3" : "top-2.5"}>
+        {children}
+      </EmptyOverlay>
     </div>
   );
 }

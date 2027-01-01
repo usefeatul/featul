@@ -10,7 +10,7 @@ import { useHelpArticleTrends } from "@/hooks/useHelpTrends";
 import { helpfulRatio, type HelpAdminArticle } from "../types";
 import { Meter, helpfulColor } from "./bits";
 import Pricing from "@/components/sidebar/pricing";
-import { getPlanLimits } from "@/lib/plan";
+import { getPlanLimits, type PlanKey } from "@/lib/plan";
 
 export const number = (value: number) => value.toLocaleString("en-US");
 
@@ -151,9 +151,12 @@ export function LockedProperty({
   bare = false,
   side = "bottom",
   align = "start",
+  plan = "free",
   children,
 }: {
   workspaceSlug: string;
+  /** The workspace's plan now, for the plans it opens. */
+  plan?: PlanKey;
   /** Read out after the value, saying what is locked. */
   label: string;
   card: ReactNode;
@@ -173,7 +176,7 @@ export function LockedProperty({
           <Pricing
             slug={workspaceSlug}
             collapsed={false}
-            plan="free"
+            plan={plan}
             triggerClassName={bare ? triggerClassName : cn(buttonClass, "mx-0 max-w-full", triggerClassName)}
           >
             {children}

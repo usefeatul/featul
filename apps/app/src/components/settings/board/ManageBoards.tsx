@@ -39,6 +39,7 @@ import { ActionTooltip } from "@/components/global/ActionTooltip";
 import BoardDot from "@/components/global/BoardDot";
 import { Button } from "@featul/ui/components/button";
 import { PlainEmptyTable } from "../global/empty";
+import { LockedNewButton, countLocked } from "../global/locks";
 import { PlainCellMenu, PlainDangerItem, PlainTable, plainTableRowClass, useSettingsPlain } from "../global/plain";
 
 function planName(plan?: string) {
@@ -181,9 +182,22 @@ export default function ManageBoards({
               : undefined
         }
         action={
-          <Button type="button" onClick={() => setCreateOpen(true)}>
-            New board
-          </Button>
+          countLocked(plan, "maxNonSystemBoards", otherBoards.length) ? (
+            <LockedNewButton
+              slug={slug}
+              plan={plan}
+              countKey="maxNonSystemBoards"
+              count={otherBoards.length}
+              noun="boards"
+              note="Requests can still go in any of them. Roadmap and changelog don't count."
+            >
+              New board
+            </LockedNewButton>
+          ) : (
+            <Button type="button" onClick={() => setCreateOpen(true)}>
+              New board
+            </Button>
+          )
         }
       >
         {otherBoards.length === 0 && !isLoading ? (

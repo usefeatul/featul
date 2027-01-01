@@ -85,6 +85,8 @@ function HoverCardContent({
 	return (
 		<PreviewCard.Portal>
 			<PreviewCard.Positioner
+				positionMethod="fixed"
+				className="isolate z-[150]"
 				sideOffset={sideOffset}
 				side={side}
 				align={align}

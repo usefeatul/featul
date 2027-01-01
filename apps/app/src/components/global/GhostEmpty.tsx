@@ -166,7 +166,10 @@ function Glyph({ kind }: { kind: GhostKind }) {
  * Tilted pages with the list's glyph on the front one. With `badge`, a blue + is cut out of
  * its corner: used where the person looking can add the first one.
  */
-export function GhostIcon({ kind, badge = true }: { kind: GhostKind; badge?: boolean }) {
+/** The corner badge: a blue + for "add one", a green lock for "comes with a paid plan". */
+export type GhostBadge = boolean | "lock";
+
+export function GhostIcon({ kind, badge = true }: { kind: GhostKind; badge?: GhostBadge }) {
   const id = React.useId();
   const cut = `${id}-cut`;
   const pages = (
@@ -186,8 +189,18 @@ export function GhostIcon({ kind, badge = true }: { kind: GhostKind; badge?: boo
             <circle cx="84" cy="60" r="12.5" fill="#000" />
           </mask>
           <g mask={`url(#${cut})`}>{pages}</g>
-          <circle cx="84" cy="60" r="10" className="fill-[#2383E2] dark:fill-[#4A9BEA]" />
-          <path d="M84 55.5v9M79.5 60h9" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+          {badge === "lock" ? (
+            <>
+              <circle cx="84" cy="60" r="10" className="fill-[#4D7A1B] dark:fill-[#8DBA52]" />
+              <path d="M81.6 59v-1.7a2.4 2.4 0 0 1 4.8 0V59" fill="none" strokeWidth="1.6" className="stroke-white dark:stroke-[#17230B]" />
+              <rect x="79.8" y="58.6" width="8.4" height="6.4" rx="1.4" className="fill-white dark:fill-[#17230B]" />
+            </>
+          ) : (
+            <>
+              <circle cx="84" cy="60" r="10" className="fill-[#2383E2] dark:fill-[#4A9BEA]" />
+              <path d="M84 55.5v9M79.5 60h9" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+            </>
+          )}
         </>
       ) : (
         pages
@@ -246,9 +259,10 @@ export function GhostMessage({
   className,
   role,
   titleRole,
+  children,
 }: {
   kind: GhostKind;
-  badge?: boolean;
+  badge?: GhostBadge;
   title: React.ReactNode;
   line?: React.ReactNode;
   action?: GhostAction | null;
@@ -256,6 +270,8 @@ export function GhostMessage({
   className?: string;
   role?: string;
   titleRole?: string;
+  /** Under the line, such as a button. */
+  children?: React.ReactNode;
 }) {
   return (
     <div
@@ -283,6 +299,7 @@ export function GhostMessage({
           ) : null}
         </p>
       ) : null}
+      {children}
     </div>
   );
 }

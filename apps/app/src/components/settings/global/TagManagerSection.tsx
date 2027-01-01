@@ -28,6 +28,8 @@ import SectionCard from "../global/SectionCard";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { Button } from "@featul/ui/components/button";
 import { PlainEmptyTable, type SettingsEmptyKind } from "./empty";
+import { LockedAddRow, countLocked } from "./locks";
+import Pricing from "@/components/sidebar/pricing";
 import { PlainCellMenu, PlainDangerItem, PlainMore, PlainTable, plainTableRowClass, useSettingsPlain } from "./plain";
 
 /** How many tags the window shows before "N more". */
@@ -57,6 +59,8 @@ type TagManagerSectionProps<T extends ManagedTag> = {
   createTag: (name: string) => Promise<MutationResponse>;
   deleteTag: (tag: T) => Promise<MutationResponse>;
   plan?: string;
+  /** The workspace, for the plans when the tags are full. */
+  workspaceSlug?: string;
   limitKey: "maxTags" | "maxChangelogTags";
   limitReachedMessage: (limit: number) => string;
   title: string;
@@ -96,6 +100,7 @@ export function TagManagerSection<T extends ManagedTag>({
   createTag,
   deleteTag,
   plan,
+  workspaceSlug,
   limitKey,
   limitReachedMessage,
   title,
@@ -135,6 +140,8 @@ export function TagManagerSection<T extends ManagedTag>({
   const hasReachedLimit = typeof limit === "number" && tags.length >= limit;
 
   const plain = useSettingsPlain();
+  const locked = Boolean(workspaceSlug) && countLocked(plan, limitKey, tags.length);
+  const [plansOpen, setPlansOpen] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
 
   const showLimitReached = () => {
@@ -210,6 +217,20 @@ export function TagManagerSection<T extends ManagedTag>({
     // quiet rows, and each row's menu shows on hover.
     const visible = showAll ? tags : tags.slice(0, PLAIN_VISIBLE);
     const hidden = tags.length - visible.length;
+    // Full on this plan: the table ends in a faded "New tag" row that opens the plans.
+    const lockRow =
+      locked && workspaceSlug ? (
+        <LockedAddRow
+          slug={workspaceSlug}
+          plan={plan}
+          countKey={limitKey}
+          count={tags.length}
+          noun="tags"
+          note="Delete one you don't use to make room."
+        >
+          {createButtonLabel}
+        </LockedAddRow>
+      ) : null;
     return (
       <SectionCard
         title={title}
@@ -222,7 +243,10 @@ export function TagManagerSection<T extends ManagedTag>({
               : undefined
         }
         action={
-          <Button type="button" onClick={() => (hasReachedLimit ? showLimitReached() : setCreateOpen(true))}>
+          <Button
+            type="button"
+            onClick={() => (locked ? setPlansOpen(true) : hasReachedLimit ? showLimitReached() : setCreateOpen(true))}
+          >
             {createButtonLabel}
           </Button>
         }
@@ -288,9 +312,19 @@ export function TagManagerSection<T extends ManagedTag>({
                 )}
               </div>
             ))}
+            {lockRow}
           </PlainTable>
         )}
         {createDialog}
+        {locked && workspaceSlug ? (
+          <Pricing
+            slug={workspaceSlug}
+            collapsed={false}
+            plan={normalizePlan(plan || "free")}
+            open={plansOpen}
+            onOpenChange={setPlansOpen}
+          />
+        ) : null}
       </SectionCard>
     );
   }

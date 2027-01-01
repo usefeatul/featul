@@ -24,6 +24,7 @@ import { applyBrandPrimary } from "../../../types/colors";
 import type { BrandingConfig } from "../../../types/branding";
 import SectionCard from "../global/SectionCard";
 import PlanNotice from "../global/PlanNotice";
+import { StarterLockTag } from "../global/locks";
 import { PropertyList, PropertyMuted, PropertyRow, propertyInputClass, propertyTextClass, propertyTileRowClass } from "../global/properties";
 import { SettingsPlainContext, plainGroupsClass, useSettingsPlain } from "../global/plain";
 import LogoUploader from "./LogoUploader";
@@ -113,6 +114,9 @@ export default function BrandingSection({
   const limits = getPlanLimits(plan);
   const canBrand = canEditBranding && limits.allowBranding === true;
   const canHidePoweredBy = canEditBranding && limits.allowHidePoweredBy === true;
+  // Paid-only rows carry a Starter tag that opens the plans, for whoever can change them.
+  const brandLocked = canEditBranding && limits.allowBranding !== true;
+  const poweredByLocked = canEditBranding && limits.allowHidePoweredBy !== true;
 
   /** Shows the pick at once and saves it, saying so; puts it back if the save fails. */
   const pick = async (patch: Partial<Look>, done: string) => {
@@ -188,14 +192,30 @@ export default function BrandingSection({
               className={cn(propertyInputClass, "outline-none")}
             />
           </PropertyRow>
-          <PropertyRow icon={ImageIcon} label="Logo">
+          <PropertyRow
+            icon={ImageIcon}
+            label="Logo"
+            action={
+              brandLocked ? (
+                <StarterLockTag slug={slug} title="Your own logo" note="Shows in the board's top corner and in emails, in place of Featul's." />
+              ) : undefined
+            }
+          >
             <LogoUploader slug={slug} value={logoUrl} onChange={setLogoUrl} disabled={!canBrand} />
           </PropertyRow>
         </PropertyList>
       </SectionCard>
       <SectionCard title="Public board">
         <PropertyList label="Public board">
-          <PropertyRow icon={DropletIcon} label="Colour">
+          <PropertyRow
+            icon={DropletIcon}
+            label="Colour"
+            action={
+              brandLocked ? (
+                <StarterLockTag slug={slug} title="Your brand colour" note="Buttons, links and votes on the board take it on." />
+              ) : undefined
+            }
+          >
             <ColorSwatches
               value={look.primaryColor}
               onPick={(primaryColor) => void pick({ primaryColor }, "Colour updated")}
@@ -233,12 +253,17 @@ export default function BrandingSection({
             icon={RosetteIcon}
             label="Powered by"
             action={
-              <Switch
-                checked={!look.hidePoweredBy}
-                onCheckedChange={(shown) => void pick({ hidePoweredBy: !shown }, shown ? "Powered by is shown" : "Powered by is hidden")}
-                aria-label={'Show "Powered by Featul"'}
-                disabled={!canHidePoweredBy}
-              />
+              <>
+                {poweredByLocked ? (
+                  <StarterLockTag slug={slug} title='Hide "Powered by Featul"' note="Takes the line off the bottom of the board." />
+                ) : null}
+                <Switch
+                  checked={!look.hidePoweredBy}
+                  onCheckedChange={(shown) => void pick({ hidePoweredBy: !shown }, shown ? "Powered by is shown" : "Powered by is hidden")}
+                  aria-label={'Show "Powered by Featul"'}
+                  disabled={!canHidePoweredBy}
+                />
+              </>
             }
           >
             {look.hidePoweredBy ? (
@@ -248,7 +273,7 @@ export default function BrandingSection({
             )}
           </PropertyRow>
         </PropertyList>
-        <PlanNotice slug={slug} feature="branding" plan={plan} className="mt-3" />
+        {brandLocked ? null : <PlanNotice slug={slug} feature="branding" plan={plan} className="mt-3" />}
       </SectionCard>
     </div>
   );

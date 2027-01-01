@@ -22,6 +22,7 @@ export default function ChangelogTags({
       queryKey={["changelog-tags", slug]}
       initialTags={initialTags}
       plan={initialPlan}
+      workspaceSlug={slug}
       limitKey="maxChangelogTags"
       limitReachedMessage={(limit) => `Changelog tags limit reached (${limit})`}
       loadTags={async () => {

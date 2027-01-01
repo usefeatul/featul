@@ -22,6 +22,7 @@ export default function ManageTags({
       queryKey={["workspace-tags", slug]}
       initialTags={initialTags}
       plan={plan}
+      workspaceSlug={slug}
       limitKey="maxTags"
       limitReachedMessage={(limit) => `Tags limit reached (${limit})`}
       loadTags={async () => {
