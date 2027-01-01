@@ -74,7 +74,8 @@ export default function SidebarEdge({
   return (
     <div
       ref={zoneRef}
-      className="absolute inset-y-0 left-full z-30 w-5"
+      // Above the page headers (z-40), which would otherwise cover the tab and its label; below dialogs (z-50).
+      className="absolute inset-y-0 left-full z-[45] w-5"
       style={{ marginLeft: -ZONE_INSIDE }}
       onPointerEnter={(event) => {
         if (event.pointerType === "touch") return;
