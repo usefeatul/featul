@@ -1,5 +1,6 @@
 "use client";
 
+import { BarTip } from "@/components/requests/page/RequestBar";
 import React from "react";
 import Link from "next/link";
 import { Drawer } from "vaul";
@@ -359,17 +360,19 @@ function HelpAskSheet({ slug, open, onOpenChange, initialQuestion }: AskProps) {
                 aria-label="Ask a follow-up"
                 className={cn("min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#9B9A97] dark:placeholder:text-[#7F7F7F]", notion.text)}
               />
-              <button
-                type="submit"
-                disabled={!canSend}
-                aria-label="Ask"
-                className={cn(
-                  "flex size-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-default",
-                  canSend ? "bg-primary text-primary-foreground" : "bg-[#D9D8D4] text-white dark:bg-white/[0.12] dark:text-white/60",
-                )}
-              >
-                {busy ? <LoaderIcon className="size-4" /> : <ArrowUp className="size-4" />}
-              </button>
+              <BarTip label="Send">
+                <button
+                  type="submit"
+                  disabled={!canSend}
+                  aria-label="Ask"
+                  className={cn(
+                    "flex size-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-default",
+                    canSend ? "bg-primary text-primary-foreground" : "bg-[#D9D8D4] text-white dark:bg-white/[0.12] dark:text-white/60",
+                  )}
+                >
+                  {busy ? <LoaderIcon className="size-4" /> : <ArrowUp className="size-4" />}
+                </button>
+              </BarTip>
             </div>
           </form>
         </Drawer.Content>

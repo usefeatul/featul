@@ -601,15 +601,17 @@ export function ScreenshotAnnotator({
             Highlight, number, or hide details, then attach.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={busy}
-          className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-transparent text-[rgb(var(--widget-fg)/0.45)] transition-colors hover:bg-[rgb(var(--widget-fg)/0.06)] hover:text-[rgb(var(--widget-fg))] disabled:opacity-40"
-          aria-label="Cancel screenshot"
-        >
-          <XMarkIcon className="size-4" size={16} />
-        </button>
+        <ActionTooltip label="Cancel" side="top">
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={busy}
+            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-transparent text-[rgb(var(--widget-fg)/0.45)] transition-colors hover:bg-[rgb(var(--widget-fg)/0.06)] hover:text-[rgb(var(--widget-fg))] disabled:opacity-40"
+            aria-label="Cancel screenshot"
+          >
+            <XMarkIcon className="size-4" size={16} />
+          </button>
+        </ActionTooltip>
       </header>
 
       <div className="relative flex min-h-0 flex-1 items-center justify-center px-3 pb-[4.5rem] pt-1">

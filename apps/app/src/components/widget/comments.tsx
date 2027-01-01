@@ -197,14 +197,16 @@ function CommentComposer({
             alt={uploadedImage.name}
             className="h-16 w-24"
           />
-          <button
-            type="button"
-            onClick={onRemoveImage}
-            className="absolute -top-1.5 -right-1.5 z-20 flex size-4 cursor-pointer items-center justify-center rounded-lg bg-destructive text-destructive-foreground shadow-md ring-1 ring-[rgb(var(--widget-surface))] hover:bg-destructive/90"
-            aria-label="Remove image"
-          >
-            <X className="size-2.5" />
-          </button>
+          <ActionTooltip label="Remove image" side="top">
+            <button
+              type="button"
+              onClick={onRemoveImage}
+              className="absolute -top-1.5 -right-1.5 z-20 flex size-4 cursor-pointer items-center justify-center rounded-lg bg-destructive text-destructive-foreground shadow-md ring-1 ring-[rgb(var(--widget-surface))] hover:bg-destructive/90"
+              aria-label="Remove image"
+            >
+              <X className="size-2.5" />
+            </button>
+          </ActionTooltip>
         </div>
       ) : null}
       <div className="mt-2 flex items-center justify-between gap-2">

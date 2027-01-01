@@ -246,17 +246,19 @@ export function WidgetFeedbackList({
               className={cn(toolbarItemClass, "h-8 w-full pl-9 pr-8 text-sm text-foreground outline-none placeholder:text-muted-foreground")}
             />
             {search ? (
-              <button
-                type="button"
-                aria-label="Clear search"
-                onClick={() => {
-                  setSearch("");
-                  setQuery("");
-                }}
-                className="absolute right-1 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-lg text-[rgb(var(--widget-fg)/0.55)] hover:bg-[rgb(var(--widget-fg)/0.08)]"
-              >
-                <X className="size-3.5" />
-              </button>
+              <ActionTooltip label="Clear search">
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setSearch("");
+                    setQuery("");
+                  }}
+                  className="absolute right-1 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-lg text-[rgb(var(--widget-fg)/0.55)] hover:bg-[rgb(var(--widget-fg)/0.08)]"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </ActionTooltip>
             ) : null}
           </div>
         </Toolbar>

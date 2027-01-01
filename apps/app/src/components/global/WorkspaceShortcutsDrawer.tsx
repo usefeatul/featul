@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import React from "react";
 import { createPortal } from "react-dom";
 import { modalShellClass, modalInnerClass } from "@featul/ui/lib/overlay";
@@ -229,19 +230,21 @@ export default function WorkspaceShortcutsDrawer() {
                 Keyboard Shortcuts
               </h2>
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Close keyboard shortcuts"
-              onClick={() => setOpen(false)}
-              className={cn(
-                "size-7 cursor-pointer rounded-lg bg-transparent p-0 text-muted-foreground shadow-none",
-                "hover:bg-muted hover:text-foreground",
-              )}
-            >
-              <XMarkIcon className="size-4" />
-            </Button>
+            <ActionTooltip label="Close">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Close keyboard shortcuts"
+                onClick={() => setOpen(false)}
+                className={cn(
+                  "size-7 cursor-pointer rounded-lg bg-transparent p-0 text-muted-foreground shadow-none",
+                  "hover:bg-muted hover:text-foreground",
+                )}
+              >
+                <XMarkIcon className="size-4" />
+              </Button>
+            </ActionTooltip>
           </div>
         </div>
 

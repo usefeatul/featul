@@ -488,20 +488,21 @@ function Chart({
             </>
           ) : null}
           {squares.map(({ event, index, level }) => (
-            <button
-              key={event.id}
-              type="button"
-              aria-label={`${event.title}, ${dayLabel(event.day)}`}
-              aria-pressed={event.id === selected}
-              onPointerMove={(e) => e.stopPropagation()}
-              onClick={() => onSelect(event.id === selected ? null : event.id)}
-              className={cn(
-                "absolute size-3 -translate-x-1/2 cursor-pointer rounded-[3px] border-2 border-background focus-visible:outline-2 focus-visible:outline-ring",
-                KINDS[event.kind].square,
-                event.id === selected && "ring-2 ring-[#2383E2] dark:ring-[#5B97BD]",
-              )}
-              style={{ left: `${share(index)}%`, bottom: `${-6 + level * 13}px` }}
-            />
+            <BarTip key={event.id} label={`${event.title}, ${dayLabel(event.day)}`}>
+              <button
+                type="button"
+                aria-label={`${event.title}, ${dayLabel(event.day)}`}
+                aria-pressed={event.id === selected}
+                onPointerMove={(e) => e.stopPropagation()}
+                onClick={() => onSelect(event.id === selected ? null : event.id)}
+                className={cn(
+                  "absolute size-3 -translate-x-1/2 cursor-pointer rounded-[3px] border-2 border-background focus-visible:outline-2 focus-visible:outline-ring",
+                  KINDS[event.kind].square,
+                  event.id === selected && "ring-2 ring-[#2383E2] dark:ring-[#5B97BD]",
+                )}
+                style={{ left: `${share(index)}%`, bottom: `${-6 + level * 13}px` }}
+              />
+            </BarTip>
           ))}
         </div>
       </div>

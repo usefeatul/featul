@@ -62,14 +62,16 @@ export function Header({
       {loading && !showSubpageHeader ? (
         <>
           <WidgetHeaderSkeleton />
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-transparent text-[rgb(var(--widget-fg)/0.45)] transition-colors hover:bg-[rgb(var(--widget-fg)/0.06)] hover:text-[rgb(var(--widget-fg))]"
-            aria-label="Close widget"
-          >
-            <X className="size-4" />
-          </button>
+          <ActionTooltip label="Close">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-transparent text-[rgb(var(--widget-fg)/0.45)] transition-colors hover:bg-[rgb(var(--widget-fg)/0.06)] hover:text-[rgb(var(--widget-fg))]"
+              aria-label="Close widget"
+            >
+              <X className="size-4" />
+            </button>
+          </ActionTooltip>
         </>
       ) : (
         <>
@@ -128,14 +130,16 @@ export function Header({
             </WidgetButton>
           ) : null}
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-transparent text-[rgb(var(--widget-fg)/0.45)] transition-colors hover:bg-[rgb(var(--widget-fg)/0.06)] hover:text-[rgb(var(--widget-fg))]"
-            aria-label="Close widget"
-          >
-            <X className="size-4" />
-          </button>
+          <ActionTooltip label="Close">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-transparent text-[rgb(var(--widget-fg)/0.45)] transition-colors hover:bg-[rgb(var(--widget-fg)/0.06)] hover:text-[rgb(var(--widget-fg))]"
+              aria-label="Close widget"
+            >
+              <X className="size-4" />
+            </button>
+          </ActionTooltip>
         </>
       )}
     </header>

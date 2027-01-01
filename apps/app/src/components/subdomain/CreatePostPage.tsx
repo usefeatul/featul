@@ -1,5 +1,6 @@
 "use client"
 
+import { BarTip } from "@/components/requests/page/RequestBar";
 import React from "react"
 import Link from "next/link"
 import { Drawer } from "vaul"
@@ -382,39 +383,47 @@ function ImageTray({
           <div className="flex items-center">
             <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-x-auto px-4 pt-1.5 pb-0.5 scrollbar-hide">
               {!full ? (
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  aria-label="Add images"
-                  className="flex size-[52px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-dashed border-[#D3D1CB] bg-[#F9F9F8] focus-visible:outline-2 focus-visible:outline-ring dark:border-white/15 dark:bg-white/[0.04]"
-                >
-                  <ImageIcon aria-hidden className="size-5 text-[#529CCA]" />
-                </button>
+                <BarTip label="Add images">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    aria-label="Add images"
+                    className="flex size-[52px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-dashed border-[#D3D1CB] bg-[#F9F9F8] focus-visible:outline-2 focus-visible:outline-ring dark:border-white/15 dark:bg-white/[0.04]"
+                  >
+                    <ImageIcon aria-hidden className="size-5 text-[#529CCA]" />
+                  </button>
+                </BarTip>
               ) : null}
               {images.map((image, index) => (
                 <div key={`${image.url}-${index}`} className="relative size-[52px] shrink-0">
                   {/* A thumbnail of the image they just picked: a plain img keeps the signed URL as is. */}
                   <img src={image.previewUrl || image.url} alt={image.name} className="size-full rounded-xl bg-[#F1F1EF] object-cover dark:bg-white/[0.06]" />
-                  <button type="button" onClick={() => onRemove(index)} disabled={uploading} aria-label={`Remove ${image.name}`} className={cn(badge, "disabled:opacity-50")}>
-                    <XMarkIcon aria-hidden className="size-3" strokeWidth={3} />
-                  </button>
+                  <BarTip label="Remove image">
+                    <button type="button" onClick={() => onRemove(index)} disabled={uploading} aria-label={`Remove ${image.name}`} className={cn(badge, "disabled:opacity-50")}>
+                      <XMarkIcon aria-hidden className="size-3" strokeWidth={3} />
+                    </button>
+                  </BarTip>
                 </div>
               ))}
               {tiles.map((tile) =>
                 tile.failed ? (
                   <div key={tile.id} className="relative size-[52px] shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => retry(tile)}
-                      aria-label={tile.failed.kind === "failed" ? `Try ${tile.file.name} again` : `Choose another image for ${tile.file.name}`}
-                      className="relative size-full cursor-pointer overflow-hidden rounded-xl bg-[#FBE4E4] shadow-[inset_0_0_0_1.5px_#E9A6A1] focus-visible:outline-2 focus-visible:outline-ring dark:bg-[#C4554D]/15"
-                    >
-                      <img src={tile.preview} alt="" onError={hideBroken} className="absolute inset-0 size-full object-cover opacity-25" />
-                      <RetryIcon aria-hidden className="relative mx-auto size-5 text-[#C4554D]" strokeWidth={2.4} />
-                    </button>
-                    <button type="button" onClick={() => drop(tile.id)} aria-label={`Remove ${tile.file.name}`} className={badge}>
-                      <XMarkIcon aria-hidden className="size-3" strokeWidth={3} />
-                    </button>
+                    <BarTip label={tile.failed.kind === "failed" ? "Try again" : "Choose another image"}>
+                      <button
+                        type="button"
+                        onClick={() => retry(tile)}
+                        aria-label={tile.failed.kind === "failed" ? `Try ${tile.file.name} again` : `Choose another image for ${tile.file.name}`}
+                        className="relative size-full cursor-pointer overflow-hidden rounded-xl bg-[#FBE4E4] shadow-[inset_0_0_0_1.5px_#E9A6A1] focus-visible:outline-2 focus-visible:outline-ring dark:bg-[#C4554D]/15"
+                      >
+                        <img src={tile.preview} alt="" onError={hideBroken} className="absolute inset-0 size-full object-cover opacity-25" />
+                        <RetryIcon aria-hidden className="relative mx-auto size-5 text-[#C4554D]" strokeWidth={2.4} />
+                      </button>
+                    </BarTip>
+                    <BarTip label="Remove image">
+                      <button type="button" onClick={() => drop(tile.id)} aria-label={`Remove ${tile.file.name}`} className={badge}>
+                        <XMarkIcon aria-hidden className="size-3" strokeWidth={3} />
+                      </button>
+                    </BarTip>
                   </div>
                 ) : (
                   <div key={tile.id} className="relative flex size-[52px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F1F1EF] dark:bg-white/[0.06]">

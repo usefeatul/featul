@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -171,16 +172,18 @@ function Pane({ slug, section }: { slug: string; section: string }) {
         >
           Open as page
         </button>
-        <button
-          type="button"
-          aria-label="Close settings"
-          onClick={closeSettingsWindow}
-          className={cn("flex size-7 cursor-pointer items-center justify-center rounded-md", notion.icon, notion.hover)}
-        >
-          <svg aria-hidden width="16" height="16" viewBox="0 0 24 24">
-            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-          </svg>
-        </button>
+        <ActionTooltip label="Close">
+          <button
+            type="button"
+            aria-label="Close settings"
+            onClick={closeSettingsWindow}
+            className={cn("flex size-7 cursor-pointer items-center justify-center rounded-md", notion.icon, notion.hover)}
+          >
+            <svg aria-hidden width="16" height="16" viewBox="0 0 24 24">
+              <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            </svg>
+          </button>
+        </ActionTooltip>
       </div>
       <div data-settings-plain className="mx-auto w-full max-w-[720px] px-10 pt-11 pb-16">
         <div className="pb-7">

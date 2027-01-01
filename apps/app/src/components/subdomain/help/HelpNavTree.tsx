@@ -1,5 +1,6 @@
 "use client";
 
+import { BarTip } from "@/components/requests/page/RequestBar";
 import React from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion, type Transition } from "framer-motion";
@@ -136,18 +137,20 @@ export function HelpNavTree({
           return (
             <li key={g.key}>
               <div className={cn(rowClass, isPage && selectedClass)}>
-                <button
-                  type="button"
-                  onClick={() => toggle(g.key)}
-                  aria-expanded={isOpen}
-                  aria-controls={listId}
-                  aria-label={`${isOpen ? "Collapse" : "Expand"} ${g.name}`}
-                  className={cn(
-                    "flex h-full w-6 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-[#B4B4B0] transition-colors hover:text-[#37352F] dark:text-[#5A5A5A] dark:hover:text-[#D4D4D4]",
-                  )}
-                >
-                  <Caret open={isOpen} />
-                </button>
+                <BarTip label={isOpen ? "Collapse" : "Expand"}>
+                  <button
+                    type="button"
+                    onClick={() => toggle(g.key)}
+                    aria-expanded={isOpen}
+                    aria-controls={listId}
+                    aria-label={`${isOpen ? "Collapse" : "Expand"} ${g.name}`}
+                    className={cn(
+                      "flex h-full w-6 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-[#B4B4B0] transition-colors hover:text-[#37352F] dark:text-[#5A5A5A] dark:hover:text-[#D4D4D4]",
+                    )}
+                  >
+                    <Caret open={isOpen} />
+                  </button>
+                </BarTip>
                 {g.href ? (
                   <Link
                     href={g.href}

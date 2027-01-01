@@ -66,7 +66,12 @@ export default function MemberPage({ workspaceSlug, userId, initialStats, initia
         <Link href={href} aria-label={label} className={barButtonClass}>{icon}</Link>
       </BarTip>
     ) : (
-      <button type="button" aria-label={label} disabled className={barButtonClass}>{icon}</button>
+      // A disabled button takes no pointer, so the span carries the tooltip.
+      <BarTip label={`No ${label.toLowerCase()}`}>
+        <span className="inline-flex" tabIndex={0}>
+          <button type="button" aria-label={label} disabled className={barButtonClass}>{icon}</button>
+        </span>
+      </BarTip>
     );
 
   return (

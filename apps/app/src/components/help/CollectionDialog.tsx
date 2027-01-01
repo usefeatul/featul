@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import React from "react";
 import { toast } from "sonner";
 import { client } from "@featul/api/client";
@@ -17,6 +18,9 @@ import {
   type HelpCollectionIconKey,
 } from "./icons";
 import type { HelpAdminCollection } from "./types";
+
+/** "book-open" → "Book open", for the icon picker's tooltips. */
+const iconName = (key: string) => key.replace(/[-_]+/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase());
 
 type CollectionDialogProps = {
   open: boolean;
@@ -123,22 +127,23 @@ export function CollectionDialog({
           <legend className="text-xs font-medium text-muted-foreground">Icon</legend>
           <div className="grid grid-cols-10 gap-1">
             {HELP_ICON_KEYS.map((key) => (
-              <button
-                key={key}
-                type="button"
-                aria-label={key}
-                aria-pressed={icon === key}
-                onClick={() => setIcon(key)}
-                className={cn(
-                  helpCollectionTileClass,
-                  "aspect-square w-full cursor-pointer transition-colors",
-                  icon === key
-                    ? "text-primary"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <HelpCollectionIcon icon={key} className="size-4" />
-              </button>
+              <ActionTooltip key={key} label={iconName(key)}>
+                <button
+                  type="button"
+                  aria-label={iconName(key)}
+                  aria-pressed={icon === key}
+                  onClick={() => setIcon(key)}
+                  className={cn(
+                    helpCollectionTileClass,
+                    "aspect-square w-full cursor-pointer transition-colors",
+                    icon === key
+                      ? "text-primary"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <HelpCollectionIcon icon={key} className="size-4" />
+                </button>
+              </ActionTooltip>
             ))}
           </div>
         </fieldset>
