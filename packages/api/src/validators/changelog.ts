@@ -152,6 +152,10 @@ export const updateEntrySchema = z.object({
   /** Public URL segment: `/changelog/p/{entrySlug}`. */
   entrySlug: entrySlugSchema.optional(),
   authorIds: authorIdsSchema.optional(),
+  /** Keeps the entry above newer ones on the portal changelog. */
+  isPinned: z.boolean().optional(),
+  /** Highlights the entry on the portal changelog. */
+  isFeatured: z.boolean().optional(),
 });
 
 export const aiToneSchema = z.enum(["user-friendly", "technical", "brief"]);

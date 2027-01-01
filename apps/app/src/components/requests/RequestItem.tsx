@@ -28,20 +28,20 @@ import { Cell, RowLead, TableCheckbox, TableChip, gridLine, tableInset } from ".
 import { PeekTip } from "./page/PeekTip";
 
 /** With more flags the chips keep only their icon until the title cell has room for the words. */
-const FLAG_LABEL_FIT: Record<number, string> = {
+export const FLAG_LABEL_FIT: Record<number, string> = {
   1: "",
   2: "hidden @[22rem]/title:inline",
   3: "hidden @[32rem]/title:inline",
 };
 
 /** A flag chip. When it is down to its icon, hovering it names the flag. A click opens the request like the row does. */
-function FlagChip({
+export function FlagChip({
   flag,
   count,
   href,
   onClick,
 }: {
-  flag: RequestFlagVisual;
+  flag: Pick<RequestFlagVisual, "key" | "label" | "Icon">;
   count: number;
   href?: string;
   onClick: (e: React.MouseEvent<HTMLAnchorElement>) => void;

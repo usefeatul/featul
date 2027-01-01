@@ -648,6 +648,8 @@ export function createChangelogRouter() {
           updates.coverImage = input.coverImage || null;
         }
         if (input.tags !== undefined) updates.tags = input.tags;
+        if (input.isPinned !== undefined) updates.isPinned = input.isPinned;
+        if (input.isFeatured !== undefined) updates.isFeatured = input.isFeatured;
         if (input.relatedPostIds !== undefined) {
           // A linked post deleted or unpublished since it was added would otherwise block every
           // save of this entry, so unavailable posts are dropped instead.
@@ -1067,7 +1069,8 @@ export function createChangelogRouter() {
               eq(changelogEntry.status, "published"),
             ),
           )
-          .orderBy(desc(changelogEntry.publishedAt))
+          // A pinned entry stays above newer ones on the portal.
+          .orderBy(desc(changelogEntry.isPinned), desc(changelogEntry.publishedAt))
           .limit(limit)
           .offset(offset);
 

@@ -91,38 +91,7 @@ export default function FlagsPicker({
       <Popover open={open} onOpenChange={setOpen}>
         {iconOnly && !trigger ? <ActionTooltip label="Manage flags">{triggerNode}</ActionTooltip> : triggerNode}
       <PopoverContent list className="min-w-0 w-fit">
-        <PopoverList>
-          {REQUEST_FLAG_VISUALS.map((flag) => {
-            const isChecked = !!value[flag.key];
-            return (
-              <PopoverListItem
-                key={flag.key}
-                role="menuitemcheckbox"
-                aria-checked={isChecked}
-                onClick={() => toggle(flag.key)}
-              >
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-[5px] bg-black/[0.04] dark:bg-white/[0.06]">
-                  <flag.Icon
-                    width={14}
-                    height={14}
-                    className={`size-3.5 shrink-0 fill-current ${flag.iconClass}`}
-                  />
-                </span>
-                <span className="ml-1 flex min-w-0 flex-col">
-                  <span className="text-sm leading-[18px]">{flag.label}</span>
-                  <span className="text-xs leading-[15px] text-muted-foreground">{flag.description}</span>
-                </span>
-                <span className="ml-auto flex shrink-0 items-center pl-4">
-                  <CheckIcon
-                    aria-hidden
-                    strokeWidth={2.25}
-                    className={cn("size-4 shrink-0", !isChecked && "invisible")}
-                  />
-                </span>
-              </PopoverListItem>
-            );
-          })}
-        </PopoverList>
+        <FlagMenuList flags={REQUEST_FLAG_VISUALS} value={value} onToggle={toggle} />
       </PopoverContent>
       </Popover>
   );
@@ -132,5 +101,57 @@ export default function FlagsPicker({
     <Toolbar variant="plain" size="sm" className="w-fit rounded-lg border-0 bg-black/5 dark:bg-white/5">
       {popover}
     </Toolbar>
+  );
+}
+
+/** The flags as menu rows: an icon tile, the name over what it does, and a tick when on. */
+export function FlagMenuList<K extends string>({
+  flags,
+  value,
+  onToggle,
+}: {
+  flags: ReadonlyArray<{
+    key: K;
+    label: string;
+    description: string;
+    Icon: React.FC<React.SVGProps<SVGSVGElement>>;
+    iconClass: string;
+  }>;
+  value: Partial<Record<K, boolean>>;
+  onToggle: (key: K) => void;
+}) {
+  return (
+    <PopoverList>
+      {flags.map((flag) => {
+        const isChecked = !!value[flag.key];
+        return (
+          <PopoverListItem
+            key={flag.key}
+            role="menuitemcheckbox"
+            aria-checked={isChecked}
+            onClick={() => onToggle(flag.key)}
+          >
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-[5px] bg-black/[0.04] dark:bg-white/[0.06]">
+              <flag.Icon
+                width={14}
+                height={14}
+                className={`size-3.5 shrink-0 fill-current ${flag.iconClass}`}
+              />
+            </span>
+            <span className="ml-1 flex min-w-0 flex-col">
+              <span className="text-sm leading-[18px]">{flag.label}</span>
+              <span className="text-xs leading-[15px] text-muted-foreground">{flag.description}</span>
+            </span>
+            <span className="ml-auto flex shrink-0 items-center pl-4">
+              <CheckIcon
+                aria-hidden
+                strokeWidth={2.25}
+                className={cn("size-4 shrink-0", !isChecked && "invisible")}
+              />
+            </span>
+          </PopoverListItem>
+        );
+      })}
+    </PopoverList>
   );
 }

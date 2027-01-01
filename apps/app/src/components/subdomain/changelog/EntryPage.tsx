@@ -11,7 +11,7 @@ import StatusIcon from "@/components/requests/StatusIcon";
 import { ChangelogRenderer } from "@/components/changelog/ChangelogRenderer";
 import { PeekDivider, peekColumn, peekTitleClass } from "@/components/global/peek/blocks";
 import { BarTip, barButtonClass, type BarStep } from "@/components/requests/page/RequestBar";
-import { CalendarPropIcon, DotsIcon, DownIcon, LinkPropIcon, PersonPropIcon, SidePeekIcon, TagsPropIcon, UpIcon } from "@/components/requests/page/icons";
+import { CalendarPropIcon, DotsIcon, DownIcon, FlagPropIcon, LinkPropIcon, PersonPropIcon, SidePeekIcon, TagsPropIcon, UpIcon } from "@/components/requests/page/icons";
 import { longDate, notion, notionChip, peekedRowClass, rowButtonClass, tagColor } from "@/components/requests/page/notion";
 import { canPeek } from "@/hooks/useRequestPeek";
 import { changelogEntryHref, shippedSummary, type PortalChangelogAuthor, type PortalChangelogEntry } from "@/lib/changelog/portal";
@@ -19,6 +19,7 @@ import { getInitials } from "@/utils/user";
 import { Step, barTextClass } from "../portal/PageBar";
 import { copyPostLink, sharePostLink } from "../request/actions/RequestShareAction";
 import { PeekTip } from "@/components/requests/page/PeekTip";
+import { PortalFlagChips } from "../portal/flags";
 
 function Row({
   icon,
@@ -271,6 +272,11 @@ export function ChangelogEntryPage({
                 <EntryTag key={tag.id} tag={tag} />
               ))}
             </span>
+          </Row>
+        ) : null}
+        {entry.isPinned || entry.isFeatured ? (
+          <Row icon={<FlagPropIcon />} label="Flags">
+            <PortalFlagChips flags={entry} size="page" />
           </Row>
         ) : null}
         {entry.publishedAt ? (

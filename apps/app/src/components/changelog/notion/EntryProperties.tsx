@@ -14,12 +14,21 @@ import { DomainIcon } from "@/components/global/icons";
 import { TagDot } from "@/components/global/tag";
 import {
   CalendarPropIcon,
+  ChevronPropIcon,
+  FlagPropIcon,
   LinkPropIcon,
   PersonPropIcon,
   StatusPropIcon,
   TagsPropIcon,
 } from "@/components/requests/page/icons";
-import { longDate, notion, notionChip, tagColor } from "@/components/requests/page/notion";
+import { FLAG_COLOR, FLAG_KIND, longDate, notion, notionChip, tagColor } from "@/components/requests/page/notion";
+import { FlagMenuList } from "@/components/requests/meta/FlagsPicker";
+import {
+  CHANGELOG_FLAG_VISUALS,
+  getActiveChangelogFlags,
+  type ChangelogFlagKey,
+  type ChangelogFlags,
+} from "@/components/global/flag-visuals";
 import { useInBrowser } from "@/hooks/useInBrowser";
 import type { ChangelogGroup } from "@/lib/changelog/view";
 import type { WorkspaceTag } from "@/types/changelog";
@@ -242,6 +251,42 @@ function AuthorsValue({
   );
 }
 
+/** Pinned and Featured as chips; a click opens the menu that turns them on and off. */
+function FlagsValue({ flags, onChange }: { flags: ChangelogFlags; onChange: (patch: ChangelogFlags) => void }) {
+  const active = getActiveChangelogFlags(flags);
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button type="button" className={valueClass} aria-label="Manage flags">
+          {active.length === 0 ? (
+            <Placeholder>Empty</Placeholder>
+          ) : (
+            active.map(({ key, label, Icon }) => (
+              <span
+                key={key}
+                className={cn(
+                  "inline-flex h-[22px] max-w-48 items-center gap-1.5 rounded-[4px] px-[7px]",
+                  notionChip[FLAG_COLOR[FLAG_KIND[key]]].chip,
+                )}
+              >
+                <Icon aria-hidden className="size-3 shrink-0" />
+                <span className="truncate">{label}</span>
+              </span>
+            ))
+          )}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent list align="start" className="w-fit min-w-0">
+        <FlagMenuList
+          flags={CHANGELOG_FLAG_VISUALS}
+          value={flags}
+          onToggle={(key: ChangelogFlagKey) => onChange({ [key]: !flags[key] })}
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 export type EntryPropertiesProps = {
   workspaceSlug: string;
   group: ChangelogGroup;
@@ -260,11 +305,18 @@ export type EntryPropertiesProps = {
   entryId?: string;
   entrySlug: string;
   onEntrySlugChange: (slug: string) => void;
+  /** Pinned and Featured; left out until the entry has been saved. */
+  flags?: ChangelogFlags;
+  onFlagsChange?: (patch: ChangelogFlags) => void;
 };
 
 /** What an entry is filed under, one line each, as on a Notion page. */
 export function EntryProperties(props: EntryPropertiesProps) {
-  const { workspaceSlug } = props;
+  const { workspaceSlug, flags, onFlagsChange } = props;
+  const [showMore, setShowMore] = useState(false);
+  const hasFlags = Boolean(flags && getActiveChangelogFlags(flags).length > 0);
+  // Flags stay folded away until one is set or asked for, as on a request.
+  const showFlags = Boolean(flags && onFlagsChange) && (showMore || hasFlags);
   return (
     <dl className="m-0 flex flex-col">
       <Row icon={StatusPropIcon} label="Status">
@@ -302,6 +354,26 @@ export function EntryProperties(props: EntryPropertiesProps) {
           />
         </span>
       </Row>
+      {showFlags && flags && onFlagsChange ? (
+        <Row icon={FlagPropIcon} label="Flags">
+          <FlagsValue flags={flags} onChange={onFlagsChange} />
+        </Row>
+      ) : null}
+      {flags && onFlagsChange && !hasFlags ? (
+        <button
+          type="button"
+          aria-expanded={showMore}
+          onClick={() => setShowMore((open) => !open)}
+          className={cn(
+            "-mx-1.5 flex min-h-[34px] w-fit cursor-pointer items-center gap-2 rounded-[4px] px-1.5 text-sm leading-[18px] transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+            notion.faint,
+            notion.hover,
+          )}
+        >
+          <ChevronPropIcon className={cn("size-4 shrink-0 transition-transform", showMore && "rotate-90")} />
+          {showMore ? "Hide Flags" : "1 more property"}
+        </button>
+      ) : null}
     </dl>
   );
 }

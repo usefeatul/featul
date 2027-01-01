@@ -48,6 +48,8 @@ export default async function EditChangelogPage({ params }: Props) {
                 scheduledAt: entry.scheduledAt ?? null,
                 publishedAt: entry.publishedAt ?? null,
                 slug: entry.slug,
+                isPinned: entry.isPinned,
+                isFeatured: entry.isFeatured,
             }}
             availableTags={availableTags}
             initialAuthorIds={getEntryAuthorIds(entry)}

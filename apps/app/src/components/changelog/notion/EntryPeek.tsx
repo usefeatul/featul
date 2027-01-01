@@ -19,7 +19,7 @@ import { PeekLeading, type PeekControls } from "./PeekLeading";
 
 /** What the editor starts from, as the server sends it. */
 export type PeekEntryData = {
-  entry: Pick<ChangelogEntryData, "id" | "title" | "slug" | "content" | "summary" | "coverImage" | "authorId" | "authorIds" | "status" | "tags" | "relatedPostIds" | "scheduledAt" | "publishedAt">;
+  entry: Pick<ChangelogEntryData, "id" | "title" | "slug" | "content" | "summary" | "coverImage" | "authorId" | "authorIds" | "status" | "tags" | "relatedPostIds" | "scheduledAt" | "publishedAt" | "isPinned" | "isFeatured">;
   availableTags: WorkspaceTag[];
 };
 
@@ -142,6 +142,8 @@ export default function EntryPeek({
             scheduledAt: entry.scheduledAt,
             publishedAt: entry.publishedAt,
             slug: entry.slug,
+            isPinned: entry.isPinned,
+            isFeatured: entry.isFeatured,
           }}
           availableTags={data.availableTags}
           // Entries saved before co-authors credit only their creator.

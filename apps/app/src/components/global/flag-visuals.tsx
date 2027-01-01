@@ -48,6 +48,21 @@ export const REQUEST_FLAG_VISUALS = [
 
 export type RequestFlagVisual = (typeof REQUEST_FLAG_VISUALS)[number]
 
+/** The flags a changelog entry can carry, in the same look as a request's. */
+export type ChangelogFlagKey = "isPinned" | "isFeatured"
+export type ChangelogFlags = Partial<Record<ChangelogFlagKey, boolean>>
+
+export const CHANGELOG_FLAG_VISUALS = [
+  { ...REQUEST_FLAG_VISUALS[0], description: "Stays at the top of the changelog" },
+  { ...REQUEST_FLAG_VISUALS[1], description: "Highlighted on the portal" },
+] as const
+
+export type ChangelogFlagVisual = (typeof CHANGELOG_FLAG_VISUALS)[number]
+
+export function getActiveChangelogFlags(flags: ChangelogFlags): ChangelogFlagVisual[] {
+  return CHANGELOG_FLAG_VISUALS.filter((flag) => Boolean(flags[flag.key]))
+}
+
 export function getActiveRequestFlags(flags: RequestFlags): RequestFlagVisual[] {
   return REQUEST_FLAG_VISUALS.filter((flag) => Boolean(flags[flag.key]))
 }

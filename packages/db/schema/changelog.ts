@@ -44,6 +44,10 @@ export const changelogEntry = pgTable(
     publishedAt: timestamp("published_at"),
     /** A draft with this set is published automatically once the time passes. */
     scheduledAt: timestamp("scheduled_at"),
+    /** Kept above newer entries on the portal changelog. */
+    isPinned: boolean("is_pinned").notNull().default(false),
+    /** Highlighted on the portal changelog. */
+    isFeatured: boolean("is_featured").notNull().default(false),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()

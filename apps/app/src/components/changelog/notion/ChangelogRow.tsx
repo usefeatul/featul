@@ -22,6 +22,8 @@ import { ChangelogItemContextMenu } from "../ChangelogItemContextMenu";
 import { EntryCell, GROUP_COLOR } from "./columns";
 import { LockedNewEntryRow, useChangelogEntryCap } from "./entry-cap";
 import { PeekTip } from "@/components/requests/page/PeekTip";
+import { FlagChip } from "@/components/requests/RequestItem";
+import { getActiveChangelogFlags } from "@/components/global/flag-visuals";
 
 const scheduleTime = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -110,6 +112,7 @@ function ChangelogRowBase({
   const linked = item.relatedPostIds?.length ?? 0;
   const tags = item.tags;
   const shownTags = tags.slice(0, 2);
+  const flags = getActiveChangelogFlags(item);
 
   // A click opens the side peek; once rows are picked, shift or ⌘ click adds to them.
   const openPeek = (event: React.MouseEvent<HTMLAnchorElement>) => {
@@ -155,7 +158,7 @@ function ChangelogRowBase({
             aria-label={title}
             className="absolute inset-0 z-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#2383E2]"
           />
-          <EntryCell column="entry" className="gap-2">
+          <EntryCell column="entry" className="@container/title gap-2">
             <RowLead
               selecting={isSelectingMode}
               icon={
@@ -173,6 +176,13 @@ function ChangelogRowBase({
               }
             />
             <span className="min-w-0 shrink truncate font-medium">{title}</span>
+            {flags.length ? (
+              <span className="flex shrink-0 items-center gap-1">
+                {flags.map((flag) => (
+                  <FlagChip key={flag.key} flag={flag} count={flags.length} href={href} onClick={openPeek} />
+                ))}
+              </span>
+            ) : null}
             {item.sourceProvider ? (
               <TableChip className={cn(notionChip.gray.chip, "shrink-0 capitalize")} title={`Imported from ${item.sourceProvider}`}>
                 {item.sourceProvider}

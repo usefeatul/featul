@@ -12,6 +12,7 @@ import { extractTextFromTiptap, type TiptapContent } from "@/types/changelog";
 import { ChangelogEntryPeek } from "./EntryPeek";
 import { LoadMore } from "@/components/global/LoadMore";
 import { EntryAuthor, EntryTag } from "./EntryPage";
+import { PortalFlagChips } from "../portal/flags";
 
 function Entry({
   entry,
@@ -54,6 +55,8 @@ function Entry({
             ))}
           </span>
         ) : null}
+        {/* Pinned and Featured sit under the date and type, each naming itself on hover. */}
+        <PortalFlagChips flags={entry} />
       </div>
 
       <div className="relative flex min-w-0 flex-1 flex-col gap-3.5 pb-10 sm:pb-14">

@@ -351,6 +351,13 @@
       "when": 1798829850517,
       "tag": "0049_help_search_gap",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798846423057,
+      "tag": "0050_changelog_flags",
+      "breakpoints": true
     }
   ]
 }

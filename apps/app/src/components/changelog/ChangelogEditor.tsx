@@ -6,6 +6,8 @@ import { useQuery } from "@tanstack/react-query";
 import { FeedEditor } from "@/components/editor/editor";
 import type { JSONContent, MentionSuggestionItem } from "@featul/editor";
 import { toast } from "sonner";
+import { client } from "@featul/api/client";
+import type { ChangelogFlags } from "@/components/global/flag-visuals";
 
 import type { WorkspaceTag } from "@/types/changelog";
 import { useChangelogEntry } from "../../hooks/useChangelogEntry";
@@ -52,6 +54,8 @@ interface ChangelogEditorProps {
     publishedAt?: Date | null;
     /** Public URL segment; only known once the entry exists. */
     slug?: string;
+    isPinned?: boolean;
+    isFeatured?: boolean;
   };
   availableTags: WorkspaceTag[];
   /** Credited authors; a new entry starts with whoever creates it. */
@@ -116,6 +120,31 @@ export function ChangelogEditor({
   const [entrySlug, setEntrySlug] = useState(initialData?.slug ?? "");
   const [publishedAt, setPublishedAt] = useState<Date | null>(
     initialData?.publishedAt ?? null,
+  );
+  const [flags, setFlags] = useState<ChangelogFlags>({
+    isPinned: Boolean(initialData?.isPinned),
+    isFeatured: Boolean(initialData?.isFeatured),
+  });
+  const flagsRef = useRef(flags);
+  flagsRef.current = flags;
+  /** Flags save at once, apart from the text, and the row behind follows straight away. */
+  const changeFlags = useCallback(
+    async (patch: ChangelogFlags) => {
+      if (!entryId) return;
+      const before = flagsRef.current;
+      const next = { ...before, ...patch };
+      setFlags(next);
+      peek?.onSaved(entryId, patch);
+      try {
+        const response = await client.changelog.entriesUpdate.$post({ slug: workspaceSlug, entryId, ...patch });
+        if (!response.ok) throw new Error("Could not save the flag");
+      } catch {
+        setFlags(before);
+        peek?.onSaved(entryId, before);
+        toast.error("Could not save the flag");
+      }
+    },
+    [entryId, peek, workspaceSlug],
   );
 
   const {
@@ -428,6 +457,8 @@ export function ChangelogEditor({
         setEntrySlug(next);
         if (peek && entryId) peek.onSaved(entryId, { slug: next });
       }}
+      flags={entryId ? flags : undefined}
+      onFlagsChange={entryId ? changeFlags : undefined}
     >
       {editor}
     </EntryDocument>

@@ -31,6 +31,10 @@ export interface ChangelogEntryData {
     sourceProvider?: string | null;
     publishedAt?: Date | null;
     scheduledAt?: Date | null;
+    /** Kept above newer entries on the portal changelog. */
+    isPinned?: boolean;
+    /** Highlighted on the portal changelog. */
+    isFeatured?: boolean;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -150,6 +154,8 @@ export async function getChangelogListData(
             sourceProvider: changelogEntry.sourceProvider,
             publishedAt: changelogEntry.publishedAt,
             scheduledAt: changelogEntry.scheduledAt,
+            isPinned: changelogEntry.isPinned,
+            isFeatured: changelogEntry.isFeatured,
             createdAt: changelogEntry.createdAt,
             updatedAt: changelogEntry.updatedAt,
             authorName: user.name,

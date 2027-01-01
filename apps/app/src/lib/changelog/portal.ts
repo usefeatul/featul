@@ -25,6 +25,10 @@ export type PortalChangelogEntry = {
   tags: Array<{ id: string; name: string; slug?: string }>;
   /** The ideas this update shipped, with their votes. */
   relatedPosts: RelatedPost[];
+  /** Kept above newer entries by the team. */
+  isPinned: boolean;
+  /** Highlighted by the team. */
+  isFeatured: boolean;
 };
 
 function toAuthor(value: unknown): PortalChangelogAuthor | undefined {
@@ -64,6 +68,8 @@ export function toPortalEntry(raw: Record<string, unknown>): PortalChangelogEntr
       ? (raw.tags as Array<{ id: string; name: string; slug?: string }>).filter((tag) => tag && tag.id && tag.name)
       : [],
     relatedPosts: Array.isArray(raw.relatedPosts) ? (raw.relatedPosts as RelatedPost[]) : [],
+    isPinned: raw.isPinned === true,
+    isFeatured: raw.isFeatured === true,
   };
 }
 

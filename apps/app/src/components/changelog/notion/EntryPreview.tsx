@@ -89,6 +89,8 @@ export function EntryPreview({
             entryId={item.id}
             entrySlug={item.slug}
             onEntrySlugChange={noop}
+            flags={{ isPinned: item.isPinned, isFeatured: item.isFeatured }}
+            onFlagsChange={noop}
           >
             <FeedEditorStatic content={item.content} className="min-h-full" />
           </EntryDocument>
