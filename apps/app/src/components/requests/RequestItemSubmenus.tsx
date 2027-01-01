@@ -109,6 +109,8 @@ export function StatusSubmenu({
 
 interface TagsSubmenuProps {
   availableTags: TagSummary[];
+  /** The first load, before any tags are known. */
+  loading?: boolean;
   optimisticTags: TagSummary[];
   onBack: () => void;
   onToggleTag: (tagId: string) => void;
@@ -116,6 +118,7 @@ interface TagsSubmenuProps {
 
 export function TagsSubmenu({
   availableTags,
+  loading = false,
   optimisticTags,
   onBack,
   onToggleTag,
@@ -124,7 +127,7 @@ export function TagsSubmenu({
     <PopoverList>
       <SubmenuBack onBack={onBack} />
       {availableTags.length === 0 ? (
-        <div className="px-3 py-3 text-xs text-muted-foreground">No tags</div>
+        <div className="px-3 py-3 text-xs text-muted-foreground">{loading ? "Loading..." : "No tags"}</div>
       ) : (
         availableTags.map((tag) => (
           <ChecklistSubmenuItem

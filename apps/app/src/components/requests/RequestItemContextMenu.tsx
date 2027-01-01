@@ -86,7 +86,7 @@ export function RequestItemContextMenu({
     resetSubmenu();
   }, [menu, resetSubmenu]);
 
-  const { availableTags, optimisticTags, toggleTag, triggerPendingRefresh } =
+  const { availableTags, tagsLoading, optimisticTags, toggleTag, triggerPendingRefresh } =
     useRequestTags({
       item,
       workspaceSlug,
@@ -152,6 +152,7 @@ export function RequestItemContextMenu({
         return (
           <TagsSubmenu
             availableTags={availableTags}
+            loading={tagsLoading}
             optimisticTags={optimisticTags}
             onBack={() => setCurrentSubmenu("main")}
             onToggleTag={toggleTag}

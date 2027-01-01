@@ -41,7 +41,7 @@ export default function TagsPicker({ workspaceSlug, postId, value = [], trigger,
     setSelectedIds(value.map((t) => t.id))
   }, [value])
 
-  const { data: items = [], isLoading } = useQuery({
+  const { data: items = [], isLoading, refetch } = useQuery({
     queryKey: ["tags", workspaceSlug],
     queryFn: async () => {
       const res = await client.board.tagsByWorkspaceSlug.$get({ slug: workspaceSlug })
@@ -59,6 +59,11 @@ export default function TagsPicker({ workspaceSlug, postId, value = [], trigger,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   })
+
+  // Tags can be added elsewhere (settings, a teammate), so opening the list checks again.
+  React.useEffect(() => {
+    if (open) void refetch()
+  }, [open, refetch])
 
   const mutation = useMutation({
     mutationFn: async (nextIds: string[]) => {

@@ -26,7 +26,7 @@ export function useRequestTags({ item, workspaceSlug, enabled = false }: UseRequ
     }, [item.tags])
 
     // Fetch tags
-    const { data: availableTags = [] } = useQuery({
+    const { data: availableTags = [], isLoading: tagsLoading } = useQuery({
         queryKey: ["tags", workspaceSlug],
         queryFn: async () => {
             const res = await client.board.tagsByWorkspaceSlug.$get({ slug: workspaceSlug })
@@ -34,7 +34,9 @@ export function useRequestTags({ item, workspaceSlug, enabled = false }: UseRequ
             return (data?.tags || []) as TagSummary[]
         },
         enabled,
-        staleTime: 300_000,
+        // Opening the submenu checks again, so tags added elsewhere show up.
+        staleTime: 0,
+        refetchOnWindowFocus: false,
     })
 
     const toggleTag = async (tagId: string) => {
@@ -83,6 +85,7 @@ export function useRequestTags({ item, workspaceSlug, enabled = false }: UseRequ
 
     return {
         availableTags,
+        tagsLoading,
         optimisticTags,
         toggleTag,
         triggerPendingRefresh,

@@ -20,6 +20,7 @@ export default function ManageTags({
   return (
     <TagManagerSection
       queryKey={["workspace-tags", slug]}
+      relatedQueryKeys={[["tags", slug]]}
       initialTags={initialTags}
       plan={plan}
       workspaceSlug={slug}

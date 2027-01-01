@@ -3,7 +3,7 @@
 
 import { TagDot } from "@/components/global/tag";
 import React from "react";
-import { useQuery, type QueryKey } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { MoreVertical } from "@/components/global/icons";
 import { toast } from "sonner";
 import {
@@ -54,6 +54,8 @@ type MutationResponse = {
 
 type TagManagerSectionProps<T extends ManagedTag> = {
   queryKey: QueryKey;
+  /** Other caches that list these tags (the request pickers), refreshed after a change. */
+  relatedQueryKeys?: QueryKey[];
   initialTags?: T[];
   loadTags: () => Promise<T[]>;
   createTag: (name: string) => Promise<MutationResponse>;
@@ -95,6 +97,7 @@ async function assertOk(response: MutationResponse, fallbackMessage: string) {
 
 export function TagManagerSection<T extends ManagedTag>({
   queryKey,
+  relatedQueryKeys,
   initialTags,
   loadTags,
   createTag,
@@ -129,6 +132,12 @@ export function TagManagerSection<T extends ManagedTag>({
     refetchOnMount: false,
   });
 
+  const queryClient = useQueryClient();
+  const refreshAll = async () => {
+    for (const key of relatedQueryKeys ?? []) void queryClient.invalidateQueries({ queryKey: key });
+    await refetch();
+  };
+
   const [actionOpenId, setActionOpenId] = React.useState<string | null>(null);
   const [createOpen, setCreateOpen] = React.useState(false);
   const [creating, setCreating] = React.useState(false);
@@ -156,7 +165,7 @@ export function TagManagerSection<T extends ManagedTag>({
     try {
       await assertOk(await deleteTag(tag), "Delete failed");
       toast.success("Tag deleted");
-      await refetch();
+      await refreshAll();
     } catch (error: unknown) {
       const message =
         error instanceof Error ? error.message : "Failed to delete tag";
@@ -177,7 +186,7 @@ export function TagManagerSection<T extends ManagedTag>({
       await assertOk(await createTag(trimmedName), "Create failed");
       toast.success("Tag created");
       setCreateOpen(false);
-      await refetch();
+      await refreshAll();
     } catch (error: unknown) {
       const message =
         error instanceof Error ? error.message : "Failed to create tag";
