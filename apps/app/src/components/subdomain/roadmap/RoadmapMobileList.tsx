@@ -8,6 +8,7 @@ import { notion } from "@/components/requests/page/notion";
 import { dateToDay, dayToDate } from "@/lib/roadmap-dates";
 import type { TimelineBar, TimelineStatus } from "@/lib/roadmap-timeline";
 import type { RequestItemData } from "@/types/request";
+import { PortalFlagChips } from "../portal/flags";
 
 /** Months on each idea's strip: last month, this one, and two ahead. */
 const WINDOW_MONTHS = 4;
@@ -106,7 +107,15 @@ export function RoadmapMobileList({
               >
                 <span className="flex items-start gap-2.5">
                   <StatusIcon status={status} className="mt-[3px] size-3.5 shrink-0" />
-                  <span className={cn("min-w-0 flex-1 text-[15px] font-medium leading-5", notion.text)}>{item.title}</span>
+                  <span className={cn("min-w-0 flex-1 text-[15px] font-medium leading-5", notion.text)}>
+                    {item.title}
+                    {item.isPinned ? (
+                      <>
+                        {" "}
+                        <PortalFlagChips flags={{ isPinned: true }} tip={false} className="inline-flex align-[1px]" />
+                      </>
+                    ) : null}
+                  </span>
                   <span className={cn("shrink-0 text-[13px] leading-5 tabular-nums", notion.label)}>
                     <span aria-hidden>▲ </span>
                     {item.upvotes}

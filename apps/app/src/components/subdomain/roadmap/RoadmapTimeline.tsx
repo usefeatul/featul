@@ -17,6 +17,7 @@ import { LoadMore } from "@/components/global/LoadMore";
 import { PortalRequestPeek } from "../portal/RequestPeek";
 import { RoadmapFilterSheet } from "./RoadmapFilterSheet";
 import { RoadmapMobileList } from "./RoadmapMobileList";
+import { PortalFlagChips } from "../portal/flags";
 import { GhostMessage, ghostBar, ghostTitle } from "@/components/global/GhostEmpty";
 import { RoadmapMobileGhost, useShareIdea, type GhostMessageProps } from "../ghosts";
 
@@ -236,6 +237,9 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
   const sorted = React.useMemo(() => {
     const list = filter === "all" ? [...matching] : matching.filter((entry) => entry.status === filter);
     return list.sort((a, b) => {
+      // Pinned ideas come first whatever the sort, as on the feedback board.
+      const pinned = Number(Boolean(b.item.isPinned)) - Number(Boolean(a.item.isPinned));
+      if (pinned) return pinned;
       if (sort === "newest") return b.item.createdAt.localeCompare(a.item.createdAt);
       if (sort === "start") {
         if (!a.bar || !b.bar) return a.bar ? -1 : b.bar ? 1 : b.item.upvotes - a.item.upvotes;
@@ -585,8 +589,10 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
                     )}
                   >
                     <StatusIcon status={status} className="size-3.5 shrink-0" />
-                    <span className={cn("min-w-0 flex-1 truncate font-medium", notion.text)}>{item.title}</span>
-                    <span className={cn("shrink-0 text-xs tabular-nums", notion.label)}>
+                    <span className={cn("min-w-0 truncate font-medium", notion.text)}>{item.title}</span>
+                    {/* Says why a pinned idea sits above ones with more votes. */}
+                    {item.isPinned ? <PortalFlagChips flags={{ isPinned: true }} /> : null}
+                    <span className={cn("ml-auto shrink-0 pl-1 text-xs tabular-nums", notion.label)}>
                       {item.upvotes}
                       <span className="sr-only"> votes</span>
                     </span>
