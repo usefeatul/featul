@@ -40,9 +40,8 @@ import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
-import SettingRow from "../global/row";
 import { PlainEmpty, PlainTable, plainRowActionsClass, plainTableRowClass, useSettingsPlain } from "../global/plain";
-import { IntegrationRow } from "./row";
+import { SentencePicker, SentenceText, ToolAction, ToolActions, ToolRow, ToolSentence } from "./row";
 
 type Settings = {
   autoStatus: boolean;
@@ -419,6 +418,8 @@ export default function GithubSync({
   slug,
   allowed,
   part,
+  open,
+  onToggle,
 }: {
   slug: string;
   allowed: boolean;
@@ -427,6 +428,9 @@ export default function GithubSync({
    * "settings" the sync options and linked issues that follow it.
    */
   part?: "row" | "settings";
+  /** Settings window: whether the GitHub row is open, and how to open or close it. */
+  open?: boolean;
+  onToggle?: () => void;
 }) {
   const plain = useSettingsPlain();
   const { data, refetch } = useQuery<GithubSettings | null>({
@@ -524,115 +528,126 @@ export default function GithubSync({
     settings && setDraft({ ...settings, ...patch });
   const connected = Boolean(data?.connected);
 
+  /** Settings window: every change saves at once, with the switch or picker showing it straight away. */
+  const saveNow = async (patch: Partial<Settings>) => {
+    if (!settings) return;
+    const next = { ...settings, ...patch };
+    setDraft(next);
+    setBusy("save");
+    try {
+      const res = await client.github.settingsUpdate.$post({ slug, ...next });
+      if (!res.ok)
+        throw new Error(await readError(res, "Couldn't save GitHub settings"));
+      await refetch();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Couldn't save GitHub settings",
+      );
+    } finally {
+      setDraft(null);
+      setBusy(null);
+    }
+  };
+
   if (plain && part === "row") {
+    if (!connected || !settings) {
+      return (
+        <>
+          <GithubSetupToast />
+          <ToolRow
+            icon={<GitHubIcon />}
+            name="GitHub"
+            connect={
+              !allowed
+                ? { hint: "Would move requests along the roadmap", label: "Upgrade", href: `/workspaces/${slug}/settings/billing` }
+                : data && !data.configured
+                  ? { hint: "Not set up on this server", label: "Connect", disabled: true }
+                  : {
+                      hint: "Would move requests along the roadmap",
+                      label: busy === "connect" ? "Connecting…" : "Connect",
+                      onClick: connect,
+                      disabled: !data?.configured || busy !== null,
+                    }
+            }
+          />
+        </>
+      );
+    }
+    const paused = !settings.autoStatus;
     return (
       <>
-      <GithubSetupToast />
-      <IntegrationRow
-        name="GitHub"
-        description={
-          <>
-            {connected
-              ? `Connected as ${data?.accountLogin ?? "your account"}. Linked issues move requests along the roadmap.`
-              : "Linked issues move requests along the roadmap."}{" "}
-            <a href={DOCS_URL} target="_blank" rel="noreferrer" className="text-[#2383e2] hover:underline">
-              How it works
-            </a>
-          </>
-        }
-        state={
-          connected
-            ? { label: "Connected", tone: "success" }
-            : data && !data.configured
-              ? { label: "Unavailable", tone: "neutral" }
-              : null
-        }
-      >
-        {connected ? (
-          <Button type="button" variant="outline" disabled={busy !== null} onClick={disconnect}>
-            {busy === "disconnect" ? "Disconnecting…" : "Disconnect"}
-          </Button>
-        ) : (
-          <Button type="button" disabled={!allowed || !data?.configured || busy !== null} onClick={connect}>
-            {busy === "connect" ? "Connecting…" : "Connect"}
-          </Button>
-        )}
-      </IntegrationRow>
+        <GithubSetupToast />
+        <ToolRow
+          icon={<GitHubIcon />}
+          name="GitHub"
+          status={data?.accountLogin ?? "Connected"}
+          open={open}
+          onToggle={onToggle}
+        >
+          <ToolSentence
+            strong
+            control={
+              <Switch
+                size="sm"
+                checked={settings.autoStatus}
+                disabled={busy !== null}
+                onCheckedChange={(checked) => void saveNow({ autoStatus: checked })}
+                aria-label="Update roadmap status from GitHub"
+              />
+            }
+          >
+            Keep linked requests in step with their issue
+          </ToolSentence>
+          <ToolSentence muted={paused}>
+            An open issue moves its request to{" "}
+            <SentencePicker
+              label="Status for open issues"
+              value={settings.openStatus}
+              options={[
+                { key: "planned", label: "Planned" },
+                { key: "review", label: "Review" },
+              ]}
+              disabled={busy !== null}
+              onPick={(openStatus) => void saveNow({ openStatus })}
+            />
+          </ToolSentence>
+          <ToolSentence muted={paused}>
+            A label like{" "}
+            <SentenceText
+              label="In progress labels"
+              value={settings.progressLabels.join(", ")}
+              placeholder="any label you name"
+              help="Open issues with any of these labels are In progress. Separate with commas."
+              disabled={busy !== null}
+              onSave={(text) =>
+                void saveNow({
+                  progressLabels: text
+                    .split(",")
+                    .map((label) => label.trim())
+                    .filter(Boolean),
+                })
+              }
+            />{" "}
+            moves it to In progress
+          </ToolSentence>
+          <ToolSentence muted>
+            Closing the issue moves it to Completed, or Closed if it&apos;s not planned or a duplicate
+          </ToolSentence>
+          <ToolActions>
+            <ToolAction href={DOCS_URL}>How it works</ToolAction>
+            <ToolAction onClick={() => void disconnect()} disabled={busy !== null}>
+              {busy === "disconnect" ? "Disconnecting…" : "Disconnect"}
+            </ToolAction>
+          </ToolActions>
+        </ToolRow>
       </>
     );
   }
 
   if (plain) {
-    if (!connected || !settings) return null;
-    return (
-      <>
-        <SectionCard
-          title="GitHub sync"
-          description="Closed as completed moves a request to Completed. Closed as not planned or duplicate moves it to Closed."
-          action={
-            dirty ? (
-              <>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={busy !== null}
-                  onClick={() => {
-                    setDraft(null);
-                    setLabelsText(null);
-                  }}
-                >
-                  Cancel
-                </Button>
-                <Button type="button" disabled={busy !== null} onClick={save}>
-                  {busy === "save" ? "Saving…" : "Save"}
-                </Button>
-              </>
-            ) : undefined
-          }
-        >
-          <SettingRow
-            label="Update roadmap status"
-            description="Change a linked request's status when its issue is closed, reopened, or labeled."
-          >
-            <Switch
-              checked={settings.autoStatus}
-              onCheckedChange={(checked) => update({ autoStatus: checked })}
-              aria-label="Update roadmap status from GitHub"
-            />
-          </SettingRow>
-          <SettingRow label="Open issues" description="Status for open issues without an in-progress label.">
-            <Select
-              value={settings.openStatus}
-              onValueChange={(value) => update({ openStatus: value as Settings["openStatus"] })}
-            >
-              <SelectTrigger className="h-[30px] w-36 text-[13px]" aria-label="Status for open issues">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="planned" className="text-xs">
-                  Planned
-                </SelectItem>
-                <SelectItem value="review" className="text-xs">
-                  Review
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </SettingRow>
-          <SettingRow
-            label="In progress labels"
-            description="Open issues with any of these labels are In progress. Separate with commas."
-          >
-            <Input
-              value={labels}
-              onChange={(event) => setLabelsText(event.target.value)}
-              aria-label="In progress labels"
-              className="h-[30px] w-48 text-[13px]"
-            />
-          </SettingRow>
-        </SectionCard>
-        <LinkedIssues slug={slug} allowed={allowed} />
-      </>
-    );
+    // The window's GitHub sync options live in its row; linked issues follow as their own table.
+    if (!connected) return null;
+    return <LinkedIssues slug={slug} allowed={allowed} />;
   }
 
   return (

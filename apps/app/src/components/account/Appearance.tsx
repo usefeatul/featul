@@ -2,102 +2,112 @@
 
 import React from "react"
 import { useTheme } from "next-themes"
-import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover"
+import { cn } from "@featul/ui/lib/utils"
 import SectionCard from "@/components/settings/global/SectionCard"
-import SettingRow from "@/components/settings/global/row"
 import { plainGroupsClass, useSettingsPlain } from "@/components/settings/global/plain"
+import { notion } from "@/components/requests/page/notion"
 
 type ThemeOption = "light" | "dark" | "system"
 
 const THEMES: Array<{ key: ThemeOption; label: string }> = [
   { key: "light", label: "Light" },
   { key: "dark", label: "Dark" },
-  { key: "system", label: "Use system setting" },
+  { key: "system", label: "System" },
 ]
 
 /** How Featul looks for you: light, dark, or following your device. */
 export default function Appearance() {
-  const { theme = "system", setTheme } = useTheme()
+  const { theme = "system", systemTheme, setTheme } = useTheme()
   const [mounted, setMounted] = React.useState(false)
   const plain = useSettingsPlain()
   React.useEffect(() => {
     setMounted(true)
   }, [])
 
-  const themeLabel = THEMES.find((t) => t.key === theme)?.label ?? "Use system setting"
+  // Until the browser has read the saved theme, no card is picked.
+  const current = mounted ? (theme as ThemeOption) : null
 
   return (
     <section className={plain ? plainGroupsClass : "mx-auto flex w-full max-w-4xl flex-col gap-8"}>
-      <SectionCard title="Display">
-        <div className={plain ? undefined : "-mx-5 -my-4 [&>*]:px-5"}>
-          <SettingRow label="Theme" description="Light, dark, or follow your device.">
-            <MenuPicker
-              label="Theme"
-              value={mounted ? themeLabel : ""}
-              options={THEMES}
-              current={theme as ThemeOption}
-              onPick={(key) => setTheme(key)}
-            />
-          </SettingRow>
+      <SectionCard title="Theme">
+        <div role="radiogroup" aria-label="Theme" className="grid grid-cols-3 gap-3.5 pt-1.5">
+          {THEMES.map((option) => {
+            const picked = option.key === current
+            return (
+              <button
+                key={option.key}
+                type="button"
+                role="radio"
+                aria-checked={picked}
+                onClick={() => setTheme(option.key)}
+                className="group flex min-w-0 cursor-pointer flex-col gap-2 rounded-[10px] text-left outline-none"
+              >
+                <span
+                  className={cn(
+                    "flex h-24 overflow-hidden sm:h-28 rounded-[10px] border border-[#e9e9e7] transition-[outline-color] dark:border-white/10",
+                    "outline-2 outline-offset-2",
+                    picked
+                      ? "outline-[#2383E2]"
+                      : "outline-transparent group-hover:outline-[#37352f]/15 group-focus-visible:outline-[#2383E2]/60 dark:group-hover:outline-white/15",
+                  )}
+                >
+                  <ThemePreview theme={option.key} />
+                </span>
+                <span
+                  className={cn(
+                    "truncate text-[13px]",
+                    picked ? cn("font-medium", notion.text) : notion.label,
+                  )}
+                >
+                  {option.label}
+                  {option.key === "system" && mounted && systemTheme ? (
+                    <span className={cn("hidden font-normal sm:inline", notion.faint)}> · {systemTheme} right now</span>
+                  ) : null}
+                </span>
+              </button>
+            )
+          })}
         </div>
       </SectionCard>
     </section>
   )
 }
 
-/** A plain menu of choices behind the current value, like the request page's pickers. */
-function MenuPicker<K extends string>({
-  label,
-  value,
-  options,
-  current,
-  onPick,
-}: {
-  label: string
-  value: string
-  options: Array<{ key: K; label: string }>
-  current: K
-  onPick: (key: K) => void
-}) {
-  const [open, setOpen] = React.useState(false)
-  const plain = useSettingsPlain()
+const PALETTES = {
+  light: { page: "bg-white", side: "bg-[#F7F6F3]", sideBar: "bg-[#E3E2E0]", title: "bg-[#37352F]", line: "bg-[#E9E9E7]" },
+  dark: { page: "bg-[#191919]", side: "bg-[#202020]", sideBar: "bg-[#3A3A3A]", title: "bg-[#D4D4D4]", line: "bg-[#2F2F2F]" },
+}
+
+/** A tiny drawing of the app in a theme; System shows light and dark side by side. */
+function ThemePreview({ theme }: { theme: ThemeOption }) {
+  if (theme === "system") {
+    return (
+      <>
+        <PreviewPage palette={PALETTES.light} short />
+        <PreviewPage palette={PALETTES.dark} short />
+      </>
+    )
+  }
+  const palette = PALETTES[theme]
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label={label}
-          className={
-            plain
-              ? // Window: the same 30px bordered shape as its buttons, like the timezone picker in the mock.
-                "flex h-[30px] min-w-16 cursor-pointer items-center justify-end gap-1.5 rounded-[8px] border border-[#e9e9e7] bg-white px-2.5 text-[13px] font-medium text-[#37352f] hover:bg-[#f7f7f5] dark:border-white/[0.08] dark:bg-white/[0.055] dark:text-[#e6e6e6] dark:hover:bg-white/[0.085]"
-              : "flex h-7 min-w-16 cursor-pointer items-center justify-end gap-1.5 rounded-[5px] px-2 text-sm text-foreground hover:bg-[#37352F]/[0.06] dark:hover:bg-white/[0.055]"
-          }
-        >
-          {value}
-          <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" className="text-muted-foreground">
-            <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.5" />
-          </svg>
-        </button>
-      </PopoverTrigger>
-      <PopoverContent list align="end" className="w-fit min-w-0">
-        <PopoverList>
-          {options.map((option) => (
-            <PopoverListItem
-              key={option.key}
-              role="menuitemradio"
-              aria-checked={option.key === current}
-              onClick={() => {
-                onPick(option.key)
-                setOpen(false)
-              }}
-            >
-              {option.label}
-              {option.key === current ? <span className="ml-auto pl-3 text-xs">✓</span> : null}
-            </PopoverListItem>
-          ))}
-        </PopoverList>
-      </PopoverContent>
-    </Popover>
+    <>
+      <span aria-hidden className={cn("flex w-[28%] max-w-[46px] shrink-0 flex-col gap-1.5 p-2", palette.side)}>
+        <span className={cn("h-[5px] rounded-[3px]", palette.sideBar)} />
+        <span className={cn("h-[5px] w-[60%] rounded-[3px]", palette.sideBar)} />
+        <span className={cn("h-[5px] rounded-[3px]", palette.sideBar)} />
+      </span>
+      <PreviewPage palette={palette} />
+    </>
+  )
+}
+
+function PreviewPage({ palette, short }: { palette: (typeof PALETTES)["light"]; short?: boolean }) {
+  return (
+    <span aria-hidden className={cn("flex min-w-0 flex-1 flex-col gap-[7px] p-3", palette.page)}>
+      <span className={cn("h-2 rounded-[3px]", short ? "w-11 max-w-full" : "w-[60px] max-w-full", palette.title)} />
+      <span className={cn("h-[5px] rounded-[3px]", palette.line)} />
+      <span className={cn("h-[5px] rounded-[3px]", palette.line)} />
+      {short ? null : <span className={cn("h-[5px] w-[70%] rounded-[3px]", palette.line)} />}
+    </span>
   )
 }

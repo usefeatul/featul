@@ -9,7 +9,7 @@ import SectionCard, { type SectionCardStatus } from "../global/SectionCard";
 import { Button } from "@featul/ui/components/button";
 import { LoaderIcon } from "@/components/global/icons";
 import WebhookDialog from "./WebhookDialog";
-import { IntegrationRow } from "./row";
+import { ToolAction, ToolActions, ToolRow, ToolSentence } from "./row";
 import { useSettingsPlain } from "../global/plain";
 
 type WebhookIntegrationCardProps = {
@@ -19,8 +19,11 @@ type WebhookIntegrationCardProps = {
   icon: ReactNode;
   connectedDescription: string;
   disconnectedDescription: string;
-  /** One line of help for the settings window's row. */
+  /** What it does, as a sentence, when its row is open in the settings window. */
   rowDescription: string;
+  /** Settings window: whether its row is open, and how to open or close it. */
+  open?: boolean;
+  onToggle?: () => void;
   integration?: Integration;
   onConnect?: (webhookUrl: string) => Promise<boolean>;
   onDisconnect?: () => Promise<boolean>;
@@ -37,6 +40,8 @@ export default function WebhookIntegrationCard({
   connectedDescription,
   disconnectedDescription,
   rowDescription,
+  open,
+  onToggle,
   integration,
   onConnect,
   onDisconnect,
@@ -100,40 +105,42 @@ export default function WebhookIntegrationCard({
   if (plain) {
     return (
       <>
-        <IntegrationRow
-          name={title}
-          description={rowDescription}
-          state={
-            isPending
-              ? { label: "Working…", tone: "info" }
-              : isConnected
-                ? { label: "Connected", tone: "success" }
-                : upgradeHref
-                  ? { label: "Starter plan", tone: "neutral" }
-                  : null
-          }
-        >
-          {isConnected && onTest && !upgradeHref ? (
-            <Button variant="outline" onClick={onTest} disabled={disabled || isPending}>
-              Test
-            </Button>
-          ) : null}
-          {isConnected || !upgradeHref ? (
-            <Button
-              variant={isConnected ? "outline" : "default"}
-              onClick={handleAction}
-              disabled={disabled || isPending}
-              aria-busy={isPending}
-            >
-              {isConnected ? "Disconnect" : "Connect"}
-            </Button>
-          ) : null}
-          {upgradeHref ? (
-            <Button asChild variant="outline">
-              <Link href={upgradeHref}>Upgrade</Link>
-            </Button>
-          ) : null}
-        </IntegrationRow>
+        {isConnected ? (
+          <ToolRow
+            icon={icon}
+            name={title}
+            status={isPending ? "Working…" : "Posting new requests"}
+            open={open}
+            onToggle={onToggle}
+          >
+            <ToolSentence strong>{rowDescription}</ToolSentence>
+            <ToolActions>
+              {onTest && !upgradeHref ? (
+                <ToolAction onClick={() => void onTest()} disabled={disabled || isPending}>
+                  Send a test
+                </ToolAction>
+              ) : null}
+              <ToolAction onClick={() => void onDisconnect?.()} disabled={disabled || isPending}>
+                Disconnect
+              </ToolAction>
+            </ToolActions>
+          </ToolRow>
+        ) : (
+          <ToolRow
+            icon={icon}
+            name={title}
+            connect={
+              upgradeHref
+                ? { hint: "Would post new requests", label: "Upgrade", href: upgradeHref }
+                : {
+                    hint: "Would post new requests",
+                    label: isPending ? "Connecting…" : "Connect",
+                    onClick: () => setDialogOpen(true),
+                    disabled: disabled || isPending,
+                  }
+            }
+          />
+        )}
         {dialog}
       </>
     );

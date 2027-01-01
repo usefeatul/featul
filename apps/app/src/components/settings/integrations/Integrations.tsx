@@ -31,6 +31,10 @@ export default function IntegrationsSection({
     : `/workspaces/${slug}/settings/billing`;
 
   const plain = useSettingsPlain();
+  // Settings window: one tool open at a time, GitHub first since it has the most to set.
+  const [openTool, setOpenTool] = React.useState<string | null>("github");
+  const toggleTool = (tool: string) => () =>
+    setOpenTool((current) => (current === tool ? null : tool));
   const { isLoading, connect, disconnect, test, getIntegration } =
     useIntegrations({ workspaceSlug: slug, initialData: initialIntegrations });
 
@@ -102,6 +106,8 @@ export default function IntegrationsSection({
       onDisconnect={handleDisconnectSlack}
       onTest={allowIntegrations ? handleTestSlack : undefined}
       isPending={pendingIntegration === "slack"}
+      open={openTool === "slack"}
+      onToggle={toggleTool("slack")}
       disabled={
         isLoading ||
         (pendingIntegration !== null && pendingIntegration !== "slack") ||
@@ -117,6 +123,8 @@ export default function IntegrationsSection({
       onDisconnect={handleDisconnectDiscord}
       onTest={allowIntegrations ? handleTestDiscord : undefined}
       isPending={pendingIntegration === "discord"}
+      open={openTool === "discord"}
+      onToggle={toggleTool("discord")}
       disabled={
         isLoading ||
         (pendingIntegration !== null &&
@@ -127,8 +135,8 @@ export default function IntegrationsSection({
   );
 
   if (plain) {
-    // Settings window (Paper A · Rows): every connection is a row; GitHub's
-    // sync options and linked issues follow as their own groups once connected.
+    // Settings window (Paper "1 + 4 · B"): every tool is a row that opens in
+    // place to say what it does; GitHub's linked issues follow as their own table.
     return (
       <div className={plainGroupsClass}>
         <SectionCard
@@ -136,9 +144,17 @@ export default function IntegrationsSection({
           meta={allowIntegrations ? undefined : "Starter plan and up"}
           description="Send new requests to your team's tools and keep the roadmap in step with GitHub."
         >
-          {slackCard}
-          {discordCard}
-          <GithubSync slug={slug} allowed={allowIntegrations} part="row" />
+          <div className="flex flex-col gap-0.5 pt-1">
+            <GithubSync
+              slug={slug}
+              allowed={allowIntegrations}
+              part="row"
+              open={openTool === "github"}
+              onToggle={toggleTool("github")}
+            />
+            {slackCard}
+            {discordCard}
+          </div>
         </SectionCard>
         <GithubSync slug={slug} allowed={allowIntegrations} part="settings" />
         <SuggestIntegrationCard />
