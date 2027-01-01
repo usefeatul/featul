@@ -23,7 +23,7 @@ import {
   TagIcon,
 } from "@/components/global/icons";
 import { statusLabel } from "@/lib/roadmap";
-import { relativeTime } from "@/lib/time";
+import { useTimeLabel } from "@/components/providers/PrefsProvider";
 import type { MergedRequestSummary } from "@/types/request";
 import { getInitials } from "@/utils/user";
 import StatusIcon from "./StatusIcon";
@@ -286,6 +286,7 @@ export default function EventRow({
   mergedSources?: MergedRequestSummary[];
   workspaceSlug?: string;
 }) {
+  const timeLabel = useTimeLabel();
   const [showDiff, setShowDiff] = useState(false);
   const kind = change?.kind ?? item.kind;
   const major = kind === "status" || kind === "merge" || kind === "created";
@@ -331,7 +332,7 @@ export default function EventRow({
             title={new Date(item.createdAt).toLocaleString()}
             className="whitespace-nowrap text-xs"
           >
-            · {relativeTime(item.createdAt)}
+            · {timeLabel(item.createdAt)}
           </time>
           {diff ? (
             <button

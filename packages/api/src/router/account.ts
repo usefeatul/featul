@@ -1,6 +1,6 @@
 import { j, privateProcedure } from "../jstack";
 import { and, desc, eq } from "drizzle-orm";
-import { session } from "@featul/db";
+import { session, userPreference } from "@featul/db";
 import { deleteAccountAfterBillingCheck } from "@featul/auth/billing/deletion";
 import { BillingConflictError } from "@featul/auth/billing/mutations";
 import { BillingBusyError } from "@featul/auth/billing/lock";
@@ -8,6 +8,7 @@ import {
   deleteAccountInputSchema,
   removeDeviceAccountInputSchema,
   revokeSessionInputSchema,
+  savePreferencesInputSchema,
   switchDeviceAccountInputSchema,
 } from "../validators/account";
 import { HTTPException } from "hono/http-exception";
@@ -357,6 +358,22 @@ export function createAccountRouter() {
         await ctx.db.delete(session).where(eq(session.id, target.id));
 
         return c.superjson({ success: true, revokedCurrentSession });
+      }),
+
+    /** Saves the Appearance settings to the account, so they follow the person to other devices. */
+    savePreferences: privateProcedure
+      .input(savePreferencesInputSchema)
+      .post(async ({ ctx, input, c }) => {
+        const userId = ctx.session.user.id;
+        const updatedAt = new Date();
+        await ctx.db
+          .insert(userPreference)
+          .values({ userId, prefs: input.prefs, updatedAt })
+          .onConflictDoUpdate({
+            target: userPreference.userId,
+            set: { prefs: input.prefs, updatedAt },
+          });
+        return c.json({ success: true });
       }),
 
     delete: privateProcedure

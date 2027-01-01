@@ -19,7 +19,7 @@ import { KeyIcon } from "@/components/global/icons";
 import { LoadingButton } from "@/components/global/LoadingButton";
 import { DestructiveConfirmDialog } from "@/components/global/DestructiveConfirmDialog";
 import CopyValueButton from "@/components/settings/domain/CopyValueButton";
-import { relativeTime } from "@/lib/time";
+import { useTimeLabel } from "@/components/providers/PrefsProvider";
 import SectionCard from "../global/SectionCard";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 import { SettingsDialogShell } from "../global/SettingsDialogShell";
@@ -186,6 +186,7 @@ export default function ApiKeys({
   /** Quiet text beside the heading, such as the plan it needs. */
   meta?: React.ReactNode;
 }) {
+  const timeLabel = useTimeLabel();
   const { data: keys = [], isLoading, refetch } = useQuery<ApiKey[]>(apiKeysQuery(slug));
 
   const [createOpen, setCreateOpen] = React.useState(false);
@@ -278,7 +279,7 @@ export default function ApiKeys({
             <span role="cell" className="min-w-0 flex-1 truncate font-medium">{key.name}</span>
             <code role="cell" className={cn("w-28 shrink-0 truncate font-mono text-xs", notion.label)}>{key.prefix}…</code>
             <span role="cell" className={cn("hidden w-28 shrink-0 truncate text-xs sm:block", notion.label)}>
-              {key.lastUsedAt ? relativeTime(new Date(key.lastUsedAt).toISOString()) : "Never"}
+              {key.lastUsedAt ? timeLabel(new Date(key.lastUsedAt).toISOString()) : "Never"}
             </span>
             <span role="cell" className={cn("hidden w-28 shrink-0 truncate text-xs sm:block", notion.label)}>{key.createdByName || "None"}</span>
             <div role="cell" className={cn("w-7 justify-end", plainRowActionsClass)}>

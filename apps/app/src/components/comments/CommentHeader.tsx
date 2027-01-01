@@ -1,5 +1,5 @@
 import React from "react"
-import { relativeTime } from "@/lib/time"
+import { useTimeLabel } from "@/components/providers/PrefsProvider"
 import PinnedBadge from "./PinnedBadge"
 import CommentCollapseToggle from "./CommentCollapseToggle"
 import { commentBadgeClass } from "./styles"
@@ -32,10 +32,11 @@ export default function CommentHeader({
   hidePublicMemberIdentity,
   timeline,
 }: CommentHeaderProps) {
+  const timeLabel = useTimeLabel();
   const isGuest = !comment.authorName || comment.authorName === "Guest"
   const displayName = hidePublicMemberIdentity && !isGuest ? "Member" : comment.authorName
   const editedAt = comment.editedAt || comment.updatedAt || comment.createdAt
-  const editedLabel = relativeTime(editedAt)
+  const editedLabel = timeLabel(editedAt)
 
   const header = (
     <div
@@ -54,7 +55,7 @@ export default function CommentHeader({
       )}
       <span className={timeline ? "text-xs text-muted-foreground" : "text-xs text-muted-foreground/60"}>
         {timeline ? "· " : ""}
-        {relativeTime(comment.createdAt)}
+        {timeLabel(comment.createdAt)}
       </span>
       {comment.isEdited && (
         <Tooltip>

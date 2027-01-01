@@ -6,7 +6,7 @@ export function resolveSafeInternalRedirect(raw: string): string | null {
   return safePath || null;
 }
 
-/** Safe redirect, else first accessible workspace, else /start. */
+/** Safe redirect, else the start page of the first accessible workspace, else /start. */
 export async function resolveAuthenticatedAppPath(
   userId: string,
   rawRedirect: string
@@ -16,5 +16,9 @@ export async function resolveAuthenticatedAppPath(
 
   const { findFirstAccessibleWorkspaceSlug } = await import("@/lib/workspace");
   const slug = await findFirstAccessibleWorkspaceSlug(userId);
-  return slug ? `/workspaces/${slug}` : "/start";
+  if (!slug) return "/start";
+  // The page the person picked in Appearance to open on.
+  const { readPrefs } = await import("@/lib/prefs.server");
+  const { startPath } = await import("@/lib/prefs");
+  return startPath(slug, (await readPrefs(userId)).prefs);
 }

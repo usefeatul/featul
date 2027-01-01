@@ -22,7 +22,7 @@ import {
 import { BarTip } from "@/components/requests/page/RequestBar";
 import { renderCommentMentions } from "@/components/comments/mentionText";
 import { normalizeRoadmapStatus } from "@/lib/roadmap";
-import { relativeTime } from "@/lib/time";
+import { useTimeLabel } from "@/components/providers/PrefsProvider";
 import { getInitials } from "@/utils/user";
 import {
   resolveNotificationHref,
@@ -69,13 +69,14 @@ export default function InboxRow({
   onArchive: (archived: boolean) => void;
   onLike: () => void;
 }) {
+  const timeLabel = useTimeLabel();
   const isRequest = item.type !== "changelog";
   const title = (isRequest ? item.postTitle : item.entryTitle) || "Untitled";
   const quote = isRequest ? plainText(item) : "";
   const canReply =
     isRequest && Boolean(item.canReply && item.postId && item.commentId);
   const unread = !item.isRead;
-  const when = relativeTime(
+  const when = timeLabel(
     typeof item.createdAt === "string"
       ? item.createdAt
       : item.createdAt.toISOString(),

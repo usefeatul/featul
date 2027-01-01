@@ -11,7 +11,7 @@ import type { RequestDetailData, RequestFlags } from "@/types/request";
 import { normalizeRoadmapStatus, type RoadmapStatus } from "@/lib/roadmap";
 import { isOnboardingPost } from "@/lib/onboarding/post";
 import { getDisplayUser } from "@/utils/user";
-import { relativeTime } from "@/lib/time";
+import { useTimeLabel } from "@/components/providers/PrefsProvider";
 import type { Editor } from "@featul/editor";
 import { PostImageGallery } from "@/components/post/PostImageGallery";
 import { Linkify } from "@/components/post/linkify";
@@ -64,6 +64,7 @@ export default function RequestPage({
   onVoteChange,
   renderBar,
 }: RequestPageProps) {
+  const timeLabel = useTimeLabel();
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<RoadmapStatus>(normalizeRoadmapStatus(post.roadmapStatus || "pending"));
   const [flags, setFlags] = useState<RequestFlags>({
@@ -264,7 +265,7 @@ export default function RequestPage({
                       <span key="votes" className="tabular-nums">{source.upvotes ?? ""}</span>,
                       date ? (
                         <span key="date" className={cn("truncate", notion.faint)} suppressHydrationWarning>
-                          {relativeTime(date)}
+                          {timeLabel(date)}
                         </span>
                       ) : null,
                     ],

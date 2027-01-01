@@ -22,7 +22,7 @@ import { useVoters } from "../voters";
 import { StatusTag } from "@/components/global/peek/blocks";
 import { PersonAvatar } from "@/components/global/PersonAvatar";
 import { ActionTooltip } from "@/components/global/ActionTooltip";
-import { relativeTime } from "@/lib/time";
+import { useTimeLabel } from "@/components/providers/PrefsProvider";
 import { formatRoadmapDates, hasRoadmapDates, readRoadmapDates, type RoadmapDates } from "@/lib/roadmap-dates";
 import { FLAG_COLOR, longDate, notion, notionChip, tagColor } from "./notion";
 import {
@@ -212,6 +212,7 @@ export function PageProperties({
   onOpenRequest,
   onVoteChange,
 }: PagePropertiesProps) {
+  const timeLabel = useTimeLabel();
   const canEdit = !readonly;
   const [showMore, setShowMore] = useState(false);
   const [board, setBoard] = useState({
@@ -363,7 +364,7 @@ export function PageProperties({
         </span>
       </Row>
       <Row icon={CalendarPropIcon} label="Created">
-        <time dateTime={createdAt} title={relativeTime(createdAt)} className={staticValueClass} suppressHydrationWarning>
+        <time dateTime={createdAt} title={timeLabel(createdAt)} className={staticValueClass} suppressHydrationWarning>
           {longDate.format(new Date(createdAt))}
           {post.source && post.source !== "board" ? (
             <span className={notion.faint}>via {SOURCE_LABELS[post.source]}</span>

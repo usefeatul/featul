@@ -498,3 +498,41 @@ body .drag-handle::after {
   background: #2383e2;
   box-shadow: none;
 }
+
+/*
+ * Appearance settings (lib/prefs.ts), set on <html> by the server from the
+ * person's cookie so the first paint already has them.
+ */
+:root {
+  /* Table rows: requests, roadmap, changelog, help, members, insights. */
+  --table-row: 2.25rem;
+}
+html[data-rows="compact"] {
+  --table-row: 1.875rem;
+}
+/* Text size scales the whole app, popovers and dialogs too. */
+html[data-text-size="small"] {
+  zoom: 0.9;
+}
+html[data-text-size="large"] {
+  zoom: 1.1;
+}
+/* Reduce motion, picked in Appearance or asked for by the device. */
+html[data-reduce-motion] *,
+html[data-reduce-motion] *::before,
+html[data-reduce-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html *,
+  html *::before,
+  html *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

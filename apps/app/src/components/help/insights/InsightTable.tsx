@@ -240,7 +240,7 @@ function Row({
   };
   return (
     <li className="list-none" onPointerEnter={() => onIntent?.(row.key)}>
-      <div className={cn("group/insight relative flex h-9 text-sm", tableInset, notion.font, notion.text)}>
+      <div className={cn("group/insight relative flex h-(--table-row) text-sm", tableInset, notion.font, notion.text)}>
         <div
           className={cn(
             "relative flex min-w-0 flex-1 border-b",

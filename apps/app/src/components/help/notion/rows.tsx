@@ -156,7 +156,7 @@ export function ArticleRow({
         onOpenChange={menu.handleOpenChange}
         position={menu.position}
         onContextMenu={menu.openAt}
-        className={cn("group/article group/row relative flex h-9 text-sm", tableInset, notion.font, notion.text, isSelecting && "select-none")}
+        className={cn("group/article group/row relative flex h-(--table-row) text-sm", tableInset, notion.font, notion.text, isSelecting && "select-none")}
         menu={
           // Every action in view: the usual list height would hide Delete.
           <PopoverList className={fullMenu}>

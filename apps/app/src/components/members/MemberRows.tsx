@@ -14,7 +14,7 @@ import { useInBrowser } from "@/hooks/useInBrowser";
 import { canPeek } from "@/hooks/useRequestPeek";
 import { MEMBER_GROUP_LABELS, memberName, type MemberGroup } from "@/lib/member/view";
 import type { MemberStats } from "@/lib/team";
-import { relativeTime } from "@/lib/time";
+import { useTimeLabel } from "@/components/providers/PrefsProvider";
 import type { Invite, Member } from "@/types/team";
 import { randomAvatarUrl } from "@/utils/avatar";
 import { getInitials } from "@/utils/user";
@@ -103,7 +103,7 @@ export function MemberTableHeader({
   );
 }
 
-const rowClass = cn("flex h-9 text-sm", tableInset, notion.font, notion.text);
+const rowClass = cn("flex h-(--table-row) text-sm", tableInset, notion.font, notion.text);
 const rowHover = "group-hover/member:bg-[#37352F]/[0.025] dark:group-hover/member:bg-white/[0.025]";
 
 function Count({ value }: { value: number }) {
@@ -250,9 +250,10 @@ export function InviteRow({
   onResend: () => void;
   onRevoke: () => void;
 }) {
+  const timeLabel = useTimeLabel();
   // "2d ago" depends on the reader's clock.
   const inBrowser = useInBrowser();
-  const sent = inBrowser ? `Invited ${relativeTime(new Date(invite.createdAt).toISOString())}` : "Invited";
+  const sent = inBrowser ? `Invited ${timeLabel(new Date(invite.createdAt).toISOString())}` : "Invited";
   const dash = <span className={notion.placeholder}>–</span>;
   return (
     <li className="list-none">

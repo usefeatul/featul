@@ -26,7 +26,7 @@ import type { CommentSurface } from "@/lib/comment/shared"
 import { settingsSurfaceHeaderClass } from "@/components/settings/global/SectionCard"
 import { cn } from "@featul/ui/lib/utils"
 import { ActionTooltip } from "@/components/global/ActionTooltip"
-import { relativeTime } from "@/lib/time"
+import { useTimeLabel } from "@/components/providers/PrefsProvider"
 import { commentCardInnerClass, commentCardShellClass } from "./styles"
 
 interface CommentItemProps {
@@ -62,6 +62,7 @@ export default function CommentItem({
   variant = "thread",
   viewerName,
 }: CommentItemProps) {
+  const timeLabel = useTimeLabel();
   const [showReplyForm, setShowReplyForm] = useState(false)
   const [isReplyBusy, setIsReplyBusy] = useState(false)
 
@@ -256,7 +257,7 @@ export default function CommentItem({
             <div className="flex min-h-6 min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
               <span className="text-sm font-semibold leading-[18px] text-[#37352F] dark:text-[#D4D4D4]">{displayUser.name}</span>
               <span className="text-xs leading-4 text-[#9B9A97] dark:text-[#7F7F7F]">
-                {relativeTime(comment.createdAt)}
+                {timeLabel(comment.createdAt)}
                 {comment.isEdited ? " · edited" : ""}
                 {comment.isInternal ? " · Only your team" : ""}
               </span>

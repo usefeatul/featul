@@ -162,9 +162,10 @@ export function ChoiceTiles<K extends string>({
   );
 }
 
-const bar = "h-1 shrink-0 rounded-full";
-const tileBg = "bg-[#F1F1EF] dark:bg-[#252525]";
-const tileLine = "bg-[#DDDCD9] dark:bg-[#4A4A4A]";
+/** The pieces the small pictures are drawn with, for other settings that pick with pictures. */
+export const bar = "h-1 shrink-0 rounded-full";
+export const tileBg = "bg-[#F1F1EF] dark:bg-[#252525]";
+export const tileLine = "bg-[#DDDCD9] dark:bg-[#4A4A4A]";
 
 /** A page in one theme: the brand colour, then two lines of text. */
 function ThemePage({ dark, brand, className }: { dark: boolean; brand: string; className?: string }) {

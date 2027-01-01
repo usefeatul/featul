@@ -15,7 +15,7 @@ import type { PostSource, RequestDetailData } from "@/types/request";
 import { RequestFlagReadout } from "@/components/global/flag-visuals";
 import { DomainIcon, TagIcon } from "@/components/global/icons";
 import WorkspaceMark from "@/components/global/WorkspaceMark";
-import { relativeTime } from "@/lib/time";
+import { useTimeLabel } from "@/components/providers/PrefsProvider";
 import BoardDot from "@/components/global/BoardDot";
 
 export type PropertiesProps = { post: RequestDetailData; workspaceSlug: string; readonly?: boolean };
@@ -71,6 +71,7 @@ export function usePostVisibility(postId: string, initial: boolean) {
 
 /** The line under the author: date, board, who can see it, and tags. */
 export function RequestMeta({ post, workspaceSlug, readonly }: PropertiesProps) {
+  const timeLabel = useTimeLabel();
   const canEdit = !readonly;
   const [board, setBoard] = useState({
     name: post.boardName,
@@ -110,7 +111,7 @@ export function RequestMeta({ post, workspaceSlug, readonly }: PropertiesProps) 
 
   return (
     <div aria-label="Request details" className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-foreground/85">
-      <time dateTime={publishedAt} title={relativeTime(publishedAt)} className="text-muted-foreground" suppressHydrationWarning>
+      <time dateTime={publishedAt} title={timeLabel(publishedAt)} className="text-muted-foreground" suppressHydrationWarning>
         {dateFormat.format(new Date(publishedAt))}
         {post.source && post.source !== "board" ? ` · via ${SOURCE_LABELS[post.source]}` : ""}
       </time>

@@ -5,9 +5,16 @@ import { useSearchParams } from "next/navigation";
 
 export const REQUEST_PEEK_PARAM = "peek";
 
-/** True where the list has room to keep showing beside the peek. */
+/**
+ * True where the list has room to keep showing beside the peek, and the person
+ * hasn't chosen in Appearance to open pages full page instead.
+ */
 export function canPeek() {
-  return typeof window !== "undefined" && window.matchMedia("(min-width: 64rem)").matches;
+  return (
+    typeof window !== "undefined" &&
+    document.documentElement.dataset.openIn !== "page" &&
+    window.matchMedia("(min-width: 64rem)").matches
+  );
 }
 
 /** The current address with the peek set to `slug`, or without one. */

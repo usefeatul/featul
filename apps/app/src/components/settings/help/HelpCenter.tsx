@@ -30,7 +30,7 @@ import { workspaceHost } from "@/config/domain";
 import { expectOk } from "@/hooks/useHelpTree";
 import { useHelpSettings } from "@/hooks/useHelpSettings";
 import { normalizePlan } from "@/lib/plan";
-import { relativeTime } from "@/lib/time";
+import { useTimeLabel } from "@/components/providers/PrefsProvider";
 import { UsageTable } from "../billing/usage";
 import {
   PropertyEmpty,
@@ -74,6 +74,7 @@ export default function HelpCenterSection({
   slug: string;
   plan?: string;
 }) {
+  const timeLabel = useTimeLabel();
   useGithubSetupToast();
   const plain = useSettingsPlain();
   const { data: settings, isVisible, setVisible } = useHelpSettings(slug);
@@ -147,7 +148,7 @@ export default function HelpCenterSection({
         <PropertyRow icon={SparklesIcon} label="Last scan" action={scanButton}>
           <span className={cn("flex min-w-0 items-center gap-1.5", propertyTextClass)}>
             {usage?.lastImportAt ? (
-              <span className="truncate">{relativeTime(new Date(usage.lastImportAt).toISOString())}</span>
+              <span className="truncate">{timeLabel(new Date(usage.lastImportAt).toISOString())}</span>
             ) : (
               <PropertyEmpty>Never</PropertyEmpty>
             )}

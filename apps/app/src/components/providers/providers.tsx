@@ -11,6 +11,8 @@ import { usePathname } from "next/navigation"
 import { Toaster } from "@featul/ui/components/sonner"
 import { LoaderIcon, TickIcon } from "@/components/global/icons"
 import { PostHogIdentifier } from "./PostHogIdentifier"
+import { PrefsProvider, type PrefsAccount } from "./PrefsProvider"
+import type { Prefs } from "@/lib/prefs"
 
 function WidgetAwareChrome({ children }: PropsWithChildren) {
   const pathname = usePathname()
@@ -32,7 +34,11 @@ function WidgetAwareChrome({ children }: PropsWithChildren) {
   )
 }
 
-export const Providers = ({ children }: PropsWithChildren) => {
+export const Providers = ({
+  children,
+  initialPrefs,
+  prefsAccount,
+}: PropsWithChildren<{ initialPrefs?: Prefs; prefsAccount?: PrefsAccount }>) => {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -48,7 +54,9 @@ export const Providers = ({ children }: PropsWithChildren) => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <WidgetAwareChrome>{children}</WidgetAwareChrome>
+      <PrefsProvider initialPrefs={initialPrefs} account={prefsAccount}>
+        <WidgetAwareChrome>{children}</WidgetAwareChrome>
+      </PrefsProvider>
     </QueryClientProvider>
   )
 }

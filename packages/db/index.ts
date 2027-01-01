@@ -19,6 +19,7 @@ if (DATABASE_HTTP_ENDPOINT) {
 export const db = drizzle(neon(DATABASE_URL), { schema });
 export const {
   user,
+  userPreference,
   session,
   account,
   verification,

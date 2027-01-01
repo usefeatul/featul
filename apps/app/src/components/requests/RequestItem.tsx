@@ -16,7 +16,7 @@ import type { SelectionToggleMeta } from "@/components/selection/Row";
 import { getRequestStaleDays } from "@/utils/request/stale";
 import { getRequestLowInteractionDays } from "@/utils/request/low-interaction";
 import { isActivelySnoozed } from "@featul/api/shared/snooze";
-import { relativeTime } from "@/lib/time";
+import { useTimeLabel } from "@/components/providers/PrefsProvider";
 import { normalizeRoadmapStatus, statusLabel } from "@/lib/roadmap";
 import { canPeek } from "@/hooks/useRequestPeek";
 import { useUpvote } from "@/hooks/useUpvote";
@@ -154,6 +154,7 @@ function RequestItemBase({
   showUpdated = false,
   liProps,
 }: RequestItemProps) {
+  const timeLabel = useTimeLabel();
   const queryString = listQuery ? `?${listQuery}` : "";
   const base = linkBase || `/workspaces/${workspaceSlug}`;
   const href = `${base}/requests/${item.slug}${queryString}`;
@@ -233,7 +234,7 @@ function RequestItemBase({
         isSelected={isSelectedMode}
         onToggle={onToggle}
         className={cn(
-          "group/request group/row relative flex h-9 text-sm",
+          "group/request group/row relative flex h-(--table-row) text-sm",
           tableInset,
           notion.font,
           notion.text,
@@ -357,7 +358,7 @@ function RequestItemBase({
           {showUpdated ? (
             <Cell column="updated" last className={notion.label}>
               <time dateTime={updatedAt} suppressHydrationWarning className="truncate">
-                {relativeTime(updatedAt)}
+                {timeLabel(updatedAt)}
               </time>
             </Cell>
           ) : (
@@ -372,7 +373,7 @@ function RequestItemBase({
               </Cell>
               <Cell column="created" last className={notion.label}>
                 <time dateTime={createdAt} suppressHydrationWarning className="truncate">
-                  {relativeTime(createdAt)}
+                  {timeLabel(createdAt)}
                 </time>
               </Cell>
             </>

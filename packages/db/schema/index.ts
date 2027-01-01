@@ -15,3 +15,4 @@ export * from "./delivery";
 export * from "./help";
 export * from "./api-key";
 export * from "./github";
+export * from "./preference";

@@ -16,6 +16,9 @@ import {
   DEFAULT_KEYWORDS,
 } from "@/config/seo";
 import { buildSoftwareApplicationSchema } from "@/lib/structured/data";
+import { DEFAULT_PREFS, prefsAttributes } from "@/lib/prefs";
+import { readPrefs } from "@/lib/prefs.server";
+import { getServerSession } from "@featul/auth/session";
 
 // The floating feedback widget inside the app is off for now.
 const IN_APP_WIDGET_ENABLED: boolean = false;
@@ -102,11 +105,18 @@ export default async function RootLayout({
   const headerStore = await headers();
   const isPublicWorkspace =
     headerStore.get("x-featul-public-workspace") === "1";
+  // A team member's Appearance settings, from their account when signed in;
+  // public boards keep the defaults.
+  const userId = isPublicWorkspace ? null : (await getServerSession())?.user?.id ?? null;
+  const { prefs, saved } = isPublicWorkspace
+    ? { prefs: DEFAULT_PREFS, saved: false }
+    : await readPrefs(userId);
 
   return (
     <html
       lang="en"
       className={`${geist.variable} ${inter.variable} ${geistMono.variable}`}
+      {...prefsAttributes(prefs)}
       suppressHydrationWarning
     >
       <head>
@@ -121,7 +131,7 @@ export default async function RootLayout({
         </Script>
       </head>
       <body suppressHydrationWarning>
-        <Providers>
+        <Providers initialPrefs={prefs} prefsAccount={userId ? { saved } : null}>
           <ConditionalThemeProvider publicWorkspace={isPublicWorkspace}>
             {children}
           </ConditionalThemeProvider>

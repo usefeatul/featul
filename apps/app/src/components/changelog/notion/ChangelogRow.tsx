@@ -15,7 +15,7 @@ import type { SelectionToggleMeta } from "@/components/selection/Row";
 import { useInBrowser } from "@/hooks/useInBrowser";
 import { canPeek } from "@/hooks/useRequestPeek";
 import { CHANGELOG_GROUP_LABELS, changelogGroupOf, type ChangelogGroup } from "@/lib/changelog/view";
-import { relativeTime } from "@/lib/time";
+import { useTimeLabel } from "@/components/providers/PrefsProvider";
 import { randomAvatarUrl } from "@/utils/avatar";
 import { getInitials } from "@/utils/user";
 import { ChangelogItemContextMenu } from "../ChangelogItemContextMenu";
@@ -32,6 +32,7 @@ const publishDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "nume
 
 /** Times in the reader's own zone, so they are only written once in the browser. */
 function EntryDate({ item, group }: { item: ChangelogEntryWithTags; group: ChangelogGroup }) {
+  const timeLabel = useTimeLabel();
   const inBrowser = useInBrowser();
   const value = new Date(
     group === "published"
@@ -51,7 +52,7 @@ function EntryDate({ item, group }: { item: ChangelogEntryWithTags; group: Chang
           ? scheduleTime.format(value)
           : group === "published"
             ? publishDay.format(value)
-            : relativeTime(value.toISOString())}
+            : timeLabel(value.toISOString())}
     </time>
   );
 }
@@ -131,7 +132,7 @@ function ChangelogRowBase({
       <ChangelogItemContextMenu
         item={item}
         workspaceSlug={workspaceSlug}
-        className={cn("group/entry group/row relative flex h-9 text-sm", tableInset, notion.font, notion.text, isSelectingMode && "select-none")}
+        className={cn("group/entry group/row relative flex h-(--table-row) text-sm", tableInset, notion.font, notion.text, isSelectingMode && "select-none")}
       >
         <div
           className={cn(

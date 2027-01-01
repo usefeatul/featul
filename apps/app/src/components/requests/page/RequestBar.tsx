@@ -7,7 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@featul/ui/components/t
 import { cn } from "@featul/ui/lib/utils";
 import { ShortcutKey } from "@/components/global/keys";
 import { workspaceHost } from "@/config/domain";
-import { relativeTime } from "@/lib/time";
+import { useTimeLabel } from "@/components/providers/PrefsProvider";
 import { MergePopover } from "../MergePopover";
 import Menu from "../menu";
 import { notion } from "./notion";
@@ -95,6 +95,7 @@ export default function RequestBar({
   onToggleFeatured,
   onShowComments,
 }: RequestBarProps) {
+  const timeLabel = useTimeLabel();
   const share = async () => {
     if (!post) return;
     const url = `https://${workspaceHost(workspaceSlug)}/board/p/${encodeURIComponent(post.slug)}`;
@@ -124,7 +125,7 @@ export default function RequestBar({
         <>
           {post.updatedAt ? (
             <span className={cn("hidden pr-1.5 text-[13px] leading-4 md:block", notion.faint)} suppressHydrationWarning>
-              Edited {relativeTime(post.updatedAt)}
+              Edited {timeLabel(post.updatedAt)}
             </span>
           ) : null}
           <button

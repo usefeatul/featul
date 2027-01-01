@@ -20,7 +20,7 @@ import {
 import { CalendarPropIcon, DocPropIcon, LinkPropIcon } from "@/components/requests/page/icons";
 import { notion, notionChip } from "@/components/requests/page/notion";
 import { workspaceHost } from "@/config/domain";
-import { relativeTime } from "@/lib/time";
+import { useTimeLabel } from "@/components/providers/PrefsProvider";
 import { InsightPeek } from "./InsightPeek";
 import { FooterCount, InsightHead, InsightTable, primaryToolClass, type InsightRow, type PeekControls } from "./InsightTable";
 import { Empty, editArticleHref, failed, useInsight } from "./data";
@@ -61,6 +61,7 @@ function LinkPeek({
   checkedAt: number;
   controls: PeekControls;
 }) {
+  const timeLabel = useTimeLabel();
   const address = target(slug, link.href);
   const edit = editArticleHref(slug, link.articleId);
   return (
@@ -97,7 +98,7 @@ function LinkPeek({
           )}
         </PropRow>
         <PropRow icon={<CalendarPropIcon />} label="Checked">
-          {relativeTime(new Date(checkedAt).toISOString())}
+          {timeLabel(new Date(checkedAt).toISOString())}
         </PropRow>
       </PropList>
       <PeekDivider />

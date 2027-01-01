@@ -12,6 +12,10 @@ import {
   IconLayoutSidebarFilled,
   IconLayoutListFilled,
   IconRosetteFilled,
+  IconLayoutSidebarRightFilled,
+  IconSquareLetterAFilled,
+  IconHomeFilled,
+  IconPlayerPauseFilled,
   IconCodeCircleFilled,
   IconFileRssFilled,
   IconGhostFilled,
@@ -294,6 +298,10 @@ export const ContrastIcon = solid(IconContrastFilled);
 export const SidebarLayoutIcon = solid(IconLayoutSidebarFilled);
 export const SpacingIcon = solid(IconLayoutListFilled);
 export const RosetteIcon = solid(IconRosetteFilled);
+export const PeekIcon = solid(IconLayoutSidebarRightFilled);
+export const TextSizeIcon = solid(IconSquareLetterAFilled);
+export const StartPageIcon = solid(IconHomeFilled);
+export const PauseIcon = solid(IconPlayerPauseFilled);
 
 export function PanelIcon({
   side = "left",

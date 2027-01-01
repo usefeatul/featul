@@ -1,4 +1,6 @@
 import { Container } from "@/components/global/container";
+import { readPrefs } from "@/lib/prefs.server";
+import { PrefsSync } from "@/components/providers/PrefsProvider";
 import { ScaledBackground } from "@/components/global/ScaledBackground";
 import BrandVarsEffect from "@/components/global/BrandVarsEffect";
 import Sidebar from "@/components/sidebar/Sidebar";
@@ -86,6 +88,7 @@ export default async function WorkspaceLayout({
     members,
     settingsWindow,
     settingsExtras,
+    accountPrefs,
   ] = await Promise.all([
     getBrandingColorsBySlug(slug),
     getWorkspaceStatusCounts(slug),
@@ -99,6 +102,7 @@ export default async function WorkspaceLayout({
     listWorkspaceMembersForSeed(slug).catch(() => null),
     settingsOpen ? loadSettingsWindow(slug).catch(() => null) : Promise.resolve(null),
     settingsOpen && settingsSection ? loadSettingsSectionExtras(slug, settingsSection) : Promise.resolve([]),
+    readPrefs(userId),
   ]);
   const hasAccess = workspaceList.some((w) => w.slug === slug);
   const fallbackSlug = workspaceList[0]?.slug || null;
@@ -135,6 +139,8 @@ export default async function WorkspaceLayout({
   );
   return (
     <ScaledBackground>
+      {/* Signing in doesn't reload the page, so the account's Appearance settings come in here. */}
+      <PrefsSync prefs={accountPrefs.prefs} saved={accountPrefs.saved} />
       <Container
         className="workspace-shell fixed inset-0 flex h-dvh overflow-hidden overscroll-none bg-background lg:bg-sidebar"
         maxWidth="full"
