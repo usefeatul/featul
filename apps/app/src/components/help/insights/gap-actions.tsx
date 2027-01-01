@@ -14,7 +14,8 @@ import { CaretDownIcon } from "@/components/global/icons";
 import { Tag } from "@/components/global/peek/blocks";
 import { notion, notionChip, type NotionColor } from "@/components/requests/page/notion";
 import { expectOk, useHelpTree } from "@/hooks/useHelpTree";
-import { IconTile, StepBody, stepButtonClass } from "../notion/moments";
+import { NextStep, StepRow, StepToggle } from "../notion/moments";
+import { DetailProperty, Icon, blueButtonClass, chip, outlineButtonClass } from "../notion/step-parts";
 import { number } from "../notion/trends";
 import { editArticleHref } from "./data";
 
@@ -336,106 +337,169 @@ export function GapStatusPicker({ slug, gap }: { slug: string; gap: HelpSearchGa
   );
 }
 
-/** A Next step row that opens the article picker under it. */
+/** How many of the closest articles the Point row lists; Another article finds the rest. */
+const POINT_ROWS = 4;
+
+/**
+ * A Next step row that opens in place with the closest articles as a page list (Paper "Card +
+ * Notion"); Point here picks one, and Another article opens the search.
+ */
 export function PointStep({
   slug,
   gap,
   title,
   reason,
+  open,
+  onOpenChange,
 }: {
   slug: string;
   gap: HelpSearchGap;
   title: string;
   reason: React.ReactNode;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
   const { set } = useGapActions(slug);
-  const [open, setOpen] = React.useState(false);
+  const { terms, articles, loading } = useClosestArticles(slug, gap.query);
+  const [searching, setSearching] = React.useState(false);
+  const currentId = gap.decision?.article?.id;
+  const shown = [...articles.filter(({ article }) => article.id === currentId), ...articles.filter(({ article }) => article.id !== currentId)].slice(
+    0,
+    POINT_ROWS,
+  );
+  const pick = (article: Pointable) => {
+    setSearching(false);
+    onOpenChange(false);
+    void set(gap, { status: "answered", article });
+  };
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button type="button" className={cn(stepButtonClass, open && "bg-[#37352F]/[0.035] dark:bg-white/[0.035]")}>
-          <StepBody glyph="link" tone="blue" title={title} reason={reason} />
-        </button>
-      </PopoverTrigger>
-      <PopoverContent list align="start" sideOffset={6} className="w-fit min-w-0">
-        <ArticlePicker
-          slug={slug}
-          query={gap.query}
-          currentId={gap.decision?.article?.id}
-          onPick={(article) => {
-            setOpen(false);
-            void set(gap, { status: "answered", article });
-          }}
-        />
-      </PopoverContent>
-    </Popover>
+    <StepToggle glyph="link" tone="blue" title={title} reason={reason} open={open} onOpenChange={onOpenChange}>
+      <ul className="-mx-1.5 -my-1 flex list-none flex-col p-0">
+        {loading ? (
+          <li className={cn("flex h-8 items-center px-1.5 text-[13px]", notion.faint)}>Loading articles…</li>
+        ) : shown.length === 0 ? (
+          <li className={cn("flex h-8 items-center px-1.5 text-[13px]", notion.faint)}>No published articles yet.</li>
+        ) : (
+          shown.map(({ article, shared }) => {
+            const current = article.id === currentId;
+            return (
+              <li key={article.id} className={cn("group flex h-8 items-center gap-2 rounded-[6px] px-1.5 text-sm", notion.hover)}>
+                <Icon name="page" />
+                <span className={cn("min-w-0 truncate", notion.text)}>{article.title}</span>
+                {article.collectionName ? (
+                  <span className={cn("max-w-[112px] min-w-0 shrink truncate text-xs", notion.faint)}>{article.collectionName}</span>
+                ) : null}
+                <span className="ml-auto flex shrink-0 items-center gap-2 pl-2">
+                  {current ? (
+                    <span className={cn("text-xs", notion.label)}>✓ Pointed</span>
+                  ) : (
+                    <>
+                      {shared ? (
+                        <span className={cn("text-xs tabular-nums [@media(hover:hover)]:group-hover:hidden", notion.faint)}>
+                          {shared} of {terms.length} {terms.length === 1 ? "word" : "words"}
+                        </span>
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={() => pick(article)}
+                        className={cn(
+                          "inline-flex h-6 cursor-pointer items-center rounded-[5px] bg-[#2383E2] px-2 text-xs font-medium text-white transition-colors hover:bg-[#0077D4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                          // Shown on hover where there is a pointer; always on touch screens.
+                          "[@media(hover:hover)]:hidden [@media(hover:hover)]:group-hover:inline-flex [@media(hover:hover)]:focus-visible:inline-flex",
+                        )}
+                      >
+                        Point here
+                      </button>
+                    </>
+                  )}
+                </span>
+              </li>
+            );
+          })
+        )}
+        <li>
+          <Popover open={searching} onOpenChange={setSearching}>
+            <PopoverTrigger asChild>
+              <button type="button" className={cn("flex h-8 w-full cursor-pointer items-center gap-2 rounded-[6px] px-1.5 text-sm", notion.faint, notion.hover)}>
+                <Icon name="search" />
+                Another article…
+              </button>
+            </PopoverTrigger>
+            <PopoverContent list align="start" sideOffset={6} className="w-fit min-w-0">
+              <ArticlePicker slug={slug} query={gap.query} currentId={currentId} onPick={pick} />
+            </PopoverContent>
+          </Popover>
+        </li>
+      </ul>
+      <p className={cn("m-0 -mt-1.5 text-xs leading-4", notion.faint)}>
+        {currentId
+          ? "Searches for it show the article you pick from now on, in place of this one."
+          : "The article you pick comes up for this search from now on, and the gap moves to Answered."}
+      </p>
+    </StepToggle>
   );
 }
 
-const pillClass = (on: boolean) =>
-  cn(
-    "inline-flex h-7 cursor-pointer items-center rounded-full border px-3 text-[13px] transition-colors",
-    on
-      ? "border-[#2383E2]/50 bg-[#2383E2]/[0.08] text-[#2383E2] dark:border-[#5B97BD]/60 dark:bg-[#5B97BD]/[0.14] dark:text-[#C2DDF0]"
-      : cn("border-[#37352F]/[0.12] dark:border-white/[0.12]", notion.text, notion.hover),
-  );
-
-const solidButtonClass =
-  "inline-flex h-7 cursor-pointer items-center rounded-[6px] bg-[#37352F] px-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[#2F2E29] disabled:cursor-default disabled:opacity-60 dark:bg-[#E6E6E5] dark:text-[#191919] dark:hover:bg-white";
-const quietButtonClass = cn("inline-flex h-7 cursor-pointer items-center rounded-[6px] px-2.5 text-[13px]", notion.label, notion.hover);
-
-/** The Dismiss row, which opens in place with an optional reason (Paper "5 · Dismiss"). */
-export function DismissStep({ slug, gap, onDone }: { slug: string; gap: HelpSearchGap; onDone?: () => void }) {
+/** The Dismiss row, which opens in place with an optional reason as Notion tags. */
+export function DismissStep({
+  slug,
+  gap,
+  onDone,
+  open,
+  onOpenChange,
+}: {
+  slug: string;
+  gap: HelpSearchGap;
+  onDone?: () => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const { set } = useGapActions(slug);
-  const [open, setOpen] = React.useState(false);
   const [reason, setReason] = React.useState<GapReason | null>(null);
-  if (!open) {
-    return (
-      <button type="button" onClick={() => setOpen(true)} className={stepButtonClass}>
-        <StepBody glyph="dismiss" tone="gray" title="Dismiss" reason="Hide it from Search gaps" />
-      </button>
-    );
-  }
   return (
-    <div className="flex gap-3 px-3.5 py-3">
-      <IconTile glyph="dismiss" tone="gray" size="md" />
-      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-        <span className="flex flex-col gap-px">
-          <span className={cn("truncate text-sm leading-[18px] font-medium", notion.text)}>Dismiss {quoted(gap.query)}</span>
-          <span className={cn("text-[13px] leading-[18px]", notion.label)}>Why? Optional, and only your team sees it</span>
+    <StepToggle glyph="dismiss" tone="gray" title="Dismiss" reason="Hide it from Search gaps" open={open} onOpenChange={onOpenChange}>
+      <DetailProperty icon="tag" label="Why">
+        <span role="radiogroup" aria-label="Reason" className="flex flex-wrap gap-1.5">
+          {DISMISS_REASONS.map((item) => {
+            const on = reason === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setReason((current) => (current === item.id ? null : item.id))}
+                className={cn(
+                  chip(on ? "blue" : "gray"),
+                  "cursor-pointer transition-[filter] hover:brightness-95 dark:hover:brightness-125",
+                  on && "ring-1 ring-[#2383E2]/50 dark:ring-[#5B97BD]/60",
+                )}
+              >
+                {on ? "✓ " : ""}
+                {item.label}
+              </button>
+            );
+          })}
         </span>
-        <div role="radiogroup" aria-label="Reason" className="flex flex-wrap gap-1.5">
-          {DISMISS_REASONS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="radio"
-              aria-checked={reason === item.id}
-              onClick={() => setReason((current) => (current === item.id ? null : item.id))}
-              className={pillClass(reason === item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              setOpen(false);
-              onDone?.();
-              void set(gap, { status: "dismissed", reason });
-            }}
-            className={solidButtonClass}
-          >
-            Dismiss
-          </button>
-          <button type="button" onClick={() => setOpen(false)} className={quietButtonClass}>
-            Cancel
-          </button>
-        </div>
+      </DetailProperty>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => {
+            onOpenChange(false);
+            onDone?.();
+            void set(gap, { status: "dismissed", reason });
+          }}
+          className={blueButtonClass}
+        >
+          Dismiss
+        </button>
+        <button type="button" onClick={() => onOpenChange(false)} className={outlineButtonClass}>
+          Cancel
+        </button>
       </div>
-    </div>
+      <p className={cn("m-0 -mt-1 text-xs leading-4", notion.faint)}>The reason is optional, and only your team sees it.</p>
+    </StepToggle>
   );
 }
 
@@ -460,8 +524,18 @@ export function draftReason(gap: HelpSearchGap) {
   return `A first draft from ${list}`;
 }
 
-/** The Draft with AI row, which becomes the drafting card (Paper "6 · Draft with AI"). */
-export function DraftStep({ slug, gap }: { slug: string; gap: HelpSearchGap }) {
+/** The Draft with AI row: opens in place with what it draws on, writes there, and shows the outline. */
+export function DraftStep({
+  slug,
+  gap,
+  open,
+  onOpenChange,
+}: {
+  slug: string;
+  gap: HelpSearchGap;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const queryClient = useQueryClient();
   const [state, setState] = React.useState<{ kind: "idle" } | { kind: "writing"; stop: AbortController } | { kind: "done"; draft: HelpGapDraft }>({
     kind: "idle",
@@ -482,39 +556,33 @@ export function DraftStep({ slug, gap }: { slug: string; gap: HelpSearchGap }) {
     }
   };
 
-  if (state.kind === "idle") {
-    return (
-      <button type="button" onClick={() => void start()} className={stepButtonClass}>
-        <StepBody glyph="sparkle" tone="purple" title="Draft with AI" reason={draftReason(gap)} />
-      </button>
-    );
-  }
-
   const done = state.kind === "done" ? state.draft : null;
+  const reason = done ? "Ready to edit" : state.kind === "writing" ? "Writing the draft…" : draftReason(gap);
   return (
-    <div className="flex flex-col">
-      <div className="flex gap-3 px-3.5 pt-3 pb-3">
-        <IconTile glyph="sparkle" tone="purple" size="md" />
-        <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-          <span className="flex flex-col gap-px">
-            <span className={cn("truncate text-sm leading-[18px] font-medium", notion.text)}>{done ? done.article.title : "Writing a first draft"}</span>
-            <span className={cn("text-[13px] leading-[18px]", done ? notion.label : "animate-pulse text-[#9A6DD7]")}>
-              {done ? "Ready to edit" : "Writing the draft…"}
-            </span>
+    <StepToggle glyph="sparkle" tone="purple" title="Draft with AI" reason={reason} open={open} onOpenChange={onOpenChange}>
+      <DetailProperty icon="search" label="From">
+        {sourcesOf(gap).map((source) => (
+          <span key={source} className={cn(chip("gray"), "max-w-full")}>
+            <span className="truncate">{source}</span>
           </span>
-          <span className="flex flex-wrap items-center gap-1.5">
-            <span className={cn("pr-0.5 text-[13px]", notion.faint)}>From</span>
-            {sourcesOf(gap).map((source) => (
-              <Tag key={source} className={cn("text-[13px]", notionChip.gray.chip)}>
-                {source}
-              </Tag>
-            ))}
-          </span>
-          {done?.outline.length ? (
-            <ol className="m-0 flex list-none flex-col gap-1.5 p-0">
+        ))}
+      </DetailProperty>
+      {done ? (
+        <>
+          <Link
+            href={editArticleHref(slug, done.article.id)}
+            className={cn("-mx-1.5 flex h-8 min-w-0 items-center gap-2 rounded-[6px] px-1.5 text-sm", notion.text, notion.hover)}
+          >
+            <Icon name="page" />
+            <span className={cn("truncate", notion.link)}>{done.article.title}</span>
+            <span className={chip("gray")}>Draft</span>
+            {done.collectionName ? <span className={cn("min-w-0 truncate text-xs", notion.faint)}>in {done.collectionName}</span> : null}
+          </Link>
+          {done.outline.length ? (
+            <ol className="m-0 -mt-1.5 flex list-none flex-col gap-1.5 p-0">
               {done.outline.map((heading) => (
                 <li key={heading} className={cn("flex items-center gap-2 text-[13px] leading-[18px]", notion.text)}>
-                  <span aria-hidden className="w-3 text-[#448361] dark:text-[#6C9B7D]">
+                  <span aria-hidden className="w-4 text-center text-[#448361] dark:text-[#6C9B7D]">
                     ✓
                   </span>
                   <span className="min-w-0 truncate">{heading}</span>
@@ -522,32 +590,106 @@ export function DraftStep({ slug, gap }: { slug: string; gap: HelpSearchGap }) {
               ))}
             </ol>
           ) : null}
-        </div>
-      </div>
-      <div className={cn("flex items-center gap-1.5 border-t px-3.5 py-2.5", "border-[#37352F]/[0.06] dark:border-white/[0.06]")}>
-        {done ? (
-          <>
-            <Link href={editArticleHref(slug, done.article.id)} className={solidButtonClass}>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link href={editArticleHref(slug, done.article.id)} className={blueButtonClass}>
               Open draft
             </Link>
-            <span className={cn("ml-auto truncate pl-3 text-xs", notion.faint)}>
-              Saved as a draft{done.collectionName ? ` in ${done.collectionName}` : ""}
-            </span>
-          </>
-        ) : (
+          </div>
+        </>
+      ) : state.kind === "writing" ? (
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="animate-pulse text-[13px] text-[#9A6DD7]">Writing the draft…</span>
           <button
             type="button"
             onClick={() => {
-              if (state.kind === "writing") state.stop.abort();
+              state.stop.abort();
               setState({ kind: "idle" });
             }}
-            className={quietButtonClass}
+            className={outlineButtonClass}
           >
             Stop
           </button>
-        )}
-      </div>
-    </div>
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button type="button" onClick={() => void start()} className={blueButtonClass}>
+              Write the draft
+            </button>
+          </div>
+          <p className={cn("m-0 -mt-1 text-xs leading-4", notion.faint)}>It&apos;s saved as a draft article, so nothing goes live until you publish it.</p>
+        </>
+      )}
+    </StepToggle>
+  );
+}
+
+type GapStep = "draft" | "point" | "dismiss";
+
+/** The search gap peek's Next step card: each row opens in place, one at a time. */
+export function GapNextSteps({
+  slug,
+  gap,
+  closest,
+  terms,
+  pointed,
+  onNext,
+}: {
+  slug: string;
+  gap: HelpSearchGap;
+  closest?: { article: Pointable; shared: number };
+  terms: string[];
+  pointed: Pointable | null | undefined;
+  onNext?: () => void;
+}) {
+  const { set } = useGapActions(slug);
+  const [open, setOpen] = React.useState<GapStep | null>(null);
+  const toggle = (step: GapStep) => ({ open: open === step, onOpenChange: (next: boolean) => setOpen(next ? step : null) });
+  const reopen = (
+    <StepRow glyph="reopen" tone="gray" title="Move it back to Open" reason="List it in Search gaps again" onClick={() => void set(gap, { status: "open" })} />
+  );
+
+  return (
+    <NextStep>
+      {gap.status === "open" ? (
+        <>
+          <DraftStep slug={slug} gap={gap} {...toggle("draft")} />
+          <PointStep
+            slug={slug}
+            gap={gap}
+            title="Point to an article"
+            reason={
+              closest ? (
+                <>
+                  {closest.article.title} has {closest.shared} of its {terms.length} {terms.length === 1 ? "word" : "words"}
+                </>
+              ) : (
+                "Pick the article that answers it"
+              )
+            }
+            {...toggle("point")}
+          />
+          <DismissStep slug={slug} gap={gap} onDone={onNext} {...toggle("dismiss")} />
+        </>
+      ) : gap.status === "answered" && pointed ? (
+        <>
+          <StepRow
+            glyph="doc"
+            tone="green"
+            title="Open the article"
+            reason={pointed.collectionName ? `${pointed.title} in ${pointed.collectionName}` : pointed.title}
+            href={editArticleHref(slug, pointed.id)}
+          />
+          <PointStep slug={slug} gap={gap} title="Point to another article" reason="Searches for it show the one you pick" {...toggle("point")} />
+          {reopen}
+        </>
+      ) : (
+        <>
+          {reopen}
+          <PointStep slug={slug} gap={gap} title="Point to an article" reason="Pick the article that answers it" {...toggle("point")} />
+        </>
+      )}
+    </NextStep>
   );
 }
 

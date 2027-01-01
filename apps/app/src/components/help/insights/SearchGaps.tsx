@@ -13,7 +13,7 @@ import { notion, notionChip } from "@/components/requests/page/notion";
 import { Meter } from "../notion/bits";
 import { Change, dayLabel, number, starterClass } from "../notion/trends";
 import { Property, Section } from "../notion/analytics";
-import { DayBars, Moment, MomentDetail, NextStep, StepRow, longDay, type Glyph, type Tone } from "../notion/moments";
+import { DayBars, Moment, MomentDetail, longDay, type Glyph, type Tone } from "../notion/moments";
 import StatusIcon from "@/components/requests/StatusIcon";
 import { statusLabel } from "@/lib/roadmap";
 import Pricing from "@/components/sidebar/pricing";
@@ -22,15 +22,12 @@ import { InsightPeek } from "./InsightPeek";
 import { FooterCount, HiddenTable, InsightHead, InsightTable, primaryToolClass, type InsightRow, type PeekControls } from "./InsightTable";
 import { Empty, daysSince, editArticleHref, newArticleHref, failed, relativeDay, useInsight } from "./data";
 import {
-  DismissStep,
-  DraftStep,
+  GapNextSteps,
   GapStatusChip,
   GapStatusPicker,
-  PointStep,
   decisionMoment,
   reasonLabel,
   useClosestArticles,
-  useGapActions,
 } from "./gap-actions";
 
 /** How far back searches are counted. */
@@ -157,7 +154,6 @@ function GapPeek({
   total: number;
   controls: PeekControls;
 }) {
-  const { set } = useGapActions(slug);
   const { terms, articles } = useClosestArticles(slug, gap.query);
   const closest = articles[0]?.shared ? articles[0] : undefined;
   const pointed = gap.status === "answered" ? gap.decision?.article : null;
@@ -322,57 +318,7 @@ function GapPeek({
           </ol>
         ) : null}
 
-        <NextStep>
-          {gap.status === "open" ? (
-            <>
-              <DraftStep slug={slug} gap={gap} />
-              <PointStep
-                slug={slug}
-                gap={gap}
-                title="Point to an article"
-                reason={
-                  closest ? (
-                    <>
-                      {closest.article.title} has {closest.shared} of its {terms.length} {terms.length === 1 ? "word" : "words"}
-                    </>
-                  ) : (
-                    "Pick the article that answers it"
-                  )
-                }
-              />
-              <DismissStep slug={slug} gap={gap} onDone={controls.onNext} />
-            </>
-          ) : gap.status === "answered" && pointed ? (
-            <>
-              <StepRow
-                glyph="doc"
-                tone="green"
-                title="Open the article"
-                reason={pointed.collectionName ? `${pointed.title} in ${pointed.collectionName}` : pointed.title}
-                href={editArticleHref(slug, pointed.id)}
-              />
-              <PointStep slug={slug} gap={gap} title="Point to another article" reason="Searches for it show the one you pick" />
-              <StepRow
-                glyph="reopen"
-                tone="gray"
-                title="Move it back to Open"
-                reason="List it in Search gaps again"
-                onClick={() => void set(gap, { status: "open" })}
-              />
-            </>
-          ) : (
-            <>
-              <StepRow
-                glyph="reopen"
-                tone="gray"
-                title="Move it back to Open"
-                reason="List it in Search gaps again"
-                onClick={() => void set(gap, { status: "open" })}
-              />
-              <PointStep slug={slug} gap={gap} title="Point to an article" reason="Pick the article that answers it" />
-            </>
-          )}
-        </NextStep>
+        <GapNextSteps key={gap.query} slug={slug} gap={gap} closest={closest} terms={terms} pointed={pointed} onNext={controls.onNext} />
 
         {gap.requests.length ? (
           <Section title="Requests that mention it" count={gap.requests.length} initiallyOpen>
