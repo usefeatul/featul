@@ -20,7 +20,7 @@ import { getWorkspaceDashboardUrl } from "@/utils/urls";
 import { Container } from "@/components/global/container";
 import type { PortalMaxWidth } from "./SubdomainLayoutShell";
 import { notePortalPath } from "@/lib/portal-history";
-import { BulbIcon, RoadmapIcon, ChangelogIcon, HelpCenterIcon } from "@/components/global/icons";
+import { BulbIcon, RoadmapIcon, GiftIcon, HelpCenterIcon } from "@/components/global/icons";
 
 type WorkspaceInfo = {
   id: string;
@@ -116,7 +116,7 @@ export function DomainHeader({
   const navItems = [
     { href: "/", label: "Feedback", icon: BulbIcon, active: isFeedback, visible: true },
     { href: "/roadmap", label: "Roadmap", icon: RoadmapIcon, active: isRoadmap, visible: roadmapVisible },
-    { href: "/changelog", label: "Changelog", icon: ChangelogIcon, active: isChangelog, visible: changelogVisible },
+    { href: "/changelog", label: "Changelog", icon: GiftIcon, active: isChangelog, visible: changelogVisible },
     { href: "/help", label: "Help", icon: HelpCenterIcon, active: isHelp, visible: helpVisible },
   ].filter((x) => x.visible);
 
