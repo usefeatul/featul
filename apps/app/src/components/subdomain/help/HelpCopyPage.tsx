@@ -5,6 +5,7 @@ import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverSeparator
 import { cn } from "@featul/ui/lib/utils";
 import { CheckIcon, Copy } from "@/components/global/icons";
 import { notion } from "@/components/requests/page/notion";
+import { toast } from "sonner";
 
 /** Markdown: a filled tile with "M↓" cut out of it. */
 function MarkdownIcon({ className }: { className?: string }) {
@@ -70,10 +71,14 @@ function Item({
   ...props
 }: { icon: React.ReactNode; title: string; hint: string } & (
   | { as: "a"; href: string; target?: string; rel?: string; onClick?: () => void }
-  | { as?: "button"; onClick: () => void }
+  | { as?: "button"; onClick: () => void; disabled?: boolean }
 )) {
   return (
-    <PopoverListItem {...(props as React.ComponentProps<typeof PopoverListItem>)} className="items-start gap-3 py-2 pr-4 pl-2.5">
+    <PopoverListItem
+      {...(props as React.ComponentProps<typeof PopoverListItem>)}
+      aria-disabled={"disabled" in props && props.disabled ? true : undefined}
+      className="items-start gap-3 py-2 pr-4 pl-2.5 disabled:cursor-default disabled:opacity-50"
+    >
       <span aria-hidden className={cn("mt-px flex size-[18px] shrink-0 items-center justify-center [&_svg]:size-[18px]", notion.icon)}>
         {icon}
       </span>
@@ -86,14 +91,150 @@ function Item({
 }
 
 /**
- * "Copy page" beside an article's title: copies it as Markdown, and its menu views that Markdown
- * or hands the page to an AI chat (Claude, ChatGPT, Cursor) to ask questions about it.
+ * "Copy page": copies a help article as Markdown, and its menu views that Markdown or hands the
+ * page to an AI chat (Claude, ChatGPT, Cursor) to ask questions about it. The chats need an
+ * address they can read, so without `aiUrl` (a draft) they wait until it is published.
  */
-export function HelpCopyPage({ markdownHref, className }: { markdownHref: string; className?: string }) {
+export function CopyPageButton({
+  getMarkdown,
+  prefetch,
+  viewHref,
+  aiUrl,
+  variant = "pill",
+  className,
+}: {
+  getMarkdown: () => Promise<string>;
+  /** Warms the text up when they reach for the button. */
+  prefetch?: () => void;
+  /** Where "View as Markdown" goes; without it, the text opens as a file of its own. */
+  viewHref?: string;
+  /** The Markdown's public address, for the AI chats. */
+  aiUrl?: string;
+  /** A bordered pill beside a title, or plain buttons in a page's bar. */
+  variant?: "pill" | "bar";
+  className?: string;
+}) {
   const [open, setOpen] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
+
+  const copy = async () => {
+    setOpen(false);
+    try {
+      // Safari only lets a click write to the clipboard synchronously, so hand it the pending text.
+      if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+        await navigator.clipboard.write([
+          new ClipboardItem({ "text/plain": getMarkdown().then((text) => new Blob([text], { type: "text/plain" })) }),
+        ]);
+      } else {
+        await navigator.clipboard.writeText(await getMarkdown());
+      }
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Couldn't copy the page");
+    }
+  };
+
+  const viewAsFile = () => {
+    setOpen(false);
+    // Opened within the click so it isn't blocked, then pointed at the text once it's ready.
+    const tab = window.open("", "_blank");
+    void getMarkdown().then((text) => {
+      const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+      if (tab) tab.location.href = url;
+      else window.open(url, "_blank");
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    });
+  };
+
+  const prompt = aiUrl ? `Read ${aiUrl} so I can ask questions about it.` : "";
+  const chats = [
+    { title: "Open in Claude", icon: <ClaudeIcon />, href: `https://claude.ai/new?q=${encodeURIComponent(prompt)}` },
+    { title: "Open in ChatGPT", icon: <OpenAiIcon />, href: `https://chatgpt.com/?hints=search&q=${encodeURIComponent(prompt)}` },
+    { title: "Open in Cursor", icon: <CursorIcon />, href: `https://cursor.com/link/prompt?text=${encodeURIComponent(prompt)}` },
+  ];
+
+  const bar = variant === "bar";
+  const half = cn(
+    "inline-flex cursor-pointer items-center transition-colors focus-visible:outline-2 focus-visible:outline-ring data-[state=open]:bg-[#37352F]/[0.06] dark:data-[state=open]:bg-white/[0.055]",
+    bar ? "h-7 rounded-[6px]" : "h-8",
+    notion.text,
+    notion.hover,
+  );
+
+  return (
+    <div
+      onPointerEnter={prefetch}
+      onFocus={prefetch}
+      className={cn(
+        "inline-flex shrink-0 items-center",
+        bar ? "gap-px text-sm" : cn("overflow-hidden rounded-full border bg-background text-[13px] font-medium", notion.divider),
+        notion.font,
+        className,
+      )}
+    >
+      <button type="button" onClick={copy} className={cn(half, "gap-1.5 [&_svg]:size-3.5", bar ? "px-2" : "pr-2.5 pl-3")}>
+        {copied ? <CheckIcon className={notion.icon} /> : <Copy className={notion.icon} />}
+        <span aria-live="polite" className={cn(bar && "max-sm:sr-only")}>
+          {copied ? "Copied" : "Copy page"}
+        </span>
+      </button>
+      {bar ? null : <span aria-hidden className="h-4 w-px bg-[#E9E9E7] dark:bg-white/[0.09]" />}
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <button type="button" aria-label="More ways to use this page" className={cn(half, "justify-center", bar ? "w-6" : "w-8")}>
+            <svg aria-hidden viewBox="0 0 10 10" className="size-2.5">
+              <path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeOpacity={0.7} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </PopoverTrigger>
+        <PopoverContent align="end" list className="w-fit min-w-0">
+          {/* Five two-line items: taller than the usual list cap, so let it show them all. */}
+          <PopoverList className="max-h-none sm:max-h-none">
+            <Item icon={<Copy />} title="Copy as Markdown" hint="Copy this page to paste into an AI chat" onClick={copy} />
+            {viewHref ? (
+              <Item
+                as="a"
+                href={viewHref}
+                target="_blank"
+                rel="noopener"
+                onClick={() => setOpen(false)}
+                icon={<MarkdownIcon />}
+                title="View as Markdown"
+                hint="Open this page as plain text"
+              />
+            ) : (
+              <Item icon={<MarkdownIcon />} title="View as Markdown" hint="Open this page as plain text" onClick={viewAsFile} />
+            )}
+            <PopoverSeparator />
+            {chats.map((chat) =>
+              aiUrl ? (
+                <Item
+                  key={chat.title}
+                  as="a"
+                  href={chat.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setOpen(false)}
+                  icon={chat.icon}
+                  title={chat.title}
+                  hint="Ask questions about this page"
+                />
+              ) : (
+                <Item key={chat.title} disabled icon={chat.icon} title={chat.title} hint="Publish it first, so the chat can read it" onClick={() => {}} />
+              ),
+            )}
+          </PopoverList>
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
+}
+
+/** The portal's article page: the Markdown comes from the article's .md address. */
+export function HelpCopyPage({ markdownHref, className }: { markdownHref: string; className?: string }) {
   const cache = React.useRef<Promise<string> | null>(null);
-  const [absolute, setAbsolute] = React.useState(markdownHref);
+  const [absolute, setAbsolute] = React.useState<string>();
 
   React.useEffect(() => {
     setAbsolute(new URL(markdownHref, window.location.origin).toString());
@@ -109,80 +250,13 @@ export function HelpCopyPage({ markdownHref, className }: { markdownHref: string
     return cache.current;
   }, [markdownHref]);
 
-  const copy = async () => {
-    setOpen(false);
-    try {
-      // Safari only lets a click write to the clipboard synchronously, so hand it the pending text.
-      if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
-        await navigator.clipboard.write([new ClipboardItem({ "text/plain": load().then((text) => new Blob([text], { type: "text/plain" })) })]);
-      } else {
-        await navigator.clipboard.writeText(await load());
-      }
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.open(markdownHref, "_blank", "noopener");
-    }
-  };
-
-  const prompt = `Read ${absolute} so I can ask questions about it.`;
-  const links = {
-    claude: `https://claude.ai/new?q=${encodeURIComponent(prompt)}`,
-    chatgpt: `https://chatgpt.com/?hints=search&q=${encodeURIComponent(prompt)}`,
-    cursor: `https://cursor.com/link/prompt?text=${encodeURIComponent(prompt)}`,
-  };
-
-  const half = cn(
-    "inline-flex h-8 cursor-pointer items-center transition-colors focus-visible:outline-2 focus-visible:outline-ring",
-    notion.text,
-    notion.hover,
-  );
-
   return (
-    <div
-      onPointerEnter={() => void load()}
-      onFocus={() => void load()}
-      className={cn(
-        "inline-flex shrink-0 items-center overflow-hidden rounded-full border bg-background text-[13px] font-medium",
-        notion.divider,
-        notion.font,
-        className,
-      )}
-    >
-      <button type="button" onClick={copy} className={cn(half, "gap-1.5 pr-2.5 pl-3 [&_svg]:size-3.5")}>
-        {copied ? <CheckIcon className={notion.icon} /> : <Copy className={notion.icon} />}
-        <span aria-live="polite">{copied ? "Copied" : "Copy page"}</span>
-      </button>
-      <span aria-hidden className="h-4 w-px bg-[#E9E9E7] dark:bg-white/[0.09]" />
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <button type="button" aria-label="More ways to use this page" className={cn(half, "w-8 justify-center data-[state=open]:bg-[#37352F]/[0.06] dark:data-[state=open]:bg-white/[0.055]")}>
-            <svg aria-hidden viewBox="0 0 10 10" className="size-2.5">
-              <path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeOpacity={0.7} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        </PopoverTrigger>
-        <PopoverContent align="end" list className="w-fit min-w-0">
-          {/* Five two-line items: taller than the usual list cap, so let it show them all. */}
-          <PopoverList className="max-h-none sm:max-h-none">
-            <Item icon={<Copy />} title="Copy as Markdown" hint="Copy this page to paste into an AI chat" onClick={copy} />
-            <Item
-              as="a"
-              href={markdownHref}
-              target="_blank"
-              rel="noopener"
-              onClick={() => setOpen(false)}
-              icon={<MarkdownIcon />}
-              title="View as Markdown"
-              hint="Open this page as plain text"
-            />
-            <PopoverSeparator />
-            <Item as="a" href={links.claude} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} icon={<ClaudeIcon />} title="Open in Claude" hint="Ask questions about this page" />
-            <Item as="a" href={links.chatgpt} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} icon={<OpenAiIcon />} title="Open in ChatGPT" hint="Ask questions about this page" />
-            <Item as="a" href={links.cursor} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} icon={<CursorIcon />} title="Open in Cursor" hint="Ask questions about this page" />
-          </PopoverList>
-        </PopoverContent>
-      </Popover>
-    </div>
+    <CopyPageButton
+      getMarkdown={load}
+      prefetch={() => void load()}
+      viewHref={markdownHref}
+      aiUrl={absolute ?? markdownHref}
+      className={className}
+    />
   );
 }

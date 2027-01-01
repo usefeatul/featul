@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { client } from "@featul/api/client";
 import { useSession } from "@featul/auth/client";
 import { HELP_ORIGINAL_LOCALE, helpLocale } from "@featul/api/help/locales";
+import { helpArticleMarkdown } from "@featul/api/help/markdown";
 import type { MentionSuggestionItem } from "@featul/editor";
 import { FeedEditor } from "@/components/editor/editor";
 import { CaretDownIcon, Clock } from "@/components/global/icons";
@@ -28,6 +29,7 @@ import type {
   HelpArticleRecord,
   HelpPerson,
 } from "../types";
+import { CopyPageButton } from "@/components/subdomain/help/HelpCopyPage";
 import { ArticleBar } from "./ArticleBar";
 import { ArticleDocument } from "./ArticleDocument";
 import { AuthorsValue } from "./authors";
@@ -405,6 +407,23 @@ export function ArticleEditor({
       url={publicUrl}
       onStatusChange={article.setStatus}
       onDelete={id ? remove : undefined}
+      action={
+        // The text as it stands in the editor; the AI chats read the published page's Markdown.
+        <CopyPageButton
+          variant="bar"
+          getMarkdown={async () =>
+            helpArticleMarkdown({
+              title: article.title || "Untitled",
+              summary: article.summary,
+              content: editorRef.current?.getContent() ?? article.getContent(),
+              updatedAt: article.updatedAt,
+              url: status === "published" ? publicUrl : undefined,
+            })
+          }
+          viewHref={status === "published" && publicUrl ? `${publicUrl}.md` : undefined}
+          aiUrl={status === "published" && publicUrl ? `${publicUrl}.md` : undefined}
+        />
+      }
     />
   );
 
