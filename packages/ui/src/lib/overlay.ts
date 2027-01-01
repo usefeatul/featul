@@ -20,6 +20,14 @@ export const menuItemClass = `menu-row rounded-[0.625rem] [corner-shape:squircle
 export const menuHighlightClass =
   "pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-[color-mix(in_oklab,var(--popover),var(--foreground)_5%)] shadow-[inset_0_1px_2px_rgba(0,0,0,0.07),inset_0_0_0_1px_rgba(0,0,0,0.03),0_1px_0_rgba(255,255,255,1)] dark:bg-black/[0.28] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45),inset_0_0_0_1px_rgba(0,0,0,0.15),0_1px_0_rgba(255,255,255,0.04)]"
 
+/** The flat card (Paper "Combined A" Next step): a shade off the page and a faint edge, no shine. */
+export const flatCardClass =
+  "rounded-xl border border-[#37352F]/[0.07] bg-[#F4F4F2] dark:border-white/[0.07] dark:bg-[#2A2A2A]"
+
+/** A flat card floating over the page: the same card with a soft shadow. */
+export const floatingCardClass =
+  "rounded-xl border border-[#37352F]/[0.07] bg-[#F4F4F2] shadow-[0_6px_18px_rgba(15,15,15,0.1)] dark:border-white/[0.07] dark:bg-[#2A2A2A] dark:shadow-[0_6px_18px_rgba(0,0,0,0.4)]"
+
 export const overlayShellClass =
   "overflow-hidden rounded-xl border border-border/60 bg-shell text-foreground dark:border-white/[0.07]"
 

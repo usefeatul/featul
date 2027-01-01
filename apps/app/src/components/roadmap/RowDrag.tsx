@@ -16,6 +16,7 @@ import {
 } from "@dnd-kit/core";
 import { toast } from "sonner";
 import { client } from "@featul/api/client";
+import { floatingCardClass } from "@featul/ui/lib/overlay";
 import { cn } from "@featul/ui/lib/utils";
 import Docked from "@/components/global/Docked";
 import RequestItem from "@/components/requests/RequestItem";
@@ -355,8 +356,8 @@ export function UndoToast({ move, onUndo }: { move: Move; onUndo: () => void }) 
       <div
         role="status"
         className={cn(
-          "pointer-events-auto relative flex h-10 items-center gap-3 overflow-hidden rounded-[10px] bg-white pr-1.5 pl-3.5 text-[13px]",
-          "shadow-[0_0_0_1px_rgba(15,15,15,0.06),0_6px_20px_rgba(15,15,15,0.12)] dark:bg-[#252525] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_6px_20px_rgba(0,0,0,0.45)]",
+          "pointer-events-auto relative flex h-10 items-center gap-3 overflow-hidden pr-1.5 pl-3.5 text-[13px]",
+          floatingCardClass,
           "transition-[translate,opacity] duration-200 starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none",
           notion.font,
           notion.text,

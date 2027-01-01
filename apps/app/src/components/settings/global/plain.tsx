@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { flatCardClass } from "@featul/ui/lib/overlay";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
 import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
@@ -105,17 +106,17 @@ export function PlainEmpty({ children }: { children: React.ReactNode }) {
 
 /*
  * Lists in the window are small tables, drawn like the public roadmap's table:
- * a soft grey well, a header row naming the columns, 36px rows that lift to
- * white on hover, and no lines between rows.
+ * the flat card every workspace card shares, a header row naming the columns,
+ * 36px rows that lift on hover, and no lines between rows.
  */
-const wellLine = "border-[#EDEDEB] dark:border-white/[0.07]";
+const wellLine = "border-[#E6E6E3] dark:border-white/[0.07]";
 
 /** One column of a table row or its header. Give trailing columns a fixed width so they line up. */
 export const plainCellClass = "min-w-0 truncate";
 
 export const plainTableRowClass = cn(
   "group/row flex h-9 min-w-0 items-center gap-3 px-3.5 text-[13px] leading-[18px]",
-  "hover:bg-white dark:hover:bg-[#262626]",
+  "hover:bg-white dark:hover:bg-[#323232]",
   notion.text,
 );
 
@@ -140,7 +141,7 @@ export function PlainTable({
     <div
       role="table"
       aria-label={label}
-      className={cn("mt-1.5 overflow-hidden rounded-xl bg-[#F9F9F8] dark:bg-[#202020]", className)}
+      className={cn("mt-1.5 overflow-hidden", flatCardClass, className)}
     >
       <div role="row" className={cn("flex h-9 items-center gap-3 border-b px-3.5 text-xs leading-4", wellLine, notion.label)}>
         {head}

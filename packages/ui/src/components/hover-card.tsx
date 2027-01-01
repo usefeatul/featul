@@ -3,7 +3,7 @@
 import * as React from "react";
 import { PreviewCard } from "@base-ui/react/preview-card";
 
-import { overlayInnerClass, overlayShellClass } from "@featul/ui/lib/overlay";
+import { floatingCardClass } from "@featul/ui/lib/overlay";
 import { cn } from "@featul/ui/lib/utils";
 
 function HoverCard({
@@ -94,14 +94,15 @@ function HoverCardContent({
 				<PreviewCard.Popup
 					data-slot="hover-card-content"
 					className={cn(
-						overlayShellClass,
-						"z-50 w-80 p-1 outline-hidden animate-in fade-in-0 zoom-in-95 data-ending-style:opacity-0 data-starting-style:opacity-0",
+						// The flat card every workspace card shares, floating.
+						floatingCardClass,
+						"z-50 w-80 overflow-hidden text-foreground outline-hidden animate-in fade-in-0 zoom-in-95 data-ending-style:opacity-0 data-starting-style:opacity-0",
 						className,
 					)}
 					{...props}
 				>
 					<div
-						className={cn(overlayInnerClass, innerClassName ?? "p-3")}
+						className={cn("overflow-hidden rounded-[inherit]", innerClassName ?? "p-3")}
 					>
 						{children}
 					</div>

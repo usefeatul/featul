@@ -270,6 +270,9 @@ function ActionLink({ action }: { action: GhostAction }) {
  * The soft spot under the words: solid in the middle, then easing out over a long falloff,
  * so the faded rows, month lines and today line behind melt into it rather than stop at an edge.
  */
+/** The ghost spot's colour on a flat card (see `flatCardClass`). */
+export const cardGhostSurface = "[--ghost-surface:#F4F4F2] dark:[--ghost-surface:#2A2A2A]";
+
 function blend(surface: string) {
   const mix = (amount: number) => `color-mix(in srgb, ${surface} ${amount}%, transparent)`;
   return `radial-gradient(closest-side, ${surface} 42%, ${mix(88)} 54%, ${mix(62)} 66%, ${mix(34)} 78%, ${mix(12)} 90%, transparent 100%)`;

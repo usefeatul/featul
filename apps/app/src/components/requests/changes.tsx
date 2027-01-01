@@ -9,6 +9,7 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@featul/ui/components/avatar";
+import { flatCardClass } from "@featul/ui/lib/overlay";
 import { cn } from "@featul/ui/lib/utils";
 import {
   BoardIcon,
@@ -214,7 +215,7 @@ export function sentence(item: PostActivityItem, change?: ActivityChange): React
 
 export function TextDiff({ before, after }: { before: string; after: string }) {
   return (
-    <div className="mt-2 space-y-3 rounded-[14px]! border border-border/60 bg-card px-3.5 py-2.5 text-xs leading-6">
+    <div className={cn("mt-2 space-y-3 px-3.5 py-2.5 text-xs leading-6", flatCardClass)}>
       {[
         ["Before", before],
         ["After", after],
@@ -247,7 +248,7 @@ function MergedCard({
 }) {
   return (
     <div className="mt-2">
-      <div className="flex min-h-11 items-center gap-2.5 rounded-[14px]! border border-border/60 bg-card px-3.5 py-2 shadow-xs">
+      <div className={cn("relative z-[1] flex min-h-11 items-center gap-2.5 px-3.5 py-2", flatCardClass)}>
         {source?.roadmapStatus ? (
           <StatusIcon status={source.roadmapStatus} className="size-4 shrink-0" />
         ) : (
@@ -267,7 +268,7 @@ function MergedCard({
       </div>
       <div
         aria-hidden
-        className="mx-3 h-1.5 rounded-b-lg! border border-t-0 border-border/60 bg-card"
+        className="mx-3 h-1.5 rounded-b-lg border border-t-0 border-[#37352F]/[0.07] bg-[#EDEDEB] dark:border-white/[0.07] dark:bg-[#242424]"
       />
     </div>
   );

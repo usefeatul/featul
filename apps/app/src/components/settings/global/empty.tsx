@@ -1,11 +1,12 @@
 "use client";
 
 import React from "react";
+import { flatCardClass } from "@featul/ui/lib/overlay";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
 import Pricing from "@/components/sidebar/pricing";
 import { normalizePlan } from "@/lib/plan";
-import { GHOST_FADE, GhostMessage, ghostBar, type GhostAction, type GhostBadge, type GhostKind } from "@/components/global/GhostEmpty";
+import { GHOST_FADE, GhostMessage, cardGhostSurface, ghostBar, type GhostAction, type GhostBadge, type GhostKind } from "@/components/global/GhostEmpty";
 
 /* An empty settings list (Paper "Empty 3 · Ghost rows"): the table keeps its
    column names, faded rows run down the well to show what will fill it, and the
@@ -46,7 +47,7 @@ function EmptyOverlay({
       badge={badge}
       // As wide as its words, so the spot fades out around them; the extra room above is the
       // message's own padding, which keeps the words where they were.
-      className={cn("absolute left-1/2 -top-1.5 w-max max-w-full -translate-x-1/2", className)}
+      className={cn("absolute left-1/2 -top-1.5 w-max max-w-full -translate-x-1/2", cardGhostSurface, className)}
     >
       {children}
     </GhostMessage>
@@ -87,12 +88,12 @@ export function PlainEmptyTable({
     <div
       role="table"
       aria-label={label}
-      className="mt-1.5 overflow-hidden rounded-xl bg-[#F9F9F8] dark:bg-[#202020]"
+      className={cn("mt-1.5 overflow-hidden", flatCardClass)}
     >
       <div
         role="row"
         className={cn(
-          "flex h-9 items-center gap-3 border-b border-[#EDEDEB] px-3.5 text-xs leading-4 dark:border-white/[0.07]",
+          "flex h-9 items-center gap-3 border-b border-[#E6E6E3] px-3.5 text-xs leading-4 dark:border-white/[0.07]",
           notion.label,
         )}
       >
@@ -147,7 +148,7 @@ export function PlainEmptySentences({
     <div
       role="table"
       aria-label={label}
-      className="relative mt-1.5 h-[236px] overflow-hidden rounded-xl bg-[#F9F9F8] dark:bg-[#202020]"
+      className={cn("relative mt-1.5 h-[236px] overflow-hidden", flatCardClass)}
     >
       <div aria-hidden className="flex flex-col gap-5 px-5 py-5">
         {SENTENCE_GHOSTS.map((opacity, index) => (

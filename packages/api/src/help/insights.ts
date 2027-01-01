@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, gte, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gt, gte, ilike, inArray, or, sql } from "drizzle-orm";
 import {
   activityLog,
   board,
@@ -10,6 +10,7 @@ import {
   workspace,
 } from "@featul/db";
 import { createTitleIndex } from "./import/dedupe";
+import { helpQueryTerms } from "./rank";
 import { utcDay } from "./stats";
 
 type Db = any;
@@ -322,12 +323,26 @@ export async function getHelpFeedbackDetail(
 
 export type HelpSearchDay = { day: string; search: number; ai: number };
 
+/** A request whose title shares the gap's words. */
+export type HelpSearchGapRequest = {
+  id: string;
+  title: string;
+  slug: string;
+  /** Its roadmap status, such as planned or review. */
+  status: string | null;
+  votes: number;
+};
+
 export type HelpSearchGap = {
   query: string;
   count: number;
   lastDay: string;
   /** Newest first. */
   days: HelpSearchDay[];
+  /** Requests that mention it, closest and most voted first. */
+  requests: HelpSearchGapRequest[];
+  /** Other gaps that share a word with it, most searched first. */
+  similar: { query: string; count: number }[];
 };
 
 /** A search gap without its words, for plans that don't include search gaps. */
@@ -350,7 +365,7 @@ export async function getHelpSearchGapsPayload(
   allowed: boolean,
 ): Promise<HelpSearchGapsPayload> {
   const gaps = await getHelpSearchGaps(db, workspaceId);
-  if (allowed) return { allowed, items: gaps };
+  if (allowed) return { allowed, items: await withRelated(db, workspaceId, gaps) };
   return {
     allowed,
     items: [],
@@ -361,11 +376,69 @@ export async function getHelpSearchGapsPayload(
   };
 }
 
+const GAP_REQUESTS = 3;
+const GAP_SIMILAR = 5;
+/** Candidate requests read at once; enough for every gap's few. */
+const REQUEST_POOL = 300;
+
+const escapeLike = (value: string) => value.replace(/[\\%_]/g, (match) => `\\${match}`);
+
+/** Words a request needs in its title to count as about a gap: all of a short one's, two of a longer one's. */
+const enoughTerms = (terms: string[]) => Math.min(terms.length, 2);
+
+/** Adds what each gap relates to: the requests that mention it and the gaps that share its words. */
+async function withRelated(db: Db, workspaceId: string, gaps: Omit<HelpSearchGap, "requests" | "similar">[]): Promise<HelpSearchGap[]> {
+  const terms = new Map(gaps.map((gap) => [gap.query, helpQueryTerms(gap.query)]));
+  const every = [...new Set([...terms.values()].flat())];
+  const pool: (HelpSearchGapRequest & { words: Set<string> })[] =
+    every.length === 0
+      ? []
+      : (
+          await db
+            .select({ id: post.id, title: post.title, slug: post.slug, status: post.roadmapStatus, votes: post.upvotes })
+            .from(post)
+            .innerJoin(board, eq(post.boardId, board.id))
+            .where(
+              and(
+                eq(board.workspaceId, workspaceId),
+                eq(board.isSystem, false),
+                eq(post.status, "published"),
+                or(...every.map((term) => ilike(post.title, `%${escapeLike(term)}%`))),
+              ),
+            )
+            .orderBy(desc(post.upvotes))
+            .limit(REQUEST_POOL)
+        ).map((row: { id: string; title: string; slug: string; status: string | null; votes: number | null }) => ({
+          ...row,
+          votes: Number(row.votes ?? 0),
+          words: new Set(helpQueryTerms(row.title, 40)),
+        }));
+
+  return gaps.map((gap) => {
+    const own = terms.get(gap.query) ?? [];
+    const requests = own.length
+      ? pool
+          .map((request) => ({ request, shared: own.filter((term) => request.words.has(term)).length }))
+          .filter(({ shared }) => shared >= enoughTerms(own))
+          .sort((a, b) => b.shared - a.shared || b.request.votes - a.request.votes)
+          .slice(0, GAP_REQUESTS)
+          .map(({ request: { words: _words, ...request } }) => request)
+      : [];
+    const similar = own.length
+      ? gaps
+          .filter((other) => other.query !== gap.query && (terms.get(other.query) ?? []).some((term) => own.includes(term)))
+          .slice(0, GAP_SIMILAR)
+          .map(({ query, count }) => ({ query, count }))
+      : [];
+    return { ...gap, requests, similar };
+  });
+}
+
 /** Searches whose most recent run still found nothing. */
 export async function getHelpSearchGaps(
   db: Db,
   workspaceId: string,
-): Promise<HelpSearchGap[]> {
+): Promise<Omit<HelpSearchGap, "requests" | "similar">[]> {
   const since = utcDay(daysAgo(GAP_DAYS));
   const rows: Omit<HelpSearchGap, "days">[] = await db
     .select({

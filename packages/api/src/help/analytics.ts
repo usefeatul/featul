@@ -154,6 +154,10 @@ export type HelpArticleAnalytics = {
   events: HelpArticleEvent[];
   /** Searches whose words are all in the article, most searched first. */
   searches: { allowed: boolean; items: { query: string; count: number }[] };
+  /** Its place among the workspace's articles by views in the period; unset when nobody read it. */
+  rank: { position: number; total: number } | null;
+  /** Languages the workspace's other articles are in and this one isn't, most used first. */
+  missingLocales: string[];
 };
 
 /** How far either side of an event its effect is measured. */
@@ -244,6 +248,8 @@ export async function getHelpArticleAnalytics(
     notHelpful: 0,
     events: [],
     searches: { allowed: access.searches, items: [] },
+    rank: null,
+    missingLocales: [],
   };
   if (!access.trends) return empty;
 
@@ -254,7 +260,7 @@ export async function getHelpArticleAnalytics(
   const today = period.at(-1)!;
   const since = new Date(`${first}T00:00:00Z`);
 
-  const [rows, versions, translations, entries, translationSlugs] = await Promise.all([
+  const [rows, versions, translations, entries, translationSlugs, ranking, workspaceLocales] = await Promise.all([
     db
       .select({
         day: helpArticleDaily.day,
@@ -322,6 +328,17 @@ export async function getHelpArticleAnalytics(
       .where(and(eq(helpArticleTranslation.articleId, article.id), isNotNull(helpArticleTranslation.slug))) as Promise<
       { slug: string }[]
     >,
+    db
+      .select({ articleId: helpArticleDaily.articleId, views: sql<number>`sum(${helpArticleDaily.views})::int` })
+      .from(helpArticleDaily)
+      .where(and(eq(helpArticleDaily.workspaceId, workspaceId), gte(helpArticleDaily.day, first)))
+      .groupBy(helpArticleDaily.articleId) as Promise<{ articleId: string; views: number }[]>,
+    // Every article's languages, this one's included, to tell which it lacks.
+    db
+      .select({ articleId: helpArticleTranslation.articleId, locale: helpArticleTranslation.locale })
+      .from(helpArticleTranslation)
+      .innerJoin(helpArticle, eq(helpArticle.id, helpArticleTranslation.articleId))
+      .where(eq(helpArticle.workspaceId, workspaceId)) as Promise<{ articleId: string; locale: string }[]>,
   ]);
 
   const byDay = new Map<string, HelpArticleDay>();
@@ -394,6 +411,20 @@ export async function getHelpArticleAnalytics(
   }
   events.sort((a, b) => (a.day === b.day ? a.id.localeCompare(b.id) : a.day < b.day ? 1 : -1));
 
+  const mine = n(ranking.find((row) => row.articleId === article.id)?.views);
+  const rank =
+    mine > 0
+      ? { position: 1 + ranking.filter((row) => n(row.views) > mine).length, total: ranking.filter((row) => n(row.views) > 0).length }
+      : null;
+
+  const has = new Set(workspaceLocales.filter((row) => row.articleId === article.id).map((row) => row.locale));
+  const used = new Map<string, number>();
+  for (const row of workspaceLocales) {
+    if (row.articleId === article.id || has.has(row.locale) || row.locale === HELP_ORIGINAL_LOCALE) continue;
+    used.set(row.locale, (used.get(row.locale) ?? 0) + 1);
+  }
+  const missingLocales = [...used].sort((a, b) => b[1] - a[1]).map(([locale]) => locale);
+
   return {
     allowed: true,
     days,
@@ -407,6 +438,8 @@ export async function getHelpArticleAnalytics(
       allowed: access.searches,
       items: access.searches ? await searchesFinding(db, workspaceId, article.id, first) : [],
     },
+    rank,
+    missingLocales,
   };
 }
 

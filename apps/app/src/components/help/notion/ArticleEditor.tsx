@@ -362,6 +362,11 @@ export function ArticleEditor({
         setAnalyticsOpen(false);
         openLanguage(next);
       }}
+      languages={languages}
+      onCreateLanguage={(next, from) => {
+        setAnalyticsOpen(false);
+        void createLanguage(next, from);
+      }}
     />
   ) : null;
 

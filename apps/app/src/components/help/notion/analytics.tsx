@@ -6,16 +6,18 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type {
   HelpArticleAnalytics,
+  HelpArticleDay,
   HelpArticleEvent,
   HelpArticleEventEffect,
   HelpArticleEventKind,
   HelpSeriesDays,
 } from "@featul/api/help/analytics";
-import { helpLocale } from "@featul/api/help/locales";
+import { HELP_ORIGINAL_LOCALE, helpLocale } from "@featul/api/help/locales";
 import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
 import { cn } from "@featul/ui/lib/utils";
 import { CaretDownIcon, LockIcon } from "@/components/global/icons";
-import { GhostMessage } from "@/components/global/GhostEmpty";
+import { GhostMessage, cardGhostSurface } from "@/components/global/GhostEmpty";
+import { flatCardClass, floatingCardClass } from "@featul/ui/lib/overlay";
 import Pricing from "@/components/sidebar/pricing";
 import { useWorkspacePlan } from "@/hooks/useWorkspacePlan";
 import { BarTip, barButtonClass } from "@/components/requests/page/RequestBar";
@@ -23,16 +25,24 @@ import { ClosePeekIcon } from "@/components/requests/page/icons";
 import { notion } from "@/components/requests/page/notion";
 import { useHelpArticleAnalytics } from "@/hooks/useHelpTrends";
 import { useInBrowser } from "@/hooks/useInBrowser";
+import type { HelpArticleLanguage } from "../types";
 import { Meter, helpfulColor } from "./bits";
-import { Change, dayLabel, lineClass, number, points, starterClass } from "./trends";
+import { LanguageMenu, type TranslateFrom } from "./languages";
+import { DayBars, IconTile, Moment, NextStep, StepBody, StepRow, longDay, stepButtonClass, type Glyph, type Tone } from "./moments";
+import { Change, dayLabel, number, starterClass } from "./trends";
 
 const SERIES_DAYS: HelpSeriesDays[] = [7, 30, 90];
 
-const KINDS: Record<HelpArticleEventKind, { label: string; square: string }> = {
-  edit: { label: "Edit", square: "bg-[#91918E]" },
-  translation: { label: "Translation", square: "bg-[#9A6DD7]" },
-  changelog: { label: "Changelog link", square: "bg-[#2383E2] dark:bg-[#5B97BD]" },
+const KINDS: Record<HelpArticleEventKind, { label: string; square: string; glyph: Glyph; tone: Tone }> = {
+  edit: { label: "Edit", square: "bg-[#91918E]", glyph: "pencil", tone: "gray" },
+  translation: { label: "Translation", square: "bg-[#9A6DD7]", glyph: "globe", tone: "purple" },
+  changelog: { label: "Changelog link", square: "bg-[#2383E2] dark:bg-[#5B97BD]", glyph: "megaphone", tone: "blue" },
 };
+
+const localeChipClass = cn(
+  "inline-flex h-5 cursor-pointer items-center whitespace-nowrap rounded-[4px] px-1.5 text-xs leading-4 transition-[filter] hover:brightness-95 dark:hover:brightness-125",
+  "bg-[#9A6DD7]/[0.14] text-[#6940A5] dark:bg-[#492F64] dark:text-[#E3D2F2]",
+);
 
 const chipClass = "inline-flex h-5 items-center whitespace-nowrap rounded-[4px] px-1.5 text-xs leading-4 tabular-nums";
 const chipTone = {
@@ -150,11 +160,15 @@ type PanelProps = Actions & {
   articleId: string;
   title: string;
   onClose: () => void;
+  /** The article's languages, for Add a translation; left out where it can't start one. */
+  languages?: HelpArticleLanguage[];
+  onCreateLanguage?: (locale: string, from: TranslateFrom) => void;
 };
 
-function Panel({ workspaceSlug, articleId, title, onClose, onSeeVersion, onOpenLanguage }: PanelProps) {
+function Panel({ workspaceSlug, articleId, title, onClose, onSeeVersion, onOpenLanguage, languages, onCreateLanguage }: PanelProps) {
   const [days, setDays] = useState<HelpSeriesDays>(30);
   const [pickerOpen, setPickerOpen] = useState(false);
+  // The day picked on the chart or in the timeline; its card stays open over the chart.
   const [selected, setSelected] = useState<string | null>(null);
   const { data, isError } = useHelpArticleAnalytics(workspaceSlug, articleId, days);
   const plan = useWorkspacePlan(workspaceSlug);
@@ -166,7 +180,7 @@ function Panel({ workspaceSlug, articleId, title, onClose, onSeeVersion, onOpenL
     panel.current?.focus({ preventScroll: true });
   }, []);
 
-  // Escape lets go of the picked event first, then closes. Menus over the panel keep their own.
+  // Escape lets go of the picked day first, then closes. Menus over the panel keep their own.
   const latest = useRef({ selected, onClose });
   latest.current = { selected, onClose };
   useEffect(() => {
@@ -193,7 +207,11 @@ function Panel({ workspaceSlug, articleId, title, onClose, onSeeVersion, onOpenL
   const votes = data ? data.helpful + data.notHelpful : 0;
   const helpful = votes > 0 ? Math.round((data!.helpful / votes) * 100) : null;
   const events = data?.events ?? [];
-  const picked = events.find((event) => event.id === selected);
+  const series = data?.allowed ? data.series : [];
+  const viewedDays = series.filter((day) => day.views > 0).length;
+  const busiest = series.reduce<HelpArticleDay | undefined>((best, day) => (day.views > (best?.views ?? 0) ? day : best), undefined);
+  const items = timelineOf(events, series);
+  const pick = (day: string) => setSelected(selected === day ? null : day);
 
   return (
     <div
@@ -282,6 +300,33 @@ function Panel({ workspaceSlug, articleId, title, onClose, onSeeVersion, onOpenL
               <span className={notion.placeholder}>–</span>
             )}
           </Property>
+          <Property label="Days with views">
+            {data?.allowed ? (
+              <span className="tabular-nums">
+                {viewedDays} of {days} days
+              </span>
+            ) : (
+              <span className={notion.placeholder}>–</span>
+            )}
+          </Property>
+          <Property label="Busiest day">
+            {busiest ? (
+              <span className="truncate tabular-nums">
+                {longDay(busiest.day)} · {number(busiest.views)} {busiest.views === 1 ? "view" : "views"}
+              </span>
+            ) : (
+              <span className={notion.placeholder}>{data?.allowed ? `No views in ${days} days` : "–"}</span>
+            )}
+          </Property>
+          <Property label="Rank">
+            {data?.rank ? (
+              <span className="tabular-nums">
+                #{data.rank.position} of {data.rank.total} {data.rank.total === 1 ? "article" : "articles"}
+              </span>
+            ) : (
+              <span className={notion.placeholder}>–</span>
+            )}
+          </Property>
           <Property label="Helpful">
             {helpful !== null ? (
               <span className="flex min-w-0 items-center gap-2">
@@ -310,17 +355,81 @@ function Panel({ workspaceSlug, articleId, title, onClose, onSeeVersion, onOpenL
           <p className={cn("m-0 py-10 text-center text-sm", notion.label)}>Analytics couldn&apos;t load.</p>
         ) : (
           <>
-            <Chart data={data} selected={selected} onSelect={setSelected} actions={actions} picked={picked} />
+            <ViewsChart data={data} selected={selected} onSelect={setSelected} actions={actions} />
 
-            <Section title="What happened" count={events.length} initiallyOpen>
-              {events.length === 0 ? (
+            <Section title="What happened" count={items.length} initiallyOpen>
+              {items.length === 0 ? (
                 <p className={cn("m-0 py-1 text-sm", notion.faint)}>
                   {data ? `Nothing changed in the last ${days} days. Edits, translations and changelog links show up here.` : ""}
                 </p>
               ) : (
-                <Timeline events={events} selected={selected} onSelect={setSelected} actions={actions} />
+                <ol className="m-0 flex list-none flex-col p-0">
+                  {items.map((item, index) => {
+                    // The picked day's rows read as one block.
+                    const on = item.day === selected;
+                    const joinTop = on && items[index - 1]?.day === item.day;
+                    const joinBottom = on && items[index + 1]?.day === item.day;
+                    return item.type === "peak" ? (
+                      <Moment
+                        key={item.key}
+                        glyph="rise"
+                        tone="blue"
+                        title={`Peaked at ${number(item.views)} views`}
+                        aside={dayLabel(item.day)}
+                        active={on}
+                        joinTop={joinTop}
+                        joinBottom={joinBottom}
+                        onClick={() => pick(item.day)}
+                      >
+                        <span className="flex">
+                          <span className={cn(chipClass, chipTone.plain)}>{item.usual}</span>
+                        </span>
+                      </Moment>
+                    ) : (
+                      <Moment
+                        key={item.key}
+                        glyph={KINDS[item.kind].glyph}
+                        tone={KINDS[item.kind].tone}
+                        title={item.title}
+                        aside={dayLabel(item.day)}
+                        active={on}
+                        joinTop={joinTop}
+                        joinBottom={joinBottom}
+                        onClick={() => pick(item.day)}
+                      >
+                        <RowBody row={item} actions={actions} />
+                      </Moment>
+                    );
+                  })}
+                </ol>
               )}
             </Section>
+
+            {data ? (
+              <NextStep>
+                <StepRow glyph="pencil" tone="gray" title="Edit the article" reason={editReason(data, helpful)} onClick={onClose} />
+                {languages && onCreateLanguage ? (
+                  <LanguageMenu
+                    languages={languages}
+                    locale={HELP_ORIGINAL_LOCALE}
+                    onOpen={onOpenLanguage}
+                    onCreate={onCreateLanguage}
+                    addOnly
+                  >
+                    <button type="button" className={stepButtonClass}>
+                      <StepBody glyph="globe" tone="purple" title="Add a translation" reason={translationReason(data, languages)} />
+                    </button>
+                  </LanguageMenu>
+                ) : null}
+                <StepRow
+                  glyph="megaphone"
+                  tone="blue"
+                  title="Link it from a changelog post"
+                  reason={changelogReason(data)}
+                  href={`/workspaces/${workspaceSlug}/changelog/new`}
+                />
+              </NextStep>
+            ) : null}
 
             {data && !data.searches.allowed ? (
               <SearchesLock onPlans={() => setPlansOpen(true)} />
@@ -340,16 +449,40 @@ function Panel({ workspaceSlug, articleId, title, onClose, onSeeVersion, onOpenL
                 )}
               </Section>
             )}
-
-            <Section title="Every day" count={data?.series.length}>
-              <EveryDay data={data} />
-            </Section>
           </>
         )}
       </div>
       <Pricing slug={workspaceSlug} collapsed={false} plan={plan} open={plansOpen} onOpenChange={setPlansOpen} />
     </div>
   );
+}
+
+const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+
+function editReason(data: HelpArticleAnalytics, helpful: number | null) {
+  if (data.notHelpful > 0) return `${plural(data.notHelpful, "reader", "readers")} said it didn’t help in the last ${data.days} days`;
+  if (helpful !== null) return `${helpful}% found it helpful in the last ${data.days} days`;
+  return `No votes in the last ${data.days} days`;
+}
+
+function translationReason(data: HelpArticleAnalytics, languages: HelpArticleLanguage[]) {
+  const names = data.missingLocales.map((locale) => helpLocale(locale).english);
+  if (names.length === 1) return `It’s not in ${names[0]} yet`;
+  if (names.length === 2) return `It’s not in ${names[0]} or ${names[1]} yet`;
+  if (names.length > 2) return `It’s not in ${names[0]}, ${names[1]} or ${names.length - 2} more yet`;
+  if (languages.length === 0) return `Only in ${helpLocale(HELP_ORIGINAL_LOCALE).english} so far`;
+  return `In ${languages.length + 1} languages so far`;
+}
+
+function changelogReason(data: HelpArticleAnalytics) {
+  const last = data.events.find((event) => event.kind === "changelog");
+  if (!last) return `No changelog post links to it in the last ${data.days} days`;
+  const effect = last.effect;
+  if (effect.kind === "views" && effect.after > effect.before) {
+    if (effect.before > 0) return `The last link brought ${Math.round((effect.after / effect.before) * 10) / 10}× its usual views`;
+    return `The last link brought ${plural(effect.after, "view", "views")} in a day`;
+  }
+  return `Last linked ${dayLabel(last.day)}`;
 }
 
 const planButtonClass =
@@ -361,7 +494,7 @@ const SKELETON = "0,92 25,108 50,64 75,72 100,56 125,78 150,42 175,68 200,14 225
 /** Views per day on a plan without them (Paper "Analytics A"): a skeleton chart under the lock ghost. */
 function ChartLockGhost({ onPlans }: { onPlans: () => void }) {
   return (
-    <div className="relative flex h-[236px] items-center justify-center overflow-hidden rounded-xl bg-[#F9F9F8] dark:bg-[#202020]">
+    <div className={cn("relative flex h-[236px] items-center justify-center overflow-hidden", flatCardClass)}>
       <svg aria-hidden viewBox="0 0 440 130" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-[170px] w-full">
         <polygon points={`${SKELETON} 440,130 0,130`} className="fill-[#37352F]/[0.03] dark:fill-white/[0.03]" />
         <polyline points={SKELETON} fill="none" strokeWidth="1.5" vectorEffect="non-scaling-stroke" className="stroke-[#37352F]/[0.1] dark:stroke-white/[0.1]" />
@@ -371,7 +504,7 @@ function ChartLockGhost({ onPlans }: { onPlans: () => void }) {
         badge="lock"
         title="Views per day come with Starter"
         line="See which days brought readers and what changed them."
-        className="relative px-12 py-6"
+        className={cn("relative px-12 py-6", cardGhostSurface)}
       >
         <button type="button" onClick={onPlans} className={cn("mt-2.5", planButtonClass)}>
           See plans
@@ -447,272 +580,297 @@ export function Section({
   );
 }
 
-const CHART_W = 440;
-const CHART_H = 130;
+/** What happened, as the timeline shows it: a day's translations are one row. */
+type EventRow = { type: "events"; key: string; day: string; kind: HelpArticleEventKind; title: string; events: HelpArticleEvent[] };
+type PeakRow = { type: "peak"; key: string; day: string; views: number; usual: string };
 
-/** Views per day, with a square under each day something happened and a card for the one picked. */
-function Chart({
+function rowsOf(events: HelpArticleEvent[]): EventRow[] {
+  const rows: EventRow[] = [];
+  const translated = new Map<string, EventRow>();
+  for (const event of events) {
+    if (event.kind === "translation") {
+      const group = translated.get(event.day);
+      if (group) {
+        group.events.push(event);
+        group.title = `Translated into ${group.events.length} languages`;
+        continue;
+      }
+      const row: EventRow = { type: "events", key: `translations:${event.day}`, day: event.day, kind: "translation", title: event.title, events: [event] };
+      translated.set(event.day, row);
+      rows.push(row);
+      continue;
+    }
+    rows.push({ type: "events", key: event.id, day: event.day, kind: event.kind, title: event.title, events: [event] });
+  }
+  return rows;
+}
+
+/** The period's busiest day, when it stood well above the rest. */
+function peakOf(series: HelpArticleDay[]): PeakRow | null {
+  if (series.length < 2) return null;
+  const total = series.reduce((sum, day) => sum + day.views, 0);
+  const peak = series.reduce((best, day) => (day.views > best.views ? day : best), series[0]!);
+  const usual = (total - peak.views) / (series.length - 1);
+  if (peak.views < 5 || usual <= 0) return null;
+  const ratio = peak.views / usual;
+  if (ratio < 2) return null;
+  return {
+    type: "peak",
+    key: "peak",
+    day: peak.day,
+    views: peak.views,
+    usual: ratio < 2.5 ? "About twice its usual day" : `About ${Math.round(ratio)} times its usual day`,
+  };
+}
+
+/** Newest first; a peak goes before what happened on its day. */
+function timelineOf(events: HelpArticleEvent[], series: HelpArticleDay[]): (EventRow | PeakRow)[] {
+  const rows: (EventRow | PeakRow)[] = rowsOf(events);
+  const peak = peakOf(series);
+  if (peak) {
+    const at = rows.findIndex((row) => row.day <= peak.day);
+    rows.splice(at === -1 ? rows.length : at, 0, peak);
+  }
+  return rows;
+}
+
+/** Under a row's title: the languages of a day's translations, what it did, and the way in. */
+function RowBody({ row, actions }: { row: EventRow; actions: Actions }) {
+  const first = row.events[0]!;
+  const chip = effectChip(first.effect);
+  const grouped = row.events.length > 1;
+  return (
+    <>
+      {grouped ? <LocaleChips events={row.events} actions={actions} /> : null}
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <span title={chip.title} className={cn(chipClass, chip.tone)}>
+          {chip.text}
+        </span>
+        {!grouped && first.detail ? <span className={notion.faint}>{first.detail}</span> : null}
+        {!grouped ? <EventAction event={first} actions={actions} /> : null}
+      </div>
+    </>
+  );
+}
+
+function LocaleChips({ events, actions }: { events: HelpArticleEvent[]; actions: Actions }) {
+  return (
+    <span className="flex flex-wrap gap-1">
+      {events.map((event) =>
+        event.locale ? (
+          <button
+            key={event.id}
+            type="button"
+            onClick={() => actions.onOpenLanguage(event.locale!)}
+            title={event.detail ?? `Open ${helpLocale(event.locale).english}`}
+            className={cn(localeChipClass, event.detail && "opacity-70")}
+          >
+            {helpLocale(event.locale).english}
+          </button>
+        ) : null,
+      )}
+    </span>
+  );
+}
+
+const KIND_ORDER: HelpArticleEventKind[] = ["translation", "changelog", "edit"];
+
+/** The kind most of a day's events are, to colour its mark. */
+function mainKind(events: HelpArticleEvent[]) {
+  return KIND_ORDER.reduce((best, kind) =>
+    events.filter((event) => event.kind === kind).length > events.filter((event) => event.kind === best).length ? kind : best,
+  );
+}
+
+const changes = (count: number) => plural(count, "change", "changes");
+
+/**
+ * Views per day as bars (Paper "Article analytics · Combined A"). Under them, one mark a day
+ * something happened: a square for one event, a count for more. Hovering a mark shows the day's
+ * card; a click keeps it open.
+ */
+function ViewsChart({
   data,
   selected,
   onSelect,
   actions,
-  picked,
 }: {
   data?: HelpArticleAnalytics;
   selected: string | null;
-  onSelect: (id: string | null) => void;
+  onSelect: (day: string | null) => void;
   actions: Actions;
-  picked?: HelpArticleEvent;
 }) {
   const [hover, setHover] = useState<number | null>(null);
+  const [markHover, setMarkHover] = useState<string | null>(null);
+  // A short wait before the hovered card closes, so the pointer can cross from the mark onto it.
+  const closing = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(closing.current), []);
+  const showMark = (day: string) => {
+    window.clearTimeout(closing.current);
+    setMarkHover(day);
+  };
+  const hideMark = () => {
+    window.clearTimeout(closing.current);
+    closing.current = window.setTimeout(() => setMarkHover(null), 160);
+  };
   const series = data?.series ?? [];
-  const line = points(
-    series.map((d) => d.views),
-    CHART_W,
-    CHART_H,
-    2,
-  );
-  const path = line.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  const position = new Map(series.map((d, i) => [d.day, i]));
-  const share = (index: number) => ((line[index]?.[0] ?? 0) / CHART_W) * 100;
-  const step = series.length > 1 ? 100 / (series.length - 1) : 0;
+  const position = new Map(series.map((day, index) => [day.day, index]));
+  const byDay = new Map<string, HelpArticleEvent[]>();
+  for (const event of data?.events ?? []) {
+    if (!position.has(event.day)) continue;
+    byDay.set(event.day, [...(byDay.get(event.day) ?? []), event]);
+  }
+  const most = Math.max(0, ...series.map((day) => day.views));
+  const peakAt = most > 0 ? series.findIndex((day) => day.views === most) : null;
+  const selectedAt = selected ? (position.get(selected) ?? null) : null;
+  const active = hover ?? selectedAt ?? peakAt;
+  const shown = active === null ? undefined : series[active];
+  const share = (index: number) => ((index + 0.5) / Math.max(series.length, 1)) * 100;
+  const cardDay = markHover ?? selected;
+  const cardAt = cardDay ? position.get(cardDay) : undefined;
 
-  // Events of one day stack, so each keeps a square of its own.
-  const stacked = new Map<string, number>();
-  const squares = (data?.events ?? []).flatMap((event) => {
-    const index = position.get(event.day);
-    if (index === undefined) return [];
-    const level = stacked.get(event.day) ?? 0;
-    stacked.set(event.day, level + 1);
-    return [{ event, index, level }];
-  });
-  const pickedIndex = picked ? position.get(picked.day) : undefined;
-  const hovered = hover === null ? undefined : series[hover];
-  const dot = hover === null ? undefined : line[hover];
+  const head = shown ? (
+    <>
+      <span className={cn("font-semibold", notion.text)}>{longDay(shown.day)}</span> · {plural(shown.views, "view", "views")}
+      {shown.helpful + shown.notHelpful ? ` · ${shown.helpful} yes · ${shown.notHelpful} no` : ""}
+      {byDay.get(shown.day)?.length ? ` · ${changes(byDay.get(shown.day)!.length)}` : ""}
+    </>
+  ) : data ? (
+    `No views in the last ${data.days} days`
+  ) : (
+    ""
+  );
 
   return (
-    <div className="relative">
-      <div
-        className="relative"
-        onPointerLeave={() => setHover(null)}
-        onPointerMove={(event) => {
-          if (series.length < 2) return;
-          const box = event.currentTarget.getBoundingClientRect();
-          const at = (event.clientX - box.left) / box.width;
-          setHover(Math.max(0, Math.min(series.length - 1, Math.round(at * (series.length - 1)))));
-        }}
-      >
-        <span className={cn("block h-5 text-xs tabular-nums", notion.label)}>
-          {hovered ? `${number(hovered.views)} ${hovered.views === 1 ? "view" : "views"} on ${dayLabel(hovered.day)}` : ""}
-        </span>
-        <div className="relative">
-          {pickedIndex !== undefined ? (
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-y-0 bg-[#2383E2]/[0.08] dark:bg-[#5B97BD]/[0.12]"
-              style={{ left: `calc(${share(pickedIndex)}% - ${step / 2}%)`, width: `${Math.max(step, 1.5)}%` }}
-            />
-          ) : null}
-          <svg
-            role="img"
-            aria-label={data ? `${number(data.views)} views over the last ${data.days} days` : "Loading views"}
-            viewBox={`0 0 ${CHART_W} ${CHART_H}`}
-            preserveAspectRatio="none"
-            className={cn("block h-[130px] w-full", lineClass, !data && "opacity-0")}
-          >
-            {series.length > 1 ? (
-              <>
-                <polygon points={`${path} ${CHART_W - 2},${CHART_H} 2,${CHART_H}`} fill="currentColor" fillOpacity={0.1} />
-                <polyline
-                  points={path}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.75}
-                  strokeLinejoin="round"
-                  vectorEffect="non-scaling-stroke"
-                />
-              </>
-            ) : null}
-          </svg>
-          {dot ? (
-            <>
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-y-0 w-px bg-[#37352F]/15 dark:bg-white/20"
-                style={{ left: `${(dot[0] / CHART_W) * 100}%` }}
-              />
-              <span
-                aria-hidden
-                className="pointer-events-none absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2383E2] ring-2 ring-background dark:bg-[#5B97BD]"
-                style={{ left: `${(dot[0] / CHART_W) * 100}%`, top: `${(dot[1] / CHART_H) * 100}%` }}
-              />
-            </>
-          ) : null}
-          {squares.map(({ event, index, level }) => (
-            <BarTip key={event.id} label={`${event.title}, ${dayLabel(event.day)}`}>
-              <button
-                type="button"
-                aria-label={`${event.title}, ${dayLabel(event.day)}`}
-                aria-pressed={event.id === selected}
-                onPointerMove={(e) => e.stopPropagation()}
-                onClick={() => onSelect(event.id === selected ? null : event.id)}
-                className={cn(
-                  "absolute size-3 -translate-x-1/2 cursor-pointer rounded-[3px] border-2 border-background focus-visible:outline-2 focus-visible:outline-ring",
-                  KINDS[event.kind].square,
-                  event.id === selected && "ring-2 ring-[#2383E2] dark:ring-[#5B97BD]",
-                )}
-                style={{ left: `${share(index)}%`, bottom: `${-6 + level * 13}px` }}
-              />
-            </BarTip>
-          ))}
-        </div>
-      </div>
-      <div className={cn("mt-2 flex justify-between text-xs tabular-nums", notion.faint)}>
-        <span>{series[0] ? dayLabel(series[0].day) : ""}</span>
-        <span>{series.length > 2 ? dayLabel(series[Math.floor((series.length - 1) / 2)]!.day) : ""}</span>
-        <span>Today</span>
-      </div>
+    <div className={cn("relative", !data && "opacity-0")}>
+      <DayBars
+        bars={series.map((day) => ({ day: day.day, parts: [{ value: day.views, className: "bg-[#2383E2] dark:bg-[#5B97BD]" }] }))}
+        active={active}
+        onHover={setHover}
+        label={data ? `${number(data.views)} views over the last ${data.days} days` : "Loading views"}
+        head={head}
+        legend={[{ label: "Views", className: "bg-[#2383E2] dark:bg-[#5B97BD]" }]}
+        below={
+          <div className="relative h-4">
+            {[...byDay].map(([day, events]) => {
+              const index = position.get(day)!;
+              const kind = events.length === 1 ? events[0]!.kind : mainKind(events);
+              const label = events.length === 1 ? `${events[0]!.title}, ${dayLabel(day)}` : `${changes(events.length)} on ${dayLabel(day)}`;
+              const on = day === selected;
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  aria-label={label}
+                  aria-pressed={on}
+                  onPointerEnter={() => showMark(day)}
+                  onPointerLeave={hideMark}
+                  onFocus={() => showMark(day)}
+                  onBlur={hideMark}
+                  onClick={() => onSelect(on ? null : day)}
+                  className={cn(
+                    "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 cursor-pointer focus-visible:outline-2 focus-visible:outline-ring",
+                    KINDS[kind].square,
+                    events.length === 1
+                      ? "size-2.5 rounded-[3px]"
+                      : "flex h-4 min-w-4 items-center justify-center rounded-[4px] px-1 text-[10px] leading-4 font-semibold text-white tabular-nums",
+                    on && "ring-2 ring-[#2383E2] ring-offset-1 ring-offset-background dark:ring-[#5B97BD]",
+                  )}
+                  style={{ left: `${share(index)}%` }}
+                >
+                  {events.length > 1 ? events.length : null}
+                </button>
+              );
+            })}
+          </div>
+        }
+      />
 
-      {picked && pickedIndex !== undefined ? (
-        <EventCard event={picked} actions={actions} at={share(pickedIndex)} onClose={() => onSelect(null)} />
+      {cardDay && cardAt !== undefined && byDay.get(cardDay) ? (
+        <DayCard
+          day={series[cardAt]!}
+          events={byDay.get(cardDay)!}
+          actions={actions}
+          at={share(cardAt)}
+          pinned={cardDay === selected}
+          onClose={() => onSelect(null)}
+          onPointerEnter={() => window.clearTimeout(closing.current)}
+          onPointerLeave={() => {
+            if (markHover) hideMark();
+          }}
+        />
       ) : null}
     </div>
   );
 }
 
-/** The picked event, beside its square: what happened and what it did. */
-function EventCard({
-  event,
+/** A day on the chart: its views and everything that happened, the translations as one row. */
+function DayCard({
+  day,
+  events,
   actions,
   at,
+  pinned,
   onClose,
+  onPointerEnter,
+  onPointerLeave,
 }: {
-  event: HelpArticleEvent;
+  day: HelpArticleDay;
+  events: HelpArticleEvent[];
   actions: Actions;
-  /** Where its square is, as a share of the chart's width. */
+  /** Where its mark is, as a share of the chart's width. */
   at: number;
+  pinned: boolean;
   onClose: () => void;
+  onPointerEnter: () => void;
+  onPointerLeave: () => void;
 }) {
-  const chip = effectChip(event.effect);
   const right = at > 52;
   return (
     <div
       role="group"
-      aria-label={event.title}
+      aria-label={`${longDay(day.day)}, ${changes(events.length)}`}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
+      onPointerMove={(event) => event.stopPropagation()}
       className={cn(
-        "absolute top-4 z-10 flex w-[228px] flex-col gap-1.5 rounded-[8px] bg-background px-3 py-2.5 text-sm",
-        "shadow-[0_0_0_1px_rgba(15,15,15,0.06),0_6px_18px_rgba(15,15,15,0.1)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_6px_18px_rgba(0,0,0,0.4)]",
+        // Its foot sits just above the bars' baseline, clear of the marks, so it never covers the one it opened from.
+        // The Next step card's colour and faint edge, with a soft shadow to lift it off the bars.
+        "absolute bottom-[56px] z-10 flex w-[280px] flex-col gap-2 px-3 py-2.5 text-sm",
+        floatingCardClass,
       )}
-      style={right ? { right: `calc(${100 - at}% + 14px)` } : { left: `calc(${at}% + 14px)` }}
+      style={right ? { right: `calc(${100 - at}% - 8px)` } : { left: `calc(${at}% - 8px)` }}
     >
-      <div className="flex items-center gap-1.5">
-        <span aria-hidden className={cn("size-2 rounded-[2px]", KINDS[event.kind].square)} />
-        <span className={cn("min-w-0 flex-1 truncate text-xs", notion.label)}>
-          {KINDS[event.kind].label} · {dayLabel(event.day)}
+      <div className="flex items-center gap-2">
+        <span className={cn("min-w-0 flex-1 truncate text-[13px] font-semibold", notion.text)}>
+          {longDay(day.day)} · {changes(events.length)}
         </span>
-        <button
-          type="button"
-          aria-label="Close"
-          onClick={onClose}
-          className={cn("-mr-1 flex size-5 cursor-pointer items-center justify-center rounded-[4px] text-xs", notion.faint, notion.hover)}
-        >
-          ✕
-        </button>
+        <span className={cn("shrink-0 text-xs tabular-nums", notion.label)}>{plural(day.views, "view", "views")}</span>
+        {pinned ? (
+          <BarTip label="Close" shortcut="Esc">
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={onClose}
+              className={cn("-mr-1 flex size-5 cursor-pointer items-center justify-center rounded-[4px] text-xs", notion.faint, notion.hover)}
+            >
+              ✕
+            </button>
+          </BarTip>
+        ) : null}
       </div>
-      <span className={cn("leading-[18px] font-semibold", notion.text)}>{event.title}</span>
-      {event.detail ? <span className={cn("text-xs", notion.label)}>{event.detail}</span> : null}
-      <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
-        <span title={chip.title} className={cn(chipClass, chip.tone)}>
-          {chip.text}
-        </span>
-        <EventAction event={event} actions={actions} />
-      </div>
-    </div>
-  );
-}
-
-/** Every event, newest first, on a line with the square of its kind. */
-function Timeline({
-  events,
-  selected,
-  onSelect,
-  actions,
-}: {
-  events: HelpArticleEvent[];
-  selected: string | null;
-  onSelect: (id: string | null) => void;
-  actions: Actions;
-}) {
-  return (
-    <ol className="relative m-0 flex list-none flex-col p-0">
-      <span aria-hidden className="absolute top-3 bottom-3 left-[5px] w-px bg-[#E9E9E7] dark:bg-white/[0.09]" />
-      {events.map((event) => {
-        const chip = effectChip(event.effect);
-        const on = event.id === selected;
-        return (
-          <li key={event.id} className="relative pl-6">
-            <span
-              aria-hidden
-              className={cn(
-                "absolute top-[11px] left-0 size-3 rounded-[3px] border-2 border-background",
-                KINDS[event.kind].square,
-                on && "ring-2 ring-[#2383E2] dark:ring-[#5B97BD]",
-              )}
-            />
-            <div className={cn("-mx-2 flex flex-col gap-1 rounded-[6px] px-2 py-1.5", on && "bg-[#2383E2]/[0.06] dark:bg-[#5B97BD]/[0.1]")}>
-              <button
-                type="button"
-                aria-pressed={on}
-                onClick={() => onSelect(on ? null : event.id)}
-                className="flex cursor-pointer items-baseline gap-3 text-left text-sm"
-              >
-                <span className={cn("min-w-0 flex-1 leading-[18px] font-medium", notion.text)}>{event.title}</span>
-                <span className={cn("shrink-0 text-[13px] tabular-nums", notion.label)}>{dayLabel(event.day)}</span>
-              </button>
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span title={chip.title} className={cn(chipClass, chip.tone)}>
-                  {chip.text}
-                </span>
-                {event.detail ? <span className={notion.faint}>{event.detail}</span> : null}
-                <EventAction event={event} actions={actions} />
-              </div>
+      {rowsOf(events).map((row) => (
+        <div key={row.key} className="flex gap-2">
+          <IconTile glyph={KINDS[row.kind].glyph} tone={KINDS[row.kind].tone} className="size-[22px] rounded-[6px]" />
+          <div className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
+            <div className="flex items-baseline gap-2">
+              <span className={cn("min-w-0 flex-1 text-[13px] leading-[18px]", notion.text)}>{row.title}</span>
+              {row.events.length === 1 ? <EventAction event={row.events[0]!} actions={actions} className="shrink-0 text-xs" /> : null}
             </div>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
-/** Each day's views and votes, newest first. */
-function EveryDay({ data }: { data?: HelpArticleAnalytics }) {
-  if (!data) return null;
-  const rows = [...data.series].reverse();
-  return (
-    <table className="w-full border-collapse text-sm">
-      <thead>
-        <tr className={cn("border-b text-left text-[13px]", notion.divider, notion.label)}>
-          <th className="h-8 font-medium">Day</th>
-          <th className="h-8 w-20 text-right font-medium">Views</th>
-          <th className="h-8 w-24 text-right font-medium">Helpful</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((day, index) => {
-          const votes = day.helpful + day.notHelpful;
-          return (
-            <tr key={day.day} className={cn("border-b last:border-0", notion.divider)}>
-              <td className={cn("h-8", notion.text)}>{index === 0 ? "Today" : index === 1 ? "Yesterday" : dayLabel(day.day)}</td>
-              <td className={cn("h-8 text-right tabular-nums", day.views === 0 ? notion.placeholder : notion.text)}>
-                {number(day.views)}
-              </td>
-              <td className={cn("h-8 text-right tabular-nums", votes === 0 ? notion.placeholder : notion.text)}>
-                {votes === 0 ? "–" : `${Math.round((day.helpful / votes) * 100)}%`}
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+            {row.events.length > 1 ? <LocaleChips events={row.events} actions={actions} /> : null}
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }

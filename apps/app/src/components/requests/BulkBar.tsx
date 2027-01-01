@@ -1,5 +1,6 @@
 "use client";
 
+import { floatingCardClass } from "@featul/ui/lib/overlay";
 import { cn } from "@featul/ui/lib/utils";
 import Docked from "@/components/global/Docked";
 import { TrashIcon, XMarkIcon } from "@/components/global/icons";
@@ -45,7 +46,8 @@ export function BulkBar({
         role="toolbar"
         aria-label="Bulk selection actions"
         className={cn(
-          "pointer-events-auto flex h-10 items-center gap-0.5 rounded-[10px] bg-white px-1.5 shadow-[0_0_0_1px_rgba(15,15,15,0.06),0_6px_20px_rgba(15,15,15,0.12)] dark:bg-[#252525] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_6px_20px_rgba(0,0,0,0.45)]",
+          "pointer-events-auto flex h-10 items-center gap-0.5 px-1.5",
+          floatingCardClass,
           notion.font,
         )}
       >

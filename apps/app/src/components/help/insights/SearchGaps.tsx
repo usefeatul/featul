@@ -11,8 +11,11 @@ import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger }
 import { CalendarPropIcon } from "@/components/requests/page/icons";
 import { notion, notionChip } from "@/components/requests/page/notion";
 import { Meter } from "../notion/bits";
-import { Change, dayLabel, lineClass, number, points, starterClass } from "../notion/trends";
+import { Change, dayLabel, number, starterClass } from "../notion/trends";
 import { Property, Section } from "../notion/analytics";
+import { DayBars, Moment, MomentDetail, NextStep, StepRow, longDay, type Glyph, type Tone } from "../notion/moments";
+import StatusIcon from "@/components/requests/StatusIcon";
+import { statusLabel } from "@/lib/roadmap";
 import Pricing from "@/components/sidebar/pricing";
 import { useWorkspacePlan } from "@/hooks/useWorkspacePlan";
 import { InsightPeek } from "./InsightPeek";
@@ -41,105 +44,129 @@ function seriesOf(gap: HelpSearchGap, days: number, offset = 0): GapDay[] {
 
 const sum = (days: GapDay[]) => days.reduce((total, day) => total + day.search + day.ai, 0);
 
-const CHART_W = 440;
-const CHART_H = 130;
+/** What stands out in a gap's days, newest first (Paper "Combined A" timeline). */
+function gapMoments(gap: HelpSearchGap, series: GapDay[], days: Period) {
+  const moments: { key: string; glyph: Glyph; tone: Tone; title: string; detail: string }[] = [];
+  const window = seriesOf(gap, WINDOW_DAYS);
+  const searched = window.map((day) => day.search + day.ai > 0);
+  const firstAt = searched.indexOf(true);
 
-/** Searches per day as the article analytics draw views: a line, and the day under the pointer. */
-function GapChart({ series }: { series: GapDay[] }) {
-  const [hover, setHover] = React.useState<number | null>(null);
-  const line = points(series.map((day) => day.search + day.ai), CHART_W, CHART_H, 2);
-  const path = line.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  const hovered = hover === null ? undefined : series[hover];
-  const dot = hover === null ? undefined : line[hover];
-  const total = sum(series);
-  return (
-    <div>
-      <div
-        className="relative"
-        onPointerLeave={() => setHover(null)}
-        onPointerMove={(event) => {
-          if (series.length < 2) return;
-          const box = event.currentTarget.getBoundingClientRect();
-          const at = (event.clientX - box.left) / box.width;
-          setHover(Math.max(0, Math.min(series.length - 1, Math.round(at * (series.length - 1)))));
-        }}
-      >
-        <span className={cn("block h-5 text-xs tabular-nums", notion.label)}>
-          {hovered
-            ? `${times(hovered.search + hovered.ai)} on ${dayLabel(hovered.day)}${hovered.ai ? ` · ${hovered.ai} through Ask AI` : ""}`
-            : ""}
-        </span>
-        <div className="relative">
-          <svg
-            role="img"
-            aria-label={`${times(total)} over the last ${series.length} days`}
-            viewBox={`0 0 ${CHART_W} ${CHART_H}`}
-            preserveAspectRatio="none"
-            className={cn("block h-[130px] w-full", lineClass)}
-          >
-            <polygon points={`${path} ${CHART_W - 2},${CHART_H} 2,${CHART_H}`} fill="currentColor" fillOpacity={0.1} />
-            <polyline points={path} fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-          </svg>
-          {dot ? (
-            <>
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-y-0 w-px bg-[#37352F]/15 dark:bg-white/20"
-                style={{ left: `${(dot[0] / CHART_W) * 100}%` }}
-              />
-              <span
-                aria-hidden
-                className="pointer-events-none absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2383E2] ring-2 ring-background dark:bg-[#5B97BD]"
-                style={{ left: `${(dot[0] / CHART_W) * 100}%`, top: `${(dot[1] / CHART_H) * 100}%` }}
-              />
-            </>
-          ) : null}
-        </div>
-      </div>
-      <div className={cn("mt-2 flex justify-between text-xs tabular-nums", notion.faint)}>
-        <span>{series[0] ? dayLabel(series[0].day) : ""}</span>
-        <span>{series.length > 2 ? dayLabel(series[Math.floor((series.length - 1) / 2)]!.day) : ""}</span>
-        <span>Today</span>
-      </div>
-    </div>
-  );
+  const quiet = daysSince(gap.lastDay);
+  if (quiet >= 2) {
+    // The longest run without a search between the first search and the last.
+    let longest = 0;
+    let run = 0;
+    for (let index = Math.max(firstAt, 0); index < searched.length - quiet; index++) {
+      run = searched[index] ? 0 : run + 1;
+      longest = Math.max(longest, run);
+    }
+    moments.push({
+      key: "quiet",
+      glyph: "moon",
+      tone: "gray",
+      title: `Quiet since ${dayLabel(gap.lastDay)}`,
+      detail: `No searches for ${quiet} days${quiet > longest ? `, its longest quiet stretch in ${WINDOW_DAYS} days` : ""}.`,
+    });
+  }
+
+  const count = sum(series);
+  const totals = series.map((day) => day.search + day.ai);
+  const peak = Math.max(0, ...totals);
+  const peakAt = totals.indexOf(peak);
+  const usual = series.length > 1 ? (count - peak) / (series.length - 1) : 0;
+  if (peak >= 3 && (usual === 0 || peak / usual >= 2)) {
+    const ratio = usual > 0 ? peak / usual : 0;
+    moments.push({
+      key: "peak",
+      glyph: "rise",
+      tone: "blue",
+      title: `Peaked at ${peak} on ${longDay(series[peakAt]!.day)}`,
+      detail:
+        usual === 0
+          ? `The only day it was searched in the last ${days} days.`
+          : ratio < 2.5
+            ? "About twice its usual day."
+            : `About ${Math.round(ratio)} times its usual day.`,
+    });
+  }
+
+  const ai = series.reduce((total, day) => total + day.ai, 0);
+  if (ai > 0) {
+    moments.push({
+      key: "ai",
+      glyph: "sparkle",
+      tone: "purple",
+      title: `Asked through Ask AI ${ai === 1 ? "once" : `${ai} times`}`,
+      detail: `${ai} of the ${number(count)} ${count === 1 ? "search" : "searches"} in the last ${days} days came through Ask AI.`,
+    });
+  }
+
+  if (firstAt >= 0) {
+    const on = searched.filter(Boolean).length;
+    const first = window[firstAt]!.day;
+    moments.push(
+      firstAt > 0
+        ? {
+            key: "first",
+            glyph: "flag",
+            tone: "gray",
+            title: `First searched ${dayLabel(first)}`,
+            detail: `Searched on ${on} of the ${WINDOW_DAYS - firstAt} days since.`,
+          }
+        : {
+            // Searched on the first day kept, so it may well go back further.
+            key: "first",
+            glyph: "flag",
+            tone: "gray",
+            title: `Searched since ${dayLabel(first)} or earlier`,
+            detail: `On ${on} of the last ${WINDOW_DAYS} days.`,
+          },
+    );
+  }
+  return moments;
 }
 
-/** Each day's searches, newest first, as the article analytics list views. */
-function GapDays({ series }: { series: GapDay[] }) {
-  const rows = [...series].reverse();
-  return (
-    <table className="w-full border-collapse text-sm">
-      <thead>
-        <tr className={cn("border-b text-left text-[13px]", notion.divider, notion.label)}>
-          <th className="h-8 font-medium">Day</th>
-          <th className="h-8 w-20 text-right font-medium">Search</th>
-          <th className="h-8 w-24 text-right font-medium">Ask AI</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((day, index) => (
-          <tr key={day.day} className={cn("border-b last:border-0", notion.divider)}>
-            <td className={cn("h-8", notion.text)}>{index === 0 ? "Today" : index === 1 ? "Yesterday" : dayLabel(day.day)}</td>
-            <td className={cn("h-8 text-right tabular-nums", day.search ? notion.text : notion.placeholder)}>{day.search || "–"}</td>
-            <td className={cn("h-8 text-right tabular-nums", day.ai ? notion.text : notion.placeholder)}>{day.ai || "–"}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
+const SEARCH_BAR = "bg-[#2383E2] dark:bg-[#5B97BD]";
+const AI_BAR = "bg-[#9A6DD7]";
 
-/** A gap in the side peek, laid out like the article analytics panel. */
-function GapPeek({ slug, gap, controls }: { slug: string; gap: HelpSearchGap; controls: PeekControls }) {
+/** A gap in the side peek, laid out like the article analytics panel (Paper "Combined A · Flat card"). */
+function GapPeek({
+  slug,
+  gap,
+  rank,
+  total,
+  controls,
+}: {
+  slug: string;
+  gap: HelpSearchGap;
+  /** Its place among the gaps, most searched first. */
+  rank: number;
+  total: number;
+  controls: PeekControls;
+}) {
   const [days, setDays] = React.useState<Period>(30);
   const [pickerOpen, setPickerOpen] = React.useState(false);
+  const [hover, setHover] = React.useState<number | null>(null);
   const series = seriesOf(gap, days);
   const count = sum(series);
   // The server keeps 90 days, so only the shorter periods have a period before to compare with.
   const before = days * 2 <= WINDOW_DAYS ? sum(seriesOf(gap, days, days)) : 0;
   const search = series.reduce((total, day) => total + day.search, 0);
   const ai = series.reduce((total, day) => total + day.ai, 0);
+  const searchedDays = series.filter((day) => day.search + day.ai > 0).length;
+  // The first search, as the timeline counts it: unset when it was on the first day kept, as it may go back further.
+  const window = seriesOf(gap, WINDOW_DAYS);
+  const firstAt = window.findIndex((day) => day.search + day.ai > 0);
+  const first = firstAt > 0 ? window[firstAt]!.day : undefined;
+
+  const totals = series.map((day) => day.search + day.ai);
+  const peakAt = count > 0 ? totals.indexOf(Math.max(...totals)) : null;
+  const active = hover ?? peakAt;
+  const shown = active === null ? undefined : series[active];
+  const moments = gapMoments(gap, series, days);
+  const topRequest = gap.requests[0];
+  const together = gap.similar.reduce((sum, other) => sum + other.count, gap.count);
+
   return (
     <InsightPeek
       label="Search gap"
@@ -192,7 +219,22 @@ function GapPeek({ slug, gap, controls }: { slug: string; gap: HelpSearchGap; co
             </span>
           )}
         </Property>
-        <Property label="Last searched">{relativeDay(gap.lastDay)}</Property>
+        <Property label="Days searched">
+          <span className="tabular-nums">
+            {searchedDays} of {days} days
+          </span>
+        </Property>
+        <Property label="Last searched">
+          <span className="flex min-w-0 items-center gap-2">
+            {relativeDay(gap.lastDay)}
+            {first && first !== gap.lastDay ? <span className={cn("truncate", notion.faint)}>first {dayLabel(first)}</span> : null}
+          </span>
+        </Property>
+        <Property label="Rank">
+          <span className="tabular-nums">
+            #{rank} of {total} {total === 1 ? "gap" : "gaps"}
+          </span>
+        </Property>
         <Property label="Asked through">
           <span className="flex flex-wrap items-center gap-1.5">
             {search > 0 ? <Tag className={notionChip.gray.chip}>Search · {number(search)}</Tag> : null}
@@ -208,10 +250,102 @@ function GapPeek({ slug, gap, controls }: { slug: string; gap: HelpSearchGap; co
       <div className={cn("border-t", notion.divider)} />
 
       <div className={notion.font}>
-        <GapChart series={series} />
-        <Section title="Every day" count={series.length}>
-          <GapDays series={series} />
-        </Section>
+        <DayBars
+          bars={series.map((day) => ({
+            day: day.day,
+            parts: [
+              { value: day.search, className: SEARCH_BAR },
+              { value: day.ai, className: AI_BAR },
+            ],
+          }))}
+          active={active}
+          onHover={setHover}
+          label={`${times(count)} over the last ${days} days`}
+          head={
+            shown ? (
+              <>
+                <span className={cn("font-semibold", notion.text)}>{longDay(shown.day)}</span> · {shown.search} search
+                {shown.ai ? ` · ${shown.ai} Ask AI` : ""}
+              </>
+            ) : (
+              `No searches in the last ${days} days`
+            )
+          }
+          legend={[
+            { label: "Search", className: SEARCH_BAR },
+            { label: "Ask AI", className: AI_BAR },
+          ]}
+        />
+
+        {moments.length ? (
+          <ol className="m-0 mt-4 flex list-none flex-col p-0">
+            {moments.map((moment) => (
+              <Moment key={moment.key} glyph={moment.glyph} tone={moment.tone} title={moment.title}>
+                <MomentDetail>{moment.detail}</MomentDetail>
+              </Moment>
+            ))}
+          </ol>
+        ) : null}
+
+        <NextStep>
+          <StepRow
+            glyph="doc"
+            tone="blue"
+            title="Write the article"
+            reason={<>Start one titled “{gap.query}”</>}
+            href={newArticleHref(slug, gap.query)}
+          />
+          {topRequest ? (
+            <StepRow
+              glyph="chat"
+              tone="gray"
+              title="Read the request"
+              reason={
+                <>
+                  “{topRequest.title}”{topRequest.votes ? `, ${topRequest.votes} ${topRequest.votes === 1 ? "vote" : "votes"}` : ""}
+                </>
+              }
+              href={`/workspaces/${slug}/requests/${topRequest.slug}`}
+            />
+          ) : null}
+        </NextStep>
+
+        {gap.requests.length ? (
+          <Section title="Requests that mention it" count={gap.requests.length} initiallyOpen>
+            <ul className="m-0 flex list-none flex-col p-0">
+              {gap.requests.map((request) => (
+                <li key={request.id}>
+                  <Link
+                    href={`/workspaces/${slug}/requests/${request.slug}`}
+                    className={cn("-mx-1.5 flex h-[34px] items-center gap-2.5 rounded-[4px] px-1.5 text-sm", notion.hover)}
+                  >
+                    <StatusIcon status={request.status ?? "pending"} className="size-3.5 shrink-0" />
+                    <span className={cn("min-w-0 flex-1 truncate", notion.text)}>{request.title}</span>
+                    <span className={cn("shrink-0 text-[13px]", notion.label)}>{statusLabel(request.status ?? "pending")}</span>
+                    <span className={cn("w-11 shrink-0 text-right text-[13px] tabular-nums", notion.label)}>▲ {request.votes}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        ) : null}
+
+        {gap.similar.length ? (
+          <Section title="Similar searches" count={gap.similar.length} initiallyOpen>
+            <ul className="m-0 flex list-none flex-col p-0">
+              {gap.similar.map((other) => (
+                <li key={other.query} className="flex h-8 items-center gap-2.5 text-sm">
+                  <SearchIcon className={cn("size-3.5 shrink-0", notion.icon)} size={14} />
+                  <span className={cn("min-w-0 flex-1 truncate", notion.text)}>“{other.query}”</span>
+                  <span className={cn("tabular-nums", notion.label)}>{number(other.count)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className={cn("m-0 pt-1 text-[13px]", notion.faint)}>
+              With this one, {number(together)} searches for these words found nothing in {WINDOW_DAYS} days.
+            </p>
+          </Section>
+        ) : null}
       </div>
     </InsightPeek>
   );
@@ -356,8 +490,8 @@ export default function SearchGaps({ workspaceSlug }: { workspaceSlug: string })
         </>
       }
       renderPeek={(key, controls) => {
-        const gap = items.find((candidate) => candidate.query === key);
-        return gap ? <GapPeek slug={workspaceSlug} gap={gap} controls={controls} /> : null;
+        const rank = items.findIndex((candidate) => candidate.query === key);
+        return rank >= 0 ? <GapPeek slug={workspaceSlug} gap={items[rank]!} rank={rank + 1} total={items.length} controls={controls} /> : null;
       }}
     />
   );
