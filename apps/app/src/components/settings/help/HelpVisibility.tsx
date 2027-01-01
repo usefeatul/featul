@@ -16,11 +16,7 @@ export default function HelpVisibility({ slug }: { slug: string }) {
       <SectionCard title="Visibility">
         <SettingRow
           label="Public help center"
-          description={
-            isVisible && data?.publishedCount === 0
-              ? "The Help tab appears on your public site once an article is published."
-              : "Show the help center on your public site and in your sidebar."
-          }
+          description="Show the help center on your public site and in your sidebar."
         >
           <Switch
             checked={isVisible}
@@ -41,11 +37,6 @@ export default function HelpVisibility({ slug }: { slug: string }) {
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <div className="text-sm">Help center</div>
-          {isVisible && data?.publishedCount === 0 ? (
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              The Help tab appears on your public site once an article is published.
-            </p>
-          ) : null}
         </div>
         <Switch
           checked={isVisible}

@@ -129,10 +129,12 @@ export async function getHelpSettings(db: Db, workspaceId: string): Promise<Help
   return { isVisible, publishedCount };
 }
 
-/** The portal shows a Help tab only when the help center is enabled and has something to read. */
+/**
+ * The portal shows the Help tab and page whenever the help center is switched on, articles or
+ * not: an empty one shows its empty state rather than disappearing.
+ */
 export async function isHelpCenterPublic(db: Db, workspaceId: string) {
-  if (!(await isHelpCenterEnabled(db, workspaceId))) return false;
-  return (await countPublishedHelpArticles(db, workspaceId)) > 0;
+  return isHelpCenterEnabled(db, workspaceId);
 }
 
 /** Workspace behind a public help center, or null when it is hidden or empty. */

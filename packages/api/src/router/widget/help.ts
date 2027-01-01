@@ -1,6 +1,6 @@
 import { widgetProcedure } from "./procedure";
 import { publicPortalOrigin } from "../../changelog/notify";
-import { isHelpCenterPublic } from "../../help/queries";
+import { countPublishedHelpArticles, isHelpCenterPublic } from "../../help/queries";
 import { rankHelpArticles } from "../../help/rank";
 import { getWorkspaceAccessPlan } from "../../shared/access";
 import { getPlanLimits } from "../../shared/plan";
@@ -13,7 +13,12 @@ export const widgetHelpArticles = widgetProcedure
   .get(async ({ ctx, input, c }) => {
     const resolved = await resolveWidget(ctx, input.projectId, input.parentOrigin);
     const { allowHelpWidget } = getPlanLimits(await getWorkspaceAccessPlan(resolved.workspaceId));
-    if (!allowHelpWidget || !(await isHelpCenterPublic(ctx.db, resolved.workspaceId))) {
+    // Nothing to suggest until an article is published, even with the help center switched on.
+    if (
+      !allowHelpWidget ||
+      !(await isHelpCenterPublic(ctx.db, resolved.workspaceId)) ||
+      (await countPublishedHelpArticles(ctx.db, resolved.workspaceId)) === 0
+    ) {
       // Tells the widget to stop asking while it's open.
       return c.superjson({ articles: [], enabled: false });
     }

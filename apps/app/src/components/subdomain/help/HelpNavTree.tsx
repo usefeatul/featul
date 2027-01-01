@@ -113,12 +113,15 @@ export function HelpNavTree({
 
   return (
     <nav ref={navRef} aria-label="Help center" className={notion.font}>
-      <Link
-        href="/help"
-        className={cn("mb-1.5 flex h-6 items-center px-2 text-xs font-medium transition-colors hover:text-[#37352F] dark:hover:text-[#D4D4D4]", notion.faint)}
-      >
-        Collections
-      </Link>
+      {/* An empty help center has nothing to list, so no heading either. */}
+      {groups.length > 0 ? (
+        <Link
+          href="/help"
+          className={cn("mb-1.5 flex h-6 items-center px-2 text-xs font-medium transition-colors hover:text-[#37352F] dark:hover:text-[#D4D4D4]", notion.faint)}
+        >
+          Collections
+        </Link>
+      ) : null}
       <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
         {groups.map((g) => {
           const isOpen = expanded.has(g.key);
