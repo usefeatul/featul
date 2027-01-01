@@ -1,5 +1,6 @@
 "use client";
 
+import { BarTip } from "@/components/requests/page/RequestBar";
 import React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -247,16 +248,18 @@ export function MobileIdeaList({
             </span>
           </button>
           {searchQuery ? (
-            <button
-              type="button"
-              onClick={() => go({ search: "" })}
-              aria-label="Clear search"
-              className="absolute top-1/2 right-2 flex size-[18px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#B4B4B0] text-white focus-visible:outline-2 focus-visible:outline-ring dark:bg-white/30"
-            >
-              <svg aria-hidden viewBox="0 0 10 10" className="size-2">
-                <path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              </svg>
-            </button>
+            <BarTip label="Clear search">
+              <button
+                type="button"
+                onClick={() => go({ search: "" })}
+                aria-label="Clear search"
+                className="absolute top-1/2 right-2 flex size-[18px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#B4B4B0] text-white focus-visible:outline-2 focus-visible:outline-ring dark:bg-white/30"
+              >
+                <svg aria-hidden viewBox="0 0 10 10" className="size-2">
+                  <path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+              </button>
+            </BarTip>
           ) : null}
         </div>
         <button

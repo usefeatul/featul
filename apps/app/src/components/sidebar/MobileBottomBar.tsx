@@ -5,6 +5,7 @@ import { cn } from "@featul/ui/lib/utils";
 import { DrawerTrigger } from "@featul/ui/components/drawer";
 import { Bell, EditIcon, HomeIcon } from "@/components/global/icons";
 import { notion } from "@/components/requests/page/notion";
+import { ActionTooltip } from "@/components/global/ActionTooltip";
 import SearchAction from "@/components/requests/actions/SearchAction";
 import RoadmapSearchAction from "@/components/roadmap/actions/RoadmapSearchAction";
 import { InboxTrigger, useInboxDoor } from "@/components/notifications/Inbox";
@@ -26,16 +27,18 @@ export default function MobileBottomBar({ onCreate }: { onCreate: () => void }) 
       className="fixed inset-x-0 bottom-0 z-50 border-t border-[#E9E9E7] bg-sidebar pb-[env(safe-area-inset-bottom)] dark:border-white/[0.07]"
     >
       <div className="flex h-14 items-center justify-around px-3">
-        <DrawerTrigger asChild>
-          <button
-            type="button"
-            aria-label="Open menu"
-            onClick={() => inbox.setOpen(false)}
-            className={cn(tabClassName, inbox.open ? notion.icon : notion.text)}
-          >
-            <HomeIcon size={22} />
-          </button>
-        </DrawerTrigger>
+        <ActionTooltip label="Menu" side="top">
+          <DrawerTrigger asChild>
+            <button
+              type="button"
+              aria-label="Open menu"
+              onClick={() => inbox.setOpen(false)}
+              className={cn(tabClassName, inbox.open ? notion.icon : notion.text)}
+            >
+              <HomeIcon size={22} />
+            </button>
+          </DrawerTrigger>
+        </ActionTooltip>
         <Search
           compact
           bare
@@ -45,33 +48,37 @@ export default function MobileBottomBar({ onCreate }: { onCreate: () => void }) 
             "bg-transparent hover:bg-transparent hover:text-current dark:bg-transparent dark:hover:bg-transparent dark:hover:text-current [&_svg]:size-6",
           )}
         />
-        <InboxTrigger>
-          {(unread, open) => (
-            <button
-              type="button"
-              suppressHydrationWarning
-              aria-label={unread > 0 ? `Inbox, ${unread} unread` : "Inbox"}
-              className={cn(tabClassName, open ? notion.text : notion.icon)}
-            >
-              <Bell aria-hidden className="size-6" />
-              {unread > 0 ? (
-                <span
-                  aria-hidden
-                  className="absolute right-[15px] top-[9px] size-2.5 rounded-full bg-primary ring-2 ring-sidebar"
-                />
-              ) : null}
-            </button>
-          )}
-        </InboxTrigger>
-        <button
-          type="button"
-          aria-label="Create post"
-          aria-haspopup="dialog"
-          onClick={onCreate}
-          className={cn(tabClassName, notion.icon)}
-        >
-          <EditIcon aria-hidden className="size-6" />
-        </button>
+        <ActionTooltip label="Inbox" side="top">
+          <InboxTrigger>
+            {(unread, open) => (
+              <button
+                type="button"
+                suppressHydrationWarning
+                aria-label={unread > 0 ? `Inbox, ${unread} unread` : "Inbox"}
+                className={cn(tabClassName, open ? notion.text : notion.icon)}
+              >
+                <Bell aria-hidden className="size-6" />
+                {unread > 0 ? (
+                  <span
+                    aria-hidden
+                    className="absolute right-[15px] top-[9px] size-2.5 rounded-full bg-primary ring-2 ring-sidebar"
+                  />
+                ) : null}
+              </button>
+            )}
+          </InboxTrigger>
+        </ActionTooltip>
+        <ActionTooltip label="Create post" side="top">
+          <button
+            type="button"
+            aria-label="Create post"
+            aria-haspopup="dialog"
+            onClick={onCreate}
+            className={cn(tabClassName, notion.icon)}
+          >
+            <EditIcon aria-hidden className="size-6" />
+          </button>
+        </ActionTooltip>
       </div>
     </nav>
   );

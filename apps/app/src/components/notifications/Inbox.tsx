@@ -145,21 +145,29 @@ export function InboxRoot({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Passes on what it is handed (a tooltip's trigger props, say) to the button it draws. */
 export function InboxTrigger({
   children,
+  ref,
+  onClick,
+  ...rest
 }: {
   children: (
     unread: number,
     open: boolean,
   ) => React.ReactElement<React.ButtonHTMLAttributes<HTMLButtonElement>>;
-}) {
+  ref?: React.Ref<HTMLButtonElement>;
+} & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children">) {
   const { open, setOpen } = useInboxContext();
   const unread = useUnreadMentions();
   const child = children(unread, open);
-  return React.cloneElement(child, {
+  return React.cloneElement(child as React.ReactElement<Record<string, unknown>>, {
+    ...rest,
+    ref,
     "aria-expanded": open,
     "aria-controls": open ? PANEL_ID : undefined,
     onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+      onClick?.(event);
       child.props.onClick?.(event);
       if (!event.defaultPrevented) setOpen(!open);
     },
