@@ -7,6 +7,11 @@ import { ShortcutKey } from "./keys";
 import React from "react";
 import { useRouter } from "next/navigation";
 import {
+  canOpenSettingsWindow,
+  openSettingsWindow,
+  settingsSectionFromPath,
+} from "@/lib/settings/window";
+import {
   ArrowBigUp,
   SearchIcon,
   CommentsIcon,
@@ -285,8 +290,12 @@ export function WorkspaceSearchAction({
 
   const goTo = (href: string, external?: boolean) => {
     handleOpenChange(false);
+    const section = external ? null : settingsSectionFromPath(href, workspaceSlug);
     if (external) {
       window.open(href, "_blank", "noopener,noreferrer");
+    } else if (section && canOpenSettingsWindow()) {
+      // Settings open as the window over the current page; only phones go to the page.
+      openSettingsWindow(section);
     } else {
       router.push(href);
     }
