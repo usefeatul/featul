@@ -1,6 +1,5 @@
 "use client";
 
-import { BarTip } from "@/components/requests/page/RequestBar";
 import React from "react";
 import Link from "next/link";
 import { Drawer } from "vaul";
@@ -276,19 +275,17 @@ export function MobileSearchSheet({
                 >
                   <StatusIcon status={scope} className="size-3 shrink-0" />
                   {scopeLabel}
-                  <BarTip label="Search every status">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setScope(null);
-                        inputRef.current?.focus();
-                      }}
-                      aria-label={`Search every status, not just ${scopeLabel}`}
-                      className="flex size-4 cursor-pointer items-center justify-center rounded opacity-70 focus-visible:outline-2 focus-visible:outline-ring"
-                    >
-                      <CrossIcon className="size-2.5" />
-                    </button>
-                  </BarTip>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setScope(null);
+                      inputRef.current?.focus();
+                    }}
+                    aria-label={`Search every status, not just ${scopeLabel}`}
+                    className="flex size-4 cursor-pointer items-center justify-center rounded opacity-70 focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    <CrossIcon className="size-2.5" />
+                  </button>
                 </span>
               ) : null}
               <input
@@ -317,16 +314,14 @@ export function MobileSearchSheet({
                 )}
               />
               {query ? (
-                <BarTip label="Clear search">
-                  <button
-                    type="button"
-                    onClick={clear}
-                    aria-label="Clear search"
-                    className="flex size-[18px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#B4B4B0] text-white focus-visible:outline-2 focus-visible:outline-ring dark:bg-white/30"
-                  >
-                    <CrossIcon className="size-2" />
-                  </button>
-                </BarTip>
+                <button
+                  type="button"
+                  onClick={clear}
+                  aria-label="Clear search"
+                  className="flex size-[18px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#B4B4B0] text-white focus-visible:outline-2 focus-visible:outline-ring dark:bg-white/30"
+                >
+                  <CrossIcon className="size-2" />
+                </button>
               ) : null}
             </label>
             <button
@@ -389,16 +384,14 @@ export function MobileSearchSheet({
                           <ClockIcon />
                           <span className={cn("min-w-0 truncate text-[15px] leading-5", notion.text)}>{r}</span>
                         </button>
-                        <BarTip label="Remove from recent">
-                          <button
-                            type="button"
-                            onClick={() => forget(r)}
-                            aria-label={`Remove “${r}” from recent searches`}
-                            className="flex h-full w-11 shrink-0 cursor-pointer items-center justify-center text-[#B4B4B0] focus-visible:outline-2 focus-visible:outline-ring dark:text-[#6B6B6B]"
-                          >
-                            <CrossIcon className="size-2.5" />
-                          </button>
-                        </BarTip>
+                        <button
+                          type="button"
+                          onClick={() => forget(r)}
+                          aria-label={`Remove “${r}” from recent searches`}
+                          className="flex h-full w-11 shrink-0 cursor-pointer items-center justify-center text-[#B4B4B0] focus-visible:outline-2 focus-visible:outline-ring dark:text-[#6B6B6B]"
+                        >
+                          <CrossIcon className="size-2.5" />
+                        </button>
                       </div>
                     ))}
                   </section>
