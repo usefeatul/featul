@@ -404,7 +404,7 @@ function SearchesLock({ onPlans, initiallyOpen = false }: { onPlans: () => void;
   );
 }
 
-function Property({ label, children }: { label: string; children: ReactNode }) {
+export function Property({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-h-[34px] items-center">
       <dt className={cn("w-[130px] shrink-0 text-sm leading-[18px]", notion.label)}>{label}</dt>
@@ -414,7 +414,7 @@ function Property({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** A Notion toggle: a heading that folds what's under it. */
-function Section({
+export function Section({
   title,
   count,
   tag,
