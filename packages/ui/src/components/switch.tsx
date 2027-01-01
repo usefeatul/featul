@@ -23,6 +23,10 @@ import { cn } from "@featul/ui/lib/utils";
  * size as it lands. Neither edge ever moves backward, so the press flows straight into the
  * glide. The On colour runs up to the trailing edge, and the curved joint moves to the
  * knob's other side as it travels. The first paint never animates.
+ *
+ * Drag: past a few pixels the knob follows the pointer; let go and it lands on the nearer
+ * side, toggling through the hidden input when that side differs, so onCheckedChange gets a
+ * normal change event. The click that ends a drag is swallowed.
  */
 
 type Size = "sm" | "default" | "lg";
@@ -56,6 +60,8 @@ const PRESS = { duration: 0.16, ease: [0.23, 1, 0.32, 1] } as const;
 const RELEASE = { type: "spring", stiffness: 500, damping: 36, mass: 0.6 } as const;
 /** How much wider the knob gets while pressed. */
 const STRETCH = 1.25;
+/** Pixels the pointer has to move before a press becomes a drag. */
+const DRAG_START = 3;
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const n = (v: number) => Math.round(v * 100) / 100;
@@ -115,7 +121,13 @@ function Switch({
   defaultChecked = false,
   onCheckedChange,
   disabled,
+  readOnly,
   onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
+  onClickCapture,
+  inputRef: inputRefProp,
   style,
   ...props
 }: SwitchProps) {
@@ -159,13 +171,51 @@ function Switch({
     };
   }, [checked, reduceMotion, left, right, g]);
 
+  const inputRef = React.useRef<HTMLInputElement | null>(null);
+  const setInputRef = React.useCallback(
+    (node: HTMLInputElement | null) => {
+      inputRef.current = node;
+      if (typeof inputRefProp === "function") inputRefProp(node);
+      else if (inputRefProp) inputRefProp.current = node;
+    },
+    [inputRefProp],
+  );
+
+  const drag = React.useRef<{
+    id: number;
+    startX: number;
+    scale: number;
+    from: number;
+    active: boolean;
+  } | null>(null);
+  /** Set when a drag ended, so the window release and the trailing click leave it alone. */
+  const dragEnded = React.useRef(false);
+  const swallowClick = React.useRef(false);
+
+  /** Springs both edges back to where they rest for `on`. */
+  const settle = React.useCallback(
+    (on: boolean) => {
+      const to = rest(on, geometry.current);
+      if (left.get() === to.left && right.get() === to.right) return;
+      if (reduceMotion) {
+        left.set(to.left);
+        right.set(to.right);
+        return;
+      }
+      animate(left, to.left, RELEASE);
+      animate(right, to.right, RELEASE);
+    },
+    [left, right, reduceMotion],
+  );
+
   const release = React.useCallback(() => {
-    const to = rest(checkedRef.current, geometry.current);
-    if (left.get() === to.left && right.get() === to.right) return;
+    if (dragEnded.current) {
+      dragEnded.current = false;
+      return;
+    }
     // A toggle that follows this release takes over both edges with the glide.
-    animate(left, to.left, RELEASE);
-    animate(right, to.right, RELEASE);
-  }, [left, right]);
+    settle(checkedRef.current);
+  }, [settle]);
 
   React.useEffect(() => {
     window.addEventListener("pointerup", release);
@@ -176,6 +226,33 @@ function Switch({
     };
   }, [release]);
 
+  const endDrag = (event: React.PointerEvent<HTMLElement>, cancelled: boolean) => {
+    const state = drag.current;
+    if (!state || state.id !== event.pointerId) return;
+    drag.current = null;
+    if (!state.active) return;
+    dragEnded.current = true;
+    swallowClick.current = true;
+    setTimeout(() => {
+      swallowClick.current = false;
+    }, 0);
+
+    const geo = geometry.current;
+    const was = checkedRef.current;
+    const on = left.get() + geo.knob / 2 > geo.width / 2;
+    if (cancelled || on === was || !inputRef.current) {
+      settle(was);
+      return;
+    }
+    inputRef.current.click();
+    // If the owner does not take the change, put the knob back where it was.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (checkedRef.current === was) settle(was);
+      }),
+    );
+  };
+
   return (
     <BaseSwitch.Root
       data-slot="switch"
@@ -185,18 +262,62 @@ function Switch({
         setOwnChecked(next);
         onCheckedChange?.(next, details);
       }}
+      readOnly={readOnly}
+      inputRef={setInputRef}
       onPointerDown={(event) => {
         onPointerDown?.(event);
-        if (disabled || reduceMotion || event.button !== 0) return;
+        if (disabled || readOnly || event.button !== 0) return;
         const geo = geometry.current;
+        const el = event.currentTarget;
+        el.setPointerCapture?.(event.pointerId);
+        drag.current = {
+          id: event.pointerId,
+          startX: event.clientX,
+          // Appearance text size zooms the page; measure instead of assuming 1:1.
+          scale: el.getBoundingClientRect().width / geo.width || 1,
+          from: rest(checkedRef.current, geo).left,
+          active: false,
+        };
+        if (reduceMotion) return;
         const reach = geo.knob * (STRETCH - 1);
         // Stretch toward where the knob will go: the leading edge moves first.
         if (checkedRef.current) animate(left, geo.width - geo.knob - reach, PRESS);
         else animate(right, geo.knob + reach, PRESS);
       }}
+      onPointerMove={(event) => {
+        onPointerMove?.(event);
+        const state = drag.current;
+        if (!state || state.id !== event.pointerId) return;
+        const dx = (event.clientX - state.startX) / state.scale;
+        if (!state.active) {
+          if (Math.abs(dx) < DRAG_START) return;
+          state.active = true;
+          left.stop();
+          right.stop();
+        }
+        const geo = geometry.current;
+        const x = Math.min(geo.width - geo.knob, Math.max(0, state.from + dx));
+        left.set(x);
+        right.set(x + geo.knob);
+      }}
+      onPointerUp={(event) => {
+        onPointerUp?.(event);
+        endDrag(event, false);
+      }}
+      onPointerCancel={(event) => {
+        onPointerCancel?.(event);
+        endDrag(event, true);
+      }}
+      onClickCapture={(event) => {
+        onClickCapture?.(event);
+        if (!swallowClick.current) return;
+        swallowClick.current = false;
+        event.preventDefault();
+        event.stopPropagation();
+      }}
       style={{ width: g.width, height: g.height, ...style }}
       className={cn(
-        "group/switch peer relative inline-block shrink-0 cursor-pointer rounded-[6px] outline-none",
+        "group/switch peer relative inline-block shrink-0 cursor-pointer touch-pan-y select-none rounded-[6px] outline-none",
         "[--switch-on-from:#2bd468] [--switch-on-to:#1fb153] [--switch-on-edge:#16a34a] dark:[--switch-on-from:#22c55e] dark:[--switch-on-to:#18a049]",
         "focus-visible:ring-[3px] focus-visible:ring-[#22c55e]/40 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
         className,
