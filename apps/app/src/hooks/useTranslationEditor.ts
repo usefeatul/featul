@@ -196,12 +196,16 @@ export function useTranslationEditor({
     };
   }, []);
 
+  /** The text as it stands now, saved or not. */
+  const getContent = useCallback(() => values.current.content, []);
+
   return {
     title,
     setTitle,
     summary,
     setSummary,
     setContent,
+    getContent,
     status,
     setStatus,
     outdated,

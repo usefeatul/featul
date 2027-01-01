@@ -16,6 +16,8 @@ import { EditableTitle, EditFooter } from "@/components/requests/page/editable";
 import { notion } from "@/components/requests/page/notion";
 import { waitForArticleSave } from "@/hooks/useArticleEditor";
 import { helpTranslationKey, useTranslationEditor, type HelpTranslationRecord } from "@/hooks/useTranslationEditor";
+import { helpArticleMarkdown } from "@featul/api/help/markdown";
+import { CopyPageButton } from "@/components/subdomain/help/HelpCopyPage";
 import { ArticleBar } from "./ArticleBar";
 import { peekColumn, peekTitleClass, textActionClass } from "@/components/global/peek/blocks";
 import { shortDay } from "./bits";
@@ -155,16 +157,33 @@ function Translation({
         </>
       }
       action={
-        translation.status === "draft" ? (
-          <button
-            type="button"
-            onClick={() => translation.setStatus("published")}
-            className={cn(textActionClass, "whitespace-nowrap")}
-          >
-            Publish
-            {wide ? <span className="whitespace-pre @max-[520px]/bar:hidden"> {language.english}</span> : null}
-          </button>
-        ) : null
+        <>
+          {/* This language's text as Markdown; the AI chats read its published page. */}
+          <CopyPageButton
+            variant="bar"
+            getMarkdown={async () =>
+              helpArticleMarkdown({
+                title: translation.title || original.title || "Untitled",
+                summary: translation.summary,
+                content: translation.getContent(),
+                updatedAt: translation.updatedAt,
+                url,
+              })
+            }
+            viewHref={url ? `${url}.md` : undefined}
+            aiUrl={url ? `${url}.md` : undefined}
+          />
+          {translation.status === "draft" ? (
+            <button
+              type="button"
+              onClick={() => translation.setStatus("published")}
+              className={cn(textActionClass, "whitespace-nowrap")}
+            >
+              Publish
+              {wide ? <span className="whitespace-pre @max-[520px]/bar:hidden"> {language.english}</span> : null}
+            </button>
+          ) : null}
+        </>
       }
       status={translation.status}
       save={translation.save}
