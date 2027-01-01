@@ -24,7 +24,7 @@ import { applyBrandPrimary } from "../../../types/colors";
 import type { BrandingConfig } from "../../../types/branding";
 import SectionCard from "../global/SectionCard";
 import PlanNotice from "../global/PlanNotice";
-import { PropertyList, PropertyMuted, PropertyRow, propertyInputClass, propertyTextClass } from "../global/properties";
+import { PropertyList, PropertyMuted, PropertyRow, propertyInputClass, propertyTextClass, propertyTileRowClass } from "../global/properties";
 import { SettingsPlainContext, plainGroupsClass, useSettingsPlain } from "../global/plain";
 import LogoUploader from "./LogoUploader";
 import { updateWorkspaceNameInCache } from "./cache";
@@ -62,9 +62,6 @@ function lookFrom(config: BrandingConfig | null | undefined, hidePoweredBy?: boo
     hidePoweredBy: typeof hidePoweredBy === "boolean" ? hidePoweredBy : Boolean(config?.hidePoweredBy),
   };
 }
-
-/** Rows whose value is a row of pictures: the label sits level with the pictures, not their names. */
-const tileRowClass = "[&>dt]:h-[62px]";
 
 /*
  * Settings → Branding (Paper "Settings · Branding options", 4 · Visual pickers):
@@ -205,7 +202,7 @@ export default function BrandingSection({
               disabled={!canBrand}
             />
           </PropertyRow>
-          <PropertyRow icon={ContrastIcon} label="Theme" className={tileRowClass}>
+          <PropertyRow icon={ContrastIcon} label="Theme" className={propertyTileRowClass}>
             <ChoiceTiles
               label="Theme"
               value={look.theme}
@@ -214,7 +211,7 @@ export default function BrandingSection({
               disabled={!canEditBranding}
             />
           </PropertyRow>
-          <PropertyRow icon={SidebarLayoutIcon} label="Sidebar" className={tileRowClass}>
+          <PropertyRow icon={SidebarLayoutIcon} label="Sidebar" className={propertyTileRowClass}>
             <ChoiceTiles
               label="Sidebar position"
               value={look.sidebarPosition}
@@ -223,7 +220,7 @@ export default function BrandingSection({
               disabled={!canEditBranding}
             />
           </PropertyRow>
-          <PropertyRow icon={SpacingIcon} label="Spacing" className={tileRowClass}>
+          <PropertyRow icon={SpacingIcon} label="Spacing" className={propertyTileRowClass}>
             <ChoiceTiles
               label="Spacing between posts"
               value={look.layoutStyle}

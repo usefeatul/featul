@@ -23,6 +23,7 @@ import {
   PropertyMuted,
   PropertyRow,
   propertyTextClass,
+  propertyTileRowClass,
   propertyValueClass,
 } from "@/components/settings/global/properties"
 import { ChoiceTiles, bar, themeChoices, tileBg, tileLine, type Choice } from "@/components/settings/branding/pickers"
@@ -31,9 +32,6 @@ import { relativeTime } from "@/lib/time"
 import { exactDate, type Dates, type OpenIn, type Rows, type StartPage, type TextSize } from "@/lib/prefs"
 
 type ThemeOption = "light" | "dark" | "system"
-
-/** Rows whose value is a row of pictures: the label sits level with the pictures, not their names. */
-const tileRowClass = "[&>dt]:h-[62px]"
 
 /** The list with a side peek open beside it, or the page on its own. */
 function OpenInPicture({ peek }: { peek: boolean }) {
@@ -165,7 +163,7 @@ export default function Appearance() {
     <section className={plain ? plainGroupsClass : "mx-auto flex w-full max-w-4xl flex-col gap-8"}>
       <SectionCard title="Preferences">
         <PropertyList label="Preferences">
-          <PropertyRow icon={ContrastIcon} label="Theme" className={tileRowClass}>
+          <PropertyRow icon={ContrastIcon} label="Theme" className={propertyTileRowClass}>
             <ChoiceTiles
               label="Theme"
               value={currentTheme}
@@ -178,7 +176,7 @@ export default function Appearance() {
               }}
             />
           </PropertyRow>
-          <PropertyRow icon={PeekIcon} label="Open pages in" className={tileRowClass}>
+          <PropertyRow icon={PeekIcon} label="Open pages in" className={propertyTileRowClass}>
             <ChoiceTiles
               label="Open pages in"
               value={prefs.openIn}
@@ -189,7 +187,7 @@ export default function Appearance() {
               }}
             />
           </PropertyRow>
-          <PropertyRow icon={TextSizeIcon} label="Text size" className={tileRowClass}>
+          <PropertyRow icon={TextSizeIcon} label="Text size" className={propertyTileRowClass}>
             <ChoiceTiles
               label="Text size"
               value={prefs.textSize}
@@ -200,7 +198,7 @@ export default function Appearance() {
               }}
             />
           </PropertyRow>
-          <PropertyRow icon={SpacingIcon} label="Table rows" className={tileRowClass}>
+          <PropertyRow icon={SpacingIcon} label="Table rows" className={propertyTileRowClass}>
             <ChoiceTiles
               label="Table rows"
               value={prefs.rows}

@@ -16,7 +16,7 @@ import {
 import { DeveloperIcon, GitHubIcon, GoogleIcon, PasskeyIcon } from "@/components/global/icons"
 import { notion } from "@/components/requests/page/notion"
 import SectionCard from "@/components/settings/global/SectionCard"
-import { PropertyList, PropertyRow } from "@/components/settings/global/properties"
+import { PropertyList, PropertyRow, propertyTileRowClass } from "@/components/settings/global/properties"
 import { tileBg } from "@/components/settings/branding/pickers"
 import TwoFactorAuth from "./TwoFactorAuth"
 import type { PasskeyItem } from "./types"
@@ -36,9 +36,6 @@ const PROVIDERS: { id: Provider; name: string }[] = [
   { id: "google", name: "Google" },
   { id: "github", name: "GitHub" },
 ]
-
-/** The label sits level with the pictures, not their names. */
-const tileRowClass = "[&>dt]:h-[62px]"
 
 const dangerItemClass = "text-[#C4554D] dark:text-[#E16F64]"
 
@@ -270,7 +267,7 @@ export default function SignInMethods({
   return (
     <SectionCard title="Sign in">
       <PropertyList label="Sign in">
-        <PropertyRow icon={DeveloperIcon} label="Methods" className={tileRowClass}>
+        <PropertyRow icon={DeveloperIcon} label="Methods" className={propertyTileRowClass}>
           <div className="flex flex-wrap gap-3 py-2">
             {PROVIDERS.map((provider) => (
               <MethodTile

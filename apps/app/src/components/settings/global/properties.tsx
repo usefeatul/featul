@@ -42,6 +42,13 @@ export const propertyDangerActionClass = cn(
   "hover:bg-[#FDEBEC] hover:text-[#C4554D] focus-visible:bg-[#FDEBEC] focus-visible:text-[#C4554D] dark:hover:bg-[#332523] dark:hover:text-[#E16F64] dark:focus-visible:bg-[#332523] dark:focus-visible:text-[#E16F64]",
 );
 
+/**
+ * For a row whose value is a set of picture cards (Theme, Sidebar, Methods):
+ * the label lines up with the middle of the cards, and on phones the cards
+ * always sit under the label.
+ */
+export const propertyTileRowClass = "[&>dt]:h-[62px] max-sm:[&>dd]:basis-full";
+
 export function PropertyList({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <dl aria-label={label} className={cn("flex flex-col", className)}>
