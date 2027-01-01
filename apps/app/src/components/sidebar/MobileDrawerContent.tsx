@@ -6,19 +6,14 @@ import { DrawerContent, DrawerTitle } from "@featul/ui/components/drawer";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import {
   FeatulLogoIcon,
-  EditIcon as WorkspaceCreateIcon,
   ArrowBackIcon,
 } from "@/components/global/icons";
 import type { NavItem } from "../../types/nav";
 import SidebarItem from "./SidebarItem";
 import SidebarSection from "./SidebarSection";
 import WorkspaceSwitcher from "./WorkspaceSwitcher";
-import SearchAction from "@/components/requests/actions/SearchAction";
-import RoadmapSearchAction from "@/components/roadmap/actions/RoadmapSearchAction";
-import { sidebarSearchClassName } from "./styles";
 import Timezone from "./Timezone";
 import UserDropdown from "@/components/account/UserDropdown";
-import WorkspaceNotificationsAction from "@/components/global/WorkspaceNotificationsAction";
 
 import {
   getSlugFromPath,
@@ -28,7 +23,6 @@ import {
 import SettingsNav from "@/components/settings/global/SettingsNav";
 
 import { sidebarLeadSlotClassName, sidebarRowClassName } from "./styles";
-import { CreatePostModal } from "../post/CreatePostModal";
 import { LayoutGroup } from "framer-motion";
 import type { DeviceAccount, UserIdentity } from "@/components/account/types";
 import { cn } from "@featul/ui/lib/utils";
@@ -40,7 +34,6 @@ export default function MobileDrawerContent({
   statusCounts,
   secondaryNav,
   workspaceNav = [],
-  barActions = false,
   helpNav,
   initialTimezone,
   initialServerNow,
@@ -57,8 +50,6 @@ export default function MobileDrawerContent({
   secondaryNav: NavItem[];
   /** Roadmap, Changelog, Members: the new bar has no tabs for them, so they live here. */
   workspaceNav?: NavItem[];
-  /** The bottom bar already has search, create and the inbox, so the drawer leaves them out. */
-  barActions?: boolean;
   helpNav: NavItem[];
   initialTimezone?: string | null;
   initialServerNow?: number;
@@ -84,7 +75,6 @@ export default function MobileDrawerContent({
   initialDeviceAccounts?: DeviceAccount[] | undefined;
   onLinkClick?: () => void;
 }) {
-  const [createPostOpen, setCreatePostOpen] = React.useState(false);
   const slug = getSlugFromPath(pathname);
   const isSettings = isWorkspaceSettingsPath(pathname);
   const statusKey = (label: string) => {
@@ -108,41 +98,12 @@ export default function MobileDrawerContent({
             initialWorkspace={initialWorkspace}
             initialWorkspaces={initialWorkspaces}
           />
-          {barActions ? null : pathname.split("/")[3] === "roadmap" ? (
-            <RoadmapSearchAction
-              className={sidebarSearchClassName}
-              onNavigate={onLinkClick}
-            />
-          ) : (
-            <SearchAction
-              className={sidebarSearchClassName}
-              onNavigate={onLinkClick}
-            />
-          )}
-          {barActions ? null : (
-          <button
-            type="button"
-            className={cn(
-              sidebarRowClassName,
-              "mt-4",
-              "cursor-pointer text-foreground hover:bg-muted dark:hover:bg-white/5",
-            )}
-            onClick={() => setCreatePostOpen(true)}
-          >
-            <span className={sidebarLeadSlotClassName}>
-              <WorkspaceCreateIcon className="size-5 text-neutral-600 transition-colors group-hover:text-primary dark:text-neutral-300 dark:group-hover:text-primary" />
-            </span>
-            <span className="relative z-[1] min-w-0 flex-1 truncate text-left transition-colors">
-              Create Posts
-            </span>
-          </button>
-          )}
           {boardItem ? (
             <SidebarItem
               item={boardItem}
               pathname={pathname}
               mutedIcon
-              className={barActions ? "mt-4" : "mt-1.5"}
+              className="mt-4"
               onClick={onLinkClick}
             />
           ) : null}
@@ -220,14 +181,6 @@ export default function MobileDrawerContent({
           </LayoutGroup>
         )}
       </ScrollArea>
-      {barActions ? null : (
-        <CreatePostModal
-          open={createPostOpen}
-          onOpenChange={setCreatePostOpen}
-          workspaceSlug={slug}
-          user={initialUser}
-        />
-      )}
       <div className="shrink-0 space-y-1.5 px-3 pb-3 pt-1">
         {secondaryNav.map((item) => (
           <SidebarItem
@@ -245,9 +198,6 @@ export default function MobileDrawerContent({
             initialUser={initialUser}
             initialDeviceAccounts={initialDeviceAccounts}
           />
-          {barActions ? null : (
-            <WorkspaceNotificationsAction className="size-8 shrink-0 rounded-lg border-0 bg-transparent p-0 text-accent shadow-none ring-0 before:hidden hover:bg-black/[0.06] dark:bg-transparent dark:hover:bg-white/[0.05]" />
-          )}
         </div>
       </div>
     </DrawerContent>

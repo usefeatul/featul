@@ -1,5 +1,4 @@
 import { getServerSession } from "@featul/auth/session"
-import { getDashboardDesign } from "@/lib/dashboard/server"
 import { getWorkspaceBySlug, getWorkspacePosts, getWorkspacePostStatusTotals, normalizeStatus } from "@/lib/workspace"
 import { toRequestItemData } from "@/lib/request/item"
 import {
@@ -94,7 +93,7 @@ export async function loadRequestsPageData({
       offset,
       includeReportCounts: isOwner,
       authorIds,
-      groupByStatus: (await getDashboardDesign()) !== "classic",
+      groupByStatus: true,
     }),
     getWorkspacePostStatusTotals(slug, {
       statuses: statusFilter,

@@ -926,6 +926,7 @@ export async function getSettingsInitialData(
   initialFeedbackBoards?: FeedbackBoardSettings[];
   initialFeedbackTags?: FeedbackTag[];
   initialIntegrations?: Integration[];
+  initialImportCounts?: ImportCounts;
 }> {
   const ws = await getWorkspaceBySlugRecord(slug);
   if (!ws?.id) return {};
@@ -962,6 +963,7 @@ export async function getSettingsInitialData(
     billingUsage,
     effectivePlan,
     branding,
+    sourceRows,
   ] = await Promise.all([
     needs("changelog") ? db
       .select({
@@ -1081,6 +1083,13 @@ export async function getSettingsInitialData(
     needs("billing") ? getBillingUsage(ws.id) : Promise.resolve(undefined),
     Promise.resolve(verifiedPlan),
     needs("branding") ? getBrandingBySlug(slug) : Promise.resolve(null),
+    // Requests per place they came from: the Data section shows which imports ran.
+    needs("data") ? db
+      .select({ source: post.source, count: sql<number>`count(*)` })
+      .from(post)
+      .innerJoin(board, eq(post.boardId, board.id))
+      .where(eq(board.workspaceId, ws.id))
+      .groupBy(post.source) : Promise.resolve([]),
   ]);
 
   const b = changelogRows[0];
@@ -1181,7 +1190,26 @@ export async function getSettingsInitialData(
       lastTriggeredAt: i.lastTriggeredAt,
       createdAt: i.createdAt,
     })),
+    initialImportCounts: needs("data") ? toImportCounts(sourceRows) : undefined,
   };
+}
+
+export type ImportSource = "csv" | "canny" | "nolt" | "productboard";
+
+/** How many requests the workspace holds, and how many came in from each import source. */
+export type ImportCounts = { total: number; bySource: Partial<Record<ImportSource, number>> };
+
+const IMPORT_SOURCES: readonly ImportSource[] = ["csv", "canny", "nolt", "productboard"];
+
+function toImportCounts(rows: { source: string | null; count: number }[]): ImportCounts {
+  const counts: ImportCounts = { total: 0, bySource: {} };
+  for (const row of rows) {
+    const count = Number(row.count || 0);
+    counts.total += count;
+    const source = IMPORT_SOURCES.find((s) => s === row.source);
+    if (source) counts.bySource[source] = count;
+  }
+  return counts;
 }
 
 /** Prev/next post in the current filtered list order. */
@@ -1195,8 +1223,6 @@ export async function getPostNavigation(
     order?: "newest" | "oldest" | "likes";
     search?: string;
     authorIds?: string[];
-    /** Step through status groups as the grouped list shows them; off for the classic flat list. */
-    groupByStatus?: boolean;
   },
 ) {
   const ws = await getWorkspaceBySlug(slug);
@@ -1234,11 +1260,8 @@ export async function getPostNavigation(
     .from(post)
     .innerJoin(board, eq(post.boardId, board.id))
     .where(and(...filters))
-    .orderBy(
-      ...(opts?.groupByStatus === false
-        ? [order]
-        : [asc(postGroupRank), desc(post.isPinned), order, desc(post.id)]),
-    );
+    // Step through status groups as the grouped list shows them.
+    .orderBy(asc(postGroupRank), desc(post.isPinned), order, desc(post.id));
 
   const idx = rows.findIndex((p) => p.id === currentPostId);
   if (idx === -1) return { prev: null, next: null };

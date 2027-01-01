@@ -14,6 +14,7 @@ import DataSection from "../data/Data";
 import WorkspaceSection from "../workspace/Workspace";
 import type { DomainInfo } from "../../../types/domain";
 import type { Integration } from "@/hooks/useIntegrations";
+import type { ImportCounts } from "@/lib/workspace";
 import BoardSettings from "../board/Board";
 import type { Member, Invite } from "../../../types/team";
 import type { BrandingConfig } from "../../../types/branding";
@@ -51,6 +52,7 @@ type Props = {
   initialFeedbackBoards?: FeedbackBoardSettings[];
   initialFeedbackTags?: FeedbackTag[];
   initialIntegrations?: Integration[];
+  initialImportCounts?: ImportCounts;
 };
 
 export default function SettingsServer({
@@ -74,6 +76,7 @@ export default function SettingsServer({
   initialFeedbackBoards,
   initialFeedbackTags,
   initialIntegrations,
+  initialImportCounts,
 }: Props) {
   const selected: string =
     typeof selectedSection === "string" && selectedSection
@@ -102,6 +105,7 @@ export default function SettingsServer({
         initialFeedbackBoards={initialFeedbackBoards}
         initialFeedbackTags={initialFeedbackTags}
         initialIntegrations={initialIntegrations}
+        initialImportCounts={initialImportCounts}
       />
     </section>
   );
@@ -128,6 +132,7 @@ function SectionRenderer({
   initialFeedbackBoards,
   initialFeedbackTags,
   initialIntegrations,
+  initialImportCounts,
 }: {
   slug: string;
   initialWorkspaceId?: string;
@@ -158,6 +163,7 @@ function SectionRenderer({
   initialFeedbackBoards?: FeedbackBoardSettings[];
   initialFeedbackTags?: FeedbackTag[];
   initialIntegrations?: Integration[];
+  initialImportCounts?: ImportCounts;
 }) {
 
   switch (section) {
@@ -255,6 +261,7 @@ function SectionRenderer({
         <DataSection
           slug={slug}
           plan={initialPlan}
+          importCounts={initialImportCounts}
         />
       );
     default:

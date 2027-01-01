@@ -16,7 +16,7 @@ export const SECTIONS: SettingsSection[] = [
     value: "appearance",
     group: "Personal",
     label: "Appearance",
-    desc: "Pick your interface and theme",
+    desc: "Light, dark or your device's setting",
   },
   {
     value: "branding",
@@ -82,7 +82,7 @@ export const SECTIONS: SettingsSection[] = [
     value: "data",
     group: "Connections",
     label: "Data",
-    desc: "Export and data controls",
+    desc: "Bring feedback in, or take a copy out",
   },
   {
     value: "workspace",

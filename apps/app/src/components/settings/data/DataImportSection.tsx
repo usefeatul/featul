@@ -7,11 +7,11 @@ import { isDataImportsAllowed } from "@/lib/plan";
 import { ImportDialog } from "./ImportDialog";
 import { importCardConfigs, type DataCardAction } from "./cards/config";
 import { ProviderImportDialog, type ImportProvider } from "./ProviderImportDialog";
-import { Button } from "@featul/ui/components/button";
+import { useSettingsPlain } from "../global/plain";
 import { cn } from "@featul/ui/lib/utils";
 import { notion } from "@/components/requests/page/notion";
-import SettingRow from "../global/row";
-import { useSettingsPlain } from "../global/plain";
+import { PlainDataRow } from "./plain";
+import type { ImportCounts, ImportSource } from "@/lib/workspace";
 
 const PROVIDER_ACTIONS: Partial<Record<DataCardAction, ImportProvider>> = {
   openCannyImport: "canny",
@@ -19,12 +19,21 @@ const PROVIDER_ACTIONS: Partial<Record<DataCardAction, ImportProvider>> = {
   openProductBoardImport: "productboard",
 };
 
+/** The window's import rows: the place each card imports from, and what it brings. */
+const PLAIN_SOURCES: Record<string, { source: ImportSource; label: string; hint: string }> = {
+  "import-csv": { source: "csv", label: "CSV file", hint: "Requests, boards and people" },
+  "import-canny": { source: "canny", label: "Canny", hint: "Posts, votes and comments" },
+  "import-productboard": { source: "productboard", label: "ProductBoard", hint: "Features and statuses" },
+  "import-nolt": { source: "nolt", label: "Nolt", hint: "Ideas and votes" },
+};
+
 type Props = {
   slug: string;
   plan?: string;
+  counts?: ImportCounts;
 };
 
-export default function DataImportSection({ slug, plan }: Props) {
+export default function DataImportSection({ slug, plan, counts }: Props) {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [provider, setProvider] = React.useState<ImportProvider | null>(null);
   const allowProviderImports = isDataImportsAllowed(plan ?? "free");
@@ -61,29 +70,37 @@ export default function DataImportSection({ slug, plan }: Props) {
   );
 
   if (plain) {
-    // The window says "paid plans" once, beside the heading, so each row keeps
-    // its plain description.
-    const full = { allowProviderImports: true };
+    // Sources already used come first, the most requests first, like the usage rows.
+    const rows = importCardConfigs
+      .map((card, index) => {
+        const meta = PLAIN_SOURCES[card.id];
+        return { card, index, meta, count: meta ? counts?.bySource[meta.source] ?? 0 : 0 };
+      })
+      .sort((a, b) => b.count - a.count || a.index - b.index);
     return (
       <>
         <SectionCard
-          title="Import feedback"
+          title="Import"
           meta={allowProviderImports ? undefined : "Canny, ProductBoard and Nolt on paid plans"}
         >
-          {importCardConfigs.map((card) => {
-            const disabled = Boolean(card.disabled?.(context));
-            return (
-              <SettingRow key={card.id} label={card.title} description={card.description(full)}>
-                {disabled ? (
-                  <span className={cn("text-[13px]", notion.faint)}>Paid plans</span>
-                ) : (
-                  <Button type="button" variant="outline" onClick={() => onCardAction(card.action)}>
-                    {card.buttonLabel(context)}
-                  </Button>
-                )}
-              </SettingRow>
-            );
-          })}
+          <div className="flex flex-col">
+            {rows.map(({ card, meta, count }) => {
+              const Icon = card.icon;
+              const disabled = Boolean(card.disabled?.(context));
+              return (
+                <PlainDataRow
+                  key={card.id}
+                  icon={<Icon className={card.id === "import-csv" ? cn("size-4", notion.icon) : "size-4"} />}
+                  label={meta?.label ?? card.title}
+                  count={counts ? count : undefined}
+                  hint={meta?.hint ?? ""}
+                  action={count > 0 ? "Import again" : "Import"}
+                  locked={disabled ? "Paid plans" : undefined}
+                  onClick={() => onCardAction(card.action)}
+                />
+              );
+            })}
+          </div>
         </SectionCard>
         {dialogs}
       </>

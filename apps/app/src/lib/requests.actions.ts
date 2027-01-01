@@ -4,7 +4,6 @@ import { z } from "zod";
 import { getServerSession } from "@featul/auth/session";
 import { getWorkspacePosts, getWorkspacePostsCount, listUserWorkspaces } from "@/lib/workspace";
 import { toRequestItemData } from "@/lib/request/item";
-import { getDashboardDesign } from "@/lib/dashboard/server";
 import { loadRequestsPageData } from "@/app/workspaces/[slug]/requests/data";
 import { loadRequestDetailPageData } from "@/app/workspaces/[slug]/requests/[post]/data";
 import { REQUEST_BATCH_SIZE } from "@/lib/request/pagination";
@@ -51,7 +50,7 @@ export async function loadMoreRequests(input: z.infer<typeof batchInput>) {
       order: "newest",
       limit: REQUEST_BATCH_SIZE,
       offset,
-      groupByStatus: (await getDashboardDesign()) !== "classic",
+      groupByStatus: true,
     }),
     getWorkspacePostsCount(slug, {
       statuses: [...DEFAULT_REQUEST_STATUSES],

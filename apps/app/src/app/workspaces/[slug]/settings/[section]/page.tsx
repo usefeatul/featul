@@ -7,6 +7,7 @@ import { getSectionMeta } from "@/config/sections"
 import { getSettingsInitialData } from "@/lib/workspace"
 import { getServerSession, listServerSessions, listServerAccounts, listServerPasskeys } from "@featul/auth/session"
 import { redirect } from "next/navigation"
+import SettingsPageToWindow from "@/components/settings/window/PageToWindow"
 
 export const revalidate = 30
 
@@ -24,6 +25,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function SettingsSectionPage({ params }: Props) {
   const { slug, section } = await params
+  return (
+    <SettingsPageToWindow slug={slug} section={section}>
+      <SettingsSection slug={slug} section={section} />
+    </SettingsPageToWindow>
+  )
+}
+
+/** The section as a page, for phones; wider screens move on to the window. */
+async function SettingsSection({ slug, section }: { slug: string; section: string }) {
   const session = await getServerSession()
 
   if (section === "appearance") return <Appearance />

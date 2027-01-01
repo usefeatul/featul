@@ -2,8 +2,6 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { QuerySeed } from "@/components/global/QuerySeed"
 import MemberPage from "@/components/members/MemberPage"
-import MemberDetail from "@/components/team/MemberDetail"
-import { getDashboardDesign } from "@/lib/dashboard/server"
 import {
   loadMemberActivity,
   loadMemberHeatmap,
@@ -13,7 +11,6 @@ import {
 import { teamQueryKeys } from "@/lib/team/keys"
 import { requireSignedInUser } from "@/lib/auth/server"
 import { createPageMetadata } from "@/lib/seo"
-import { getSettingsInitialData } from "@/lib/workspace"
 
 export const revalidate = 30
 
@@ -38,45 +35,27 @@ export default async function MemberDetailPage({ params }: Props) {
       loadMemberActivity(slug, userId, user.id),
     ])
 
-  if ((await getDashboardDesign()) !== "classic") {
-    const [table, slots] = await Promise.all([
-      loadMemberTable(slug, user.id),
-      loadMemberHeatmap(slug, userId, user.id),
-    ])
-    if (!table) notFound()
-    return (
-      <>
-        <QuerySeed
-          entries={[
-            { queryKey: teamQueryKeys.directory(slug), data: table.directory },
-            { queryKey: teamQueryKeys.memberCounts(slug), data: table.counts },
-            { queryKey: teamQueryKeys.memberActivitySlots(slug, userId), data: slots },
-          ]}
-        />
-        <MemberPage
-          key={userId}
-          workspaceSlug={slug}
-          userId={userId}
-          initialStats={{ stats: initialStats, topPosts: initialTopPosts }}
-          initialActivity={initialActivity}
-        />
-      </>
-    )
-  }
-
-  const settings = await getSettingsInitialData(slug, user.id, "team")
-  const initialMembers = settings.initialTeam?.members ?? []
-  const initialMember = initialMembers.find((member) => member.userId === userId)
-
+  const [table, slots] = await Promise.all([
+    loadMemberTable(slug, user.id),
+    loadMemberHeatmap(slug, userId, user.id),
+  ])
+  if (!table) notFound()
   return (
-    <MemberDetail
-      slug={slug}
-      userId={userId}
-      initialMembers={initialMembers}
-      initialMember={initialMember}
-      initialStats={initialStats}
-      initialTopPosts={initialTopPosts}
-      initialActivity={initialActivity}
-    />
+    <>
+      <QuerySeed
+        entries={[
+          { queryKey: teamQueryKeys.directory(slug), data: table.directory },
+          { queryKey: teamQueryKeys.memberCounts(slug), data: table.counts },
+          { queryKey: teamQueryKeys.memberActivitySlots(slug, userId), data: slots },
+        ]}
+      />
+      <MemberPage
+        key={userId}
+        workspaceSlug={slug}
+        userId={userId}
+        initialStats={{ stats: initialStats, topPosts: initialTopPosts }}
+        initialActivity={initialActivity}
+      />
+    </>
   )
 }

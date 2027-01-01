@@ -2,7 +2,7 @@
 
 import { ActionTooltip } from "@/components/global/ActionTooltip";
 import React from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@featul/ui/components/dialog";
 import { cn } from "@featul/ui/lib/utils";
@@ -232,22 +232,11 @@ function Pane({
   isError: boolean;
   retry: () => void;
 }) {
-  const router = useRouter();
   const meta = getSectionMeta(section);
 
   return (
     <div className="relative min-w-0 flex-1 overflow-y-auto">
       <div className="absolute top-3.5 right-3.5 z-10 flex items-center gap-1">
-        <button
-          type="button"
-          onClick={() => {
-            closeSettingsWindow();
-            router.push(`/workspaces/${slug}/settings/${section}`);
-          }}
-          className={cn("flex h-7 cursor-pointer items-center rounded-md px-2 text-[13px]", notion.label, notion.hover)}
-        >
-          Open as page
-        </button>
         <ActionTooltip label="Close">
           <button
             type="button"

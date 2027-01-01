@@ -3,7 +3,6 @@
 import { useParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import RequestDetail from "@/components/requests/RequestDetail";
-import { useIsClassicDashboard } from "@/components/providers/DashboardDesign";
 import { cachedRequestPage } from "@/lib/request/page-cache";
 
 /**
@@ -15,8 +14,7 @@ import { cachedRequestPage } from "@/lib/request/page-cache";
 export default function Loading() {
   const params = useParams<{ slug: string; post: string }>();
   const queryClient = useQueryClient();
-  const classic = useIsClassicDashboard();
-  const data = classic ? undefined : cachedRequestPage(queryClient, params.slug, params.post);
+  const data = cachedRequestPage(queryClient, params.slug, params.post);
   if (!data) return null;
   return (
     <RequestDetail

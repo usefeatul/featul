@@ -14,19 +14,13 @@
   --control-radius: 0.875rem;
 }
 
-/* The app is set in Geist. The shared stylesheet's Inter Tight stays with the website, and with
-   the classic dashboard picked in account settings (`data-dashboard="classic"` on <html>).
-   The theme points at `--app-font-*` so the `font-*` utilities follow that switch too. */
+/* The app is set in Geist. The shared stylesheet's Inter Tight stays with the website.
+   The theme points at `--app-font-*` so the `font-*` utilities follow it too. */
 :root {
   --app-font-sans: var(--font-geist-sans, "Geist"), var(--font-geist-mono, "Geist Mono"), "Helvetica Neue", Arial, Helvetica, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
   --app-font-heading: var(--font-geist-sans, "Geist"), "Helvetica Neue", Arial, Helvetica, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --font-sans: var(--app-font-sans);
   --font-heading: var(--app-font-heading);
-}
-
-:root[data-dashboard="classic"] {
-  --app-font-sans: var(--font-inter-tight, "Inter Tight"), var(--font-geist-mono, "Geist Mono"), "Helvetica Neue", Arial, Helvetica, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
-  --app-font-heading: var(--font-inter-tight, "Inter Tight"), "Helvetica Neue", Arial, Helvetica, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
 }
 
 @theme inline {
@@ -209,8 +203,8 @@ body .drag-handle::after {
 }
 
 /* The app's neutrals are Notion's: a plain page with a faintly warm sidebar in light, and a sidebar
-   a step lighter than the page in dark. The website and the classic dashboard keep the shared ones. */
-:root:not(.dark):not([data-dashboard="classic"]) {
+   a step lighter than the page in dark. The website keeps the shared ones. */
+:root:not(.dark) {
   --background: #ffffff;
   --secondary: #f4f3f3;
   --muted: #f1f0ee;
@@ -222,7 +216,7 @@ body .drag-handle::after {
   --shell: #f4f3f3;
 }
 
-:root.dark:not([data-dashboard="classic"]) {
+:root.dark {
   --background: #191919;
   --card: #202020;
   --popover: #252525;
@@ -257,7 +251,7 @@ body .drag-handle::after {
   --button-light: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4);
 }
 
-:root:not([data-dashboard="classic"]) :is(button, a).framed-button:not([class*="bg-primary"]) {
+:root :is(button, a).framed-button:not([class*="bg-primary"]) {
   background-color: var(--button-fill);
   background-image: none;
   border-color: var(--button-edge);

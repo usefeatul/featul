@@ -91,12 +91,12 @@ function groupedOrder(view: ChangelogView): SQL[] {
 /** Paginated changelog entries with resolved tags; null if no changelog board. */
 export async function getChangelogListData(
     workspaceSlug: string,
-    options?: {
+    options: {
         status?: "draft" | "published";
         limit?: number;
         offset?: number;
-        /** Order by table group and apply the table's filters; the classic list leaves this off. */
-        grouped?: ChangelogView;
+        /** The table's grouping, order and filters. */
+        grouped: ChangelogView;
     }
 ): Promise<ChangelogListData | null> {
     const [ws] = await db
@@ -115,12 +115,12 @@ export async function getChangelogListData(
 
     if (!b) return null;
 
-    const limit = options?.limit || 50;
-    const offset = options?.offset || 0;
-    const view = options?.grouped;
+    const limit = options.limit || 50;
+    const offset = options.offset || 0;
+    const view = options.grouped;
 
-    const whereConditions = [eq(changelogEntry.boardId, b.id), ...(view ? viewConditions(view) : [])];
-    if (options?.status) {
+    const whereConditions = [eq(changelogEntry.boardId, b.id), ...viewConditions(view)];
+    if (options.status) {
         whereConditions.push(eq(changelogEntry.status, options.status));
     }
 
@@ -156,20 +156,13 @@ export async function getChangelogListData(
             authorImage: user.image,
         })
         .from(changelogEntry)
-        // The table names the first credited author; the classic list names who created the entry.
+        // The table names the first credited author.
         .leftJoin(
             user,
-            view
-                ? eq(user.id, sql`coalesce(${changelogEntry.authorIds}::jsonb ->> 0, ${changelogEntry.authorId})`)
-                : eq(changelogEntry.authorId, user.id),
+            eq(user.id, sql`coalesce(${changelogEntry.authorIds}::jsonb ->> 0, ${changelogEntry.authorId})`),
         )
         .where(and(...whereConditions))
-        .orderBy(
-            ...(view
-                ? groupedOrder(view)
-                : [desc(sql`coalesce(${changelogEntry.publishedAt}, ${changelogEntry.createdAt})`)]),
-            desc(changelogEntry.createdAt)
-        )
+        .orderBy(...groupedOrder(view), desc(changelogEntry.createdAt))
         .limit(limit)
         .offset(offset);
 

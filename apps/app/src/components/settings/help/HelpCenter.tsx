@@ -27,8 +27,6 @@ import { PlainFeatureRow, PlainUsageList, UsageMeter } from "../billing/usage";
 import SectionCard from "../global/SectionCard";
 import SettingRow from "../global/row";
 import { plainGroupsClass, useSettingsPlain } from "../global/plain";
-import { cn } from "@featul/ui/lib/utils";
-import { notion } from "@/components/requests/page/notion";
 import HelpVisibility from "./HelpVisibility";
 
 type ImportStatus = {

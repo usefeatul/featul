@@ -5,15 +5,16 @@ import SectionCard from "../global/SectionCard";
 import SettingsEntry from "../global/entry";
 import { ExportDialog } from "./ExportDialog";
 import { exportCardConfigs, type DataCardAction } from "./cards/config";
-import { Button } from "@featul/ui/components/button";
-import SettingRow from "../global/row";
 import { useSettingsPlain } from "../global/plain";
+import { ExportTileIcon, PlainDataRow } from "./plain";
 
 type Props = {
   slug: string;
+  /** Requests in the workspace, for the window's export row. */
+  total?: number;
 };
 
-export default function DataExportSection({ slug }: Props) {
+export default function DataExportSection({ slug, total }: Props) {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const context = React.useMemo(() => ({ allowProviderImports: false }), []);
 
@@ -27,19 +28,18 @@ export default function DataExportSection({ slug }: Props) {
   if (plain) {
     return (
       <>
-        <SectionCard title="Export data">
-          {exportCardConfigs.map((card) => (
-            <SettingRow key={card.id} label={card.title} description={card.description(context)}>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={Boolean(card.disabled)}
-                onClick={() => onCardAction(card.action)}
-              >
-                {card.buttonLabel(context)}
-              </Button>
-            </SettingRow>
-          ))}
+        <SectionCard title="Export">
+          <PlainDataRow
+            icon={<ExportTileIcon />}
+            label="Everything as a CSV file"
+            hint={
+              typeof total === "number"
+                ? `${total === 0 ? "No" : total.toLocaleString()} ${total === 1 ? "request" : "requests"}`
+                : "Requests, votes and authors"
+            }
+            action="Export"
+            onClick={() => setDialogOpen(true)}
+          />
         </SectionCard>
         <ExportDialog slug={slug} open={dialogOpen} onOpenChange={setDialogOpen} />
       </>

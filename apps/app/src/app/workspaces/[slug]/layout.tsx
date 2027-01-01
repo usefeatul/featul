@@ -18,9 +18,6 @@ import {
 import { QuerySeed } from "@/components/global/QuerySeed";
 import { teamQueryKeys } from "@/lib/team/keys";
 import WorkspaceHeader from "@/components/global/WorkspaceHeader";
-import ClassicWorkspaceHeader from "@/components/classic/WorkspaceHeader";
-import ClassicSidebar from "@/components/classic/sidebar/Sidebar";
-import { getDashboardDesign } from "@/lib/dashboard/server";
 import {
   getServerSession,
   listServerDeviceAccounts,
@@ -40,15 +37,6 @@ export const revalidate = 30;
 const workspacePanelClass = [
   "flex h-full min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-background",
   "lg:relative lg:h-(--workspace-frame-height) lg:border-l lg:border-black/[0.07] dark:lg:border-white/[0.07]",
-].join(" ");
-
-/** The panel before the redesign: inset at the top and right, with no top bar above it. */
-const classicWorkspacePanelClass = [
-  "flex h-full min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-background",
-  "lg:relative lg:mt-1.5 lg:mr-1.5 lg:h-(--workspace-frame-height) lg:rounded-t-2xl lg:border lg:border-b-0",
-  "lg:border-black/[0.07] lg:shadow-[0_0_0_0.5px_rgba(0,0,0,0.03),0_0_3px_rgba(0,0,0,0.05)]",
-  "lg:before:pointer-events-none lg:before:absolute lg:before:inset-x-0 lg:before:top-0 lg:before:z-50 lg:before:h-6 lg:before:rounded-t-[inherit] lg:before:shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]",
-  "dark:lg:border-white/[0.07] dark:lg:shadow-[0_0_0_0.5px_rgba(0,0,0,0.5),0_0_3px_rgba(0,0,0,0.35)] dark:lg:before:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]",
 ].join(" ");
 
 /** Where floating bars go (components/global/Docked). Above the bottom bar on phones. */
@@ -112,7 +100,6 @@ export default async function WorkspaceLayout({
     .filter(Boolean);
   const { primary: p } = branding;
   const serverNow = Date.now();
-  const classic = (await getDashboardDesign()) === "classic";
   const sidebarProps = {
     initialCollapsed: initialSidebarCollapsed,
     initialPins: initialSidebarPins,
@@ -141,38 +128,22 @@ export default async function WorkspaceLayout({
         maxWidth="full"
         noPadding
       >
-        <style>{`:root{--primary:${p};--ring:${p};--sidebar-primary:${p};--workspace-mobile-nav-height:calc(3.5rem + env(safe-area-inset-bottom));--workspace-frame-height:100dvh;} ${classic ? "@media (min-width:64rem){:root{--workspace-frame-height:calc(100dvh - 0.375rem);}} " : ""}html:has(.workspace-shell),body:has(.workspace-shell){overflow:hidden;overscroll-behavior:none;}`}</style>
+        <style>{`:root{--primary:${p};--ring:${p};--sidebar-primary:${p};--workspace-mobile-nav-height:calc(3.5rem + env(safe-area-inset-bottom));--workspace-frame-height:100dvh;} html:has(.workspace-shell),body:has(.workspace-shell){overflow:hidden;overscroll-behavior:none;}`}</style>
         <BrandVarsEffect primary={p} />
         {members ? <QuerySeed entries={[{ queryKey: teamQueryKeys.members(slug), data: members }]} /> : null}
         <WorkspaceEvents slug={slug} />
-        {classic ? (
-          <>
-            <ClassicSidebar {...sidebarProps} />
-            <main data-peek-frame className={classicWorkspacePanelClass}>
-              <EditorHeaderProvider>
-                <ClassicWorkspaceHeader />
-                {scrollArea}
-              </EditorHeaderProvider>
-              {dock}
-            </main>
-          </>
-        ) : (
-          <>
-            <Sidebar {...sidebarProps} initialClosedSections={initialClosedSections} />
-            <main data-peek-frame className={workspacePanelClass}>
-              <EditorHeaderProvider>
-                <WorkspaceHeader />
-                {scrollArea}
-              </EditorHeaderProvider>
-              {dock}
-            </main>
-            <Suspense fallback={null}>
-              <SettingsWindow slug={slug} workspaceName={ws?.name ?? slug} workspaceLogo={ws?.logo} />
-            </Suspense>
-          </>
-        )}
+        <Sidebar {...sidebarProps} initialClosedSections={initialClosedSections} />
+        <main data-peek-frame className={workspacePanelClass}>
+          <EditorHeaderProvider>
+            <WorkspaceHeader />
+            {scrollArea}
+          </EditorHeaderProvider>
+          {dock}
+        </main>
+        <Suspense fallback={null}>
+          <SettingsWindow slug={slug} workspaceName={ws?.name ?? slug} workspaceLogo={ws?.logo} />
+        </Suspense>
         <MobileSidebar
-          classic={classic}
           initialCounts={counts}
           initialHelp={helpSettings}
           initialTimezone={timezone}

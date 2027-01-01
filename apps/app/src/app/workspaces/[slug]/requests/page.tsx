@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import RequestList from "@/components/requests/RequestList";
-import ClassicRequestList from "@/components/classic/requests/RequestList";
-import { getDashboardDesign } from "@/lib/dashboard/server";
 import PostCountSeed from "@/components/requests/PostCountSeed";
 import { createPageMetadata } from "@/lib/seo";
 import { readInitialSelectionState } from "@/lib/selection/server";
@@ -35,10 +33,9 @@ export default async function RequestsPage({ params, searchParams }: Props) {
 
   const sp = await resolveSearchParams(searchParams);
 
-  const classic = (await getDashboardDesign()) === "classic";
   // A refresh with a request open in the side peek loads it alongside the list.
   const { peek: rawPeek, ...listParams } = (sp ?? {}) as Record<string, string | string[] | undefined>;
-  const peekSlug = !classic && typeof rawPeek === "string" && rawPeek ? rawPeek : null;
+  const peekSlug = typeof rawPeek === "string" && rawPeek ? rawPeek : null;
   const [data, peekData] = await Promise.all([
     loadRequestsPageData({ slug, searchParams: sp }),
     peekSlug
@@ -61,16 +58,6 @@ export default async function RequestsPage({ params, searchParams }: Props) {
         search={data.search}
         count={data.totalCount}
       />
-      {classic ? (
-        <ClassicRequestList
-          items={data.rows}
-          workspaceSlug={slug}
-          initialTotalCount={data.totalCount}
-          initialOffset={(data.page - 1) * data.pageSize + data.rows.length}
-          initialIsSelecting={initialIsSelecting}
-          initialSelectedIds={initialSelectedIds}
-        />
-      ) : (
       <RequestList
         items={data.rows}
         workspaceSlug={slug}
@@ -81,7 +68,6 @@ export default async function RequestsPage({ params, searchParams }: Props) {
         initialSelectedIds={initialSelectedIds}
         initialPeek={peekSlug && peekData ? { slug: peekSlug, data: peekData } : undefined}
       />
-      )}
     </section>
   );
 }

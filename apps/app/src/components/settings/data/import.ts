@@ -60,6 +60,8 @@ export async function invalidateWorkspaceImportQueries(
   slug: string
 ): Promise<void> {
   await Promise.all([
+    // The settings window's Data rows show how many requests each import brought.
+    queryClient.invalidateQueries({ queryKey: ["settings-window", slug] }),
     queryClient.invalidateQueries({ queryKey: ["status-counts", slug] }),
     queryClient.invalidateQueries({ queryKey: ["boards", slug] }),
     queryClient.invalidateQueries({ queryKey: ["feedback-boards", slug] }),

@@ -7,11 +7,9 @@ import {
   resolveSearchParams,
 } from "@/utils/search/params";
 import { getChangelogListData, getChangelogPeekData } from "./data";
-import { ChangelogList } from "@/components/changelog/ChangelogList";
 import ChangelogTable from "@/components/changelog/notion/ChangelogTable";
 import RequestPagination from "@/components/requests/RequestPagination";
 import { QuerySeed } from "@/components/global/QuerySeed";
-import { getDashboardDesign } from "@/lib/dashboard/server";
 import { parseChangelogView } from "@/lib/changelog/view";
 
 export const revalidate = 0;
@@ -38,14 +36,13 @@ export default async function ChangelogListPage({
   const pageSize = PAGE_SIZE;
   const offset = (page - 1) * pageSize;
 
-  const isClassic = (await getDashboardDesign()) === "classic";
   // A refresh with the side peek open loads its entry with the page.
-  const peekId = !isClassic && typeof sp.peek === "string" ? sp.peek : null;
+  const peekId = typeof sp.peek === "string" ? sp.peek : null;
   const [data, peek] = await Promise.all([
     getChangelogListData(slug, {
       limit: pageSize,
       offset,
-      grouped: isClassic ? undefined : parseChangelogView(sp),
+      grouped: parseChangelogView(sp),
     }),
     // On failure the panel asks again itself and says what went wrong.
     peekId ? getChangelogPeekData(slug, peekId).catch(() => null) : null,
@@ -63,42 +60,30 @@ export default async function ChangelogListPage({
 
   return (
     <section className="-mx-4 space-y-3 bg-background sm:-mx-8 lg:-mx-12 xl:-mx-16">
-      {isClassic ? (
-        <ChangelogList
-          items={entries}
-          workspaceSlug={slug}
-          initialTotalCount={data.total}
-          initialIsSelecting={initialIsSelecting}
-          initialSelectedIds={initialSelectedIds}
+      {peek?.linked.length ? (
+        <QuerySeed
+          entries={[
+            {
+              queryKey: ["changelog-linked", slug, peek.entry.relatedPostIds],
+              data: peek.linked,
+            },
+          ]}
         />
-      ) : (
-        <>
-          {peek?.linked.length ? (
-            <QuerySeed
-              entries={[
-                {
-                  queryKey: ["changelog-linked", slug, peek.entry.relatedPostIds],
-                  data: peek.linked,
-                },
-              ]}
-            />
-          ) : null}
-          <ChangelogTable
-          items={entries}
-          workspaceSlug={slug}
-          groupCounts={data.groupCounts}
-          availableTags={data.availableTags}
-          initialTotalCount={data.total}
-          initialIsSelecting={initialIsSelecting}
-          initialSelectedIds={initialSelectedIds}
-            initialPeek={
-              peek
-                ? { entry: peek.entry, availableTags: peek.availableTags }
-                : undefined
-            }
-          />
-        </>
-      )}
+      ) : null}
+      <ChangelogTable
+        items={entries}
+        workspaceSlug={slug}
+        groupCounts={data.groupCounts}
+        availableTags={data.availableTags}
+        initialTotalCount={data.total}
+        initialIsSelecting={initialIsSelecting}
+        initialSelectedIds={initialSelectedIds}
+        initialPeek={
+          peek
+            ? { entry: peek.entry, availableTags: peek.availableTags }
+            : undefined
+        }
+      />
       <div className="px-4 sm:px-6">
         <RequestPagination
           workspaceSlug={slug}

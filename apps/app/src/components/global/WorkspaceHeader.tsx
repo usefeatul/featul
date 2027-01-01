@@ -16,7 +16,6 @@ import RequestsPageHead from "@/components/requests/RequestsPageHead";
 import ChangelogPageHead from "@/components/changelog/notion/ChangelogPageHead";
 import MembersPageHead, { InviteButton } from "@/components/members/MembersPageHead";
 import ArticlesPageHead from "@/components/help/notion/ArticlesPageHead";
-import { useIsClassicDashboard } from "@/components/providers/DashboardDesign";
 import RoadmapHeaderActions from "@/components/roadmap/RoadmapHeaderActions";
 import RoadmapPageHead from "@/components/roadmap/RoadmapPageHead";
 
@@ -135,7 +134,6 @@ export default function WorkspaceHeader({
     ? getSectionMeta(rest[1] || "branding")
     : null;
   const editorContext = useEditorHeaderActionsOptional();
-  const isClassic = useIsClassicDashboard();
   const actions = editorActions ?? editorContext?.actions ?? [];
   const hasEmbeddedEditorHeader =
     (rest[0] === "changelog" || rest[0] === "help") &&
@@ -247,7 +245,7 @@ export default function WorkspaceHeader({
         </header>
       );
     }
-    if (showChangelogActions && !isClassic) {
+    if (showChangelogActions) {
       return (
         <header className="peek-inset relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
           <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3 lg:hidden">
@@ -258,7 +256,7 @@ export default function WorkspaceHeader({
         </header>
       );
     }
-    if (isMembersSection && !isClassic) {
+    if (isMembersSection) {
       return (
         <header className="peek-inset relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
           <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3 lg:hidden">
@@ -269,7 +267,7 @@ export default function WorkspaceHeader({
         </header>
       );
     }
-    if (isHelpList && !helpPage && !isClassic) {
+    if (isHelpList && !helpPage) {
       return (
         <header className="peek-inset relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
           <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3 lg:hidden">
@@ -286,7 +284,7 @@ export default function WorkspaceHeader({
         </header>
       );
     }
-    if (showRoadmapActions && !isClassic) {
+    if (showRoadmapActions) {
       return (
         <header className="peek-inset relative z-40 shrink-0 bg-background px-4 sm:px-6 lg:px-10 lg:pb-2">
           <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 sm:gap-3 lg:hidden">

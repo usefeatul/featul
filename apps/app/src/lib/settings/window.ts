@@ -1,32 +1,15 @@
 "use client";
 
 /**
- * Settings open as a window over the page you are on (`?settings=branding`), or
- * as the full `/settings/{section}` page. Each person picks which in Appearance;
- * phones and the classic dashboard always get the full page.
+ * Settings open as a window over the page you are on (`?settings=branding`).
+ * Phones, too narrow for the window, get the `/settings/{section}` page instead.
  */
 export const SETTINGS_PARAM = "settings";
 
-export const SETTINGS_MODE_COOKIE = "featul_settings_mode";
-
-export type SettingsMode = "window" | "page";
-
-export function readSettingsMode(): SettingsMode {
-  if (typeof document === "undefined") return "window";
-  const match = document.cookie.match(new RegExp(`(?:^|; )${SETTINGS_MODE_COOKIE}=([^;]*)`));
-  return match?.[1] === "page" ? "page" : "window";
-}
-
-export function writeSettingsMode(mode: SettingsMode) {
-  document.cookie = `${SETTINGS_MODE_COOKIE}=${mode}; Path=/; Max-Age=31536000; SameSite=Lax`;
-}
-
-/** True when a settings link should open the window instead of the page. */
+/** True when a settings link should open the window: everywhere but phones. */
 export function canOpenSettingsWindow() {
   if (typeof window === "undefined") return false;
-  if (document.documentElement.dataset.dashboard === "classic") return false;
-  if (!window.matchMedia("(min-width: 64rem)").matches) return false;
-  return readSettingsMode() === "window";
+  return window.matchMedia("(min-width: 64rem)").matches;
 }
 
 /** The current address with the window showing `section`, or closed. */
