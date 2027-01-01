@@ -18,7 +18,6 @@ import { useSettingsPlain } from "./plain";
 type Feature =
   | "branding"
   | "team"
-  | "domain"
   | "tags"
   | "changelog_tags"
   | "boards"
@@ -50,17 +49,6 @@ function buildMessage(
     return {
       title: "Branding enabled",
       detail: "Some options are limited on this plan",
-    };
-  }
-  if (feature === "domain") {
-    if (plan === "free")
-      return {
-        title: "Custom domain available on Starter or Professional",
-        detail: "Upgrade to add a custom domain",
-      };
-    return {
-      title: "Custom domain included in your plan",
-      detail: "You can configure a custom domain",
     };
   }
   if (feature === "team") {

@@ -9,11 +9,3 @@ export type DomainInfo = {
   status: "pending" | "verified" | "error"
 } | null
 
-export type DNSStatus = "pending" | "verified" | "error"
-
-/** Tailwind text color for DNS verification status. */
-export function dnsStatusBadgeClass(status: DNSStatus) {
-  if (status === "pending") return "text-orange-500"
-  if (status === "verified") return "text-green-500"
-  return "text-red-500"
-}

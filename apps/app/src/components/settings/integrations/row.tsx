@@ -26,6 +26,7 @@ export function ToolRow({
   name,
   status,
   tick = true,
+  mark,
   open = false,
   onToggle,
   connect,
@@ -37,6 +38,8 @@ export function ToolRow({
   status?: string;
   /** Show the green tick before the status; off for rows that aren't connections. */
   tick?: boolean;
+  /** Replaces the green tick, e.g. a ring for something half set up. */
+  mark?: React.ReactNode;
   open?: boolean;
   onToggle?: () => void;
   /** For a tool that isn't connected: what it would do, and how to connect it. */
@@ -96,9 +99,9 @@ export function ToolRow({
       >
         {logo}
         <span className={cn("min-w-0 flex-1 truncate font-medium", notion.text)}>{name}</span>
-        {tick ? <FeatureRing on /> : null}
+        {mark ?? (tick ? <FeatureRing on /> : null)}
         {status ? (
-          <span className={cn("shrink-0 truncate text-[13px]", tick ? notion.label : cn("hidden sm:inline", notion.faint))}>
+          <span className={cn("shrink-0 truncate text-[13px]", tick || mark ? notion.label : cn("hidden sm:inline", notion.faint))}>
             {status}
           </span>
         ) : null}

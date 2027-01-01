@@ -10,7 +10,7 @@ import { notion } from "@/components/requests/page/notion";
    tilted pages of the side peek's states sit on top with the list's glyph and a
    blue + badge. */
 
-export type SettingsEmptyKind = "key" | "member" | "invite" | "board" | "tag" | "update" | "issue";
+export type SettingsEmptyKind = "key" | "member" | "invite" | "board" | "tag" | "update" | "issue" | "domain";
 
 const glyphFill = "fill-[#B4B3B0] dark:fill-[#737373]";
 const glyphStroke = "stroke-[#B4B3B0] dark:stroke-[#737373]";
@@ -79,6 +79,18 @@ function Glyph({ kind }: { kind: SettingsEmptyKind }) {
           <path d="M51.5 45.5h5l1.8 6.5a1.4 1.4 0 0 1-1.4 1.8h-2.4a1.6 1.6 0 0 1-1.5-1.2z" className={glyphFill} />
         </g>
       );
+    case "domain":
+      return (
+        <g>
+          <circle cx="60" cy="37" r="11.5" className={glyphFill} />
+          <path
+            d="M48.5 37h23M60 25.5c3.6 3.3 4.9 7.3 4.9 11.5S63.6 45.2 60 48.5M60 25.5c-3.6 3.3-4.9 7.3-4.9 11.5s1.3 8.2 4.9 11.5"
+            fill="none"
+            strokeWidth="1.8"
+            className={pageStroke}
+          />
+        </g>
+      );
     case "issue":
       return (
         <g>
@@ -111,12 +123,71 @@ export function SettingsEmptyIcon({ kind }: { kind: SettingsEmptyKind }) {
   );
 }
 
+type EmptyAction = { label: string; onClick?: () => void; href?: string; external?: boolean };
+
+/** The icon, what's missing, one line and the action, centred over the faded placeholder. */
+function EmptyOverlay({
+  kind,
+  title,
+  line,
+  action,
+  className,
+}: {
+  kind: SettingsEmptyKind;
+  title: string;
+  line: React.ReactNode;
+  action?: EmptyAction;
+  className?: string;
+}) {
+  const actionClass = "cursor-pointer font-medium text-[#2383E2] hover:underline dark:text-[#5B9FE8]";
+  return (
+    <div
+      role="row"
+      className={cn(
+        "absolute inset-x-0 top-5 flex flex-col items-center gap-1 px-6 py-3.5 text-center",
+        className,
+        "bg-[radial-gradient(ellipse_46%_56%_at_50%_50%,#F9F9F8_62%,#F9F9F800_100%)]",
+        "dark:bg-[radial-gradient(ellipse_46%_56%_at_50%_50%,#202020_62%,#20202000_100%)]",
+      )}
+    >
+      <SettingsEmptyIcon kind={kind} />
+      <p role="cell" className={cn("pt-2 text-sm font-semibold", notion.text)}>
+        {title}
+      </p>
+      <p className={cn("max-w-md text-[13px] leading-[18px] text-balance", notion.label)}>
+        {line}
+        {action ? (
+          <>
+            {" "}
+            {action.href ? (
+              action.external ? (
+                <a href={action.href} target="_blank" rel="noreferrer" className={actionClass}>
+                  {action.label}
+                </a>
+              ) : (
+                <Link href={action.href} className={actionClass}>
+                  {action.label}
+                </Link>
+              )
+            ) : (
+              <button type="button" onClick={action.onClick} className={actionClass}>
+                {action.label}
+              </button>
+            )}
+          </>
+        ) : null}
+      </p>
+    </div>
+  );
+}
+
 const GHOSTS = [
   { opacity: "opacity-90", width: "w-[38%]" },
-  { opacity: "opacity-60", width: "w-[26%]" },
-  { opacity: "opacity-35", width: "w-[32%]" },
-  { opacity: "opacity-15", width: "w-[22%]" },
-  { opacity: "opacity-[0.06]", width: "w-[30%]" },
+  { opacity: "opacity-75", width: "w-[26%]" },
+  { opacity: "opacity-55", width: "w-[32%]" },
+  { opacity: "opacity-40", width: "w-[22%]" },
+  { opacity: "opacity-25", width: "w-[30%]" },
+  { opacity: "opacity-[0.12]", width: "w-[24%]" },
 ];
 const bar = "h-2 rounded-full bg-[#37352F]/[0.07] dark:bg-white/[0.08]";
 
@@ -137,10 +208,9 @@ export function PlainEmptyTable({
   head: React.ReactNode;
   title: string;
   line: React.ReactNode;
-  action?: { label: string; onClick?: () => void; href?: string; external?: boolean };
+  action?: EmptyAction;
   label?: string;
 }) {
-  const actionClass = "cursor-pointer font-medium text-[#2383E2] hover:underline dark:text-[#5B9FE8]";
   return (
     <div
       role="table"
@@ -156,7 +226,7 @@ export function PlainEmptyTable({
       >
         {head}
       </div>
-      <div className="relative h-[196px]">
+      <div className="relative h-[216px]">
         <div aria-hidden className="flex flex-col">
           {GHOSTS.map((ghost, index) => (
             <div key={index} className={cn("flex h-9 items-center gap-3 px-3.5", ghost.opacity)}>
@@ -168,43 +238,51 @@ export function PlainEmptyTable({
             </div>
           ))}
         </div>
-        <div
-          role="row"
-          className={cn(
-            "absolute inset-x-0 top-5 flex flex-col items-center gap-1 px-6 py-3.5 text-center",
-            "bg-[radial-gradient(ellipse_46%_56%_at_50%_50%,#F9F9F8_62%,#F9F9F800_100%)]",
-            "dark:bg-[radial-gradient(ellipse_46%_56%_at_50%_50%,#202020_62%,#20202000_100%)]",
-          )}
-        >
-          <SettingsEmptyIcon kind={kind} />
-          <p role="cell" className={cn("pt-2 text-sm font-semibold", notion.text)}>
-            {title}
-          </p>
-          <p className={cn("max-w-md text-[13px] leading-[18px] text-balance", notion.label)}>
-            {line}
-            {action ? (
-              <>
-                {" "}
-                {action.href ? (
-                  action.external ? (
-                    <a href={action.href} target="_blank" rel="noreferrer" className={actionClass}>
-                      {action.label}
-                    </a>
-                  ) : (
-                    <Link href={action.href} className={actionClass}>
-                      {action.label}
-                    </Link>
-                  )
-                ) : (
-                  <button type="button" onClick={action.onClick} className={actionClass}>
-                    {action.label}
-                  </button>
-                )}
-              </>
-            ) : null}
-          </p>
-        </div>
+        <EmptyOverlay kind={kind} title={title} line={line} action={action} />
       </div>
+    </div>
+  );
+}
+
+/**
+ * An empty thing that is written as sentences rather than a table (Paper "Domain
+ * 5 · Empty"): a grey well of faded sentence lines, each a dot, words and a
+ * darker chip, under the same icon, line and action.
+ */
+const SENTENCE_GHOSTS = ["opacity-90", "opacity-75", "opacity-55", "opacity-40", "opacity-25", "opacity-[0.12]"];
+
+export function PlainEmptySentences({
+  kind,
+  title,
+  line,
+  action,
+  label,
+}: {
+  kind: SettingsEmptyKind;
+  title: string;
+  line: React.ReactNode;
+  action?: EmptyAction;
+  label?: string;
+}) {
+  const chip = "h-3.5 rounded-full bg-[#37352F]/[0.1] dark:bg-white/[0.12]";
+  return (
+    <div
+      role="table"
+      aria-label={label}
+      className="relative mt-1.5 h-[236px] overflow-hidden rounded-xl bg-[#F9F9F8] dark:bg-[#202020]"
+    >
+      <div aria-hidden className="flex flex-col gap-5 px-5 py-5">
+        {SENTENCE_GHOSTS.map((opacity, index) => (
+          <div key={index} className={cn("flex items-center gap-2.5", opacity)}>
+            <span className="size-4 shrink-0 rounded-full bg-[#37352F]/[0.08] dark:bg-white/[0.08]" />
+            <span className={cn(bar, "w-[16%]")} />
+            <span className={cn(chip, "w-[14%]")} />
+            <span className={cn(bar, "w-[12%]")} />
+            <span className={cn(chip, index % 2 ? "w-[18%]" : "w-[22%]")} />
+          </div>
+        ))}
+      </div>
+      <EmptyOverlay kind={kind} title={title} line={line} action={action} className="top-9" />
     </div>
   );
 }
