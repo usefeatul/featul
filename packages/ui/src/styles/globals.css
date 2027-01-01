@@ -215,6 +215,12 @@
   --color-shadow-color: var(--shadow-color);
 }
 
+/* A held switch keeps the closed hand wherever the pointer goes (components/switch.tsx). */
+html[data-switch-grabbing],
+html[data-switch-grabbing] * {
+  cursor: grabbing !important;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

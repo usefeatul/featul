@@ -27,6 +27,11 @@ import { cn } from "@featul/ui/lib/utils";
  * Drag: past a few pixels the knob follows the pointer; let go and it lands on the nearer
  * side, toggling through the hidden input when that side differs, so onCheckedChange gets a
  * normal change event. The click that ends a drag is swallowed.
+ *
+ * Cursor: the pointing hand for hovering and clicking. The system closed hand (grabbing, as
+ * the editor's block drag handle uses) shows only once the press turns into a grab: the
+ * pointer moves past the drag threshold, or the press is held past GRAB_AFTER. It is set on
+ * <html> for the rest of the hold, so it stays when the pointer leaves the switch mid-drag.
  */
 
 type Size = "sm" | "default" | "lg";
@@ -62,6 +67,14 @@ const RELEASE = { type: "spring", stiffness: 500, damping: 36, mass: 0.6 } as co
 const STRETCH = 1.25;
 /** Pixels the pointer has to move before a press becomes a drag. */
 const DRAG_START = 3;
+/** A press held this long without moving is a grab, not a click (ms). */
+const GRAB_AFTER = 250;
+
+/** Shows the closed hand everywhere until the press ends (see globals.css). */
+const grabbing = (on: boolean) => {
+  if (on) document.documentElement.setAttribute("data-switch-grabbing", "");
+  else document.documentElement.removeAttribute("data-switch-grabbing");
+};
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const n = (v: number) => Math.round(v * 100) / 100;
@@ -208,7 +221,15 @@ function Switch({
     [left, right, reduceMotion],
   );
 
+  const grabTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  React.useEffect(() => () => clearTimeout(grabTimer.current), []);
+
   const release = React.useCallback(() => {
+    if (grabTimer.current !== undefined) {
+      clearTimeout(grabTimer.current);
+      grabTimer.current = undefined;
+      grabbing(false);
+    }
     if (dragEnded.current) {
       dragEnded.current = false;
       return;
@@ -270,6 +291,9 @@ function Switch({
         const geo = geometry.current;
         const el = event.currentTarget;
         el.setPointerCapture?.(event.pointerId);
+        // A quick press is a click and keeps the pointing hand; holding it turns into a grab.
+        clearTimeout(grabTimer.current);
+        grabTimer.current = setTimeout(() => grabbing(true), GRAB_AFTER);
         drag.current = {
           id: event.pointerId,
           startX: event.clientX,
@@ -292,6 +316,8 @@ function Switch({
         if (!state.active) {
           if (Math.abs(dx) < DRAG_START) return;
           state.active = true;
+          clearTimeout(grabTimer.current);
+          grabbing(true);
           left.stop();
           right.stop();
         }
