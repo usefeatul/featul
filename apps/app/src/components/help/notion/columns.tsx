@@ -17,14 +17,14 @@ import { RowLead, TableCheckbox, gridLine, tableInset } from "@/components/reque
 import type { HelpArticleTrend } from "@featul/api/help/analytics";
 import type { HelpAdminArticle } from "../types";
 import { ArticleAuthor, ArticleStatusChip } from "./bits";
-import { Change, LockedViewsHeading, totalsOf } from "./trends";
+import { Change, LockedHelpfulHeading, LockedViewsHeading, totalsOf } from "./trends";
 import { ARTICLE_STATUS_LABELS, useArticleViewState } from "./view";
 
 export const ARTICLE_COLUMNS = {
   article: "min-w-0 flex-1",
   status: "peek-fold hidden w-[124px] shrink-0 md:flex",
   views: "peek-fold hidden w-[176px] shrink-0 sm:flex",
-  helpful: "peek-fold hidden w-[196px] shrink-0 lg:flex",
+  helpful: "peek-fold hidden w-[216px] shrink-0 lg:flex",
   author: "peek-fold hidden w-[170px] shrink-0 xl:flex",
   languages: "peek-fold hidden w-[132px] shrink-0 min-[1400px]:flex",
   updated: "flex w-[90px] shrink-0 sm:w-[110px]",
@@ -147,7 +147,7 @@ export function ArticleTableHeader({
   articles: HelpAdminArticle[];
   /** Set when the Views column shows recent views rather than all-time ones. */
   trendDays?: number;
-  /** Set on plans without analytics: the Views heading then offers Starter. */
+  /** Set on plans without analytics: the Views and Helpful headings then offer Starter. */
   lockedSlug?: string;
   isSelecting: boolean;
   allSelected: boolean;
@@ -175,6 +175,11 @@ export function ArticleTableHeader({
                 <Icon className={cn("size-3.5 shrink-0", notion.icon)} />
                 <span className="truncate">{label}</span>
               </LockedViewsHeading>
+            ) : column === "helpful" && lockedSlug ? (
+              <LockedHelpfulHeading workspaceSlug={lockedSlug}>
+                <Icon className={cn("size-3.5 shrink-0", notion.icon)} />
+                <span className="truncate">{label}</span>
+              </LockedHelpfulHeading>
             ) : (
               <>
                 {column === "article" ? (

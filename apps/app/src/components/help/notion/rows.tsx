@@ -30,10 +30,10 @@ import { useContextMenuPosition } from "@/hooks/useContextMenuPosition";
 import { canPeek } from "@/hooks/useRequestPeek";
 import { HelpCollectionIcon } from "../icons";
 import type { HelpArticleTrend } from "@featul/api/help/analytics";
-import type { HelpAdminArticle, HelpAdminCollection, HelpArticleLanguage } from "../types";
+import { helpfulRatio, type HelpAdminArticle, type HelpAdminCollection, type HelpArticleLanguage } from "../types";
 import { AuthorFaces, authorNames } from "./authors";
 import { ArticleStatusChip, ArticleStatusIcon, Helpful, ShortDay } from "./bits";
-import { ViewsCell } from "./trends";
+import { LockedHelpfulChange, ViewsCell } from "./trends";
 import { LanguageFlag } from "./flags";
 import { ArticleCell } from "./columns";
 import { ARTICLE_STATUS_LABELS } from "./view";
@@ -73,6 +73,8 @@ type ArticleRowProps = {
   article: HelpAdminArticle;
   /** Recent views, on plans with help center analytics. */
   trend?: HelpArticleTrend;
+  /** Set on plans without analytics: each Helpful cell then hints at the change since the last edit. */
+  lockedSlug?: string;
   href: string;
   selectionIndex: number;
   isSelecting?: boolean;
@@ -94,6 +96,7 @@ type ArticleRowProps = {
 export function ArticleRow({
   article,
   trend,
+  lockedSlug,
   href,
   selectionIndex,
   isSelecting = false,
@@ -115,6 +118,7 @@ export function ArticleRow({
   const onMouseDown = listeners?.onMouseDown as React.MouseEventHandler<HTMLLIElement> | undefined;
   const title = article.title || "Untitled";
   const published = article.status === "published";
+  const helpful = helpfulRatio(article);
 
   // A click opens the side peek; once rows are picked, shift or ⌘ click adds to them.
   const openPeek = (event: React.MouseEvent<HTMLAnchorElement>) => {
@@ -256,6 +260,7 @@ export function ArticleRow({
           </ArticleCell>
           <ArticleCell column="helpful">
             <Helpful article={article} votes />
+            {lockedSlug && helpful !== null ? <LockedHelpfulChange workspaceSlug={lockedSlug} ratio={helpful} /> : null}
           </ArticleCell>
           <ArticleCell column="author" className="gap-2">
             <AuthorFaces people={article.authors} />

@@ -147,6 +147,9 @@ function LockedProperty({
   card,
   cardClassName,
   triggerClassName,
+  wrapperClassName,
+  bare = false,
+  align = "start",
   children,
 }: {
   workspaceSlug: string;
@@ -155,13 +158,22 @@ function LockedProperty({
   card: ReactNode;
   cardClassName?: string;
   triggerClassName?: string;
+  wrapperClassName?: string;
+  /** Leave out the property's own button look, for a trigger styled from scratch. */
+  bare?: boolean;
+  align?: "start" | "end";
   children: ReactNode;
 }) {
   return (
     <HoverCard>
       <HoverCardTrigger asChild>
-        <span className="-mx-1.5 inline-flex min-w-0 max-w-[calc(100%+0.75rem)]">
-          <Pricing slug={workspaceSlug} collapsed={false} plan="free" triggerClassName={cn(buttonClass, "mx-0 max-w-full", triggerClassName)}>
+        <span className={wrapperClassName ?? "-mx-1.5 inline-flex min-w-0 max-w-[calc(100%+0.75rem)]"}>
+          <Pricing
+            slug={workspaceSlug}
+            collapsed={false}
+            plan="free"
+            triggerClassName={bare ? triggerClassName : cn(buttonClass, "mx-0 max-w-full", triggerClassName)}
+          >
             {children}
             <span className="sr-only">. {label} View plans</span>
           </Pricing>
@@ -169,7 +181,7 @@ function LockedProperty({
       </HoverCardTrigger>
       <HoverCardContent
         side="bottom"
-        align="start"
+        align={align}
         className={cn("w-[232px]", notion.font, cardClassName)}
         innerClassName="flex flex-col gap-2.5 p-3"
       >
@@ -270,6 +282,77 @@ function EditSide({ label, width, after = false }: { label: string; width: strin
   );
 }
 
+/** The locked Helpful card: the share before and after an edit, both hidden. */
+function HelpfulTeaser({ title }: { title: string }) {
+  return (
+    <>
+      <span className={cn("text-[13px] leading-[18px] font-medium", notion.text)}>{title}</span>
+      <span aria-hidden className="flex items-center gap-2.5">
+        <EditSide label="Before" width="55%" />
+        <span className={cn("text-sm", notion.placeholder)}>→</span>
+        <EditSide label="After" width="80%" after />
+      </span>
+      <LockNote>See if edits help, on Starter</LockNote>
+    </>
+  );
+}
+
+function LockTile() {
+  return (
+    <span className={cn("inline-flex size-5 shrink-0 items-center justify-center rounded-[5px]", tagClass, starterClass)}>
+      <LockIcon size={11} />
+    </span>
+  );
+}
+
+/** The table's Helpful heading on a plan without analytics: the name and a lock, since Views already names Starter. */
+export function LockedHelpfulHeading({ workspaceSlug, children }: { workspaceSlug: string; children: ReactNode }) {
+  return (
+    <LockedProperty
+      workspaceSlug={workspaceSlug}
+      label="Whether your edits help comes with Starter."
+      triggerClassName={cn("min-h-[26px] text-[13px] leading-4", notion.label)}
+      cardClassName="w-[236px]"
+      card={<HelpfulTeaser title="Before and after your edits" />}
+    >
+      {children}
+      <LockTile />
+    </LockedProperty>
+  );
+}
+
+/** A blank chip at the end of a row's Helpful cell, where the change since the last edit would be. */
+export function LockedHelpfulChange({ workspaceSlug, ratio }: { workspaceSlug: string; ratio: number }) {
+  return (
+    <LockedProperty
+      workspaceSlug={workspaceSlug}
+      label="The change since the last edit comes with Starter."
+      wrapperClassName="relative z-10 ml-auto inline-flex shrink-0"
+      bare
+      align="end"
+      triggerClassName={cn(
+        "group/chip inline-flex h-4 w-[26px] cursor-pointer items-center justify-center rounded-[4px] bg-[#37352F]/[0.06] transition-colors dark:bg-white/[0.06]",
+        "hover:bg-[#4D7A1B]/10 focus-visible:outline-2 focus-visible:outline-ring data-[state=open]:bg-[#4D7A1B]/10 dark:hover:bg-[#8DBA52]/[0.14] dark:data-[state=open]:bg-[#8DBA52]/[0.14]",
+        starterClass,
+      )}
+      cardClassName="w-[208px]"
+      card={
+        <>
+          <span className={cn("text-[13px] leading-[18px] font-medium", notion.text)}>Since the last edit</span>
+          <span className={cn("flex items-center gap-2 text-[13px] leading-[18px]", notion.text)}>
+            <span aria-hidden className={cn("h-3.5 w-[30px]", blockClass)} />
+            <span aria-hidden className={notion.placeholder}>→</span>
+            <span className="tabular-nums">{ratio}%</span>
+          </span>
+          <LockNote>See if edits help, on Starter</LockNote>
+        </>
+      }
+    >
+      <LockIcon size={10} className="opacity-0 transition-opacity group-hover/chip:opacity-100 group-focus-visible/chip:opacity-100 group-data-[state=open]/chip:opacity-100" />
+    </LockedProperty>
+  );
+}
+
 /** "Dec 16", read in UTC like the days it labels. */
 export const dayLabel = (day: string) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
@@ -311,22 +394,10 @@ export function HelpfulProperty({
         workspaceSlug={workspaceSlug}
         label="Whether your edits help comes with Starter."
         cardClassName="w-[236px]"
-        card={
-          <>
-            <span className={cn("text-[13px] leading-[18px] font-medium", notion.text)}>Since your last edit</span>
-            <span aria-hidden className="flex items-center gap-2.5">
-              <EditSide label="Before" width="55%" />
-              <span className={cn("text-sm", notion.placeholder)}>→</span>
-              <EditSide label="After" width="80%" after />
-            </span>
-            <LockNote>See if edits help, on Starter</LockNote>
-          </>
-        }
+        card={<HelpfulTeaser title="Since your last edit" />}
       >
         {value}
-        <span className={cn("inline-flex size-5 shrink-0 items-center justify-center rounded-[5px]", tagClass, starterClass)}>
-          <LockIcon size={11} />
-        </span>
+        <LockTile />
       </LockedProperty>
     );
   }

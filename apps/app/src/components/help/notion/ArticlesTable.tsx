@@ -104,6 +104,8 @@ export default function ArticlesTable({
   const { data: trendData } = useHelpArticleTrends(workspaceSlug);
   // Recent views, once loaded and only on plans that include them.
   const trends = trendData?.allowed ? trendData.articles : undefined;
+  // Set on plans without analytics, where the Views and Helpful columns offer Starter.
+  const lockedSlug = trendData && !trendData.allowed ? workspaceSlug : undefined;
   const groups = useMemo(() => groupArticles(tree, view, trends), [tree, view, trends]);
   const capture = useRowMotion(listRef);
 
@@ -392,7 +394,7 @@ export default function ArticlesTable({
     <ArticleTableHeader
       articles={tree.articles}
       trendDays={trends ? trendData?.days : undefined}
-      lockedSlug={trendData && !trendData.allowed ? workspaceSlug : undefined}
+      lockedSlug={lockedSlug}
       isSelecting={isSelectingForRender}
       allSelected={selection.allSelected}
       onToggleAll={() => {
@@ -466,6 +468,7 @@ export default function ArticlesTable({
                             <ArticleRow
                               article={article}
                               trend={trends ? (trends[article.id] ?? emptyTrend(trendData!.days)) : undefined}
+                              lockedSlug={lockedSlug}
                               href={pageHref(article.id)}
                               selectionIndex={itemIndex.get(article.id) ?? 0}
                               onStartSelecting={startSelecting}
