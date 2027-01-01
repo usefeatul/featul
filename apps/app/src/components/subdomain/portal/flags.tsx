@@ -88,6 +88,7 @@ export function PortalFlagChips({
   size = "row",
   tip = true,
   fit = false,
+  icons = false,
   href,
   onClick,
   className,
@@ -97,6 +98,8 @@ export function PortalFlagChips({
   tip?: boolean;
   /** Hide the words in a narrow `@container/title`. */
   fit?: boolean;
+  /** Icons only, for a column too narrow for words; the tooltip names the flag. */
+  icons?: boolean;
   href?: string;
   onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
   className?: string;
@@ -112,7 +115,7 @@ export function PortalFlagChips({
           flag={flag}
           size={size}
           tip={tip}
-          labelClass={fit ? LABEL_FIT[active.length] : undefined}
+          labelClass={icons ? "hidden" : fit ? LABEL_FIT[active.length] : undefined}
           href={href}
           onClick={onClick}
         />

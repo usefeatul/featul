@@ -109,10 +109,10 @@ export function RoadmapMobileList({
                   <StatusIcon status={status} className="mt-[3px] size-3.5 shrink-0" />
                   <span className={cn("min-w-0 flex-1 text-[15px] font-medium leading-5", notion.text)}>
                     {item.title}
-                    {item.isPinned ? (
+                    {item.isPinned || item.isFeatured || item.isLocked ? (
                       <>
                         {" "}
-                        <PortalFlagChips flags={{ isPinned: true }} tip={false} className="inline-flex align-[1px]" />
+                        <PortalFlagChips flags={item} tip={false} className="inline-flex align-[1px]" />
                       </>
                     ) : null}
                   </span>

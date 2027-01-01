@@ -590,8 +590,8 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
                   >
                     <StatusIcon status={status} className="size-3.5 shrink-0" />
                     <span className={cn("min-w-0 truncate font-medium", notion.text)}>{item.title}</span>
-                    {/* Says why a pinned idea sits above ones with more votes. */}
-                    {item.isPinned ? <PortalFlagChips flags={{ isPinned: true }} /> : null}
+                    {/* Same chips as the feedback list, as icons in this narrow column; a pinned one says why it sits above ideas with more votes. */}
+                    <PortalFlagChips flags={item} icons />
                     <span className={cn("ml-auto shrink-0 pl-1 text-xs tabular-nums", notion.label)}>
                       {item.upvotes}
                       <span className="sr-only"> votes</span>
