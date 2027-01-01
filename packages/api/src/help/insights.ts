@@ -5,10 +5,14 @@ import {
   changelogEntry,
   helpArticle,
   helpArticleDaily,
+  helpCollection,
   helpSearchDaily,
+  helpSearchGap,
   post,
+  user,
   workspace,
 } from "@featul/db";
+import type { HelpSearchGapReason, HelpSearchGapStatus } from "@featul/db/schema";
 import { createTitleIndex } from "./import/dedupe";
 import { helpQueryTerms } from "./rank";
 import { utcDay } from "./stats";
@@ -30,7 +34,7 @@ function nodeText(node: unknown): string {
 }
 
 /** The opening words of a document or a plain or markdown description. */
-function excerptOf(value: unknown) {
+export function excerptOf(value: unknown) {
   const text =
     typeof value === "string"
       ? value.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[#*_`>]/g, "")
@@ -333,8 +337,19 @@ export type HelpSearchGapRequest = {
   votes: number;
 };
 
+/** What the team decided about a gap, once it's no longer open. */
+export type HelpSearchGapDecision = {
+  /** The article the search is pointed to, while answered. */
+  article: { id: string; title: string; slug: string; status: string; collectionName: string | null } | null;
+  reason: HelpSearchGapReason | null;
+  by: { name: string | null; image: string | null } | null;
+  at: string;
+};
+
 export type HelpSearchGap = {
   query: string;
+  status: HelpSearchGapStatus;
+  decision: HelpSearchGapDecision | null;
   count: number;
   lastDay: string;
   /** Newest first. */
@@ -366,12 +381,13 @@ export async function getHelpSearchGapsPayload(
 ): Promise<HelpSearchGapsPayload> {
   const gaps = await getHelpSearchGaps(db, workspaceId);
   if (allowed) return { allowed, items: await withRelated(db, workspaceId, gaps) };
+  const open = gaps.filter((gap) => gap.status === "open");
   return {
     allowed,
     items: [],
     hidden: {
-      total: gaps.reduce((sum, gap) => sum + gap.count, 0),
-      rows: gaps.slice(0, HIDDEN_ROWS).map(({ count, lastDay }) => ({ count, lastDay })),
+      total: open.reduce((sum, gap) => sum + gap.count, 0),
+      rows: open.slice(0, HIDDEN_ROWS).map(({ count, lastDay }) => ({ count, lastDay })),
     },
   };
 }
@@ -426,7 +442,7 @@ async function withRelated(db: Db, workspaceId: string, gaps: Omit<HelpSearchGap
       : [];
     const similar = own.length
       ? gaps
-          .filter((other) => other.query !== gap.query && (terms.get(other.query) ?? []).some((term) => own.includes(term)))
+          .filter((other) => other.query !== gap.query && other.status === "open" && (terms.get(other.query) ?? []).some((term) => own.includes(term)))
           .slice(0, GAP_SIMILAR)
           .map(({ query, count }) => ({ query, count }))
       : [];
@@ -434,13 +450,77 @@ async function withRelated(db: Db, workspaceId: string, gaps: Omit<HelpSearchGap
   });
 }
 
-/** Searches whose most recent run still found nothing. */
+/**
+ * Each decided gap of the workspace by its query. An answered gap whose article was deleted is open
+ * again, so it's left out.
+ */
+async function gapDecisions(db: Db, workspaceId: string) {
+  const rows: {
+    query: string;
+    status: HelpSearchGapStatus;
+    reason: HelpSearchGapReason | null;
+    at: Date;
+    byName: string | null;
+    byImage: string | null;
+    byId: string | null;
+    articleId: string | null;
+    articleTitle: string | null;
+    articleSlug: string | null;
+    articleStatus: string | null;
+    collectionName: string | null;
+  }[] = await db
+    .select({
+      query: helpSearchGap.query,
+      status: helpSearchGap.status,
+      reason: helpSearchGap.reason,
+      at: helpSearchGap.updatedAt,
+      byId: user.id,
+      byName: user.name,
+      byImage: user.image,
+      articleId: helpArticle.id,
+      articleTitle: helpArticle.title,
+      articleSlug: helpArticle.slug,
+      articleStatus: helpArticle.status,
+      collectionName: helpCollection.name,
+    })
+    .from(helpSearchGap)
+    .leftJoin(helpArticle, eq(helpSearchGap.articleId, helpArticle.id))
+    .leftJoin(helpCollection, eq(helpArticle.collectionId, helpCollection.id))
+    .leftJoin(user, eq(helpSearchGap.updatedBy, user.id))
+    .where(eq(helpSearchGap.workspaceId, workspaceId));
+  const decisions = new Map<string, { status: HelpSearchGapStatus; decision: HelpSearchGapDecision }>();
+  for (const row of rows) {
+    if (row.status === "open" || (row.status === "answered" && !row.articleId)) continue;
+    decisions.set(row.query, {
+      status: row.status,
+      decision: {
+        article: row.articleId
+          ? {
+              id: row.articleId,
+              title: row.articleTitle ?? "",
+              slug: row.articleSlug ?? "",
+              status: row.articleStatus ?? "draft",
+              collectionName: row.collectionName,
+            }
+          : null,
+        reason: row.status === "dismissed" ? row.reason : null,
+        by: row.byId ? { name: row.byName, image: row.byImage } : null,
+        at: new Date(row.at).toISOString(),
+      },
+    });
+  }
+  return decisions;
+}
+
+/** Searches whose most recent run still found nothing, and every search the team has decided on. */
 export async function getHelpSearchGaps(
   db: Db,
   workspaceId: string,
 ): Promise<Omit<HelpSearchGap, "requests" | "similar">[]> {
   const since = utcDay(daysAgo(GAP_DAYS));
-  const rows: Omit<HelpSearchGap, "days">[] = await db
+  const decisions = await gapDecisions(db, workspaceId);
+  const decided = [...decisions.keys()];
+  const rows: Omit<HelpSearchGap, "days" | "status" | "decision">[] = await db
     .select({
       query: helpSearchDaily.query,
       count: sql<number>`sum(${helpSearchDaily.count})::int`,
@@ -449,7 +529,11 @@ export async function getHelpSearchGaps(
     .from(helpSearchDaily)
     .where(and(eq(helpSearchDaily.workspaceId, workspaceId), gte(helpSearchDaily.day, since)))
     .groupBy(helpSearchDaily.query)
-    .having(sql`(array_agg(${helpSearchDaily.results} order by ${helpSearchDaily.day} desc))[1] = 0`)
+    .having(
+      decided.length
+        ? or(sql`(array_agg(${helpSearchDaily.results} order by ${helpSearchDaily.day} desc))[1] = 0`, inArray(helpSearchDaily.query, decided))
+        : sql`(array_agg(${helpSearchDaily.results} order by ${helpSearchDaily.day} desc))[1] = 0`,
+    )
     .orderBy(sql`sum(${helpSearchDaily.count}) desc`)
     .limit(100);
   if (rows.length === 0) return [];
@@ -484,5 +568,7 @@ export async function getHelpSearchGaps(
     ...row,
     count: Number(row.count),
     days: [...(byQuery.get(row.query)?.values() ?? [])],
+    status: decisions.get(row.query)?.status ?? "open",
+    decision: decisions.get(row.query)?.decision ?? null,
   }));
 }

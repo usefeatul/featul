@@ -205,6 +205,36 @@ export const helpSearchDaily = pgTable(
     }) as const,
 );
 
+export const helpSearchGapStatus = ["open", "answered", "dismissed"] as const;
+export type HelpSearchGapStatus = (typeof helpSearchGapStatus)[number];
+
+export const helpSearchGapReason = ["off-topic", "typo", "vague", "spam"] as const;
+export type HelpSearchGapReason = (typeof helpSearchGapReason)[number];
+
+/** What the team decided about a search gap. No row means it is open. */
+export const helpSearchGap = pgTable(
+  "help_search_gap",
+  {
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade" }),
+    /** The normalized query, as help_search_daily stores it. */
+    query: text("query").notNull(),
+    status: text("status", { enum: helpSearchGapStatus }).notNull().default("open"),
+    /** The article this search is pointed to, while answered. */
+    articleId: text("article_id").references(() => helpArticle.id, { onDelete: "set null" }),
+    /** Why it was dismissed. */
+    reason: text("reason", { enum: helpSearchGapReason }),
+    updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) =>
+    ({
+      pk: primaryKey({ columns: [table.workspaceId, table.query] }),
+      articleIdx: index("help_search_gap_article_idx").on(table.articleId),
+    }) as const,
+);
+
 /** People credited on an article. No rows means whoever created it. */
 export const helpArticleAuthor = pgTable(
   "help_article_author",

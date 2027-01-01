@@ -8,7 +8,7 @@ import { cn } from "@featul/ui/lib/utils";
 import { AnalyticsIcon, CaretDownIcon, Copy, LockIcon, SearchIcon, WriteIcon } from "@/components/global/icons";
 import { Tag, textActionClass } from "@/components/global/peek/blocks";
 import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
-import { CalendarPropIcon } from "@/components/requests/page/icons";
+import { CalendarPropIcon, StatusPropIcon } from "@/components/requests/page/icons";
 import { notion, notionChip } from "@/components/requests/page/notion";
 import { Meter } from "../notion/bits";
 import { Change, dayLabel, number, starterClass } from "../notion/trends";
@@ -20,7 +20,18 @@ import Pricing from "@/components/sidebar/pricing";
 import { useWorkspacePlan } from "@/hooks/useWorkspacePlan";
 import { InsightPeek } from "./InsightPeek";
 import { FooterCount, HiddenTable, InsightHead, InsightTable, primaryToolClass, type InsightRow, type PeekControls } from "./InsightTable";
-import { Empty, daysSince, newArticleHref, failed, relativeDay, useInsight } from "./data";
+import { Empty, daysSince, editArticleHref, newArticleHref, failed, relativeDay, useInsight } from "./data";
+import {
+  DismissStep,
+  DraftStep,
+  GapStatusChip,
+  GapStatusPicker,
+  PointStep,
+  decisionMoment,
+  reasonLabel,
+  useClosestArticles,
+  useGapActions,
+} from "./gap-actions";
 
 /** How far back searches are counted. */
 const WINDOW_DAYS = 90;
@@ -47,6 +58,8 @@ const sum = (days: GapDay[]) => days.reduce((total, day) => total + day.search +
 /** What stands out in a gap's days, newest first (Paper "Combined A" timeline). */
 function gapMoments(gap: HelpSearchGap, series: GapDay[], days: Period) {
   const moments: { key: string; glyph: Glyph; tone: Tone; title: string; detail: string }[] = [];
+  const decided = decisionMoment(gap, relativeDay);
+  if (decided) moments.push(decided);
   const window = seriesOf(gap, WINDOW_DAYS);
   const searched = window.map((day) => day.search + day.ai > 0);
   const firstAt = searched.indexOf(true);
@@ -140,10 +153,14 @@ function GapPeek({
   slug: string;
   gap: HelpSearchGap;
   /** Its place among the gaps, most searched first. */
-  rank: number;
+  rank: number | null;
   total: number;
   controls: PeekControls;
 }) {
+  const { set } = useGapActions(slug);
+  const { terms, articles } = useClosestArticles(slug, gap.query);
+  const closest = articles[0]?.shared ? articles[0] : undefined;
+  const pointed = gap.status === "answered" ? gap.decision?.article : null;
   const [days, setDays] = React.useState<Period>(30);
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const [hover, setHover] = React.useState<number | null>(null);
@@ -164,7 +181,6 @@ function GapPeek({
   const active = hover ?? peakAt;
   const shown = active === null ? undefined : series[active];
   const moments = gapMoments(gap, series, days);
-  const topRequest = gap.requests[0];
   const together = gap.similar.reduce((sum, other) => sum + other.count, gap.count);
 
   return (
@@ -230,11 +246,13 @@ function GapPeek({
             {first && first !== gap.lastDay ? <span className={cn("truncate", notion.faint)}>first {dayLabel(first)}</span> : null}
           </span>
         </Property>
-        <Property label="Rank">
-          <span className="tabular-nums">
-            #{rank} of {total} {total === 1 ? "gap" : "gaps"}
-          </span>
-        </Property>
+        {rank ? (
+          <Property label="Rank">
+            <span className="tabular-nums">
+              #{rank} of {total} open {total === 1 ? "gap" : "gaps"}
+            </span>
+          </Property>
+        ) : null}
         <Property label="Asked through">
           <span className="flex flex-wrap items-center gap-1.5">
             {search > 0 ? <Tag className={notionChip.gray.chip}>Search · {number(search)}</Tag> : null}
@@ -242,8 +260,25 @@ function GapPeek({
             {search + ai === 0 ? <span className={notion.placeholder}>–</span> : null}
           </span>
         </Property>
+        <Property label="Status">
+          <span className="flex min-w-0 items-center gap-2">
+            <GapStatusPicker slug={slug} gap={gap} />
+            {gap.status === "dismissed" && reasonLabel(gap.decision?.reason) ? (
+              <span className={cn("truncate", notion.faint)}>{reasonLabel(gap.decision?.reason)}</span>
+            ) : null}
+          </span>
+        </Property>
         <Property label="Articles found">
-          <span className={notion.placeholder}>None</span>
+          {pointed ? (
+            <span className="flex min-w-0 items-center gap-2">
+              <Link href={editArticleHref(slug, pointed.id)} className={cn("min-w-0 truncate underline decoration-current/30 underline-offset-[3px]", notion.text)}>
+                {pointed.title}
+              </Link>
+              {gap.decision ? <span className={cn("shrink-0", notion.faint)}>pointed {relativeDay(gap.decision.at.slice(0, 10)).toLowerCase()}</span> : null}
+            </span>
+          ) : (
+            <span className={notion.placeholder}>None</span>
+          )}
         </Property>
       </dl>
 
@@ -288,26 +323,55 @@ function GapPeek({
         ) : null}
 
         <NextStep>
-          <StepRow
-            glyph="doc"
-            tone="blue"
-            title="Write the article"
-            reason={<>Start one titled “{gap.query}”</>}
-            href={newArticleHref(slug, gap.query)}
-          />
-          {topRequest ? (
-            <StepRow
-              glyph="chat"
-              tone="gray"
-              title="Read the request"
-              reason={
-                <>
-                  “{topRequest.title}”{topRequest.votes ? `, ${topRequest.votes} ${topRequest.votes === 1 ? "vote" : "votes"}` : ""}
-                </>
-              }
-              href={`/workspaces/${slug}/requests/${topRequest.slug}`}
-            />
-          ) : null}
+          {gap.status === "open" ? (
+            <>
+              <DraftStep slug={slug} gap={gap} />
+              <PointStep
+                slug={slug}
+                gap={gap}
+                title="Point to an article"
+                reason={
+                  closest ? (
+                    <>
+                      {closest.article.title} has {closest.shared} of its {terms.length} {terms.length === 1 ? "word" : "words"}
+                    </>
+                  ) : (
+                    "Pick the article that answers it"
+                  )
+                }
+              />
+              <DismissStep slug={slug} gap={gap} onDone={controls.onNext} />
+            </>
+          ) : gap.status === "answered" && pointed ? (
+            <>
+              <StepRow
+                glyph="doc"
+                tone="green"
+                title="Open the article"
+                reason={pointed.collectionName ? `${pointed.title} in ${pointed.collectionName}` : pointed.title}
+                href={editArticleHref(slug, pointed.id)}
+              />
+              <PointStep slug={slug} gap={gap} title="Point to another article" reason="Searches for it show the one you pick" />
+              <StepRow
+                glyph="reopen"
+                tone="gray"
+                title="Move it back to Open"
+                reason="List it in Search gaps again"
+                onClick={() => void set(gap, { status: "open" })}
+              />
+            </>
+          ) : (
+            <>
+              <StepRow
+                glyph="reopen"
+                tone="gray"
+                title="Move it back to Open"
+                reason="List it in Search gaps again"
+                onClick={() => void set(gap, { status: "open" })}
+              />
+              <PointStep slug={slug} gap={gap} title="Point to an article" reason="Pick the article that answers it" />
+            </>
+          )}
         </NextStep>
 
         {gap.requests.length ? (
@@ -351,7 +415,30 @@ function GapPeek({
   );
 }
 
+/** A gap's status in the table: the chip, or for an answered gap the article it points to. */
+function StatusCell({ gap }: { gap: HelpSearchGap }) {
+  const article = gap.status === "answered" ? gap.decision?.article : null;
+  if (article) {
+    return (
+      <span className="flex min-w-0 items-center gap-1.5">
+        <svg viewBox="0 0 24 24" aria-hidden className="size-3.5 shrink-0 text-[#448361] dark:text-[#6C9B7D]">
+          <path fill="currentColor" d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6Zm2 16H8v-2h8v2Zm0-4H8v-2h8v2Zm-3-5V3.5L18.5 9H13Z" />
+        </svg>
+        <span className="min-w-0 truncate text-[#1C3829] dark:text-[#C9E3D3]">{article.title}</span>
+      </span>
+    );
+  }
+  const reason = gap.status === "dismissed" ? reasonLabel(gap.decision?.reason) : undefined;
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <GapStatusChip status={gap.status} />
+      {reason ? <span className={cn("min-w-0 truncate text-[13px]", notion.faint)}>{reason}</span> : null}
+    </span>
+  );
+}
+
 const SEARCH_COLUMN = { label: "Search", Icon: SearchIcon };
+const STATUS_COLUMN = { label: "Status", Icon: StatusPropIcon, className: "peek-fold hidden w-[220px] shrink-0 md:flex" };
 const GAP_COLUMNS = [
   { label: "Searches", Icon: AnalyticsIcon, className: "flex w-[120px] shrink-0 sm:w-[170px]" },
   { label: "Last searched", Icon: CalendarPropIcon, className: "peek-fold hidden w-[140px] shrink-0 sm:flex" },
@@ -441,6 +528,11 @@ export default function SearchGaps({ workspaceSlug }: { workspaceSlug: string })
   }
 
   const most = Math.max(...items.map((gap) => gap.count));
+  const open = items.filter((gap) => gap.status === "open");
+  const answered = items.filter((gap) => gap.status === "answered");
+  const dismissed = items.filter((gap) => gap.status === "dismissed");
+  const monthAgo = Date.now() - 30 * 86_400_000;
+  const answeredThisMonth = answered.filter((gap) => gap.decision && Date.parse(gap.decision.at) >= monthAgo).length;
   const row = (gap: HelpSearchGap): InsightRow => ({
     key: gap.query,
     title: gap.query,
@@ -448,6 +540,7 @@ export default function SearchGaps({ workspaceSlug }: { workspaceSlug: string })
     href: newArticleHref(workspaceSlug, gap.query),
     action: { label: "Write", Icon: WriteIcon, href: newArticleHref(workspaceSlug, gap.query) },
     cells: [
+      <StatusCell key="status" gap={gap} />,
       <span key="count" className="flex items-center gap-2.5 tabular-nums">
         <Meter value={Math.round((gap.count / most) * 100)} color="bg-[#529CCA]" className="peek-fold w-[90px]" />
         {gap.count}
@@ -462,36 +555,39 @@ export default function SearchGaps({ workspaceSlug }: { workspaceSlug: string })
       title="Search gaps"
       action={action}
       column={SEARCH_COLUMN}
-      columns={GAP_COLUMNS}
+      columns={[STATUS_COLUMN, ...GAP_COLUMNS]}
       sorts={[
         { id: "default", label: "Most searched" },
         { id: "recent", label: "Last searched" },
       ]}
       groups={[
+        { key: "open", label: "Open", color: "yellow", position: "open", rows: open.map(row) },
+        { key: "answered", label: "Answered", color: "green", position: "answered", rows: answered.map(row) },
         {
-          key: "week",
-          label: "This week",
-          color: "yellow",
-          position: "this week",
-          rows: items.filter((gap) => daysSince(gap.lastDay) < 7).map(row),
-        },
-        {
-          key: "earlier",
-          label: "Earlier",
+          key: "dismissed",
+          label: "Dismissed",
           color: "gray",
-          position: "from earlier",
-          rows: items.filter((gap) => daysSince(gap.lastDay) >= 7).map(row),
+          position: "dismissed",
+          rows: dismissed.map(row),
+          folded: true,
+          summary:
+            dismissed.length > 2
+              ? `${dismissed.slice(0, 2).map((gap) => gap.query).join(", ")} and ${dismissed.length - 2} more`
+              : dismissed.map((gap) => gap.query).join(", "),
         },
       ]}
       footer={
         <>
-          <FooterCount label="Count" value={items.length} />
+          <FooterCount label="Open" value={open.length} />
+          {answeredThisMonth ? <FooterCount label="Answered this month" value={answeredThisMonth} /> : null}
           <span>Found nothing in the last {WINDOW_DAYS} days</span>
         </>
       }
       renderPeek={(key, controls) => {
-        const rank = items.findIndex((candidate) => candidate.query === key);
-        return rank >= 0 ? <GapPeek slug={workspaceSlug} gap={items[rank]!} rank={rank + 1} total={items.length} controls={controls} /> : null;
+        const gap = items.find((candidate) => candidate.query === key);
+        if (!gap) return null;
+        const rank = open.indexOf(gap);
+        return <GapPeek slug={workspaceSlug} gap={gap} rank={rank >= 0 ? rank + 1 : null} total={open.length} controls={controls} />;
       }}
     />
   );

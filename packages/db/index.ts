@@ -63,6 +63,7 @@ export const {
   helpArticleVersion,
   helpArticleDaily,
   helpSearchDaily,
+  helpSearchGap,
   activityLog,
   workspaceIntegration,
   workspaceNotraConnection,

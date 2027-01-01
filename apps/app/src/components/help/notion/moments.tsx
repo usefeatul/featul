@@ -12,12 +12,13 @@ import { dayLabel } from "./trends";
  * day bars, moments in a timeline with an icon in a tinted tile, and the flat Next step card.
  */
 
-export type Tone = "gray" | "blue" | "purple";
+export type Tone = "gray" | "blue" | "purple" | "green";
 
 const TONES: Record<Tone, { tile: string; icon: string }> = {
   gray: { tile: "bg-[#91918E]/[0.14] dark:bg-[#9B9B9B]/[0.14]", icon: "text-[#91918E] dark:text-[#9B9B9B]" },
   blue: { tile: "bg-[#2383E2]/[0.12] dark:bg-[#5B97BD]/[0.14]", icon: "text-[#2383E2] dark:text-[#5B97BD]" },
   purple: { tile: "bg-[#9A6DD7]/[0.14] dark:bg-[#9A6DD7]/[0.15]", icon: "text-[#9A6DD7]" },
+  green: { tile: "bg-[#448361]/[0.13] dark:bg-[#6C9B7D]/[0.16]", icon: "text-[#448361] dark:text-[#6C9B7D]" },
 };
 
 /** Filled glyphs, drawn in the tile's colour. */
@@ -33,6 +34,10 @@ const GLYPHS = {
     "M18 11v2h4v-2h-4Zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61ZM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4ZM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4Zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34Z",
   doc: "M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6Zm2 16H8v-2h8v2Zm0-4H8v-2h8v2Zm-3-5V3.5L18.5 9H13Z",
   chat: "M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2Z",
+  link: "M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12ZM8 13h8v-2H8v2Zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10Z",
+  dismiss:
+    "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59Z",
+  reopen: "M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8Z",
 } as const;
 
 export type Glyph = keyof typeof GLYPHS;

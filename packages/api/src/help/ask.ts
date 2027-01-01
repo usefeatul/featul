@@ -8,7 +8,7 @@ import { streamOpenRouterChat } from "../services/openrouter";
 import { createSseStreamHeaders } from "../ai/sse";
 import { helpAskSchema } from "../validators/help";
 import { findPublicHelpWorkspace } from "./queries";
-import { helpArticleTexts, rankHelpArticles, type RankedHelpArticle } from "./rank";
+import { helpArticleTexts, pointedHelpArticle, rankHelpArticles, withPointed, type RankedHelpArticle } from "./rank";
 import { recordHelpSearch } from "./stats";
 
 export type HelpAskSource = Pick<RankedHelpArticle, "id" | "title" | "slug" | "collectionName">;
@@ -158,15 +158,23 @@ export async function createHelpAskResponse(req: Request) {
   const daily = await limitHelpAskDaily(req, workspace.id);
   if (!daily.success) return json(429, { message: "You've asked a lot today. Please try again tomorrow." });
 
-  const sources: HelpAskSource[] = (
+  const [pointed, ranked] = await Promise.all([
+    // The article the team pointed this question to from its search gap comes first.
+    pointedHelpArticle(db, workspace.id, input.question).catch(() => null),
     // A follow-up like "it still fails" says little alone, so the earlier question helps find the articles.
-    await rankHelpArticles(
+    rankHelpArticles(
       db,
       workspace.id,
       input.previous ? `${input.previous.question} ${input.question}` : input.question,
       { limit: MAX_SOURCES },
-    )
-  ).map(({ id, title, slug, collectionName }) => ({ id, title, slug, collectionName }));
+    ),
+  ]);
+  const sources: HelpAskSource[] = withPointed(pointed, ranked, MAX_SOURCES).map(({ id, title, slug, collectionName }) => ({
+    id,
+    title,
+    slug,
+    collectionName,
+  }));
 
   if (sources.length > 0) {
     try {

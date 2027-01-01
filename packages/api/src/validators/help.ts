@@ -185,3 +185,16 @@ export const helpVersionsSchema = z.object({ slug, articleId, locale: anyLocale 
 export const helpArticleAddressSchema = z.object({ slug, articleId, locale: anyLocale, address: z.string().trim().max(120) });
 
 export const helpVersionSchema = z.object({ slug, articleId, versionId: z.string().min(1) });
+
+const gapQuery = z.string().trim().min(2).max(120);
+
+/** Answered needs the article; Dismissed may say why; Open takes neither. */
+export const helpSearchGapSetSchema = z.object({
+  slug,
+  query: gapQuery,
+  status: z.enum(["open", "answered", "dismissed"]),
+  articleId: z.string().min(1).max(64).optional(),
+  reason: z.enum(["off-topic", "typo", "vague", "spam"]).nullable().optional(),
+});
+
+export const helpSearchGapDraftSchema = z.object({ slug, query: gapQuery });

@@ -29,7 +29,10 @@ import {
   helpTrackSearchSchema,
   helpArticleAnalyticsSchema,
   helpImportApplySchema,
+  helpSearchGapDraftSchema,
+  helpSearchGapSetSchema,
 } from "../validators/help";
+import { draftHelpGapArticle, setHelpSearchGap } from "../help/gaps";
 import { articleColumns, requireArticle } from "../help/article";
 import { ensureBaseline, recordVersion, sameText } from "../help/history";
 import { HELP_ORIGINAL_LOCALE } from "../help/locales";
@@ -291,6 +294,38 @@ export function createHelpRouter() {
         const ws = await requireActiveWorkspaceMemberBySlug(ctx, input.slug);
         const allowed = helpAnalyticsAccess(await getWorkspaceAccessPlan(ws.id)).searches;
         return c.superjson(await getHelpSearchGapsPayload(ctx.db, ws.id, allowed));
+      }),
+
+    // Managers decide what happens to a gap; the plan has to include search gaps to see them.
+    searchGapSet: privateProcedure
+      .input(helpSearchGapSetSchema)
+      .post(async ({ ctx, input, c }) => {
+        const ws = await requireBoardManagerBySlug(ctx, input.slug);
+        if (!helpAnalyticsAccess(await getWorkspaceAccessPlan(ws.id)).searches) {
+          throw new HTTPException(403, { message: "Search gaps aren't included in this plan" });
+        }
+        await setHelpSearchGap(ctx.db, ws.id, ctx.session.user.id, input);
+        return c.superjson({ ok: true });
+      }),
+
+    searchGapDraft: privateProcedure
+      .input(helpSearchGapDraftSchema)
+      .post(async ({ ctx, input, c }) => {
+        const ws = await requireBoardManagerBySlug(ctx, input.slug);
+        const plan = await getWorkspaceAccessPlan(ws.id);
+        if (!helpAnalyticsAccess(plan).searches) {
+          throw new HTTPException(403, { message: "Search gaps aren't included in this plan" });
+        }
+        const [row] = await ctx.db.select({ name: workspace.name }).from(workspace).where(eq(workspace.id, ws.id)).limit(1);
+        const draft = await draftHelpGapArticle(ctx.db, {
+          workspaceId: ws.id,
+          workspaceName: row?.name ?? input.slug,
+          plan,
+          userId: ctx.session.user.id,
+          query: input.query,
+          signal: c.req.raw.signal,
+        });
+        return c.superjson(draft);
       }),
 
     // Managers only: the check makes outbound requests to every linked address.

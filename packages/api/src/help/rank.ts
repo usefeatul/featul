@@ -1,31 +1,13 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
-import { helpArticle, helpCollection } from "@featul/db";
+import { helpArticle, helpCollection, helpSearchGap } from "@featul/db";
 import { extractTiptapPlainText } from "../router/widget/resolve";
 import { searchHelpArticles } from "./queries";
+import { normalizeHelpQuery } from "./stats";
+import { helpQueryTerms } from "./terms";
 
 type Db = any;
 
-// Words that carry no topic, so a question like "how do I export" ranks on "export".
-const STOPWORDS = new Set(
-  (
-    "a an and are as at be but by can cant could did do does dont for from get got had has have " +
-    "how i if im in into is it its ive me my no not of on or our please should so some still " +
-    "that the their them then there these they this to too use using was way we what when where " +
-    "which who why will with would you your yours hi hello help thanks thank anyone just want need"
-  ).split(" "),
-);
-
-/** Distinct topic words from free text, letters and digits only so they are safe in a tsquery. */
-export function helpQueryTerms(text: string, max = 12): string[] {
-  const words = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-  const terms: string[] = [];
-  for (const word of words) {
-    if (word.length < 2 || STOPWORDS.has(word) || terms.includes(word)) continue;
-    terms.push(word);
-    if (terms.length >= max) break;
-  }
-  return terms;
-}
+export { helpQueryTerms };
 
 // Stored, GIN-indexed vectors kept current by a database trigger (see the help_article schema).
 const headingVector = helpArticle.headingVector;
@@ -99,14 +81,50 @@ export async function helpArticleTexts(db: Db, workspaceId: string, ids: string[
   return new Map(rows.map((row) => [row.id, extractTiptapPlainText(row.content)]));
 }
 
+/** The published article the team pointed a search to from its search gap, if any. */
+export async function pointedHelpArticle(db: Db, workspaceId: string, text: string): Promise<RankedHelpArticle | null> {
+  const query = normalizeHelpQuery(text);
+  if (query.length < 2) return null;
+  const [row] = await db
+    .select({
+      id: helpArticle.id,
+      title: helpArticle.title,
+      slug: helpArticle.slug,
+      summary: helpArticle.summary,
+      collectionId: helpArticle.collectionId,
+      collectionName: helpCollection.name,
+    })
+    .from(helpSearchGap)
+    .innerJoin(helpArticle, eq(helpSearchGap.articleId, helpArticle.id))
+    .leftJoin(helpCollection, eq(helpArticle.collectionId, helpCollection.id))
+    .where(
+      and(
+        eq(helpSearchGap.workspaceId, workspaceId),
+        eq(helpSearchGap.query, query),
+        eq(helpSearchGap.status, "answered"),
+        eq(helpArticle.status, "published"),
+      ),
+    )
+    .limit(1);
+  return row ?? null;
+}
+
+/** Results with the pointed article first, when the search has one. */
+export function withPointed<T extends { id: string }>(pointed: T | null, results: T[], limit: number): T[] {
+  return pointed ? [pointed, ...results.filter((result) => result.id !== pointed.id)].slice(0, limit) : results;
+}
+
 /**
- * Public help search: phrase matches first, then topic-word matches, so "export csv" still
+ * Public help search: the article the search is pointed to, then phrase matches, then topic-word matches, so "export csv" still
  * finds "Export and import data". Analytics counts results the same way visitors see them.
  */
 export async function searchHelpCenter(db: Db, workspaceId: string, query: string, limit = 8) {
-  const direct: RankedHelpArticle[] = await searchHelpArticles(db, workspaceId, query, limit);
-  if (direct.length >= limit) return direct;
+  const [pointed, direct] = await Promise.all([
+    pointedHelpArticle(db, workspaceId, query).catch(() => null),
+    searchHelpArticles(db, workspaceId, query, limit) as Promise<RankedHelpArticle[]>,
+  ]);
+  if (direct.length >= limit) return withPointed(pointed, direct, limit);
   const seen = new Set(direct.map((a) => a.id));
   const ranked = await rankHelpArticles(db, workspaceId, query, { limit });
-  return [...direct, ...ranked.filter((a) => !seen.has(a.id))].slice(0, limit);
+  return withPointed(pointed, [...direct, ...ranked.filter((a) => !seen.has(a.id))], limit);
 }

@@ -344,6 +344,13 @@
       "when": 1798814270468,
       "tag": "0048_user_preference",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1798829850517,
+      "tag": "0049_help_search_gap",
+      "breakpoints": true
     }
   ]
 }

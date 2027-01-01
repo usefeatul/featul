@@ -44,6 +44,10 @@ export type InsightGroup = {
   /** Ends "2 of 4 …" in the peek's bar. */
   position: string;
   rows: InsightRow[];
+  /** Starts folded, such as a pile kept out of the way. */
+  folded?: boolean;
+  /** Said beside the count while the group is folded. */
+  summary?: ReactNode;
 };
 
 export type PeekControls = {
@@ -313,7 +317,9 @@ export function InsightTable({
   const [filter, setFilter] = useState<string | null>(null);
   const [sort, setSort] = useState(sorts[0]?.id ?? "");
   const [search, setSearch] = useState("");
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set());
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(
+    () => new Set(groups.filter((group) => group.folded).map((group) => group.key)),
+  );
 
   const needle = search.trim().toLowerCase();
   const shown = groups
@@ -427,6 +433,7 @@ export function InsightTable({
                       <span className="max-w-72 truncate">{group.label}</span>
                     </span>
                     <span className={cn("tabular-nums", notion.faint)}>{group.rows.length}</span>
+                    {closed && group.summary ? <span className={cn("min-w-0 truncate pl-1", notion.faint)}>{group.summary}</span> : null}
                   </h2>
                 </div>
               </li>
