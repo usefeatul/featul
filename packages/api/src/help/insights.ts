@@ -330,6 +330,37 @@ export type HelpSearchGap = {
   days: HelpSearchDay[];
 };
 
+/** A search gap without its words, for plans that don't include search gaps. */
+export type HelpSearchGapCount = { count: number; lastDay: string };
+
+export type HelpSearchGapsPayload = {
+  allowed: boolean;
+  items: HelpSearchGap[];
+  /** Without search gaps: how many searches found nothing, and the busiest gaps with the words left out. */
+  hidden?: { total: number; rows: HelpSearchGapCount[] };
+};
+
+/** How many hidden gaps the locked page lists. */
+const HIDDEN_ROWS = 8;
+
+/** The search gaps page: every gap, or only their counts where the plan doesn't include them. */
+export async function getHelpSearchGapsPayload(
+  db: Db,
+  workspaceId: string,
+  allowed: boolean,
+): Promise<HelpSearchGapsPayload> {
+  const gaps = await getHelpSearchGaps(db, workspaceId);
+  if (allowed) return { allowed, items: gaps };
+  return {
+    allowed,
+    items: [],
+    hidden: {
+      total: gaps.reduce((sum, gap) => sum + gap.count, 0),
+      rows: gaps.slice(0, HIDDEN_ROWS).map(({ count, lastDay }) => ({ count, lastDay })),
+    },
+  };
+}
+
 /** Searches whose most recent run still found nothing. */
 export async function getHelpSearchGaps(
   db: Db,

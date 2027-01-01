@@ -4,7 +4,7 @@ import { helpAnalyticsAccess } from "@featul/api/help/analytics";
 import {
   getHelpFeedbackDetail,
   getHelpReaderFeedback,
-  getHelpSearchGaps,
+  getHelpSearchGapsPayload,
   getHelpSuggestions,
 } from "@featul/api/help/insights";
 import { findBrokenHelpLinks } from "@featul/api/help/links";
@@ -83,7 +83,7 @@ export const seedReaderFeedback = (slug: string, peek?: string) =>
 export const seedSearchGaps = (slug: string) =>
   seed(slug, async (ws) => {
     const allowed = helpAnalyticsAccess(await getWorkspaceAccessPlan(ws.id)).searches;
-    return [insight(slug, "gaps", { allowed, items: allowed ? await getHelpSearchGaps(db, ws.id) : [] })];
+    return [insight(slug, "gaps", await getHelpSearchGapsPayload(db, ws.id, allowed))];
   });
 
 /**

@@ -57,7 +57,7 @@ import { getHelpArticleAnalytics, getHelpArticleTrends, helpAnalyticsAccess } fr
 import {
   getHelpFeedbackDetail,
   getHelpReaderFeedback,
-  getHelpSearchGaps,
+  getHelpSearchGapsPayload,
   getHelpSuggestions,
 } from "../help/insights";
 import { findBrokenHelpLinks } from "../help/links";
@@ -290,7 +290,7 @@ export function createHelpRouter() {
       .get(async ({ ctx, input, c }) => {
         const ws = await requireActiveWorkspaceMemberBySlug(ctx, input.slug);
         const allowed = helpAnalyticsAccess(await getWorkspaceAccessPlan(ws.id)).searches;
-        return c.superjson({ allowed, items: allowed ? await getHelpSearchGaps(ctx.db, ws.id) : [] });
+        return c.superjson(await getHelpSearchGapsPayload(ctx.db, ws.id, allowed));
       }),
 
     // Managers only: the check makes outbound requests to every linked address.

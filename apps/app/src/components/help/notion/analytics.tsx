@@ -14,14 +14,17 @@ import type {
 import { helpLocale } from "@featul/api/help/locales";
 import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
 import { cn } from "@featul/ui/lib/utils";
-import { CaretDownIcon } from "@/components/global/icons";
+import { CaretDownIcon, LockIcon } from "@/components/global/icons";
+import { GhostMessage } from "@/components/global/GhostEmpty";
+import Pricing from "@/components/sidebar/pricing";
+import { useWorkspacePlan } from "@/hooks/useWorkspacePlan";
 import { BarTip, barButtonClass } from "@/components/requests/page/RequestBar";
 import { ClosePeekIcon } from "@/components/requests/page/icons";
 import { notion } from "@/components/requests/page/notion";
 import { useHelpArticleAnalytics } from "@/hooks/useHelpTrends";
 import { useInBrowser } from "@/hooks/useInBrowser";
 import { Meter, helpfulColor } from "./bits";
-import { Change, dayLabel, lineClass, number, points } from "./trends";
+import { Change, dayLabel, lineClass, number, points, starterClass } from "./trends";
 
 const SERIES_DAYS: HelpSeriesDays[] = [7, 30, 90];
 
@@ -154,6 +157,8 @@ function Panel({ workspaceSlug, articleId, title, onClose, onSeeVersion, onOpenL
   const [pickerOpen, setPickerOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const { data, isError } = useHelpArticleAnalytics(workspaceSlug, articleId, days);
+  const plan = useWorkspacePlan(workspaceSlug);
+  const [plansOpen, setPlansOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const actions: Actions = { workspaceSlug, onSeeVersion, onOpenLanguage };
 
@@ -295,12 +300,12 @@ function Panel({ workspaceSlug, articleId, title, onClose, onSeeVersion, onOpenL
         <div className={cn("my-5 border-t", notion.divider)} />
 
         {data && !data.allowed ? (
-          <p className={cn("m-0 text-sm", notion.label)}>
-            Views per day and what changed them come with help center analytics.{" "}
-            <Link href={`/workspaces/${workspaceSlug}/settings/billing`} className={notion.link}>
-              View plans
-            </Link>
-          </p>
+          // Paper "Analytics A": the chart's place is the lock ghost over a skeleton chart, and
+          // the searches keep their heading with the plan they come with.
+          <>
+            <ChartLockGhost onPlans={() => setPlansOpen(true)} />
+            <SearchesLock onPlans={() => setPlansOpen(true)} initiallyOpen />
+          </>
         ) : isError && !data ? (
           <p className={cn("m-0 py-10 text-center text-sm", notion.label)}>Analytics couldn&apos;t load.</p>
         ) : (
@@ -317,27 +322,24 @@ function Panel({ workspaceSlug, articleId, title, onClose, onSeeVersion, onOpenL
               )}
             </Section>
 
-            <Section title="Searches that find it" count={data?.searches.allowed ? data.searches.items.length : undefined}>
-              {data && !data.searches.allowed ? (
-                <p className={cn("m-0 py-1 text-sm", notion.label)}>
-                  Which searches find this article comes with search insights.{" "}
-                  <Link href={`/workspaces/${workspaceSlug}/settings/billing`} className={notion.link}>
-                    View plans
-                  </Link>
-                </p>
-              ) : data?.searches.items.length ? (
-                <ul className="m-0 flex list-none flex-col p-0">
-                  {data.searches.items.map((item) => (
-                    <li key={item.query} className="flex h-8 items-center gap-3 text-sm">
-                      <span className={cn("min-w-0 flex-1 truncate", notion.text)}>“{item.query}”</span>
-                      <span className={cn("tabular-nums", notion.label)}>{number(item.count)}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className={cn("m-0 py-1 text-sm", notion.faint)}>No searches in the last {days} days matched this article.</p>
-              )}
-            </Section>
+            {data && !data.searches.allowed ? (
+              <SearchesLock onPlans={() => setPlansOpen(true)} />
+            ) : (
+              <Section title="Searches that find it" count={data?.searches.items.length}>
+                {data?.searches.items.length ? (
+                  <ul className="m-0 flex list-none flex-col p-0">
+                    {data.searches.items.map((item) => (
+                      <li key={item.query} className="flex h-8 items-center gap-3 text-sm">
+                        <span className={cn("min-w-0 flex-1 truncate", notion.text)}>“{item.query}”</span>
+                        <span className={cn("tabular-nums", notion.label)}>{number(item.count)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className={cn("m-0 py-1 text-sm", notion.faint)}>No searches in the last {days} days matched this article.</p>
+                )}
+              </Section>
+            )}
 
             <Section title="Every day" count={data?.series.length}>
               <EveryDay data={data} />
@@ -345,7 +347,60 @@ function Panel({ workspaceSlug, articleId, title, onClose, onSeeVersion, onOpenL
           </>
         )}
       </div>
+      <Pricing slug={workspaceSlug} collapsed={false} plan={plan} open={plansOpen} onOpenChange={setPlansOpen} />
     </div>
+  );
+}
+
+const planButtonClass =
+  "inline-flex h-7 cursor-pointer items-center rounded-[7px] bg-[#4D7A1B] px-3 text-[13px] font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring dark:bg-[#8DBA52] dark:text-[#17230B]";
+
+/** The faint line a chart would draw, behind the lock. */
+const SKELETON = "0,92 25,108 50,64 75,72 100,56 125,78 150,42 175,68 200,14 225,62 250,64 275,48 300,30 325,74 350,58 375,84 400,98 440,92";
+
+/** Views per day on a plan without them (Paper "Analytics A"): a skeleton chart under the lock ghost. */
+function ChartLockGhost({ onPlans }: { onPlans: () => void }) {
+  return (
+    <div className="relative flex h-[236px] items-center justify-center overflow-hidden rounded-xl bg-[#F9F9F8] dark:bg-[#202020]">
+      <svg aria-hidden viewBox="0 0 440 130" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-[170px] w-full">
+        <polygon points={`${SKELETON} 440,130 0,130`} className="fill-[#37352F]/[0.03] dark:fill-white/[0.03]" />
+        <polyline points={SKELETON} fill="none" strokeWidth="1.5" vectorEffect="non-scaling-stroke" className="stroke-[#37352F]/[0.1] dark:stroke-white/[0.1]" />
+      </svg>
+      <GhostMessage
+        kind="chart"
+        badge="lock"
+        title="Views per day come with Starter"
+        line="See which days brought readers and what changed them."
+        className="relative px-12 py-6"
+      >
+        <button type="button" onClick={onPlans} className={cn("mt-2.5", planButtonClass)}>
+          See plans
+        </button>
+      </GhostMessage>
+    </div>
+  );
+}
+
+/** "Searches that find it" below Professional: its heading with the plan, a line and See plans. */
+function SearchesLock({ onPlans, initiallyOpen = false }: { onPlans: () => void; initiallyOpen?: boolean }) {
+  return (
+    <Section
+      title="Searches that find it"
+      initiallyOpen={initiallyOpen}
+      tag={
+        <span className={cn("inline-flex h-5 items-center gap-1 rounded-[5px] pr-[7px] pl-[5px] text-xs font-semibold", "bg-[#4D7A1B]/10 dark:bg-[#8DBA52]/[0.14]", starterClass)}>
+          <LockIcon size={11} />
+          Professional
+        </span>
+      }
+    >
+      <p className={cn("m-0 py-1 text-sm", notion.label)}>
+        The words people typed that led them here.{" "}
+        <button type="button" onClick={onPlans} className={cn("cursor-pointer font-medium hover:underline", starterClass)}>
+          See plans
+        </button>
+      </p>
+    </Section>
   );
 }
 
@@ -362,11 +417,14 @@ function Property({ label, children }: { label: string; children: ReactNode }) {
 function Section({
   title,
   count,
+  tag,
   initiallyOpen = false,
   children,
 }: {
   title: string;
   count?: number;
+  /** After the title, such as the plan it comes with. */
+  tag?: ReactNode;
   initiallyOpen?: boolean;
   children: ReactNode;
 }) {
@@ -382,6 +440,7 @@ function Section({
         <CaretDownIcon className={cn("size-3 transition-transform", notion.text, !open && "-rotate-90")} />
         <span className={cn("text-[15px] leading-5 font-semibold", notion.text)}>{title}</span>
         {count !== undefined ? <span className={cn("text-[13px] tabular-nums", notion.faint)}>{count}</span> : null}
+        {tag}
       </button>
       {open ? <div className="mt-1.5 pl-5">{children}</div> : null}
     </section>

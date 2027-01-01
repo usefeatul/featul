@@ -3,10 +3,9 @@
 import React from "react";
 import Link from "next/link";
 import { client } from "@featul/api/client";
-import type { HelpSearchGap } from "@featul/api/help/insights";
-import { Button } from "@featul/ui/components/button";
+import type { HelpSearchGap, HelpSearchGapsPayload } from "@featul/api/help/insights";
 import { cn } from "@featul/ui/lib/utils";
-import { AnalyticsIcon, Copy, InfoIcon, SearchIcon, WriteIcon } from "@/components/global/icons";
+import { AnalyticsIcon, Copy, InfoIcon, LockIcon, SearchIcon, WriteIcon } from "@/components/global/icons";
 import {
   Callout,
   InlineTable,
@@ -20,8 +19,11 @@ import {
 import { CalendarPropIcon, DocPropIcon, LinkPropIcon } from "@/components/requests/page/icons";
 import { notion, notionChip } from "@/components/requests/page/notion";
 import { Meter } from "../notion/bits";
+import { starterClass } from "../notion/trends";
+import Pricing from "@/components/sidebar/pricing";
+import { useWorkspacePlan } from "@/hooks/useWorkspacePlan";
 import { InsightPeek } from "./InsightPeek";
-import { FooterCount, InsightHead, InsightTable, primaryToolClass, type InsightRow, type PeekControls } from "./InsightTable";
+import { FooterCount, HiddenTable, InsightHead, InsightTable, primaryToolClass, type InsightRow, type PeekControls } from "./InsightTable";
 import { Empty, daysSince, newArticleHref, failed, relativeDay, shortDay, useInsight } from "./data";
 
 /** How far back searches are counted. */
@@ -112,8 +114,19 @@ function GapPeek({ slug, gap, controls }: { slug: string; gap: HelpSearchGap; co
   );
 }
 
+const SEARCH_COLUMN = { label: "Search", Icon: SearchIcon };
+const GAP_COLUMNS = [
+  { label: "Searches", Icon: AnalyticsIcon, className: "flex w-[120px] shrink-0 sm:w-[170px]" },
+  { label: "Last searched", Icon: CalendarPropIcon, className: "peek-fold hidden w-[140px] shrink-0 sm:flex" },
+];
+
+/** Widths for the bars that stand in for hidden words; set by row, so they say nothing about the words. */
+const HIDDEN_WIDTHS = [44, 30, 38, 24, 34, 28, 40, 26];
+
 export default function SearchGaps({ workspaceSlug }: { workspaceSlug: string }) {
-  const query = useInsight<{ allowed: boolean; items: HelpSearchGap[] }>(workspaceSlug, "gaps", () =>
+  const plan = useWorkspacePlan(workspaceSlug);
+  const [plansOpen, setPlansOpen] = React.useState(false);
+  const query = useInsight<HelpSearchGapsPayload>(workspaceSlug, "gaps", () =>
     client.help.searchGaps.$get({ slug: workspaceSlug }),
   );
   const items = query.data?.items ?? [];
@@ -123,22 +136,62 @@ export default function SearchGaps({ workspaceSlug }: { workspaceSlug: string })
     </Link>
   );
 
-  if (!query.data || !query.data.allowed || items.length === 0) {
+  // Free and Starter (Paper "Gaps 3"): the workspace's real gaps, busiest first, with the
+  // words held back by the server; counts and dates show, and the footer offers the plan.
+  const hidden = query.data?.allowed === false ? query.data.hidden : undefined;
+  if (hidden && hidden.total > 0) {
+    const busiest = Math.max(...hidden.rows.map((gap) => gap.count));
+    return (
+      <>
+        <InsightHead title="Search gaps" action={action} />
+        <HiddenTable
+          column={SEARCH_COLUMN}
+          columns={GAP_COLUMNS}
+          rows={hidden.rows.map((gap, index) => ({
+            key: String(index),
+            title: (
+              <span
+                role="img"
+                aria-label="Search hidden on this plan"
+                className="h-2.5 rounded-[999px] bg-[#37352F]/[0.09] dark:bg-white/[0.09]"
+                style={{ width: `${HIDDEN_WIDTHS[index % HIDDEN_WIDTHS.length]}%` }}
+              />
+            ),
+            icon: <SearchIcon className={cn("size-3.5 shrink-0", notion.icon)} size={14} />,
+            cells: [
+              <span key="count" className="flex items-center gap-2.5 tabular-nums">
+                <Meter value={Math.round((gap.count / busiest) * 100)} color="bg-[#4D7A1B] dark:bg-[#8DBA52]" className="w-[90px]" />
+                {gap.count}
+              </span>,
+              <span key="last" className={cn("truncate", notion.label)}>{relativeDay(gap.lastDay)}</span>,
+            ],
+          }))}
+          footer={
+            <>
+              <LockIcon size={12} className={cn("shrink-0", starterClass)} />
+              <span className={notion.label}>
+                <span className={cn("font-semibold", notion.text)}>
+                  {hidden.total.toLocaleString("en-US")} {hidden.total === 1 ? "search" : "searches"} found nothing
+                </span>{" "}
+                in the last {WINDOW_DAYS} days. See what people typed with Professional.
+              </span>
+              <button type="button" onClick={() => setPlansOpen(true)} className={cn("cursor-pointer font-medium hover:underline", starterClass)}>
+                See plans
+              </button>
+            </>
+          }
+        />
+        <Pricing slug={workspaceSlug} collapsed={false} plan={plan} open={plansOpen} onOpenChange={setPlansOpen} />
+      </>
+    );
+  }
+
+  if (!query.data || items.length === 0) {
     return (
       <>
         <InsightHead title="Search gaps" action={action} />
         {!query.data ? (
           failed(query, "searchGaps")
-        ) : !query.data.allowed ? (
-          <Empty
-            illustration="searchGaps"
-            title="See what visitors can’t find"
-            description="Search gaps are included in the Professional plan."
-          >
-            <Button asChild className="px-4">
-              <Link href={`/workspaces/${workspaceSlug}/settings/billing`}>View plans</Link>
-            </Button>
-          </Empty>
         ) : (
           <Empty
             illustration="searchGaps"
@@ -171,11 +224,8 @@ export default function SearchGaps({ workspaceSlug }: { workspaceSlug: string })
     <InsightTable
       title="Search gaps"
       action={action}
-      column={{ label: "Search", Icon: SearchIcon }}
-      columns={[
-        { label: "Searches", Icon: AnalyticsIcon, className: "flex w-[120px] shrink-0 sm:w-[170px]" },
-        { label: "Last searched", Icon: CalendarPropIcon, className: "peek-fold hidden w-[140px] shrink-0 sm:flex" },
-      ]}
+      column={SEARCH_COLUMN}
+      columns={GAP_COLUMNS}
       sorts={[
         { id: "default", label: "Most searched" },
         { id: "recent", label: "Last searched" },

@@ -25,7 +25,8 @@ export type GhostKind =
   | "bell"
   | "comment"
   | "plug"
-  | "import";
+  | "import"
+  | "chart";
 
 /** Six rows, fading gently so the last ones still show. */
 export const GHOST_FADE = ["opacity-90", "opacity-75", "opacity-55", "opacity-40", "opacity-25", "opacity-[0.12]"];
@@ -170,6 +171,17 @@ function Glyph({ kind }: { kind: GhostKind }) {
           <path d="M52.6 34.5h14.8a1 1 0 0 1 .7 1.7l-7.4 7.5a1 1 0 0 1-1.4 0l-7.4-7.5a1 1 0 0 1 .7-1.7z" />
           <path d="M47.5 44a1.75 1.75 0 0 1 1.75 1.75v3.5h21.5v-3.5a1.75 1.75 0 0 1 3.5 0v5a2 2 0 0 1-2 2h-25a2 2 0 0 1-2-2v-5A1.75 1.75 0 0 1 47.5 44z" />
         </g>
+      );
+    case "chart":
+      return (
+        <path
+          d="M46.5 47.5l8-11 6 5 9.5-14"
+          fill="none"
+          strokeWidth="3.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={glyphStroke}
+        />
       );
     case "comment":
       return (

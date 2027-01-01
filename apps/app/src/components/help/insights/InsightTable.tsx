@@ -471,6 +471,62 @@ export function InsightTable({
   );
 }
 
+/**
+ * A page's real rows with their titles held back, where the plan doesn't include them (Paper
+ * "Gaps 3"): the table's own header, the rows as they are, and a footer saying what's missing.
+ */
+export function HiddenTable({
+  column,
+  columns,
+  rows,
+  footer,
+}: {
+  column: Pick<InsightColumn, "label" | "Icon">;
+  columns: InsightColumn[];
+  rows: { key: string; title: ReactNode; icon: ReactNode; cells: ReactNode[] }[];
+  footer: ReactNode;
+}) {
+  return (
+    <ul className="m-0 min-w-0 list-none p-0 pb-6">
+      <li className={cn("flex h-[34px] list-none bg-background text-[13px]", tableInset, notion.font, notion.label)}>
+        <div className="flex min-w-0 flex-1 rounded-[7px] bg-[#37352F]/[0.035] dark:bg-white/[0.035]">
+          <Cell last className="border-r-0">
+            <column.Icon className={cn("size-3.5 shrink-0", notion.icon)} size={14} />
+            <span className="truncate">{column.label}</span>
+          </Cell>
+          {columns.map((item) => (
+            <Cell key={item.label} column={item} last>
+              <item.Icon className={cn("size-3.5 shrink-0", notion.icon)} size={14} />
+              <span className="truncate">{item.label}</span>
+            </Cell>
+          ))}
+        </div>
+      </li>
+      <li aria-hidden className="h-2.5 list-none" />
+      {rows.map((row, index) => (
+        <li key={row.key} className="list-none">
+          <div className={cn("flex h-(--table-row) text-sm", tableInset, notion.font, notion.text)}>
+            <div className={cn("flex min-w-0 flex-1 border-b", index === 0 && "border-t", gridLine)}>
+              <Cell last={columns.length === 0} className="gap-2">
+                {row.icon}
+                {row.title}
+              </Cell>
+              {columns.map((item, cell) => (
+                <Cell key={item.label} column={item} last={cell === columns.length - 1}>
+                  {row.cells[cell]}
+                </Cell>
+              ))}
+            </div>
+          </div>
+        </li>
+      ))}
+      <li className={cn("flex min-h-9 list-none", tableInset, notion.font)}>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 px-2 py-2 text-[13px] leading-[18px]">{footer}</div>
+      </li>
+    </ul>
+  );
+}
+
 /** A number in the footer: "COUNT 7". */
 export function FooterCount({ label, value }: { label: string; value: number }) {
   return (
