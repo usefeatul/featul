@@ -2,6 +2,7 @@
 
 import { HelpSearchGhost } from "../ghosts";
 import React from "react";
+import { AnimatePresence, motion, useReducedMotionConfig } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { client } from "@featul/api/client";
 import { cn } from "@featul/ui/lib/utils";
@@ -47,7 +48,13 @@ const blue = "text-[#2B6A8E] dark:text-[#9CCBEA]";
 const ink = "text-[#1F4F6B] dark:text-[#E4F1FA]";
 const line = "border-[#EFEFED] dark:border-white/[0.07]";
 const rowClass =
-  "relative isolate flex h-[34px] w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 text-left text-sm";
+  "relative flex h-[34px] w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 text-left text-sm";
+
+/** The box settles into the panel softly, and gets out of the way quicker than it came. */
+const OPEN = { type: "spring", stiffness: 420, damping: 38, mass: 0.9 } as const;
+const QUICK = { type: "spring", stiffness: 640, damping: 42, mass: 0.6 } as const;
+const POP = { type: "spring", stiffness: 520, damping: 22, mass: 0.7, delay: 0.06 } as const;
+const INSTANT = { duration: 0 } as const;
 
 /** Matches under their collection, in the order each collection's best match came. */
 function groupByCollection(results: Result[]): Group[] {
@@ -66,6 +73,8 @@ function groupByCollection(results: Result[]): Group[] {
  * opens into one panel holding a blue Ask AI card with a couple of questions to ask, the matching
  * articles under their collections, and a footer with the keys and the results page.
  * Enter opens the best article; with `askAi`, Cmd/Ctrl+Enter asks.
+ * The box grows into the panel, the Ask AI tab pops up from behind its card, and the highlight
+ * glides between rows; all of it is instant under reduced motion.
  */
 export function HelpSearch({
   slug,
@@ -83,6 +92,7 @@ export function HelpSearch({
 }) {
   const router = useRouter();
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const blurTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const listId = React.useId();
   const [query, setQuery] = React.useState(initialQuery);
   const [results, setResults] = React.useState<Result[]>([]);
@@ -175,6 +185,23 @@ export function HelpSearch({
   };
 
   const showPanel = open && trimmed.length > 0;
+  const still = useReducedMotionConfig();
+  const [panel, setPanel] = React.useState<HTMLDivElement | null>(null);
+  const [panelHeight, setPanelHeight] = React.useState(0);
+  // Keeps the panel's surface until the box has shrunk back, so the page never shows through it.
+  const [raised, setRaised] = React.useState(false);
+  if (showPanel && !raised) setRaised(true);
+
+  // Before paint, so the box heads straight for the panel's height; then whenever results change it.
+  React.useLayoutEffect(() => {
+    if (!panel) return;
+    const measure = () => setPanelHeight(panel.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [panel]);
+
   const searching = results.length === 0 && (loading || debounced !== trimmed);
 
   const optionProps = (key: string) => ({
@@ -186,26 +213,44 @@ export function HelpSearch({
     onMouseMove: () => setPicked(key),
     onClick: () => choose(options.find((o) => o.key === key)),
   });
-  const well = (key: string) => (active?.key === key ? <span aria-hidden className={menuHighlightClass} /> : null);
+  // One highlight shared by every row. It sits behind all of them (the list is the stacking
+  // context, not the row), so no title is covered as it passes.
+  const well = (key: string, radius = 8) =>
+    active?.key === key ? (
+      <motion.span
+        aria-hidden
+        layoutId={`${listId}-highlight`}
+        layoutDependency={key}
+        initial={false}
+        transition={still ? INSTANT : QUICK}
+        style={{ borderRadius: radius }}
+        className={menuHighlightClass}
+      />
+    ) : null;
+  const fieldHeight = large ? 44 : 32;
 
   return (
     // Holds the closed field's height, so opening the panel never moves the page.
-    <div className={cn("relative w-full", large ? "h-11" : "h-8", showPanel && "z-30", notion.font, className)}>
-      <div
+    <div className={cn("relative w-full", large ? "h-11" : "h-8", raised && "z-30", notion.font, className)}>
+      <motion.div
+        initial={false}
+        animate={{
+          height: showPanel ? fieldHeight + panelHeight : fieldHeight,
+          borderRadius: large || !showPanel ? 14 : 10,
+        }}
+        transition={still ? INSTANT : showPanel ? OPEN : QUICK}
+        onAnimationComplete={() => !showPanel && setRaised(false)}
         className={cn(
           "absolute inset-x-0 top-0 overflow-hidden",
-          showPanel
-            ? cn(
-                "bg-popover shadow-[0_0_0_1px_rgba(15,15,15,0.07),0_3px_6px_rgba(15,15,15,0.06),0_12px_32px_rgba(15,15,15,0.16)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.09),0_12px_32px_rgba(0,0,0,0.5)]",
-                large ? "rounded-[14px]" : "rounded-[10px]",
-              )
+          raised
+            ? "bg-popover transition-[box-shadow,background-color] shadow-[0_0_0_1px_rgba(15,15,15,0.07),0_3px_6px_rgba(15,15,15,0.06),0_12px_32px_rgba(15,15,15,0.16)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.09),0_12px_32px_rgba(0,0,0,0.5)]"
             : large
               ? // The feedback page's raised pill, with a ring while typing.
                 cn(
                   raisedPillClass,
                   "focus-within:shadow-[0_0_0_1px_rgba(35,131,226,0.45),0_0_0_4px_rgba(35,131,226,0.12)] dark:focus-within:shadow-[0_0_0_1px_rgba(35,131,226,0.55),0_0_0_4px_rgba(35,131,226,0.16)]",
                 )
-              : "rounded-[6px] bg-[#37352F]/[0.04] focus-within:bg-[#37352F]/[0.06] dark:bg-white/[0.05] dark:focus-within:bg-white/[0.07]",
+              : "bg-[#37352F]/[0.04] focus-within:bg-[#37352F]/[0.06] dark:bg-white/[0.05] dark:focus-within:bg-white/[0.07]",
         )}
       >
         {/* Large: the page's ask box. Small: the rail's quick find, like Notion's sidebar search. */}
@@ -231,8 +276,14 @@ export function HelpSearch({
               setPicked(null);
               setOpen(true);
             }}
-            onFocus={() => setOpen(true)}
-            onBlur={() => setTimeout(() => setOpen(false), 120)}
+            onFocus={() => {
+              // Coming straight back keeps the panel, rather than the last blur closing it.
+              clearTimeout(blurTimer.current);
+              setOpen(true);
+            }}
+            onBlur={() => {
+              blurTimer.current = setTimeout(() => setOpen(false), 120);
+            }}
             onKeyDown={(e) => {
               if (e.nativeEvent.isComposing) return;
               if (e.key === "ArrowDown") {
@@ -294,120 +345,139 @@ export function HelpSearch({
           ) : null}
         </div>
 
-        {showPanel ? (
-          // Keeps focus in the field, so the panel stays open while it's clicked or scrolled.
-          <div id={listId} role="listbox" aria-label="Search results" onMouseDown={(e) => e.preventDefault()} className={cn("border-t", line)}>
-            <div className="max-h-[min(36rem,65dvh)] overflow-y-auto overscroll-contain p-1.5">
-              {canAsk ? (
-                <div className={cn("flex flex-col", large ? "p-1" : "pb-1")}>
-                  {large ? (
-                    <span
-                      aria-hidden
-                      className={cn("inline-flex items-center gap-1.5 self-start rounded-t-lg px-3.5 pb-1.5 pt-2 text-[13px] font-semibold leading-[18px]", tint, blue)}
+        <AnimatePresence>
+          {showPanel ? (
+            <motion.div
+              key="panel"
+              ref={setPanel}
+              id={listId}
+              role="listbox"
+              aria-label="Search results"
+              // Keeps focus in the field, so the panel stays open while it's clicked or scrolled.
+              onMouseDown={(e) => e.preventDefault()}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: still ? INSTANT : { duration: 0.2, delay: 0.04 } }}
+              exit={{ opacity: 0, transition: still ? INSTANT : { duration: 0.11 } }}
+              className={cn("isolate border-t", line)}
+            >
+              <motion.div layoutScroll className="max-h-[min(36rem,65dvh)] overflow-y-auto overscroll-contain p-1.5">
+                {canAsk ? (
+                  <div className={cn("flex flex-col", large ? "p-1" : "pb-1")}>
+                    {large ? (
+                      // Clipped at the card's top edge, so the tab rises from behind it. The room above and the
+                      // tint below are for the spring's overshoot.
+                      <span aria-hidden className="-mt-1.5 inline-flex self-start overflow-hidden pt-1.5">
+                        <motion.span
+                          initial={{ y: "100%" }}
+                          animate={{ y: 0 }}
+                          transition={still ? INSTANT : POP}
+                          className={cn("relative inline-flex items-center gap-1.5 rounded-t-lg after:absolute after:inset-x-0 after:top-full after:h-1.5 after:bg-inherit px-3.5 pb-1.5 pt-2 text-[13px] font-semibold leading-[18px]", tint, blue)}
+                        >
+                          <SparklesIcon className="size-3.5 shrink-0" />
+                          Ask AI
+                        </motion.span>
+                      </span>
+                    ) : null}
+                    <button
+                      {...optionProps("ask")}
+                      aria-label={`Ask AI: ${trimmed}`}
+                      className={cn(
+                        "group/ask flex w-full cursor-pointer text-left transition-shadow",
+                        tint,
+                        large
+                          ? "items-center gap-4 rounded-b-[10px] rounded-tr-[10px] px-4 py-3.5 max-sm:flex-col max-sm:items-start max-sm:gap-3"
+                          : "items-center gap-2 rounded-[8px] px-2.5 py-2",
+                        active?.key === "ask" && "shadow-[inset_0_0_0_1.5px_rgba(91,151,189,0.7)]",
+                      )}
                     >
-                      <SparklesIcon className="size-3.5 shrink-0" />
-                      Ask AI
-                    </span>
+                      {large ? (
+                        <>
+                          <span className="min-w-0 flex-1 max-sm:w-full">
+                            <span className={cn("block truncate text-base font-semibold leading-[22px]", ink)}>“{trimmed}”</span>
+                            <span className={cn("mt-0.5 block text-[13px] leading-5", blue)}>
+                              Get a short answer from the help articles, with sources.
+                            </span>
+                          </span>
+                          <span className={cn("inline-flex h-[34px] shrink-0 items-center rounded-[9px] px-3.5 text-[13px] font-semibold group-hover/ask:brightness-110", glossyPrimaryClass)}>
+                            Get an answer
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <SparklesIcon className={cn("size-3.5 shrink-0", blue)} />
+                          <span className={cn("min-w-0 flex-1 truncate text-[13px] font-semibold leading-[18px]", ink)}>Ask AI “{trimmed}”</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                ) : null}
+
+                {questions.map((question) => (
+                  <button key={question} {...optionProps(`ask:${question}`)} className={cn(rowClass, blue)}>
+                    {well(`ask:${question}`)}
+                    <SparklesIcon aria-hidden className="size-4 shrink-0" />
+                    <span className="min-w-0 flex-1 truncate">{question}</span>
+                  </button>
+                ))}
+
+                {results.length === 0 ? (
+                  searching ? (
+                    <div className={cn("px-3 py-6 text-center text-sm", notion.label)}>Searching…</div>
+                  ) : (
+                    <HelpSearchGhost query={trimmed} />
+                  )
+                ) : (
+                  groups.map((group) => (
+                    <div key={group.id} role="group" aria-label={group.name} className="pt-2">
+                      <div aria-hidden className={cn("flex h-6 items-center gap-2.5 px-2.5 text-xs font-medium", notion.label)}>
+                        <span className="flex w-4 shrink-0 justify-center">
+                          {group.id ? (
+                            <HelpCollectionIcon icon={group.icon} className={cn("size-3.5", notionIcon[helpIconColor(group.icon)])} />
+                          ) : (
+                            <ArticleIcon className={cn("size-3.5", notion.icon)} />
+                          )}
+                        </span>
+                        <span className="truncate">{group.name}</span>
+                      </div>
+                      {group.results.map((result) => (
+                        <button key={result.id} {...optionProps(result.id)} className={cn(rowClass, notion.text)}>
+                          {well(result.id)}
+                          <ArticleIcon aria-hidden className={cn("size-4 shrink-0", notion.icon)} />
+                          <span className="min-w-0 flex-1 truncate font-medium">{result.title}</span>
+                          {large ? <span className={cn("shrink-0 text-xs tabular-nums", notion.label)}>{result.minutes} min</span> : null}
+                        </button>
+                      ))}
+                    </div>
+                  ))
+                )}
+              </motion.div>
+
+              {results.length > 0 ? (
+                <div className={cn("flex h-10 items-center gap-4 border-t pr-1.5", large ? "pl-4" : "pl-1.5", line)}>
+                  {large ? (
+                    <div aria-hidden className={cn("flex items-center gap-4 text-xs max-sm:hidden", notion.label)}>
+                      <Hint keys="↑↓" label="Select" />
+                      <Hint keys="↵" label={active?.kind === "ask" ? "Ask AI" : "Open"} />
+                      {canAsk ? <Hint keys={`${mod}↵`} label="Ask AI" /> : null}
+                    </div>
                   ) : null}
                   <button
-                    {...optionProps("ask")}
-                    aria-label={`Ask AI: ${trimmed}`}
+                    {...optionProps("all")}
                     className={cn(
-                      "group/ask flex w-full cursor-pointer text-left transition-shadow",
-                      tint,
-                      large
-                        ? "items-center gap-4 rounded-b-[10px] rounded-tr-[10px] px-4 py-3.5 max-sm:flex-col max-sm:items-start max-sm:gap-3"
-                        : "items-center gap-2 rounded-[8px] px-2.5 py-2",
-                      active?.key === "ask" && "shadow-[inset_0_0_0_1.5px_rgba(91,151,189,0.7)]",
+                      "relative inline-flex h-7 cursor-pointer items-center rounded-[6px] px-2.5 text-xs font-medium",
+                      large ? "sm:ml-auto max-sm:-ml-2.5" : "",
+                      notion.text,
                     )}
                   >
-                    {large ? (
-                      <>
-                        <span className="min-w-0 flex-1 max-sm:w-full">
-                          <span className={cn("block truncate text-base font-semibold leading-[22px]", ink)}>“{trimmed}”</span>
-                          <span className={cn("mt-0.5 block text-[13px] leading-5", blue)}>
-                            Get a short answer from the help articles, with sources.
-                          </span>
-                        </span>
-                        <span className={cn("inline-flex h-[34px] shrink-0 items-center rounded-[9px] px-3.5 text-[13px] font-semibold group-hover/ask:brightness-110", glossyPrimaryClass)}>
-                          Get an answer
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <SparklesIcon className={cn("size-3.5 shrink-0", blue)} />
-                        <span className={cn("min-w-0 flex-1 truncate text-[13px] font-semibold leading-[18px]", ink)}>Ask AI “{trimmed}”</span>
-                      </>
-                    )}
+                    {well("all", 14)}
+                    {results.length < FETCH_LIMIT ? `See all ${results.length} ${results.length === 1 ? "result" : "results"}` : "See all results"}
                   </button>
                 </div>
               ) : null}
-
-              {questions.map((question) => (
-                <button key={question} {...optionProps(`ask:${question}`)} className={cn(rowClass, blue)}>
-                  {well(`ask:${question}`)}
-                  <SparklesIcon aria-hidden className="size-4 shrink-0" />
-                  <span className="min-w-0 flex-1 truncate">{question}</span>
-                </button>
-              ))}
-
-              {results.length === 0 ? (
-                searching ? (
-                  <div className={cn("px-3 py-6 text-center text-sm", notion.label)}>Searching…</div>
-                ) : (
-                  <HelpSearchGhost query={trimmed} />
-                )
-              ) : (
-                groups.map((group) => (
-                  <div key={group.id} role="group" aria-label={group.name} className="pt-2">
-                    <div aria-hidden className={cn("flex h-6 items-center gap-2.5 px-2.5 text-xs font-medium", notion.label)}>
-                      <span className="flex w-4 shrink-0 justify-center">
-                        {group.id ? (
-                          <HelpCollectionIcon icon={group.icon} className={cn("size-3.5", notionIcon[helpIconColor(group.icon)])} />
-                        ) : (
-                          <ArticleIcon className={cn("size-3.5", notion.icon)} />
-                        )}
-                      </span>
-                      <span className="truncate">{group.name}</span>
-                    </div>
-                    {group.results.map((result) => (
-                      <button key={result.id} {...optionProps(result.id)} className={cn(rowClass, notion.text)}>
-                        {well(result.id)}
-                        <ArticleIcon aria-hidden className={cn("size-4 shrink-0", notion.icon)} />
-                        <span className="min-w-0 flex-1 truncate font-medium">{result.title}</span>
-                        {large ? <span className={cn("shrink-0 text-xs tabular-nums", notion.label)}>{result.minutes} min</span> : null}
-                      </button>
-                    ))}
-                  </div>
-                ))
-              )}
-            </div>
-
-            {results.length > 0 ? (
-              <div className={cn("flex h-10 items-center gap-4 border-t pr-1.5", large ? "pl-4" : "pl-1.5", line)}>
-                {large ? (
-                  <div aria-hidden className={cn("flex items-center gap-4 text-xs max-sm:hidden", notion.label)}>
-                    <Hint keys="↑↓" label="Select" />
-                    <Hint keys="↵" label={active?.kind === "ask" ? "Ask AI" : "Open"} />
-                    {canAsk ? <Hint keys={`${mod}↵`} label="Ask AI" /> : null}
-                  </div>
-                ) : null}
-                <button
-                  {...optionProps("all")}
-                  className={cn(
-                    "relative isolate inline-flex h-7 cursor-pointer items-center rounded-[6px] px-2.5 text-xs font-medium",
-                    large ? "sm:ml-auto max-sm:-ml-2.5" : "",
-                    notion.text,
-                  )}
-                >
-                  {well("all")}
-                  {results.length < FETCH_LIMIT ? `See all ${results.length} ${results.length === 1 ? "result" : "results"}` : "See all results"}
-                </button>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+      </motion.div>
 
       {askAi ? (
         <HelpAskDialog
