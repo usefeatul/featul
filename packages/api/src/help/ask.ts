@@ -9,12 +9,15 @@ import { createSseStreamHeaders } from "../ai/sse";
 import { helpAskSchema } from "../validators/help";
 import { findPublicHelpWorkspace } from "./queries";
 import { helpArticleTexts, pointedHelpArticle, rankHelpArticles, withPointed, type RankedHelpArticle } from "./rank";
+import { pickHelpPassage, type HelpPassage } from "./passage";
 import { recordHelpSearch } from "./stats";
 
 export type HelpAskSource = Pick<RankedHelpArticle, "id" | "title" | "slug" | "collectionName">;
 
 export type HelpAskEvent =
   | { type: "sources"; articles: HelpAskSource[] }
+  /** The sentence in each article that best matches the question, keyed by article id. */
+  | { type: "passages"; passages: Record<string, HelpPassage> }
   | { type: "delta"; text: string }
   | { type: "no_answer" }
   | { type: "done" }
@@ -216,6 +219,12 @@ export async function createHelpAskResponse(req: Request) {
         }
 
         const texts = await helpArticleTexts(db, workspace.id, sources.map((s) => s.id));
+        const passages: Record<string, HelpPassage> = {};
+        for (const source of sources) {
+          const passage = pickHelpPassage(input.question, texts.get(source.id) ?? "");
+          if (passage) passages[source.id] = passage;
+        }
+        send({ type: "passages", passages });
         let emitted = 0;
 
         try {

@@ -2,11 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
-import type { HelpAskSource } from "@featul/api/help/ask";
 import { cn } from "@featul/ui/lib/utils";
 import { LoaderIcon, SparklesIcon } from "@/components/global/icons";
 import { notion } from "@/components/requests/page/notion";
-import { AnswerText, HelpAskDialog, useHelpAsk } from "./HelpAskDialog";
+import { AnswerText, HelpAskDialog, readSavedHelpAnswer, saveHelpAnswer, useHelpAsk, type SavedHelpAnswer } from "./HelpAskDialog";
 import { helpArticleHref } from "./content";
 
 const tint = "bg-[#E3F0F6] dark:bg-[#1B3340]";
@@ -17,22 +16,6 @@ const pill = cn(
   notion.text,
 );
 
-type Saved = { answer: string; sources: HelpAskSource[] };
-
-/** A finished answer is kept for the tab, so going back or refreshing doesn't spend another one. */
-function storageKey(slug: string, query: string) {
-  return `featul:help-answer:${slug}:${query.toLowerCase()}`;
-}
-
-function readSaved(slug: string, query: string): Saved | null {
-  try {
-    const raw = sessionStorage.getItem(storageKey(slug, query));
-    return raw ? (JSON.parse(raw) as Saved) : null;
-  } catch {
-    return null;
-  }
-}
-
 /**
  * The top of the search results page (Paper "Portal · Help search results", option 2): a blue
  * card under an "Answer from the help center" folder tab, with the answer streamed in, the
@@ -40,12 +23,12 @@ function readSaved(slug: string, query: string): Saved | null {
  */
 export function HelpSearchAnswer({ slug, query, className }: { slug: string; query: string; className?: string }) {
   const live = useHelpAsk(slug);
-  const [saved, setSaved] = React.useState<Saved | null>(null);
+  const [saved, setSaved] = React.useState<SavedHelpAnswer | null>(null);
   const [following, setFollowing] = React.useState(false);
   const { ask, stop } = live;
 
   React.useEffect(() => {
-    const hit = readSaved(slug, query);
+    const hit = readSavedHelpAnswer(slug, query);
     if (hit) setSaved(hit);
     else void ask(query);
     return () => stop();
@@ -53,11 +36,7 @@ export function HelpSearchAnswer({ slug, query, className }: { slug: string; que
 
   React.useEffect(() => {
     if (live.status !== "done" || !live.answer) return;
-    try {
-      sessionStorage.setItem(storageKey(slug, query), JSON.stringify({ answer: live.answer, sources: live.sources }));
-    } catch {
-      // Private mode or a full store: the answer just isn't kept.
-    }
+    saveHelpAnswer(slug, query, { answer: live.answer, sources: live.sources });
   }, [live.answer, live.sources, live.status, query, slug]);
 
   // Before the first ask starts, the card already shows it's reading, so nothing jumps in later.

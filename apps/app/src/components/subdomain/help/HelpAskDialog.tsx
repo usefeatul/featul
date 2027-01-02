@@ -5,20 +5,13 @@ import React from "react";
 import Link from "next/link";
 import { Drawer } from "vaul";
 import type { HelpAskEvent, HelpAskSource } from "@featul/api/help/ask";
-import { Button } from "@featul/ui/components/button";
-import { Input } from "@featul/ui/components/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogInner,
-  DialogTitle,
-} from "@featul/ui/components/dialog";
+import type { HelpPassage } from "@featul/api/help/passage";
 import { cn } from "@featul/ui/lib/utils";
-import { ArticleIcon, ArrowRight, ArrowUp, ChevronRightIcon, LoaderIcon, SparklesIcon } from "@/components/global/icons";
+import { ArrowUp, ChevronRightIcon, LoaderIcon, SparklesIcon } from "@/components/global/icons";
 import { notion } from "@/components/requests/page/notion";
 import { usePhone, useVisibleHeight } from "../CreatePostPage";
 import { HelpAskButton } from "./HelpAskButton";
+import { HelpAskPeek } from "./HelpAskPeek";
 import { helpArticleHref } from "./content";
 
 export type HelpAskStatus = "idle" | "thinking" | "answering" | "done" | "no_answer" | "error";
@@ -47,11 +40,36 @@ async function readEvents(res: Response, onEvent: (event: HelpAskEvent) => void)
 
 export type HelpAskPrevious = { question: string; answer: string };
 
+export type SavedHelpAnswer = { answer: string; sources: HelpAskSource[] };
+
+/** A finished answer is kept for the tab, so going back, refreshing or opening it as a page doesn't spend another one. */
+function savedAnswerKey(slug: string, query: string) {
+  return `featul:help-answer:${slug}:${query.trim().toLowerCase()}`;
+}
+
+export function readSavedHelpAnswer(slug: string, query: string): SavedHelpAnswer | null {
+  try {
+    const raw = sessionStorage.getItem(savedAnswerKey(slug, query));
+    return raw ? (JSON.parse(raw) as SavedHelpAnswer) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveHelpAnswer(slug: string, query: string, saved: SavedHelpAnswer) {
+  try {
+    sessionStorage.setItem(savedAnswerKey(slug, query), JSON.stringify(saved));
+  } catch {
+    // Private mode or a full store: the answer just isn't kept.
+  }
+}
+
 /** One Ask AI exchange: asks, streams the answer in, and keeps the articles it used. */
 export function useHelpAsk(slug: string) {
   const [asked, setAsked] = React.useState("");
   const [answer, setAnswer] = React.useState("");
   const [sources, setSources] = React.useState<HelpAskSource[]>([]);
+  const [passages, setPassages] = React.useState<Record<string, HelpPassage>>({});
   const [status, setStatus] = React.useState<HelpAskStatus>("idle");
   const [error, setError] = React.useState("");
   const abortRef = React.useRef<AbortController | null>(null);
@@ -66,6 +84,7 @@ export function useHelpAsk(slug: string) {
       setAsked(q);
       setAnswer("");
       setSources([]);
+      setPassages({});
       setError("");
       setStatus("thinking");
       try {
@@ -81,6 +100,7 @@ export function useHelpAsk(slug: string) {
         }
         await readEvents(res, (event) => {
           if (event.type === "sources") setSources(event.articles);
+          else if (event.type === "passages") setPassages(event.passages);
           else if (event.type === "delta") {
             setStatus("answering");
             setAnswer((prev) => prev + event.text);
@@ -101,6 +121,16 @@ export function useHelpAsk(slug: string) {
   );
 
   const stop = React.useCallback(() => abortRef.current?.abort(), []);
+  /** Back to no question at all, as "New chat" does. */
+  const reset = React.useCallback(() => {
+    abortRef.current?.abort();
+    setAsked("");
+    setAnswer("");
+    setSources([]);
+    setPassages({});
+    setError("");
+    setStatus("idle");
+  }, []);
   const busy = status === "thinking" || status === "answering";
   // Once the answer cites articles, list only those, keeping their citation numbers.
   const cited = new Set([...answer.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1])));
@@ -108,10 +138,10 @@ export function useHelpAsk(slug: string) {
     .map((source, index) => ({ source, number: index + 1 }))
     .filter(({ number }) => cited.size === 0 || cited.has(number));
 
-  return { asked, answer, sources, shownSources, status, error, busy, ask, stop };
+  return { asked, answer, sources, shownSources, passages, status, error, busy, ask, stop, reset };
 }
 
-type AskProps = {
+export type AskProps = {
   slug: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -120,122 +150,9 @@ type AskProps = {
   previous?: HelpAskPrevious;
 };
 
-/** Ask AI: a grounded answer from the help articles, with the articles it used. Phones get a full-page answer. */
+/** Ask AI: a grounded answer from the help articles, in the side peek. Phones get a full-page answer. */
 export function HelpAskDialog(props: AskProps) {
-  return usePhone() ? <HelpAskSheet {...props} /> : <HelpAskModal {...props} />;
-}
-
-function HelpAskModal({ slug, open, onOpenChange, initialQuestion, previous }: AskProps) {
-  const [question, setQuestion] = React.useState(initialQuestion);
-  const { asked, answer, sources, shownSources, status, error, busy, ask, stop } = useHelpAsk(slug);
-  // Each question leans on the last answer: this dialog's own, or the one on the page.
-  const lastAnswer = status === "done" && answer ? { question: asked, answer: answer.slice(0, 2000) } : asked ? undefined : previous;
-
-  // Each time the dialog opens, ask whatever was typed into the search box.
-  React.useEffect(() => {
-    if (!open) {
-      stop();
-      return;
-    }
-    setQuestion(initialQuestion);
-    void ask(initialQuestion);
-  }, [open, initialQuestion, ask, stop]);
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent fluid className="w-[min(92vw,560px)]">
-        <DialogHeader className="flex flex-row items-center justify-between space-y-0 pb-0">
-          <DialogTitle className="mt-0.5 flex items-center gap-2 px-2 py-0.5 text-sm font-normal">
-            <SparklesIcon className="size-3.5 text-primary" />
-            Ask AI
-          </DialogTitle>
-        </DialogHeader>
-        <DialogInner className="max-h-[70vh] space-y-5 overflow-y-auto pb-4 pt-4">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void ask(question, lastAnswer);
-            }}
-            className="flex items-center gap-2"
-          >
-            <Input
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              maxLength={300}
-              placeholder={previous ? "Ask a follow-up" : "Ask a question"}
-              aria-label={previous ? "Ask a follow-up" : "Your question"}
-              className="h-10 flex-1"
-            />
-            <BarTip label="Ask">
-              <Button type="submit" size="sm" disabled={busy || question.trim().length < 3} className="h-10">
-                {busy ? <LoaderIcon className="size-4" /> : <ArrowRight className="size-4" />}
-                <span className="sr-only">Ask</span>
-              </Button>
-            </BarTip>
-          </form>
-
-          {asked ? (
-            <div aria-live="polite" className="space-y-4">
-              {status === "thinking" ? (
-                <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <LoaderIcon className="size-4" />
-                  Reading the help articles…
-                </p>
-              ) : null}
-
-              {answer ? <AnswerText text={answer} sources={sources} onNavigate={() => onOpenChange(false)} /> : null}
-
-              {status === "no_answer" ? (
-                <div className="rounded-lg border border-border/70 p-4 text-sm dark:border-white/10">
-                  <p className="font-medium text-foreground">The help articles don&apos;t cover this yet.</p>
-                  <p className="mt-1 text-muted-foreground">Ask the team on the board and they&apos;ll get back to you.</p>
-                  <HelpAskButton className="mt-3" />
-                </div>
-              ) : null}
-
-              {status === "error" ? <p className="text-sm text-destructive">{error}</p> : null}
-
-              {sources.length > 0 && (status === "done" || status === "answering") ? (
-                <div>
-                  <p className="mb-1.5 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                    Sources
-                  </p>
-                  <ol className="space-y-0.5">
-                    {shownSources.map(({ source, number }) => (
-                      <li key={source.id}>
-                        <Link
-                          href={helpArticleHref(source.slug)}
-                          onClick={() => onOpenChange(false)}
-                          className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm hover:bg-muted dark:hover:bg-white/[0.06]"
-                        >
-                          <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-muted text-[11px] font-medium tabular-nums text-muted-foreground dark:bg-white/[0.06]">
-                            {number}
-                          </span>
-                          <ArticleIcon className="size-3.5 shrink-0 text-muted-foreground" />
-                          <span className="min-w-0 flex-1 truncate font-medium text-foreground">{source.title}</span>
-                          {source.collectionName ? (
-                            <span className="hidden shrink-0 text-[11px] text-muted-foreground sm:inline">
-                              {source.collectionName}
-                            </span>
-                          ) : null}
-                        </Link>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              ) : null}
-
-              {status === "done" ? (
-                <p className="text-[11px] text-muted-foreground">
-                  AI answers can be wrong. Check the linked articles for the details.
-                </p>
-              ) : null}
-            </div>
-          ) : null}
-        </DialogInner>
-      </DialogContent>
-    </Dialog>
-  );
+  return usePhone() ? <HelpAskSheet {...props} /> : <HelpAskPeek {...props} />;
 }
 
 /** Phones: the answer as a full page, its articles under it, and a follow-up box above the keyboard. */

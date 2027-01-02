@@ -2,6 +2,7 @@ import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { helpArticle, helpCollection, helpSearchGap } from "@featul/db";
 import { extractTiptapPlainText } from "../router/widget/resolve";
 import { findHelpPageWorkspace, loadHelpTree, searchHelpArticles, type HelpPageWorkspace, type HelpTree } from "./queries";
+import { helpPlainTextWithBlocks } from "./passage";
 import { normalizeHelpQuery } from "./stats";
 import { helpQueryTerms } from "./terms";
 
@@ -78,7 +79,8 @@ export async function helpArticleTexts(db: Db, workspaceId: string, ids: string[
         inArray(helpArticle.id, ids),
       ),
     );
-  return new Map(rows.map((row) => [row.id, extractTiptapPlainText(row.content)]));
+  // Block breaks kept, so the answer's passage (passage.ts) and the model both see where sentences end.
+  return new Map(rows.map((row) => [row.id, helpPlainTextWithBlocks(row.content) ?? extractTiptapPlainText(row.content)]));
 }
 
 /** The published article the team pointed a search to from its search gap, if any. */
