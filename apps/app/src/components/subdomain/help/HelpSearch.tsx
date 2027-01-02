@@ -14,7 +14,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { HelpAskDialog } from "./HelpAskDialog";
 import { helpArticleHref, helpIconColor, helpSearchHref } from "./content";
 import { suggestedQuestions } from "./suggestedQuestions";
-import { raisedPillActionClass, raisedPillClass } from "../portal/raised-pill";
+import { raisedPillClass } from "../portal/raised-pill";
 
 type Result = {
   id: string;
@@ -45,6 +45,9 @@ const CLOSEST = 4;
 const tint = "bg-[#E3F0F6] dark:bg-[#1F3643]";
 const blue = "text-[#2B6A8E] dark:text-[#9CCBEA]";
 const ink = "text-[#1F4F6B] dark:text-[#E4F1FA]";
+/** The voted upvote button's surface: a shaded fill with a lit top edge. In the Ask AI card it brightens with the whole card. */
+const glossClass =
+  "border border-primary/60 bg-linear-to-b from-[color-mix(in_oklab,var(--primary),black_4%)] to-[color-mix(in_oklab,var(--primary),black_16%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_1px_2px_rgba(0,0,0,0.18)] transition-[filter] group-hover/ask:brightness-110";
 const line = "border-[#EFEFED] dark:border-white/[0.07]";
 const rowClass =
   "relative isolate flex h-[34px] w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 text-left text-sm";
@@ -285,8 +288,8 @@ export function HelpSearch({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => (canAsk ? choose(options[0]) : inputRef.current?.focus())}
               className={cn(
-                "inline-flex h-8 cursor-pointer px-3.5 text-[13px] font-medium transition-opacity hover:opacity-90",
-                raisedPillActionClass,
+                "inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full px-3.5 text-[13px] font-medium hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring",
+                glossClass,
               )}
             >
               Ask AI
@@ -313,7 +316,7 @@ export function HelpSearch({
                     {...optionProps("ask")}
                     aria-label={`Ask AI: ${trimmed}`}
                     className={cn(
-                      "flex w-full cursor-pointer text-left transition-shadow",
+                      "group/ask flex w-full cursor-pointer text-left transition-shadow",
                       tint,
                       large
                         ? "items-center gap-4 rounded-b-[10px] rounded-tr-[10px] px-4 py-3.5 max-sm:flex-col max-sm:items-start max-sm:gap-3"
@@ -329,7 +332,7 @@ export function HelpSearch({
                             Get a short answer from the help articles, with sources.
                           </span>
                         </span>
-                        <span className="inline-flex h-[34px] shrink-0 items-center rounded-[9px] bg-primary px-3.5 text-[13px] font-semibold text-primary-foreground">
+                        <span className={cn("inline-flex h-[34px] shrink-0 items-center rounded-[9px] px-3.5 text-[13px] font-semibold", glossClass)}>
                           Get an answer
                         </span>
                       </>
