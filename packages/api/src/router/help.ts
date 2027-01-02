@@ -26,6 +26,7 @@ import {
   helpFeedbackSchema,
   helpReorderSchema,
   helpSearchSchema,
+  helpArticleReadSchema,
   helpTrackSearchSchema,
   helpArticleAnalyticsSchema,
   helpChangelogLinkSchema,
@@ -53,7 +54,9 @@ import {
 import { getHelpAiUsage } from "../help/ask";
 import {
   countPublishedHelpArticles,
+  findHelpArticleRedirect,
   findPublicHelpWorkspace,
+  getHelpArticlePageData,
   getHelpAdminTree,
   isHelpCenterEnabled,
   nextHelpPosition,
@@ -178,6 +181,25 @@ export function createHelpRouter() {
         if (!ws) return c.superjson({ articles: [] });
         const articles = await searchHelpCenter(ctx.db, ws.id, input.q, input.limit);
         return c.superjson({ articles });
+      }),
+
+    /**
+     * One published article for the portal's side peek: the same page data as its own page, less
+     * the collection tree. An address from before a rename still finds it.
+     */
+    article: publicProcedure
+      .input(helpArticleReadSchema)
+      .get(async ({ ctx, input, c }) => {
+        const locale = input.locale ?? HELP_ORIGINAL_LOCALE;
+        let data = await getHelpArticlePageData(ctx.db, input.slug, input.article, locale);
+        if (!data) {
+          const moved = await findHelpArticleRedirect(ctx.db, input.slug, input.article, locale);
+          if (moved) data = await getHelpArticlePageData(ctx.db, input.slug, moved, locale);
+        }
+        c.header("Cache-Control", "public, max-age=30, stale-while-revalidate=120");
+        if (!data) return c.superjson({ data: null });
+        const { tree: _, ...rest } = data;
+        return c.superjson({ data: rest });
       }),
 
     view: publicProcedure

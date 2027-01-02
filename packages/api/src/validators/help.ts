@@ -76,6 +76,13 @@ export const helpSearchSchema = z.object({
   limit: z.coerce.number().int().min(1).max(20).optional(),
 });
 
+/** One published article for the portal's side peek, by its address words and language. */
+export const helpArticleReadSchema = z.object({
+  slug,
+  article: z.string().min(1).max(200),
+  locale: z.enum([HELP_ORIGINAL_LOCALE, ...HELP_TRANSLATION_LOCALE_CODES]).optional(),
+});
+
 export const helpFeedbackSchema = z.object({
   slug,
   articleId: z.string().min(1),

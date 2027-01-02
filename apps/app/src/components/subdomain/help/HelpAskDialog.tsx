@@ -40,7 +40,7 @@ async function readEvents(res: Response, onEvent: (event: HelpAskEvent) => void)
 
 export type HelpAskPrevious = { question: string; answer: string };
 
-export type SavedHelpAnswer = { answer: string; sources: HelpAskSource[] };
+export type SavedHelpAnswer = { answer: string; sources: HelpAskSource[]; passages?: Record<string, HelpPassage> };
 
 /** A finished answer is kept for the tab, so going back, refreshing or opening it as a page doesn't spend another one. */
 function savedAnswerKey(slug: string, query: string) {
@@ -120,6 +120,17 @@ export function useHelpAsk(slug: string) {
     [slug],
   );
 
+  /** Shows an answer kept from earlier in the tab, without asking again. */
+  const restore = React.useCallback((question: string, saved: SavedHelpAnswer) => {
+    abortRef.current?.abort();
+    setAsked(question.trim());
+    setAnswer(saved.answer);
+    setSources(saved.sources);
+    setPassages(saved.passages ?? {});
+    setError("");
+    setStatus("done");
+  }, []);
+
   const stop = React.useCallback(() => abortRef.current?.abort(), []);
   /** Back to no question at all, as "New chat" does. */
   const reset = React.useCallback(() => {
@@ -138,7 +149,7 @@ export function useHelpAsk(slug: string) {
     .map((source, index) => ({ source, number: index + 1 }))
     .filter(({ number }) => cited.size === 0 || cited.has(number));
 
-  return { asked, answer, sources, shownSources, passages, status, error, busy, ask, stop, reset };
+  return { asked, answer, sources, shownSources, passages, status, error, busy, ask, restore, stop, reset };
 }
 
 export type AskProps = {
@@ -304,21 +315,28 @@ function HelpAskSheet({ slug, open, onOpenChange, initialQuestion, previous: pag
   );
 }
 
+type CiteProps = {
+  sources: HelpAskSource[];
+  onNavigate?: () => void;
+  /** A citation was clicked; call `preventDefault` on the event to keep the page where it is. */
+  onCite?: (source: HelpAskSource, number: number, event: React.MouseEvent) => void;
+  /** Replaces the default citation chip colours. */
+  citeClassName?: string;
+  /** One citation picked out: its chip takes `activeCiteClassName`, the sentence it closes `activeTextClassName`. */
+  activeNumber?: number;
+  activeCiteClassName?: string;
+  activeTextClassName?: string;
+};
+
 /** Plain-text answer: paragraphs, `- ` and `1.` lists, and [n] citations linked to sources. */
 export function AnswerText({
   text,
-  sources,
-  onNavigate,
   className,
-  citeClassName,
-}: {
+  ...cite
+}: CiteProps & {
   text: string;
-  sources: HelpAskSource[];
-  onNavigate?: () => void;
   /** Replaces the default type size and colour, for answers shown on a tinted card. */
   className?: string;
-  /** Replaces the default citation chip colours. */
-  citeClassName?: string;
 }) {
   const blocks = text.trim().split(/\n{2,}/);
   return (
@@ -333,7 +351,7 @@ export function AnswerText({
             <Tag key={i} className={cn("space-y-1 pl-5", numbered ? "list-decimal" : "list-disc")}>
               {lines.map((line, j) => (
                 <li key={j}>
-                  <Cited text={line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "")} sources={sources} onNavigate={onNavigate} className={citeClassName} />
+                  <Cited text={line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "")} {...cite} />
                 </li>
               ))}
             </Tag>
@@ -341,7 +359,7 @@ export function AnswerText({
         }
         return (
           <p key={i}>
-            <Cited text={lines.join(" ")} sources={sources} onNavigate={onNavigate} className={citeClassName} />
+            <Cited text={lines.join(" ")} {...cite} />
           </p>
         );
       })}
@@ -349,34 +367,64 @@ export function AnswerText({
   );
 }
 
+const citation = /^\[(\d+)\]$/;
+
+/** Whether the citations straight after `parts[index]` include that number. */
+function closesWith(parts: string[], index: number, number: number) {
+  for (let j = index + 1; j < parts.length; j++) {
+    const match = citation.exec(parts[j]!);
+    if (match) {
+      if (Number(match[1]) === number) return true;
+    } else if (parts[j]!.trim()) return false;
+  }
+  return false;
+}
+
 function Cited({
   text,
   sources,
   onNavigate,
-  className,
-}: {
-  text: string;
-  sources: HelpAskSource[];
-  onNavigate?: () => void;
-  className?: string;
-}) {
+  onCite,
+  citeClassName,
+  activeNumber,
+  activeCiteClassName,
+  activeTextClassName,
+}: CiteProps & { text: string }) {
   const parts = text.split(/(\[\d+\])/g);
   return (
     <>
       {parts.map((part, i) => {
-        const match = /^\[(\d+)\]$/.exec(part);
-        const source = match ? sources[Number(match[1]) - 1] : undefined;
-        if (!match) return <React.Fragment key={i}>{part}</React.Fragment>;
+        const match = citation.exec(part);
+        if (!match) {
+          if (activeNumber == null || !activeTextClassName || !closesWith(parts, i, activeNumber)) {
+            return <React.Fragment key={i}>{part}</React.Fragment>;
+          }
+          // Only the last sentence before the citation is what it backs up.
+          const [, head = "", sentence = part] = /^([\s\S]*[.!?:]\s+)?([\s\S]*)$/.exec(part) ?? [];
+          return (
+            <React.Fragment key={i}>
+              {head}
+              <span className={activeTextClassName}>{sentence}</span>
+            </React.Fragment>
+          );
+        }
+        const number = Number(match[1]);
+        const source = sources[number - 1];
         if (!source) return null;
+        const active = number === activeNumber;
         return (
           <Link
             key={i}
             href={helpArticleHref(source.slug)}
             title={source.title}
-            onClick={onNavigate}
+            aria-current={active ? "page" : undefined}
+            onClick={(event) => {
+              onCite?.(source, number, event);
+              onNavigate?.();
+            }}
             className={cn(
               "mx-0.5 inline-flex size-4 -translate-y-px items-center justify-center rounded align-middle text-[10px] font-medium tabular-nums",
-              className ?? "bg-primary/10 text-primary hover:bg-primary/20",
+              (active && activeCiteClassName) || citeClassName || "bg-primary/10 text-primary hover:bg-primary/20",
             )}
           >
             {match[1]}

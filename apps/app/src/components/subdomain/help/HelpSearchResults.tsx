@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { HelpSearchPageData } from "@featul/api/help/rank";
 import { cn } from "@featul/ui/lib/utils";
 import { ArticleIcon } from "@/components/global/icons";
@@ -8,7 +7,7 @@ import { HelpCantFind } from "./HelpCantFind";
 import { HelpSearch } from "./HelpSearch";
 import { HelpSearchAnswer } from "./HelpSearchAnswer";
 import { HelpShell } from "./HelpSidebar";
-import { helpArticleHref } from "./content";
+import { HelpArticleLink, HelpPeekChip } from "./HelpArticleLink";
 
 const line = "border-[#EFEFED] dark:border-white/[0.08]";
 
@@ -57,8 +56,8 @@ export function HelpSearchResults({ data, slug }: { data: HelpSearchPageData; sl
           <ul className="m-0 flex list-none flex-col p-0">
             {articles.map((a) => (
               <li key={a.id} className={cn("border-b", line)}>
-                <Link
-                  href={helpArticleHref(a.slug)}
+                <HelpArticleLink
+                  slug={a.slug}
                   className={cn(
                     "-mx-1.5 my-px flex min-w-0 items-start gap-2.5 rounded-[6px] px-1.5 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-ring",
                     notion.hover,
@@ -71,10 +70,11 @@ export function HelpSearchResults({ data, slug }: { data: HelpSearchPageData; sl
                       <span className={cn("mt-0.5 line-clamp-2 text-[13px] leading-[18px] sm:line-clamp-1", notion.label)}>{a.summary}</span>
                     ) : null}
                   </span>
+                  <HelpPeekChip />
                   {a.collectionName ? (
                     <span className={cn("shrink-0 text-[13px] leading-5 max-sm:hidden", notion.faint)}>{a.collectionName}</span>
                   ) : null}
-                </Link>
+                </HelpArticleLink>
               </li>
             ))}
           </ul>

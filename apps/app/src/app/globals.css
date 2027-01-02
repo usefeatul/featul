@@ -289,6 +289,26 @@ body .color-picker .react-colorful__pointer {
   --background: var(--sidebar);
 }
 
+/* The passage an Ask AI answer quoted, marked in the help article peek (HelpArticlePeek): a blue
+   tint with a bar on its left, drawn behind the text so the block keeps its own layout. */
+[data-help-quoted] {
+  position: relative;
+  isolation: isolate;
+}
+[data-help-quoted]::before {
+  content: "";
+  position: absolute;
+  inset: -3px -8px -3px -14px;
+  z-index: -1;
+  border-radius: 0 6px 6px 0;
+  background: #eef5f9;
+  box-shadow: inset 3px 0 0 #337ea9;
+}
+.dark [data-help-quoted]::before {
+  background: #1b2b35;
+  box-shadow: inset 3px 0 0 #5fa4cf;
+}
+
 /* The side peek slides in and out (components/global/PeekDoor). Where there is room for both, the
    page makes way for it and drops the columns there is no room for. That happens in one step, on
    purpose: gliding a whole table relays it out every frame. Unlayered, so these win over utilities. */

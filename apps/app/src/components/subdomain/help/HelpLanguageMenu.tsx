@@ -4,8 +4,24 @@ import { useState } from "react";
 import Link from "next/link";
 import { helpLocale } from "@featul/api/help/locales";
 import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
-import { CaretDownIcon } from "@/components/global/icons";
+import { cn } from "@featul/ui/lib/utils";
+import { CaretDownIcon, CheckCircle } from "@/components/global/icons";
+import { notion } from "@/components/requests/page/notion";
+import { HelpFlag } from "./HelpFlags";
 import { helpArticleHref } from "./content";
+
+/** A language in a menu: its flag, its own name, and a tick on the one being read. */
+export function HelpLanguageRow({ code, selected }: { code: string; selected: boolean }) {
+  return (
+    <>
+      <HelpFlag locale={code} className={notion.text} />
+      <span lang={code} className={cn("min-w-0 flex-1 truncate", selected && "font-medium")}>
+        {helpLocale(code)?.name ?? code}
+      </span>
+      <CheckCircle aria-hidden className={cn("size-3.5 shrink-0", selected ? notion.text : "invisible")} />
+    </>
+  );
+}
 
 /** Each language has its own address, so these are links. */
 export function HelpLanguageMenu({
@@ -44,9 +60,9 @@ export function HelpLanguageMenu({
                 lang={code}
                 aria-current={code === locale ? "page" : undefined}
                 onClick={() => setOpen(false)}
-                className="relative flex-1 py-1.5 pl-2 pr-3"
+                className="relative flex flex-1 items-center gap-2.5 py-1.5 pl-2 pr-2"
               >
-                {helpLocale(code)?.name ?? code}
+                <HelpLanguageRow code={code} selected={code === locale} />
               </Link>
             </PopoverListItem>
           ))}

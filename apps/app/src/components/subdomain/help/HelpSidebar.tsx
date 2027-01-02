@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { cn } from "@featul/ui/lib/utils";
-import type { HelpArticleLink, HelpCollectionSummary, HelpTree } from "@featul/api/help/queries";
+import type { HelpArticleLink as ArticleLinkData, HelpCollectionSummary, HelpTree } from "@featul/api/help/queries";
 import { ArticleIcon } from "@/components/global/icons";
 import { HelpCollectionIcon } from "@/components/help/icons";
 import { notion, notionIcon } from "@/components/requests/page/notion";
 import { PoweredBy } from "../PoweredBy";
 import { HelpNavTree } from "./HelpNavTree";
 import { HelpSearch } from "./HelpSearch";
+import { HelpArticleLink, HelpPeekChip } from "./HelpArticleLink";
+import { HelpArticlePeekHost } from "./HelpArticlePeek";
 import { helpArticleHref, helpCollectionHref, helpIconColor } from "./content";
 
 /**
@@ -61,6 +63,7 @@ export function HelpShell({
         ) : null}
       </div>
       <PoweredBy className="mt-auto pt-14" />
+      <HelpArticlePeekHost slug={slug} />
     </section>
   );
 }
@@ -110,7 +113,7 @@ export function HelpArticleRows({
   label,
   className,
 }: {
-  articles: Array<HelpArticleLink & { collectionName?: string | null }>;
+  articles: Array<ArticleLinkData & { collectionName?: string | null }>;
   label?: string;
   className?: string;
 }) {
@@ -121,8 +124,8 @@ export function HelpArticleRows({
       <ul className="m-0 -mx-2 flex list-none flex-col p-0">
         {articles.map((a) => (
           <li key={a.id}>
-            <Link
-              href={helpArticleHref(a.slug)}
+            <HelpArticleLink
+              slug={a.slug}
               className={cn(
                 "flex min-w-0 items-start gap-2.5 rounded-[6px] px-2 py-[7px] transition-colors focus-visible:outline-2 focus-visible:outline-ring",
                 notion.hover,
@@ -135,10 +138,11 @@ export function HelpArticleRows({
                   <span className={cn("mt-0.5 line-clamp-2 block text-sm leading-5 sm:line-clamp-1", notion.label)}>{a.summary}</span>
                 ) : null}
               </span>
+              <HelpPeekChip />
               {a.collectionName ? (
                 <span className={cn("hidden shrink-0 text-[13px] leading-5 sm:block", notion.faint)}>{a.collectionName}</span>
               ) : null}
-            </Link>
+            </HelpArticleLink>
           </li>
         ))}
       </ul>
@@ -170,7 +174,7 @@ export function HelpMobileArticleNav({
 }: {
   headings: Array<{ id: string; text: string; level: number }>;
   collection: HelpCollectionSummary | null;
-  siblings: HelpArticleLink[];
+  siblings: ArticleLinkData[];
   activeArticleId: string;
 }) {
   const top = headings.length ? Math.min(...headings.map((h) => h.level)) : 0;

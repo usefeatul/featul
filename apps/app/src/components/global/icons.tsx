@@ -79,6 +79,7 @@ import {
   IconSquareRoundedChevronUpFilled,
   IconSquareRoundedChevronDownFilled,
   IconSquareRoundedChevronLeftFilled,
+  IconSquareRoundedChevronRightFilled,
   IconSquareRoundedChevronsRightFilled,
   IconSquareRoundedChevronsLeftFilled,
   IconSquareRoundedArrowRightFilled,
@@ -86,6 +87,7 @@ import {
   IconLinkFilled,
   IconCalendarEventFilled,
   IconCaretDownFilled,
+  IconCaretUpFilled,
   IconClipboardCheckFilled,
   IconDeviceDesktopFilled,
   IconDeviceMobileFilled,
@@ -465,6 +467,7 @@ export const MoreIcon = MenuIcon;
 export const ArrowBackIcon = solid(IconSquareRoundedArrowLeftFilled);
 export const CalendarEventIcon = solid(IconCalendarEventFilled);
 export const CaretDownIcon = solid(IconCaretDownFilled);
+export const CaretUpIcon = solid(IconCaretUpFilled);
 export const ClipboardDoneIcon = solid(IconClipboardCheckFilled);
 export { WorkspaceSwitcherIcon } from "@featul/ui/icons/workspace";
 export { SelectBoxIcon } from "@featul/ui/icons/select-box";
@@ -475,6 +478,7 @@ export const UpvoteIcon = solid(IconSquareRoundedChevronUpFilled);
 export const LinkIcon = solid(IconLinkFilled);
 /* Filled controls for the request bar and back links. */
 export const BackIcon = solid(IconSquareRoundedChevronLeftFilled);
+export const ForwardIcon = solid(IconSquareRoundedChevronRightFilled);
 export const StepUpIcon = UpvoteIcon;
 export const StepDownIcon = solid(IconSquareRoundedChevronDownFilled);
 export const CloseSideIcon = solid(IconSquareRoundedChevronsRightFilled);

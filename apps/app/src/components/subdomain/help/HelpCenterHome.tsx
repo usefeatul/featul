@@ -9,7 +9,8 @@ import { HelpGallery } from "./HelpGallery";
 import { HelpSearch } from "./HelpSearch";
 import { HelpHomeEmpty } from "../ghosts";
 import { HelpArticleRows, HelpShell } from "./HelpSidebar";
-import { helpArticleHref, helpCollectionHref, helpCoverTint, helpIconColor } from "./content";
+import { HelpArticleLink, HelpPeekChip } from "./HelpArticleLink";
+import { helpCollectionHref, helpCoverTint, helpIconColor } from "./content";
 
 const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const datedYear = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -86,8 +87,8 @@ function RecentlyUpdated({ articles }: { articles: HelpHomeData["recent"] }) {
       <ul className="m-0 flex list-none flex-col p-0">
         {articles.map((a) => (
           <li key={a.id} className={cn("border-b", line)}>
-            <Link
-              href={helpArticleHref(a.slug)}
+            <HelpArticleLink
+              slug={a.slug}
               className={cn(
                 "-mx-1.5 my-px flex h-9 min-w-0 items-center gap-2.5 rounded-[6px] px-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-ring",
                 notion.hover,
@@ -95,10 +96,11 @@ function RecentlyUpdated({ articles }: { articles: HelpHomeData["recent"] }) {
             >
               <ArticleIcon aria-hidden className={cn("size-4 shrink-0", notion.icon)} />
               <span className={cn("min-w-0 flex-1 truncate text-sm font-medium leading-5", notion.text)}>{a.title}</span>
+              <HelpPeekChip />
               <time dateTime={new Date(a.updatedAt).toISOString()} className={cn("shrink-0 text-[13px] tabular-nums leading-[18px]", notion.faint)}>
                 {formatDay(a.updatedAt)}
               </time>
-            </Link>
+            </HelpArticleLink>
           </li>
         ))}
       </ul>

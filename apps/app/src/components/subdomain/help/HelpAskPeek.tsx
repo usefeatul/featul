@@ -16,7 +16,8 @@ import { useInBrowser } from "@/hooks/useInBrowser";
 import CreatePostModal from "../CreatePostModal";
 import { usePortalData } from "../PortalDataProvider";
 import { barTextClass } from "../portal/PageBar";
-import { AnswerText, saveHelpAnswer, useHelpAsk, type AskProps, type HelpAskPrevious } from "./HelpAskDialog";
+import { AnswerText, readSavedHelpAnswer, saveHelpAnswer, useHelpAsk, type AskProps, type HelpAskPrevious } from "./HelpAskDialog";
+import { closeHelpArticle, openHelpArticleInPeek, useHelpAnswerTrail } from "./articlePeek";
 import { helpArticleHref, helpSearchHref } from "./content";
 
 const tint = "bg-[#E3F0F6] dark:bg-[#1B3340]";
@@ -56,7 +57,7 @@ export function HelpAskPeek(props: AskProps) {
 
 function AskPeek({ slug, onOpenChange, initialQuestion, previous: pagePrevious }: AskProps) {
   const { workspaceName, subdomain } = usePortalData();
-  const { asked, answer, sources, shownSources, passages, status, error, busy, ask, reset } = useHelpAsk(slug);
+  const { asked, answer, sources, shownSources, passages, status, error, busy, ask, restore, reset } = useHelpAsk(slug);
   const [draft, setDraft] = React.useState("");
   const [earlier, setEarlier] = React.useState<string | null>(pagePrevious?.question ?? null);
   const [helped, setHelped] = React.useState(false);
@@ -66,17 +67,22 @@ function AskPeek({ slug, onOpenChange, initialQuestion, previous: pagePrevious }
   const inputRef = React.useRef<HTMLInputElement>(null);
   const close = React.useCallback(() => onOpenChange(false), [onOpenChange]);
 
-  // Opening asks whatever was typed into the search box; with nothing typed, the box waits.
+  // Opening asks whatever was typed into the search box; with nothing typed, the box waits. An
+  // answer already given in this tab (as on the way back from one of its articles) is shown again.
   React.useEffect(() => {
-    if (initialQuestion.trim().length >= 3) void ask(initialQuestion, pagePrevious);
+    // One side peek at a time: an article open beside the page gives way.
+    closeHelpArticle();
+    const saved = pagePrevious ? null : readSavedHelpAnswer(slug, initialQuestion);
+    if (saved) restore(initialQuestion, saved);
+    else if (initialQuestion.trim().length >= 3) void ask(initialQuestion, pagePrevious);
     else inputRef.current?.focus();
     // Asked once per opening: the peek mounts fresh each time.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   React.useEffect(() => {
-    if (status === "done" && answer) saveHelpAnswer(slug, asked, { answer, sources });
-  }, [status, answer, asked, slug, sources]);
+    if (status === "done" && answer) saveHelpAnswer(slug, asked, { answer, sources, passages });
+  }, [status, answer, asked, slug, sources, passages]);
 
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -88,6 +94,24 @@ function AskPeek({ slug, onOpenChange, initialQuestion, previous: pagePrevious }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [close]);
+
+  /**
+   * A source opens in the article peek in this one's place, with the answer kept at its foot so
+   * they can step through the other sources and come back. A modified click, or no room for a
+   * peek, follows the link instead.
+   */
+  const openSource = (source: HelpAskSource, event: React.MouseEvent) => {
+    const trail = {
+      question: asked,
+      answer,
+      sources,
+      cited: shownSources.map(({ source, number }) => ({ id: source.id, slug: source.slug, title: source.title, number })),
+      passages,
+    };
+    if (!openHelpArticleInPeek(source.slug, event)) return;
+    useHelpAnswerTrail.getState().setTrail(trail);
+    close();
+  };
 
   const canSend = !busy && draft.trim().length >= 3;
   const send = () => {
@@ -162,6 +186,7 @@ function AskPeek({ slug, onOpenChange, initialQuestion, previous: pagePrevious }
               error={error}
               onRetry={() => void ask(asked)}
               onPost={() => setPosting(true)}
+              onCite={(source, _number, event) => openSource(source, event)}
             />
           ) : null}
 
@@ -190,7 +215,7 @@ function AskPeek({ slug, onOpenChange, initialQuestion, previous: pagePrevious }
           ) : null}
 
           {answered && quoted ? (
-            <Passage number={quoted.number} source={quoted.source} passage={passages[quoted.source.id]!} />
+            <Passage number={quoted.number} source={quoted.source} passage={passages[quoted.source.id]!} onOpen={openSource} />
           ) : null}
 
           {answered && related.length > 0 ? (
@@ -200,6 +225,7 @@ function AskPeek({ slug, onOpenChange, initialQuestion, previous: pagePrevious }
                 <Link
                   key={source.id}
                   href={helpArticleHref(source.slug)}
+                  onClick={(event) => openSource(source, event)}
                   className={cn("-mx-2 flex h-[38px] items-center gap-2.5 rounded-md px-2 transition-colors focus-visible:outline-2 focus-visible:outline-ring", notion.hover)}
                 >
                   <ArticleIcon aria-hidden className={cn("size-4 shrink-0", notion.icon)} />
@@ -263,6 +289,7 @@ function AnswerCard({
   error,
   onRetry,
   onPost,
+  onCite,
 }: {
   status: ReturnType<typeof useHelpAsk>["status"];
   answer: string;
@@ -270,6 +297,7 @@ function AnswerCard({
   error: string;
   onRetry: () => void;
   onPost: () => void;
+  onCite: React.ComponentProps<typeof AnswerText>["onCite"];
 }) {
   if (status === "no_answer") {
     return (
@@ -320,6 +348,7 @@ function AnswerCard({
           <AnswerText
             text={answer}
             sources={sources}
+            onCite={onCite}
             className={cn("text-[15px] leading-6", ink)}
             citeClassName="bg-background text-[#337EA9] hover:bg-white/70 dark:text-[#9CC9E6] dark:hover:bg-background/70"
           />
@@ -343,7 +372,17 @@ function AnswerCard({
 }
 
 /** The sentence the answer was found in, with the text around it faded, and a way into the article. */
-function Passage({ number, source, passage }: { number: number; source: HelpAskSource; passage: HelpPassage }) {
+function Passage({
+  number,
+  source,
+  passage,
+  onOpen,
+}: {
+  number: number;
+  source: HelpAskSource;
+  passage: HelpPassage;
+  onOpen: (source: HelpAskSource, event: React.MouseEvent) => void;
+}) {
   return (
     <section aria-label={`From ${source.title}`} className="flex flex-col gap-2.5 pt-7">
       <div className="flex items-center gap-2">
@@ -351,6 +390,7 @@ function Passage({ number, source, passage }: { number: number; source: HelpAskS
         <p className={cn("m-0 min-w-0 flex-1 truncate text-[13px] font-medium leading-[18px]", notion.label)}>From {source.title}</p>
         <Link
           href={helpArticleHref(source.slug)}
+          onClick={(event) => onOpen(source, event)}
           className={cn("inline-flex h-[26px] shrink-0 items-center gap-1.5 rounded-md px-2 text-xs leading-4 transition-colors focus-visible:outline-2 focus-visible:outline-ring [&_svg]:size-3", grey, notion.text, "hover:bg-[#E9E9E7] dark:hover:bg-white/[0.09]")}
         >
           <ExternalLink aria-hidden className={notion.icon} />

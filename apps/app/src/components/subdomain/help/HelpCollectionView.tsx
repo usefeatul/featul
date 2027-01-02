@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { HelpCollectionPageData } from "@featul/api/help/queries";
 import { cn } from "@featul/ui/lib/utils";
 import { HelpCollectionIcon } from "@/components/help/icons";
@@ -9,7 +8,8 @@ import { HelpCantFind } from "./HelpCantFind";
 import { HelpAuthors, HelpProp } from "./HelpProps";
 import { HelpSearch } from "./HelpSearch";
 import { HelpCollectionChips, HelpShell } from "./HelpSidebar";
-import { helpArticleHref, helpIconColor } from "./content";
+import { HelpArticleLink, HelpPeekChip } from "./HelpArticleLink";
+import { helpIconColor } from "./content";
 
 const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 const line = "border-[#EFEFED] dark:border-white/[0.08]";
@@ -74,10 +74,10 @@ export function HelpCollectionView({ data, slug }: { data: HelpCollectionPageDat
               {articles.map((a) => {
                 const updated = shortDate.format(new Date(a.updatedAt));
                 return (
-                  <Link
+                  <HelpArticleLink
                     key={a.id}
                     role="row"
-                    href={helpArticleHref(a.slug)}
+                    slug={a.slug}
                     className={cn(
                       "group flex min-h-14 items-center border-b py-2 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                       line,
@@ -105,6 +105,7 @@ export function HelpCollectionView({ data, slug }: { data: HelpCollectionPageDat
                           {a.minutes} min · {updated}
                         </span>
                       </span>
+                      <HelpPeekChip />
                     </span>
                     <span role="cell" className={cn("hidden w-24 text-[13px] tabular-nums sm:block", notion.label)}>
                       {a.minutes} min
@@ -112,7 +113,7 @@ export function HelpCollectionView({ data, slug }: { data: HelpCollectionPageDat
                     <span role="cell" className={cn("hidden w-32 text-[13px] tabular-nums sm:block", notion.label)}>
                       {updated}
                     </span>
-                  </Link>
+                  </HelpArticleLink>
                 );
               })}
             </div>
