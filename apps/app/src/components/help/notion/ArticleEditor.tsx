@@ -14,6 +14,7 @@ import { CaretDownIcon, Clock } from "@/components/global/icons";
 import { EditFooter } from "@/components/requests/page/editable";
 import { notion, peekBodyClass } from "@/components/requests/page/notion";
 import { useArticleEditor } from "@/hooks/useArticleEditor";
+import { useEditorImages } from "@/hooks/useEditorImages";
 import { useHelpImageUpload } from "@/hooks/useHelpArticle";
 import { expectOk, helpTreeKey, useHelpTree, useRefreshHelpTree } from "@/hooks/useHelpTree";
 import type { HelpTranslationRecord } from "@/hooks/useTranslationEditor";
@@ -96,7 +97,7 @@ export function ArticleEditor({
 }: ArticleEditorProps) {
   const article = useArticleEditor({ workspaceSlug, record, initialTitle, initialCollectionId, onCreated });
   const { editorRef, id, status, collectionId, follow } = article;
-  const upload = useHelpImageUpload(workspaceSlug);
+  const images = useEditorImages(workspaceSlug, useHelpImageUpload(workspaceSlug));
   const refresh = useRefreshHelpTree(workspaceSlug);
   const { data: session } = useSession();
   const [focused, setFocused] = useState(false);
@@ -408,7 +409,7 @@ export function ArticleEditor({
           leading={firstButtons}
           controls={controls}
           mentions={mentions}
-          upload={upload}
+          images={images}
           prose={articleProse}
           flushRef={translationFlush}
           onChanged={(translation) => {
@@ -548,7 +549,7 @@ export function ArticleEditor({
           initialContent={article.getContent()}
           placeholder="Press / for commands"
           mentionSuggestions={mentions}
-          onImageUpload={upload}
+          images={images}
           onUpdate={article.setContent}
         />
       </div>

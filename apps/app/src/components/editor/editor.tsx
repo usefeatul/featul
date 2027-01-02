@@ -35,6 +35,7 @@ import {
 	type JSONContent,
 	type MentionSuggestionItem,
 } from "@featul/editor";
+import type { EditorImages } from "@/hooks/useEditorImages";
 import { applyEditorEdits } from "./patch";
 import { Button } from "@featul/ui/components/button";
 import { Sparkles } from "@/components/global/icons";
@@ -162,8 +163,8 @@ export interface FeedEditorProps {
 	onUpdate?: (content: JSONContent) => void;
 	editable?: boolean;
 	mentionSuggestions?: MentionSuggestionItem[];
-	/** Upload handler for images (slash command, drag & drop, paste) */
-	onImageUpload?: (file: File) => Promise<string>;
+	/** Uploads images (slash command, drag & drop, paste) and lists the recent ones */
+	images?: EditorImages;
 	additionalSlashSuggestions?: AdditionalSlashSuggestionsSource;
 	onAiSelection?: () => void;
 }
@@ -183,7 +184,7 @@ export const FeedEditor = forwardRef(
 			onUpdate,
 			editable = true,
 			mentionSuggestions,
-			onImageUpload,
+			images,
 			additionalSlashSuggestions,
 			onAiSelection,
 		}: FeedEditorProps,
@@ -206,7 +207,7 @@ export const FeedEditor = forwardRef(
 			content: initialContent,
 			placeholder,
 			editable,
-			imageUpload: onImageUpload ? { upload: onImageUpload } : undefined,
+			imageUpload: images,
 			mentionSuggestions: getMentionSuggestions,
 			additionalSlashSuggestions,
 			onUpdate: ({ editor }) => {

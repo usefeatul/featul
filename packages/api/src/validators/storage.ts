@@ -27,6 +27,10 @@ export const getUploadUrlInputSchema = z.object({
   folder: workspaceUploadFolderSchema,
 })
 
+export const recentImagesInputSchema = z.object({
+  slug: z.string().min(1),
+})
+
 export const getCommentImageUploadUrlInputSchema = z.object({
   postId: z.string().min(1),
   fileName: fileNameSchema,

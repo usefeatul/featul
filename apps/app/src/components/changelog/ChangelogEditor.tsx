@@ -10,6 +10,7 @@ import { client } from "@featul/api/client";
 import type { ChangelogFlags } from "@/components/global/flag-visuals";
 
 import type { WorkspaceTag } from "@/types/changelog";
+import { useEditorImages } from "@/hooks/useEditorImages";
 import { useChangelogEntry } from "../../hooks/useChangelogEntry";
 import { fetchWorkspaceMembers } from "@/lib/team/client";
 import { teamQueryKeys } from "@/lib/team/keys";
@@ -201,6 +202,7 @@ export function ChangelogEditor({
       });
     },
   });
+  const images = useEditorImages(workspaceSlug, handleImageUpload);
 
   // A publish or unschedule from the row's menu, while the entry is open beside it.
   const rowState = peek?.item
@@ -322,7 +324,7 @@ export function ChangelogEditor({
       placeholder="Press / for commands"
       className="min-h-full"
       mentionSuggestions={mentionSuggestions}
-      onImageUpload={handleImageUpload}
+      images={images}
       // The side peek has no assistant; "Ask AI" in its bar opens the full page.
       additionalSlashSuggestions={peek ? undefined : additionalSlashSuggestions}
       onAiSelection={peek ? undefined : openAiForSelection}

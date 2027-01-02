@@ -550,6 +550,11 @@
 	display: none;
 }
 
+/* The image picker shows pictures, which the tint would color; its row darkens instead. */
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .node-imageUpload.ProseMirror-selectednode::after {
+	display: none;
+}
+
 /* Hints on the empty line holding the caret. */
 .ProseMirror:where(:not(.comment-rich, .description-rich)) :is(p, h1, h2, h3).is-empty::before {
 	content: attr(data-placeholder);

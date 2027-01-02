@@ -1,6 +1,6 @@
 import { publicBoardConditions, requirePostAccess } from "../post/access"
 import { j, privateProcedure, publicProcedure } from "../jstack"
-import { getUploadUrlInputSchema, getCommentImageUploadUrlInputSchema, getPostImageUploadUrlInputSchema, getAvatarUploadUrlInputSchema, deleteUploadInputSchema } from "../validators/storage"
+import { getUploadUrlInputSchema, recentImagesInputSchema, getCommentImageUploadUrlInputSchema, getPostImageUploadUrlInputSchema, getAvatarUploadUrlInputSchema, deleteUploadInputSchema } from "../validators/storage"
 import { HTTPException } from "hono/http-exception"
 import { and, eq } from "drizzle-orm"
 import { workspace, post, board } from "@featul/db"
@@ -24,6 +24,7 @@ import {
   validateUploadInput,
 } from "../storage/upload"
 import { getSessionUserId, hasWorkspaceContentAccess, canUploadWorkspaceAsset, assertCallerCanDeleteUploadKey } from "../storage/access"
+import { listRecentImages } from "../storage/recent-list"
 import { objectKeyFromPublicUrl } from "../storage/object"
 import { enforceTrustedBrowserOrigin } from "../request/origin"
 
@@ -110,6 +111,30 @@ export function createStorageRouter() {
           contentLength: input.fileSize,
         })
         return c.json(payload)
+      }),
+
+    /** Pictures already used in the workspace's updates and help articles, for the editor's picker. */
+    recentImages: privateProcedure
+      .input(recentImagesInputSchema)
+      .get(async ({ ctx, input, c }) => {
+        const [ws] = await ctx.db
+          .select({ id: workspace.id, ownerId: workspace.ownerId })
+          .from(workspace)
+          .where(eq(workspace.slug, input.slug))
+          .limit(1)
+        if (!ws) throw new HTTPException(404, { message: "Workspace not found" })
+
+        // Drafts are read too, so this is for the people who can add pictures themselves.
+        const allowed = await canUploadWorkspaceAsset({
+          ctx,
+          workspaceId: ws.id,
+          workspaceOwnerId: ws.ownerId,
+          userId: ctx.session.user.id,
+          folder: "changelog/content",
+        })
+        if (!allowed) throw new HTTPException(403, { message: "Forbidden" })
+
+        return c.json({ images: await listRecentImages(ctx.db, ws.id) })
       }),
 
     getPublicPostImageUploadUrl: publicProcedure

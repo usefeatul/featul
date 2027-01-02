@@ -58,6 +58,7 @@ export const useDropZone = ({
   const onDrop = useCallback(
     (e: DragEvent<HTMLDivElement>) => {
       setDraggedInside(false);
+      if (!e.dataTransfer.types.includes("Files")) return;
       e.preventDefault();
       e.stopPropagation();
 
@@ -87,17 +88,24 @@ export const useDropZone = ({
     [uploader]
   );
 
-  const onDragEnter = useCallback(() => {
-    setDraggedInside(true);
+  const onDragEnter = useCallback((e: DragEvent<HTMLDivElement>) => {
+    // Moving a block of the page over this one is not an upload.
+    if (e.dataTransfer.types.includes("Files")) setDraggedInside(true);
   }, []);
 
   const onDragLeave = useCallback((e: DragEvent<HTMLDivElement>) => {
     // Moving onto a child of the block is still inside it.
     if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    // Some browsers don't say where the pointer went, so look at where it is.
+    const box = e.currentTarget.getBoundingClientRect();
+    const inside =
+      e.clientX > box.left && e.clientX < box.right && e.clientY > box.top && e.clientY < box.bottom;
+    if (!e.relatedTarget && inside) return;
     setDraggedInside(false);
   }, []);
 
   const onDragOver = useCallback((e: DragEvent<HTMLDivElement>) => {
+    if (!e.dataTransfer.types.includes("Files")) return;
     e.preventDefault();
     e.stopPropagation();
   }, []);

@@ -6,7 +6,7 @@ import { replaceNode } from "../shared/replace-node";
 import { pendingUploads } from "./image-upload";
 import { ImageUploadComp } from "./image-upload-comp";
 
-export const ImageUploadView = ({ getPos, editor, node, extension }: NodeViewProps) => {
+export const ImageUploadView = ({ getPos, editor, node, extension, selected }: NodeViewProps) => {
   // Set when the block came from a dropped or pasted file.
   const fileId = node.attrs.fileId as string | null;
   const options = extension.storage.options;
@@ -33,10 +33,12 @@ export const ImageUploadView = ({ getPos, editor, node, extension }: NodeViewPro
     <EditorNodeViewWrapper>
       {options.upload ? (
         <ImageUploadComp
+          fetchMedia={options.fetchMedia}
           initialFile={fileId ? pendingUploads.get(fileId) : undefined}
           onError={options.onError}
           onRemove={onRemove}
           onUpload={onUpload}
+          selected={selected}
           upload={options.upload}
         />
       ) : (

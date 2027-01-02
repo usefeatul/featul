@@ -1,5 +1,6 @@
 "use client";
 
+import type { EditorImages } from "@/hooks/useEditorImages";
 import { useEffect, useState, type MutableRefObject, type ReactNode } from "react";
 import TextareaAutosize from "react-textarea-autosize";
 import { useQuery } from "@tanstack/react-query";
@@ -42,7 +43,7 @@ type Props = {
   /** The language picker and history button. */
   controls: ReactNode;
   mentions: MentionSuggestionItem[];
-  upload: (file: File) => Promise<string>;
+  images: EditorImages;
   prose: string;
   /** Set to this editor's save, for whoever needs it written first. */
   flushRef: MutableRefObject<() => Promise<unknown>>;
@@ -107,7 +108,7 @@ function Translation({
   leading,
   controls,
   mentions,
-  upload,
+  images,
   prose,
   flushRef,
   onChanged,
@@ -309,7 +310,7 @@ function Translation({
                 initialContent={record.content}
                 placeholder="Press / for commands"
                 mentionSuggestions={mentions}
-                onImageUpload={upload}
+                images={images}
                 onUpdate={translation.setContent}
               />
             </div>
