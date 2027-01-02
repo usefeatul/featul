@@ -8,6 +8,8 @@ import { emailOTPClient } from "better-auth/client/plugins"
 import { passkeyClient } from "@better-auth/passkey/client"
 import { stripeClient } from "@better-auth/stripe/client"
 
+export { TWO_FACTOR_PASSWORD_REQUIRED } from "./codes"
+
 /**
  * Tenant subdomains call their own origin: the session cookie is shared across the parent
  * domain, and the app only grants credentialed CORS to its exact origins. Local dev has no

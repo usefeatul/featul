@@ -6,17 +6,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Drawer } from "vaul";
 import { toast } from "sonner";
-import { authClient } from "@featul/auth/client";
+import { authClient, TWO_FACTOR_PASSWORD_REQUIRED } from "@featul/auth/client";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
-import { GoogleIcon, GitHubIcon, LoaderIcon, PasskeyIcon } from "@/components/global/icons";
+import { GoogleIcon, GitHubIcon, LoaderIcon, PasskeyIcon, ShieldIcon } from "@/components/global/icons";
 import { notion } from "@/components/requests/page/notion";
 import { useAuthRedirect } from "@/hooks/useAuthRedirect";
 import { useSocialAuth } from "@/hooks/useSocialAuth";
 import { analyticsEvents, captureAnalyticsEvent } from "@/lib/posthog";
 import { usePortalDataMaybe } from "./PortalDataProvider";
 
-type Step = "start" | "code" | "password";
+type Step = "start" | "code" | "password" | "two-step";
 
 const RESEND_SECONDS = 30;
 
@@ -69,7 +69,8 @@ function WorkspaceMark({ name, logo }: { name: string; logo?: string | null }) {
 /**
  * Sign in on a phone: a bottom sheet in place of the dialog. Google, GitHub and passkey first,
  * then email, which sends a code. The code signs people in and makes an account for someone new,
- * so there is no separate sign-up. People with a password can still use it.
+ * so there is no separate sign-up. People with a password can still use it. Accounts with two-step
+ * sign-in get no code (the server refuses it): password, then the authenticator code, all in the sheet.
  */
 export default function SubdomainAuthSheet({
   open,
@@ -91,7 +92,12 @@ export default function SubdomainAuthSheet({
   const [error, setError] = React.useState("");
   const [resendIn, setResendIn] = React.useState(0);
   const [lastUsed, setLastUsed] = React.useState<string | null>(null);
-  const { safeRedirectParam, redirect } = useAuthRedirect(redirectTo);
+  // The account has two-step sign-in, so email codes are off for it.
+  const [twoStep, setTwoStep] = React.useState(false);
+  const [authCode, setAuthCode] = React.useState("");
+  const [useBackup, setUseBackup] = React.useState(false);
+  const [trustDevice, setTrustDevice] = React.useState(true);
+  const { redirect } = useAuthRedirect(redirectTo);
   const { onGoogle, onGithub } = useSocialAuth({
     redirect,
     setIsLoading,
@@ -111,6 +117,9 @@ export default function SubdomainAuthSheet({
       setStep("start");
       setCode("");
       setPassword("");
+      setTwoStep(false);
+      setAuthCode("");
+      setUseBackup(false);
       setError("");
       setIsLoading(false);
     }, 300);
@@ -140,6 +149,12 @@ export default function SubdomainAuthSheet({
     try {
       const res = await authClient.emailOtp.sendVerificationOtp({ email: trimmed, type: "sign-in" });
       if (res?.error) {
+        if (res.error.code === TWO_FACTOR_PASSWORD_REQUIRED) {
+          setTwoStep(true);
+          setPassword("");
+          setStep("password");
+          return;
+        }
         setError(res.error.message || "Couldn't send the code");
         return;
       }
@@ -196,16 +211,38 @@ export default function SubdomainAuthSheet({
           },
           onSuccess: (ctx) => {
             if ((ctx as { data?: { twoFactorRedirect?: boolean } })?.data?.twoFactorRedirect) {
-              const to = safeRedirectParam
-                ? `/auth/twofactor?redirect=${encodeURIComponent(safeRedirectParam)}`
-                : "/auth/twofactor";
-              router.push(to);
+              setTwoStep(true);
+              setAuthCode("");
+              setUseBackup(false);
+              setStep("two-step");
               return;
             }
             finish("email");
           },
         },
       );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const verifyTwoStep = async (value: string) => {
+    const code = value.trim();
+    if (isLoading || (useBackup ? !code : code.length !== 6)) return;
+    setIsLoading(true);
+    setError("");
+    try {
+      const res = useBackup
+        ? await authClient.twoFactor.verifyBackupCode({ code, trustDevice })
+        : await authClient.twoFactor.verifyTotp({ code, trustDevice });
+      if (res?.error) {
+        setError(res.error.message || (useBackup ? "That backup code didn't work" : "That code didn't work"));
+        setAuthCode("");
+        return;
+      }
+      finish("email");
+    } catch {
+      setError(useBackup ? "That backup code didn't work" : "That code didn't work");
     } finally {
       setIsLoading(false);
     }
@@ -376,7 +413,7 @@ export default function SubdomainAuthSheet({
                   Use a password instead
                 </button>
               </form>
-            ) : (
+            ) : step === "password" ? (
               <form
                 className="flex flex-col gap-2"
                 onSubmit={(e) => {
@@ -392,6 +429,14 @@ export default function SubdomainAuthSheet({
                     Signing in as <span className={cn("font-medium", notion.text)}>{trimmed}</span>
                   </p>
                 </div>
+                {twoStep ? (
+                  <div className="mb-2.5 flex items-start gap-2.5 rounded-[10px] bg-[#F1F1EF] p-3 dark:bg-white/[0.055]">
+                    <ShieldIcon className="mt-px size-[18px] shrink-0 text-[#448361]" />
+                    <p className={cn("m-0 text-sm leading-5", notion.text)}>
+                      Your account has two-step sign-in, so email codes are off. Use your password, then your authenticator app.
+                    </p>
+                  </div>
+                ) : null}
                 <div className="flex items-center justify-between">
                   <label htmlFor="portal-auth-password" className={cn("text-[13px] font-medium leading-[18px]", notion.label)}>
                     Password
@@ -413,12 +458,113 @@ export default function SubdomainAuthSheet({
                 />
                 <Button type="submit" className={cn(primaryClass, "mt-1")} disabled={isLoading || !password}>
                   {isLoading ? <LoaderIcon className="size-4 animate-spin" /> : null}
+                  {twoStep ? "Continue" : "Sign in"}
+                </Button>
+                {errorLine}
+                {twoStep ? (
+                  <button type="button" className={cn(linkClass, "self-center pt-3")} onClick={() => setStep("start")}>
+                    Use another email
+                  </button>
+                ) : (
+                  <button type="button" className={cn(linkClass, "self-center pt-3")} onClick={() => void sendCode()} disabled={isLoading}>
+                    Email me a code instead
+                  </button>
+                )}
+              </form>
+            ) : (
+              <form
+                className="flex flex-col gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void verifyTwoStep(authCode);
+                }}
+              >
+                <div className="flex flex-col items-center gap-1 py-[22px] text-center">
+                  <Drawer.Title className={cn("m-0 text-[22px] font-bold leading-7 tracking-[-0.02em]", notion.text)}>
+                    Two-step sign-in
+                  </Drawer.Title>
+                  <p className={cn("m-0 text-sm leading-5", notion.label)}>
+                    {useBackup
+                      ? "Enter one of the backup codes you saved."
+                      : "Enter the 6-digit code from your authenticator app."}
+                  </p>
+                </div>
+                <label htmlFor="portal-auth-two-step" className={cn("text-[13px] font-medium leading-[18px]", notion.label)}>
+                  {useBackup ? "Backup code" : "Authenticator code"}
+                </label>
+                {useBackup ? (
+                  <input
+                    key="backup"
+                    id="portal-auth-two-step"
+                    autoFocus
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    placeholder="xxxxx-xxxxx"
+                    value={authCode}
+                    onChange={(e) => setAuthCode(e.target.value)}
+                    className={cn(fieldClass, "text-center font-medium tracking-[0.08em]")}
+                  />
+                ) : (
+                  <input
+                    key="totp"
+                    id="portal-auth-two-step"
+                    autoFocus
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="[0-9]*"
+                    maxLength={6}
+                    placeholder="000000"
+                    value={authCode}
+                    onChange={(e) => {
+                      const next = e.target.value.replace(/\D/g, "").slice(0, 6);
+                      setAuthCode(next);
+                      if (next.length === 6) void verifyTwoStep(next);
+                    }}
+                    className={cn(fieldClass, "text-center indent-[0.5em] text-[22px] font-semibold tracking-[0.5em] placeholder:font-normal")}
+                  />
+                )}
+                <label className={cn("flex cursor-pointer items-center gap-2.5 py-1.5 text-sm leading-5", notion.text)}>
+                  <input
+                    type="checkbox"
+                    checked={trustDevice}
+                    onChange={(e) => setTrustDevice(e.target.checked)}
+                    className="size-[18px] shrink-0 cursor-pointer rounded-[5px] accent-[#2383E2]"
+                  />
+                  Trust this phone for 30 days
+                </label>
+                <Button
+                  type="submit"
+                  className={cn(primaryClass, "mt-1")}
+                  disabled={isLoading || (useBackup ? !authCode.trim() : authCode.length !== 6)}
+                >
+                  {isLoading ? <LoaderIcon className="size-4 animate-spin" /> : null}
                   Sign in
                 </Button>
                 {errorLine}
-                <button type="button" className={cn(linkClass, "self-center pt-3")} onClick={() => void sendCode()} disabled={isLoading}>
-                  Email me a code instead
-                </button>
+                <div className="flex items-center justify-between pt-2.5">
+                  <button
+                    type="button"
+                    className={linkClass}
+                    onClick={() => {
+                      setError("");
+                      setStep("password");
+                    }}
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="button"
+                    className={linkClass}
+                    onClick={() => {
+                      setError("");
+                      setAuthCode("");
+                      setUseBackup((b) => !b);
+                    }}
+                  >
+                    {useBackup ? "Use the authenticator app" : "Use a backup code"}
+                  </button>
+                </div>
               </form>
             )}
           </div>

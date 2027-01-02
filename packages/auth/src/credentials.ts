@@ -2,6 +2,7 @@ import type { BetterAuthOptions } from "better-auth";
 import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api";
 import { deleteSessionCookie } from "better-auth/cookies";
 import { getPasswordError } from "./password";
+import { TWO_FACTOR_PASSWORD_REQUIRED } from "./codes";
 
 export const passwordAuthentication = {
   emailAndPassword: {
@@ -13,6 +14,22 @@ export const passwordAuthentication = {
 
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      // An emailed code would skip two-step sign-in, so accounts that have it use their password.
+      const isCodeSignIn =
+        ctx.path === "/sign-in/email-otp" ||
+        (ctx.path === "/email-otp/send-verification-otp" && ctx.body?.type === "sign-in");
+      if (isCodeSignIn) {
+        const email = String(ctx.body?.email || "").trim().toLowerCase();
+        const found = email ? await ctx.context.internalAdapter.findUserByEmail(email) : null;
+        if ((found?.user as { twoFactorEnabled?: boolean | null } | undefined)?.twoFactorEnabled) {
+          throw new APIError("FORBIDDEN", {
+            code: TWO_FACTOR_PASSWORD_REQUIRED,
+            message: "This account uses two-step sign-in. Use your password.",
+          });
+        }
+        return;
+      }
+
       const isPasswordOp =
         ctx.path === "/sign-up/email" ||
         ctx.path === "/change-password" ||
