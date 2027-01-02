@@ -187,6 +187,8 @@ export async function createHelpMetadata(
     description?: string | null;
     /** The same page in other languages: language code to path. */
     languages?: Record<string, string>;
+    /** False for pages search engines shouldn't list, like search results. */
+    indexable?: boolean;
   },
 ): Promise<Metadata> {
   const ws = await getWorkspaceBySlug(slug)
@@ -201,7 +203,7 @@ export async function createHelpMetadata(
     absoluteTitle: true,
     baseUrl,
     includeBrand: false,
-    indexable: true,
+    indexable: opts.indexable ?? true,
   })
   if (!opts.languages) return meta
   const languages = Object.fromEntries(

@@ -317,6 +317,35 @@ export function HelpSearchGhost({ query, onAsk }: { query: string; onAsk?: () =>
   );
 }
 
+/** The help search results page when nothing matches: faded result rows, as the page lists them. */
+export function HelpSearchPageEmpty({ query, className }: { query: string; className?: string }) {
+  return (
+    <Ghost
+      className={className}
+      surface={PAGE}
+      kind="search"
+      badge={false}
+      title={query ? `No articles match “${query}”` : "Search the help center"}
+      line={query ? "Try other words, or ask the team on the board." : "Type a question or a few words above."}
+      action={null}
+      rows={
+        <div className="flex flex-col">
+          {GHOST_FADE.map((fade, i) => (
+            <div key={i} className={cn("flex items-start gap-2.5 py-3", fade)}>
+              <span className="mt-0.5 size-4 shrink-0 rounded-[4px] bg-[#37352F]/[0.07] dark:bg-white/[0.08]" />
+              <span className="flex min-w-0 flex-1 flex-col gap-2">
+                <span className={cn("block h-2.5", ghostTitle, WIDTHS[i])} />
+                <span className={cn("block h-2", ghostBar, LINE_WIDTHS[i])} />
+              </span>
+              <span className={cn("mt-1 h-1.5 w-16 max-sm:hidden", ghostBar)} />
+            </div>
+          ))}
+        </div>
+      }
+    />
+  );
+}
+
 /** The bell's panel with nothing in it. */
 export function NotificationsGhost() {
   return (

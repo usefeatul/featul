@@ -62,6 +62,9 @@ export const helpArticleHref = (slug: string, locale = "en") =>
 export const helpArticleMarkdownHref = (slug: string, locale = "en") => `${helpArticleHref(slug, locale)}.md`;
 export const helpCollectionHref = (slug: string) => `/help/collections/${encodeURIComponent(slug)}`;
 
+/** The search results page for a query. */
+export const helpSearchHref = (query: string) => `/help/search?q=${encodeURIComponent(query.trim())}`;
+
 /** Each collection icon keeps one Notion colour: the icon in that hue, its cover in that tint. */
 const ICON_COLOR = {
   sparkles: "orange",

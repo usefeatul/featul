@@ -162,7 +162,7 @@ export async function findPublicHelpWorkspace(
   return (await isHelpCenterPublic(db, ws.id)) ? ws : null;
 }
 
-async function findHelpPageWorkspace(db: Db, slug: string): Promise<HelpPageWorkspace | null> {
+export async function findHelpPageWorkspace(db: Db, slug: string): Promise<HelpPageWorkspace | null> {
   const ws = await findPublicHelpWorkspace(db, slug);
   if (!ws) return null;
   const { monthlyHelpAiAnswers } = getPlanLimits(await getWorkspaceAccessPlan(ws.id));
@@ -203,7 +203,7 @@ function toSummary({ articles: _, ...summary }: HelpTree["collections"][number])
 }
 
 /** Collections plus every published article link, grouped; feeds the home grid and the sidebar. */
-async function loadHelpTree(db: Db, workspaceId: string): Promise<HelpTree> {
+export async function loadHelpTree(db: Db, workspaceId: string): Promise<HelpTree> {
   const [collections, articles] = await Promise.all([
     listPublicCollections(db, workspaceId),
     db

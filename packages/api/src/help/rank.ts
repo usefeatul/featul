@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { helpArticle, helpCollection, helpSearchGap } from "@featul/db";
 import { extractTiptapPlainText } from "../router/widget/resolve";
-import { searchHelpArticles } from "./queries";
+import { findHelpPageWorkspace, loadHelpTree, searchHelpArticles, type HelpPageWorkspace, type HelpTree } from "./queries";
 import { normalizeHelpQuery } from "./stats";
 import { helpQueryTerms } from "./terms";
 
@@ -127,4 +127,26 @@ export async function searchHelpCenter(db: Db, workspaceId: string, query: strin
   const seen = new Set(direct.map((a) => a.id));
   const ranked = await rankHelpArticles(db, workspaceId, query, { limit });
   return withPointed(pointed, [...direct, ...ranked.filter((a) => !seen.has(a.id))], limit);
+}
+
+/** The help search results page: every match for the query, best first, with the sidebar's collections. */
+export type HelpSearchPageData = {
+  workspace: HelpPageWorkspace;
+  query: string;
+  articles: RankedHelpArticle[];
+  tree: HelpTree;
+};
+
+/** How many matches the results page lists; the as-you-type list stops at 8. */
+const SEARCH_PAGE_LIMIT = 30;
+
+export async function getHelpSearchPageData(db: Db, slug: string, rawQuery: string): Promise<HelpSearchPageData | null> {
+  const ws = await findHelpPageWorkspace(db, slug);
+  if (!ws) return null;
+  const query = rawQuery.trim().slice(0, 120);
+  const [tree, articles] = await Promise.all([
+    loadHelpTree(db, ws.id),
+    query ? searchHelpCenter(db, ws.id, query, SEARCH_PAGE_LIMIT) : Promise.resolve([] as RankedHelpArticle[]),
+  ]);
+  return { workspace: ws, query, articles, tree };
 }

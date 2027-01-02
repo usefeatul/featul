@@ -9,7 +9,7 @@ import { cn } from "@featul/ui/lib/utils";
 import { ArticleIcon, LoaderIcon, SearchIcon, SparklesIcon } from "@/components/global/icons";
 import { useDebounce } from "@/hooks/useDebounce";
 import { HelpAskDialog } from "./HelpAskDialog";
-import { helpArticleHref } from "./content";
+import { helpArticleHref, helpSearchHref } from "./content";
 import { raisedPillActionClass, raisedPillClass } from "../portal/raised-pill";
 
 type Result = {
@@ -20,30 +20,33 @@ type Result = {
   collectionName: string | null;
 };
 
-type Option = { kind: "article"; result: Result } | { kind: "ask" };
+type Option = { kind: "article"; result: Result } | { kind: "ask" } | { kind: "all" };
 
 /** A search counts for analytics once the visitor stops typing for this long. */
 const SETTLE_MS = 1500;
 
 /**
  * Help article search: debounced as you type, arrow keys to move, Enter to open.
- * With `askAi`, the last option hands the query to Ask AI.
+ * With `askAi`, the first option hands the query to Ask AI; the last opens the results page.
  */
 export function HelpSearch({
   slug,
   size = "lg",
   className,
   askAi = false,
+  initialQuery = "",
 }: {
   slug: string;
   size?: "lg" | "sm";
   className?: string;
   askAi?: boolean;
+  /** The results page opens with its query already in the box. */
+  initialQuery?: string;
 }) {
   const router = useRouter();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const listId = React.useId();
-  const [query, setQuery] = React.useState("");
+  const [query, setQuery] = React.useState(initialQuery);
   const [results, setResults] = React.useState<Result[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [open, setOpen] = React.useState(false);
@@ -97,7 +100,9 @@ export function HelpSearch({
   const options: Option[] = [
     ...(canAsk ? [{ kind: "ask" as const }] : []),
     ...results.map((result) => ({ kind: "article" as const, result })),
+    ...(results.length > 0 ? [{ kind: "all" as const }] : []),
   ];
+  const allIndex = options.length - 1;
 
   const choose = (option: Option | undefined) => {
     if (!option) return;
@@ -105,6 +110,7 @@ export function HelpSearch({
     // Ask AI records the question itself (as an "ai" search), so only article picks count here.
     if (option.kind === "ask") return setAsking(trimmed);
     track(trimmed);
+    if (option.kind === "all") return router.push(helpSearchHref(trimmed));
     router.push(helpArticleHref(option.result.slug));
   };
 
@@ -253,6 +259,25 @@ export function HelpSearch({
               </button>
             ))
           )}
+          {results.length > 0 ? (
+            <button
+              type="button"
+              role="option"
+              aria-selected={active === allIndex}
+              onMouseEnter={() => setActive(allIndex)}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => choose({ kind: "all" })}
+              className={cn(
+                "mt-1 flex w-full cursor-pointer items-center gap-3 rounded-[6px] border-t border-[#37352F]/[0.06] px-2.5 py-2 text-left dark:border-white/[0.06]",
+                active === allIndex && "bg-[#37352F]/[0.06] dark:bg-white/[0.06]",
+              )}
+            >
+              <SearchIcon className={cn("size-4 shrink-0", notion.icon)} />
+              <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+                See all results for <span className="font-medium text-foreground">{trimmed}</span>
+              </span>
+            </button>
+          ) : null}
         </div>
       ) : null}
 

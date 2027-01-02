@@ -21,7 +21,7 @@ import { usePhone, useVisibleHeight } from "../CreatePostPage";
 import { HelpAskButton } from "./HelpAskButton";
 import { helpArticleHref } from "./content";
 
-type Status = "idle" | "thinking" | "answering" | "done" | "no_answer" | "error";
+export type HelpAskStatus = "idle" | "thinking" | "answering" | "done" | "no_answer" | "error";
 
 /** Reads `data:` frames from the Ask AI stream until it ends. */
 async function readEvents(res: Response, onEvent: (event: HelpAskEvent) => void) {
@@ -45,19 +45,19 @@ async function readEvents(res: Response, onEvent: (event: HelpAskEvent) => void)
   }
 }
 
-type Previous = { question: string; answer: string };
+export type HelpAskPrevious = { question: string; answer: string };
 
 /** One Ask AI exchange: asks, streams the answer in, and keeps the articles it used. */
-function useHelpAsk(slug: string) {
+export function useHelpAsk(slug: string) {
   const [asked, setAsked] = React.useState("");
   const [answer, setAnswer] = React.useState("");
   const [sources, setSources] = React.useState<HelpAskSource[]>([]);
-  const [status, setStatus] = React.useState<Status>("idle");
+  const [status, setStatus] = React.useState<HelpAskStatus>("idle");
   const [error, setError] = React.useState("");
   const abortRef = React.useRef<AbortController | null>(null);
 
   const ask = React.useCallback(
-    async (text: string, previous?: Previous) => {
+    async (text: string, previous?: HelpAskPrevious) => {
       const q = text.trim();
       if (q.length < 3) return;
       abortRef.current?.abort();
@@ -116,6 +116,8 @@ type AskProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialQuestion: string;
+  /** An answer already shown on the page, so the first question here is a follow-up to it. */
+  previous?: HelpAskPrevious;
 };
 
 /** Ask AI: a grounded answer from the help articles, with the articles it used. Phones get a full-page answer. */
@@ -123,9 +125,11 @@ export function HelpAskDialog(props: AskProps) {
   return usePhone() ? <HelpAskSheet {...props} /> : <HelpAskModal {...props} />;
 }
 
-function HelpAskModal({ slug, open, onOpenChange, initialQuestion }: AskProps) {
+function HelpAskModal({ slug, open, onOpenChange, initialQuestion, previous }: AskProps) {
   const [question, setQuestion] = React.useState(initialQuestion);
   const { asked, answer, sources, shownSources, status, error, busy, ask, stop } = useHelpAsk(slug);
+  // Each question leans on the last answer: this dialog's own, or the one on the page.
+  const lastAnswer = status === "done" && answer ? { question: asked, answer: answer.slice(0, 2000) } : asked ? undefined : previous;
 
   // Each time the dialog opens, ask whatever was typed into the search box.
   React.useEffect(() => {
@@ -150,7 +154,7 @@ function HelpAskModal({ slug, open, onOpenChange, initialQuestion }: AskProps) {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              void ask(question);
+              void ask(question, lastAnswer);
             }}
             className="flex items-center gap-2"
           >
@@ -158,8 +162,8 @@ function HelpAskModal({ slug, open, onOpenChange, initialQuestion }: AskProps) {
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               maxLength={300}
-              placeholder="Ask a question"
-              aria-label="Your question"
+              placeholder={previous ? "Ask a follow-up" : "Ask a question"}
+              aria-label={previous ? "Ask a follow-up" : "Your question"}
               className="h-10 flex-1"
             />
             <BarTip label="Ask">
@@ -235,7 +239,7 @@ function HelpAskModal({ slug, open, onOpenChange, initialQuestion }: AskProps) {
 }
 
 /** Phones: the answer as a full page, its articles under it, and a follow-up box above the keyboard. */
-function HelpAskSheet({ slug, open, onOpenChange, initialQuestion }: AskProps) {
+function HelpAskSheet({ slug, open, onOpenChange, initialQuestion, previous: pagePrevious }: AskProps) {
   const [followUp, setFollowUp] = React.useState("");
   const { asked, answer, sources, shownSources, status, error, busy, ask, stop } = useHelpAsk(slug);
   const height = useVisibleHeight(open);
@@ -256,7 +260,7 @@ function HelpAskSheet({ slug, open, onOpenChange, initialQuestion }: AskProps) {
   const send = () => {
     if (!canSend) return;
     // A follow-up leans on the answer just given; after an error or no answer it is asked on its own.
-    const previous = status === "done" && answer ? { question: asked, answer: answer.slice(0, 2000) } : undefined;
+    const previous = status === "done" && answer ? { question: asked, answer: answer.slice(0, 2000) } : asked ? undefined : pagePrevious;
     void ask(followUp, previous);
     setFollowUp("");
     inputRef.current?.blur();
@@ -358,8 +362,8 @@ function HelpAskSheet({ slug, open, onOpenChange, initialQuestion }: AskProps) {
                 onChange={(e) => setFollowUp(e.target.value)}
                 maxLength={300}
                 enterKeyHint="send"
-                placeholder={asked ? "Ask a follow-up" : "Ask a question"}
-                aria-label={asked ? "Ask a follow-up" : "Ask a question"}
+                placeholder={asked || pagePrevious ? "Ask a follow-up" : "Ask a question"}
+                aria-label={asked || pagePrevious ? "Ask a follow-up" : "Ask a question"}
                 className={cn("min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#9B9A97] dark:placeholder:text-[#7F7F7F]", notion.text)}
               />
               <BarTip label="Send">
@@ -384,18 +388,24 @@ function HelpAskSheet({ slug, open, onOpenChange, initialQuestion }: AskProps) {
 }
 
 /** Plain-text answer: paragraphs, `- ` and `1.` lists, and [n] citations linked to sources. */
-function AnswerText({
+export function AnswerText({
   text,
   sources,
   onNavigate,
+  className,
+  citeClassName,
 }: {
   text: string;
   sources: HelpAskSource[];
-  onNavigate: () => void;
+  onNavigate?: () => void;
+  /** Replaces the default type size and colour, for answers shown on a tinted card. */
+  className?: string;
+  /** Replaces the default citation chip colours. */
+  citeClassName?: string;
 }) {
   const blocks = text.trim().split(/\n{2,}/);
   return (
-    <div className="space-y-3 text-[15px] leading-relaxed text-foreground sm:text-sm">
+    <div className={cn("space-y-3", className ?? "text-[15px] leading-relaxed text-foreground sm:text-sm")}>
       {blocks.map((block, i) => {
         const lines = block.split("\n").filter((line) => line.trim());
         const bullet = lines.every((line) => /^\s*[-*•]\s+/.test(line));
@@ -406,7 +416,7 @@ function AnswerText({
             <Tag key={i} className={cn("space-y-1 pl-5", numbered ? "list-decimal" : "list-disc")}>
               {lines.map((line, j) => (
                 <li key={j}>
-                  <Cited text={line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "")} sources={sources} onNavigate={onNavigate} />
+                  <Cited text={line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "")} sources={sources} onNavigate={onNavigate} className={citeClassName} />
                 </li>
               ))}
             </Tag>
@@ -414,7 +424,7 @@ function AnswerText({
         }
         return (
           <p key={i}>
-            <Cited text={lines.join(" ")} sources={sources} onNavigate={onNavigate} />
+            <Cited text={lines.join(" ")} sources={sources} onNavigate={onNavigate} className={citeClassName} />
           </p>
         );
       })}
@@ -426,10 +436,12 @@ function Cited({
   text,
   sources,
   onNavigate,
+  className,
 }: {
   text: string;
   sources: HelpAskSource[];
-  onNavigate: () => void;
+  onNavigate?: () => void;
+  className?: string;
 }) {
   const parts = text.split(/(\[\d+\])/g);
   return (
@@ -445,7 +457,10 @@ function Cited({
             href={helpArticleHref(source.slug)}
             title={source.title}
             onClick={onNavigate}
-            className="mx-0.5 inline-flex size-4 -translate-y-px items-center justify-center rounded bg-primary/10 align-middle text-[10px] font-medium tabular-nums text-primary hover:bg-primary/20"
+            className={cn(
+              "mx-0.5 inline-flex size-4 -translate-y-px items-center justify-center rounded align-middle text-[10px] font-medium tabular-nums",
+              className ?? "bg-primary/10 text-primary hover:bg-primary/20",
+            )}
           >
             {match[1]}
           </Link>
