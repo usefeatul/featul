@@ -41,6 +41,35 @@ export const navLinkIdleClass =
 const headerIconClass =
   "size-[30px] rounded-md px-0 text-[#37352F] hover:bg-[#37352F]/[0.06] hover:text-[#37352F] dark:text-[#D4D4D4] dark:hover:bg-white/[0.06] dark:hover:text-[#D4D4D4] [&_svg]:size-4";
 
+/** What the desktop bar lets go of, in order, while it is too narrow: looser spacing, the name, the theme toggle, Sign up, tab padding, then the tabs scroll. */
+const FOLDS = ["tight", "noname", "notheme", "nosignup", "compact", "scroll"] as const;
+
+/**
+ * Folds the bar one step at a time until it fits. Widths depend on the name, the tabs shown and
+ * being signed in, so it measures rather than guessing breakpoints. Runs before paint on resize.
+ */
+function useFoldingBar(ref: React.RefObject<HTMLDivElement | null>, deps: unknown[]) {
+  React.useLayoutEffect(() => {
+    const bar = ref.current;
+    if (!bar) return;
+    const fit = () => {
+      for (const fold of FOLDS) bar.removeAttribute(`data-${fold}`);
+      if (!bar.clientWidth) return;
+      for (const fold of FOLDS) {
+        if (bar.scrollWidth <= bar.clientWidth) return;
+        bar.setAttribute(`data-${fold}`, "");
+      }
+      // Scrolling as a last resort: keep the open section in view.
+      bar.querySelector<HTMLElement>('nav [aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(bar);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+}
+
 export function DomainHeader({
   workspace,
   subdomain,
@@ -113,6 +142,9 @@ export function DomainHeader({
     if (isSignedIn && isAuthOpen) setAuthOpen(false);
   }, [isSignedIn, isAuthOpen, setAuthOpen]);
 
+  const barRef = React.useRef<HTMLDivElement>(null);
+  useFoldingBar(barRef, [isSignedIn, changelogVisible, roadmapVisible, helpVisible, workspace.name]);
+
   const navItems = [
     { href: "/", label: "Feedback", icon: BulbIcon, active: isFeedback, visible: true },
     { href: "/roadmap", label: "Roadmap", icon: RoadmapIcon, active: isRoadmap, visible: roadmapVisible },
@@ -120,7 +152,8 @@ export function DomainHeader({
     { href: "/help", label: "Help", icon: HelpCenterIcon, active: isHelp, visible: helpVisible },
   ].filter((x) => x.visible);
 
-  const brand = (
+  // On desktop the name gives way first when the bar runs short, such as beside the side peek.
+  const brandFor = (nameClass?: string) => (
     <Link
       href="/"
       aria-label="Home"
@@ -142,11 +175,12 @@ export function DomainHeader({
           {workspace.name?.[0]?.toUpperCase()}
         </span>
       )}
-      <span className="max-w-32 truncate text-[15px] font-semibold tracking-tight sm:max-w-48">
+      <span className={cn("max-w-32 truncate text-[15px] font-semibold tracking-tight sm:max-w-48", nameClass)}>
         {workspace.name}
       </span>
     </Link>
   );
+  const brand = brandFor();
 
   const mobileAuthActions = isSignedIn ? (
     <>
@@ -176,7 +210,7 @@ export function DomainHeader({
         asChild
         variant="ghost"
         size="sm"
-        className="peek-fold hidden text-muted-foreground hover:text-foreground md:inline-flex dark:bg-transparent"
+        className="peek-fold hidden text-muted-foreground hover:text-foreground md:inline-flex dark:bg-transparent group-data-[nosignup]/header:hidden"
       >
         <Link href={dashboardUrl} target="_blank" rel="noopener noreferrer">
           Dashboard
@@ -189,12 +223,12 @@ export function DomainHeader({
       <Button
         size="sm"
         variant="ghost"
-        className="h-8 rounded-md bg-[#F1F1EF] px-3 font-medium text-[#37352F] hover:bg-[#E9E9E7] dark:bg-white/[0.07] dark:text-[#D4D4D4] dark:hover:bg-white/[0.1]"
+        className="h-8 rounded-md bg-[#F1F1EF] px-3 font-medium group-data-[compact]/header:px-2.5 text-[#37352F] hover:bg-[#E9E9E7] dark:bg-white/[0.07] dark:text-[#D4D4D4] dark:hover:bg-white/[0.1]"
         onClick={() => openAuth("sign-in")}
       >
         Sign in
       </Button>
-      <Button size="sm" className="px-3" onClick={() => openAuth("sign-up")}>
+      <Button size="sm" className="px-3 group-data-[nosignup]/header:hidden" onClick={() => openAuth("sign-up")}>
         Sign up
       </Button>
     </>
@@ -239,24 +273,31 @@ export function DomainHeader({
           ))}
         </nav>
 
-        {/* Desktop */}
-        <div className="hidden h-full w-full items-center gap-7 md:flex">
-          {brand}
-          <nav className="flex items-center gap-0.5" aria-label="Portal">
+        {/* Desktop: folds step by step while it runs short, as beside the side peek (useFoldingBar). */}
+        <div ref={barRef} className="group/header hidden h-full w-full items-center gap-7 overflow-hidden md:flex data-[tight]:gap-4 data-[compact]:gap-3">
+          {brandFor("group-data-[noname]/header:hidden")}
+          <nav
+            className="flex shrink-0 items-center gap-0.5 group-data-[compact]/header:gap-0 group-data-[scroll]/header:min-w-0 group-data-[scroll]/header:shrink group-data-[scroll]/header:overflow-x-auto group-data-[scroll]/header:[mask-image:linear-gradient(to_right,transparent,black_10px,black_calc(100%-10px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            aria-label="Portal"
+          >
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={item.active ? "page" : undefined}
-                className={cn(navLinkClass, item.active ? navLinkActiveClass : navLinkIdleClass)}
+                className={cn(
+                  navLinkClass,
+                  "shrink-0 whitespace-nowrap group-data-[compact]/header:px-1.5",
+                  item.active ? navLinkActiveClass : navLinkIdleClass,
+                )}
               >
                 {item.label}
               </Link>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 group-data-[compact]/header:gap-1">
             <SearchAction slug={workspace.slug} appearance="toolbar" variant="ghost" className={headerIconClass} />
-            <ThemeToggle className={headerIconClass} />
+            <ThemeToggle className={cn(headerIconClass, "group-data-[notheme]/header:hidden")} />
             {authActions}
           </div>
         </div>

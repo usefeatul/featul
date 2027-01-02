@@ -32,7 +32,7 @@ export function HelpGallery({ items, articleTotal }: { items: HelpGalleryItem[];
   const hidden = items.length - FIRST;
   const shown = open || hidden <= 0 ? items : items.slice(0, FIRST);
   return (
-    <section aria-labelledby="help-collections" className="mt-10 max-md:hidden">
+    <section aria-labelledby="help-collections" className="@container mt-10 max-md:hidden">
       <div className="mb-2.5 flex items-baseline justify-between gap-4">
         <h2 id="help-collections" className={cn("m-0 text-[15px] font-semibold leading-5", notion.text)}>
           Collections
@@ -42,7 +42,7 @@ export function HelpGallery({ items, articleTotal }: { items: HelpGalleryItem[];
           {articleTotal === 1 ? "article" : "articles"}
         </p>
       </div>
-      <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 lg:grid-cols-3">
+      <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 @[19rem]:grid-cols-2 @[36rem]:grid-cols-3">
         {shown.map((c) => (
           <li key={c.id} className="flex min-w-0">
             <GalleryCard item={c} />
