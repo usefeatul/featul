@@ -6,7 +6,9 @@ import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger }
 import { cn } from "@featul/ui/lib/utils";
 import { CheckIcon, SearchIcon } from "@/components/global/icons";
 import StatusIcon from "@/components/requests/StatusIcon";
-import { notion } from "@/components/requests/page/notion";
+import { notion, rowButtonClass } from "@/components/requests/page/notion";
+import { SidePeekIcon } from "@/components/requests/page/icons";
+import { PeekTip } from "@/components/requests/page/PeekTip";
 import { canPeek, useRequestPeek } from "@/hooks/useRequestPeek";
 import { dayToDate } from "@/lib/roadmap-dates";
 import type { RoadmapTimelineData, TimelineBar, TimelineStatus } from "@/lib/roadmap-timeline";
@@ -592,9 +594,18 @@ export function RoadmapTimeline({ data }: { data: RoadmapTimelineData }) {
                     <span className={cn("min-w-0 truncate font-medium", notion.text)}>{item.title}</span>
                     {/* Same chips as the feedback list, as icons in this narrow column; a pinned one says why it sits above ideas with more votes. */}
                     <PortalFlagChips flags={item} icons />
-                    <span className={cn("ml-auto shrink-0 pl-1 text-xs tabular-nums", notion.label)}>
-                      {item.upvotes}
-                      <span className="sr-only"> votes</span>
+                    <span className="ml-auto flex shrink-0 items-center gap-1.5 pl-1">
+                      {/* The row is the link, so this only says what a click does, as on the ideas list. */}
+                      <PeekTip>
+                        <span aria-hidden className={cn(rowButtonClass, "ml-0 max-lg:hidden! group-hover:flex", notion.label)}>
+                          <SidePeekIcon className="size-[11px]" />
+                          Open
+                        </span>
+                      </PeekTip>
+                      <span className={cn("text-xs tabular-nums", notion.label)}>
+                        {item.upvotes}
+                        <span className="sr-only"> votes</span>
+                      </span>
                     </span>
                   </Link>
                   <div className="relative shrink-0" style={{ width }}>
