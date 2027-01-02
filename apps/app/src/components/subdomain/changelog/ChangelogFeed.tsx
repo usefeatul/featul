@@ -4,7 +4,9 @@ import React from "react";
 import Link from "next/link";
 import { cn } from "@featul/ui/lib/utils";
 import { PinIcon } from "@/components/global/icons";
-import { notion } from "@/components/requests/page/notion";
+import { SidePeekIcon } from "@/components/requests/page/icons";
+import { PeekTip } from "@/components/requests/page/PeekTip";
+import { notion, rowButtonClass } from "@/components/requests/page/notion";
 import { canPeek, useRequestPeek } from "@/hooks/useRequestPeek";
 import { client } from "@featul/api/client";
 import { changelogEntryHref, shippedSummary, toPortalEntry, type PortalChangelogEntry } from "@/lib/changelog/portal";
@@ -27,6 +29,25 @@ function peekOnClick(entry: PortalChangelogEntry, onOpen: OpenEntry) {
     event.preventDefault();
     onOpen(entry.slug);
   };
+}
+
+/** The OPEN chip an update shows when pointed at, as on the ideas list: it opens the side peek. */
+function OpenChip({ entry, onOpen }: { entry: PortalChangelogEntry; onOpen: OpenEntry }) {
+  return (
+    <PeekTip>
+      <button
+        type="button"
+        onClick={(event) => {
+          event.preventDefault();
+          onOpen(entry.slug);
+        }}
+        className={cn(rowButtonClass, "max-lg:hidden! group-hover/entry:flex", notion.label)}
+      >
+        <SidePeekIcon className="size-[11px]" />
+        Open
+      </button>
+    </PeekTip>
+  );
 }
 
 function previewOf(entry: PortalChangelogEntry) {
@@ -97,6 +118,7 @@ function PinnedEntry({ entry, peeked, onOpen }: { entry: PortalChangelogEntry; p
               <EntryTag key={tag.id} tag={tag} />
             ))}
             <PortalFlagChips flags={{ isFeatured: entry.isFeatured }} size="page" />
+            <OpenChip entry={entry} onOpen={onOpen} />
           </div>
           <h2 className="m-0 text-[26px] font-bold leading-[32px] tracking-[-0.02em] text-[#1E3A4C] @2xl/feed:text-[30px] @2xl/feed:leading-9 dark:text-[#E6F1F8]">
             {entry.title}
@@ -138,6 +160,7 @@ function Entry({ entry, peeked, onOpen }: { entry: PortalChangelogEntry; peeked:
             <EntryTag key={tag.id} tag={tag} />
           ))}
           <PortalFlagChips flags={{ isFeatured: entry.isFeatured }} size="page" />
+          <OpenChip entry={entry} onOpen={onOpen} />
         </div>
         <h3
           className={cn(
