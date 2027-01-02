@@ -255,6 +255,12 @@ export async function getHelpHomeData(
   return { workspace: ws, ...tree, recent: byUpdate.slice(0, 5), collectionUpdatedAt };
 }
 
+/** Words in an article, from its stored plain text. */
+export const helpArticleWords = sql<number>`coalesce(array_length(regexp_split_to_array(nullif(trim(${helpArticle.searchText}), ''), '\\s+'), 1), 0)`;
+
+/** Reading time at 200 words a minute, as on the article page. */
+export const helpReadMinutes = (words: number | null | undefined) => Math.max(1, Math.round(Number(words ?? 0) / 200));
+
 export async function getHelpCollectionPageData(
   db: Db,
   slug: string,
@@ -270,13 +276,12 @@ export async function getHelpCollectionPageData(
     return { workspace: ws, collection: toSummary(match), articles: [], writers: [], updatedAt: null, tree };
   }
 
-  // Words from the stored plain text, at 200 a minute as on the article page.
   const rows: Array<{ id: string; updatedAt: Date; authorId: string; words: number }> = await db
     .select({
       id: helpArticle.id,
       updatedAt: helpArticle.updatedAt,
       authorId: helpArticle.authorId,
-      words: sql<number>`coalesce(array_length(regexp_split_to_array(nullif(trim(${helpArticle.searchText}), ''), '\\s+'), 1), 0)`,
+      words: helpArticleWords,
     })
     .from(helpArticle)
     .where(inArray(helpArticle.id, ids));
@@ -284,7 +289,7 @@ export async function getHelpCollectionPageData(
   const articles = match.articles.flatMap((a): HelpCollectionArticle[] => {
     const row = byId.get(a.id);
     if (!row) return [];
-    return [{ ...a, updatedAt: row.updatedAt, minutes: Math.max(1, Math.round(Number(row.words) / 200)) }];
+    return [{ ...a, updatedAt: row.updatedAt, minutes: helpReadMinutes(row.words) }];
   });
 
   // Credited writers, or whoever created an article when nobody was picked.

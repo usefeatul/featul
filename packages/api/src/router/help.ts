@@ -71,7 +71,7 @@ import {
 } from "../help/insights";
 import { findBrokenHelpLinks } from "../help/links";
 import { getHelpChangelogPosts, linkHelpArticleFromDraft } from "../help/changelog-links";
-import { searchHelpCenter } from "../help/rank";
+import { searchHelpCenter, withSearchDetails } from "../help/rank";
 import { bumpHelpArticleDaily, normalizeHelpQuery, recordHelpSearch } from "../help/stats";
 import { claimHelpSearchTrack, claimHelpView, swapHelpVote } from "../services/ratelimiter";
 
@@ -180,7 +180,7 @@ export function createHelpRouter() {
         const ws = await findPublicHelpWorkspace(ctx.db, input.slug);
         if (!ws) return c.superjson({ articles: [] });
         const articles = await searchHelpCenter(ctx.db, ws.id, input.q, input.limit);
-        return c.superjson({ articles });
+        return c.superjson({ articles: await withSearchDetails(ctx.db, articles) });
       }),
 
     /**

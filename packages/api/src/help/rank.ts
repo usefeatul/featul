@@ -1,7 +1,15 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { helpArticle, helpCollection, helpSearchGap } from "@featul/db";
 import { extractTiptapPlainText } from "../router/widget/resolve";
-import { findHelpPageWorkspace, loadHelpTree, searchHelpArticles, type HelpPageWorkspace, type HelpTree } from "./queries";
+import {
+  findHelpPageWorkspace,
+  helpArticleWords,
+  helpReadMinutes,
+  loadHelpTree,
+  searchHelpArticles,
+  type HelpPageWorkspace,
+  type HelpTree,
+} from "./queries";
 import { helpPlainTextWithBlocks } from "./passage";
 import { normalizeHelpQuery } from "./stats";
 import { helpQueryTerms } from "./terms";
@@ -129,6 +137,28 @@ export async function searchHelpCenter(db: Db, workspaceId: string, query: strin
   const seen = new Set(direct.map((a) => a.id));
   const ranked = await rankHelpArticles(db, workspaceId, query, { limit });
   return withPointed(pointed, [...direct, ...ranked.filter((a) => !seen.has(a.id))], limit);
+}
+
+/** A match in the as-you-type list, with its collection's icon and how long it takes to read. */
+export type HelpSearchResult = RankedHelpArticle & { collectionIcon: string | null; minutes: number };
+
+export async function withSearchDetails(db: Db, articles: RankedHelpArticle[]): Promise<HelpSearchResult[]> {
+  if (articles.length === 0) return [];
+  const rows: Array<{ id: string; icon: string | null; words: number }> = await db
+    .select({ id: helpArticle.id, icon: helpCollection.icon, words: helpArticleWords })
+    .from(helpArticle)
+    .leftJoin(helpCollection, eq(helpArticle.collectionId, helpCollection.id))
+    .where(
+      inArray(
+        helpArticle.id,
+        articles.map((a) => a.id),
+      ),
+    );
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return articles.map((a) => {
+    const row = byId.get(a.id);
+    return { ...a, collectionIcon: row?.icon ?? null, minutes: helpReadMinutes(row?.words) };
+  });
 }
 
 /** The help search results page: every match for the query, best first, with the sidebar's collections. */

@@ -292,15 +292,15 @@ export function HelpHomeEmpty({ feedbackHref }: { feedbackHref: string }) {
 }
 
 /** Help search when nothing matches: faded result rows in the list. */
-export function HelpSearchGhost({ query, onAsk }: { query: string; onAsk?: () => void }) {
+export function HelpSearchGhost({ query }: { query: string }) {
   return (
     <Ghost
       surface="var(--popover)"
       kind="search"
       badge={false}
       title={`No articles match “${query}”`}
-      line={onAsk ? "Try other words, or let AI answer." : "Try other words."}
-      action={onAsk ? { label: "Ask AI", onClick: onAsk } : null}
+      line="Try other words."
+      action={null}
       messageClassName="px-8"
       rows={
         <div className="flex flex-col py-1">

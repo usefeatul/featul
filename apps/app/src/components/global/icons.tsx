@@ -21,6 +21,7 @@ import {
   IconGhostFilled,
   IconCircleDotFilled,
   IconCircleCheckFilled,
+  IconCircleXFilled,
   IconMailFilled,
   IconLayoutBoardFilled,
   IconMessageFilled,
@@ -295,6 +296,7 @@ export const SearchGapIcon = solid(IconZoomCancelFilled);
 export const BrokenLinkIcon = BrokenLinkFilledIcon;
 export const BoltIcon = solid(IconBoltFilled);
 export const GiftIcon = solid(IconGiftFilled);
+export const ClearIcon = solid(IconCircleXFilled);
 export const SparklesIcon = solid(IconSparklesFilled);
 export const BulbIcon = solid(IconBulbFilled);
 export const DislikeIcon = solid(IconThumbDownFilled);
