@@ -61,29 +61,6 @@ export function HelpShell({
   );
 }
 
-export function HelpBreadcrumbs({ items }: { items: Array<{ label: string; href?: string }> }) {
-  return (
-    <nav aria-label="Breadcrumb">
-      <ol className={cn("m-0 flex min-w-0 list-none flex-wrap items-center gap-1.5 p-0 text-sm leading-5", notion.label)}>
-        {items.map((item, i) => (
-          <li key={`${item.label}-${i}`} className="flex min-w-0 items-center gap-1.5">
-            {i > 0 ? <span aria-hidden className={notion.placeholder}>/</span> : null}
-            {item.href ? (
-              <Link href={item.href} className="truncate transition-colors hover:text-[#37352F] dark:hover:text-[#D4D4D4]">
-                {item.label}
-              </Link>
-            ) : (
-              <span aria-current="page" className={cn("truncate", notion.text)}>
-                {item.label}
-              </span>
-            )}
-          </li>
-        ))}
-      </ol>
-    </nav>
-  );
-}
-
 /** Phones only: the collections as a row of chips, in place of the hidden sidebar. */
 export function HelpCollectionChips({
   collections,

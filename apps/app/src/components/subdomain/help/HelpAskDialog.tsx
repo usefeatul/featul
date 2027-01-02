@@ -358,8 +358,8 @@ function HelpAskSheet({ slug, open, onOpenChange, initialQuestion }: AskProps) {
                 onChange={(e) => setFollowUp(e.target.value)}
                 maxLength={300}
                 enterKeyHint="send"
-                placeholder="Ask a follow-up"
-                aria-label="Ask a follow-up"
+                placeholder={asked ? "Ask a follow-up" : "Ask a question"}
+                aria-label={asked ? "Ask a follow-up" : "Ask a question"}
                 className={cn("min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#9B9A97] dark:placeholder:text-[#7F7F7F]", notion.text)}
               />
               <BarTip label="Send">

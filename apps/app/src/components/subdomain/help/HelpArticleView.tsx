@@ -1,21 +1,19 @@
 import Link from "next/link";
 import type { JSONContent } from "@tiptap/core";
-import type { HelpArticleAuthor, HelpArticlePageData } from "@featul/api/help/queries";
+import type { HelpArticlePageData } from "@featul/api/help/queries";
 import { helpLocale } from "@featul/api/help/locales";
-import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avatar";
 import { cn } from "@featul/ui/lib/utils";
 import { DocsIcon, LanguagesIcon } from "@/components/global/icons";
-import RoleBadge from "@/components/global/RoleBadge";
 import { PeekDivider } from "@/components/global/peek/blocks";
 import { CalendarPropIcon, PersonPropIcon } from "@/components/requests/page/icons";
 import { longDate, notion, notionChip } from "@/components/requests/page/notion";
-import { getInitials } from "@/utils/user";
 import { HelpArticleBody } from "./HelpArticleBody";
 import { HelpCopyPage } from "./HelpCopyPage";
 import { HelpFeedback } from "./HelpFeedback";
 import { HelpLanguageMenu } from "./HelpLanguageMenu";
 import { HelpMobileArticleNav, HelpShell } from "./HelpSidebar";
 import { HelpToc } from "./HelpToc";
+import { HelpAuthors as Authors, HelpProp as Prop } from "./HelpProps";
 import { extractHeadings, helpArticleHref, helpArticleMarkdownHref, helpCollectionHref, helpIconColor, readingMinutes } from "./content";
 
 /**
@@ -112,22 +110,6 @@ export function HelpArticleView({ data, slug }: { data: HelpArticlePageData; slu
   );
 }
 
-function Prop({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex min-h-8 items-center">
-      <dt className={cn("flex w-32 shrink-0 items-center gap-2 text-sm leading-[18px] sm:w-[140px]", notion.label)}>
-        <span aria-hidden className={cn("flex [&_svg]:size-4", notion.icon)}>
-          {icon}
-        </span>
-        <span className="truncate">{label}</span>
-      </dt>
-      <dd className={cn("m-0 flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5 py-1 text-sm leading-[18px]", notion.text)}>
-        {children}
-      </dd>
-    </div>
-  );
-}
-
 /** Previous or next in the collection, as a quiet Notion block link. */
 function StepLink({ article, direction }: { article: { slug: string; title: string }; direction: "previous" | "next" }) {
   const isNext = direction === "next";
@@ -144,34 +126,5 @@ function StepLink({ article, direction }: { article: { slug: string; title: stri
       <span className={cn("text-xs leading-4", notion.faint)}>{isNext ? "Next" : "Previous"}</span>
       <span className={cn("max-w-full truncate text-sm font-medium leading-5", notion.text)}>{article.title}</span>
     </Link>
-  );
-}
-
-/** Everyone who wrote it: up to three faces, then their names. */
-function Authors({ authors }: { authors: HelpArticleAuthor[] }) {
-  const names = authors.map((author) => author.name || "Team");
-  const listed =
-    names.length > 3
-      ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} others`
-      : names.length > 1
-        ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
-        : (names[0] ?? "Team");
-
-  return (
-    <span className="inline-flex min-w-0 items-center gap-2">
-      <span className="flex shrink-0 -space-x-1.5">
-        {authors.slice(0, 3).map((author) => (
-          <Avatar key={author.id} className="relative size-5 overflow-visible rounded-[999px] ring-2 ring-background">
-            <AvatarImage src={author.image || undefined} alt="" />
-            <AvatarFallback className="bg-muted text-[9px] text-muted-foreground">{getInitials(author.name || "Team")}</AvatarFallback>
-            {/* A badge on overlapping faces would cover the next one. */}
-            {authors.length === 1 ? (
-              <RoleBadge role={author.role} isOwner={author.isOwner} isFeatul={author.isFeatul} className="bg-background" />
-            ) : null}
-          </Avatar>
-        ))}
-      </span>
-      <span className="truncate">{listed}</span>
-    </span>
   );
 }

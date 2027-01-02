@@ -72,10 +72,16 @@ export type HelpHomeData = HelpTree & {
   popular: Array<HelpArticleLink & { collectionName: string | null }>;
 };
 
+/** An article in a collection's table: when it last changed and how long it takes to read. */
+export type HelpCollectionArticle = HelpArticleLink & { updatedAt: Date; minutes: number };
+
 export type HelpCollectionPageData = {
   workspace: HelpPageWorkspace;
   collection: HelpCollectionSummary;
-  articles: HelpArticleLink[];
+  articles: HelpCollectionArticle[];
+  /** Everyone credited on its articles, in article order; and its newest change. */
+  writers: HelpArticleAuthor[];
+  updatedAt: Date | null;
   tree: HelpTree;
 };
 
@@ -253,7 +259,46 @@ export async function getHelpCollectionPageData(
   const tree = await loadHelpTree(db, ws.id);
   const match = tree.collections.find((c) => c.slug === collectionSlug);
   if (!match) return null;
-  return { workspace: ws, collection: toSummary(match), articles: match.articles, tree };
+  const ids = match.articles.map((a) => a.id);
+  if (ids.length === 0) {
+    return { workspace: ws, collection: toSummary(match), articles: [], writers: [], updatedAt: null, tree };
+  }
+
+  // Words from the stored plain text, at 200 a minute as on the article page.
+  const rows: Array<{ id: string; updatedAt: Date; authorId: string; words: number }> = await db
+    .select({
+      id: helpArticle.id,
+      updatedAt: helpArticle.updatedAt,
+      authorId: helpArticle.authorId,
+      words: sql<number>`coalesce(array_length(regexp_split_to_array(nullif(trim(${helpArticle.searchText}), ''), '\\s+'), 1), 0)`,
+    })
+    .from(helpArticle)
+    .where(inArray(helpArticle.id, ids));
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const articles = match.articles.flatMap((a): HelpCollectionArticle[] => {
+    const row = byId.get(a.id);
+    if (!row) return [];
+    return [{ ...a, updatedAt: row.updatedAt, minutes: Math.max(1, Math.round(Number(row.words) / 200)) }];
+  });
+
+  // Credited writers, or whoever created an article when nobody was picked.
+  const picked: { articleId: string; userId: string }[] = await db
+    .select({ articleId: helpArticleAuthor.articleId, userId: helpArticleAuthor.userId })
+    .from(helpArticleAuthor)
+    .where(inArray(helpArticleAuthor.articleId, ids))
+    .orderBy(asc(helpArticleAuthor.position));
+  const writerIds = [
+    ...new Set(
+      articles.flatMap((a) => {
+        const credited = picked.filter((p) => p.articleId === a.id).map((p) => p.userId);
+        return credited.length ? credited : [byId.get(a.id)!.authorId];
+      }),
+    ),
+  ];
+  const writers = await loadPeople(db, ws.id, writerIds);
+  const updatedAt = articles.reduce<Date | null>((newest, a) => (!newest || a.updatedAt > newest ? a.updatedAt : newest), null);
+
+  return { workspace: ws, collection: toSummary(match), articles, writers, updatedAt, tree };
 }
 
 /** Who is credited, in the order picked; whoever created it when nobody was. */
@@ -264,6 +309,12 @@ async function loadAuthors(db: Db, article: { id: string; workspaceId: string; a
     .where(eq(helpArticleAuthor.articleId, article.id))
     .orderBy(asc(helpArticleAuthor.position));
   const ids = picked.length ? picked.map((row) => row.userId) : [article.authorId];
+  return loadPeople(db, article.workspaceId, ids);
+}
+
+/** These people as shown on help pages, with their role in the workspace, in the order given. */
+async function loadPeople(db: Db, workspaceId: string, ids: string[]): Promise<HelpArticleAuthor[]> {
+  if (ids.length === 0) return [];
   const rows: Array<{
     id: string;
     name: string | null;
@@ -279,8 +330,8 @@ async function loadAuthors(db: Db, article: { id: string; workspaceId: string; a
       ownerId: workspace.ownerId,
     })
     .from(user)
-    .leftJoin(workspace, eq(workspace.id, article.workspaceId))
-    .leftJoin(workspaceMember, and(eq(workspaceMember.workspaceId, article.workspaceId), eq(workspaceMember.userId, user.id)))
+    .leftJoin(workspace, eq(workspace.id, workspaceId))
+    .leftJoin(workspaceMember, and(eq(workspaceMember.workspaceId, workspaceId), eq(workspaceMember.userId, user.id)))
     .where(inArray(user.id, ids));
   const byId = new Map(rows.map((row) => [row.id, row]));
   return ids.flatMap((id): HelpArticleAuthor[] => {
