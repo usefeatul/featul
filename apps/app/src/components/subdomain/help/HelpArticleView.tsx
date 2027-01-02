@@ -11,7 +11,6 @@ import { CalendarPropIcon, PersonPropIcon } from "@/components/requests/page/ico
 import { longDate, notion, notionChip } from "@/components/requests/page/notion";
 import { getInitials } from "@/utils/user";
 import { HelpArticleBody } from "./HelpArticleBody";
-import { HelpAskButton } from "./HelpAskButton";
 import { HelpCopyPage } from "./HelpCopyPage";
 import { HelpFeedback } from "./HelpFeedback";
 import { HelpLanguageMenu } from "./HelpLanguageMenu";
@@ -21,7 +20,8 @@ import { extractHeadings, helpArticleHref, helpArticleMarkdownHref, helpCollecti
 
 /**
  * An article as a full Notion page: the collections on the left, then the title, its
- * properties and the text; the outline, "Was this helpful?" and the way to ask sit on the right.
+ * properties and the text, ending with "Was this helpful?" and the way to ask; the outline
+ * sits on the right.
  */
 export function HelpArticleView({ data, slug }: { data: HelpArticlePageData; slug: string }) {
   const { article, collection, siblings, tree, previous, next } = data;
@@ -33,14 +33,8 @@ export function HelpArticleView({ data, slug }: { data: HelpArticlePageData; slu
   const updated = updatedAt && !Number.isNaN(updatedAt.getTime()) ? longDate.format(updatedAt) : null;
   const minutes = readingMinutes(content);
 
-  const aside = (
-    <div className="flex flex-col gap-6">
-      <HelpToc headings={headings} />
-      {headings.length > 0 ? <PeekDivider /> : null}
-      <HelpFeedback slug={slug} articleId={article.id} layout="stack" />
-      <HelpAskButton />
-    </div>
-  );
+  // The right column only holds the outline (empty without headings, so every article sits alike).
+  const aside = <HelpToc headings={headings} />;
 
   return (
     <HelpShell
@@ -105,14 +99,10 @@ export function HelpArticleView({ data, slug }: { data: HelpArticlePageData; slu
           <HelpArticleBody content={content} headings={headings} />
         </div>
 
-        {/* The right column holds these on wide screens. */}
-        <div className="mt-12 flex flex-col gap-4 lg:hidden">
-          <HelpFeedback slug={slug} articleId={article.id} />
-          <HelpAskButton />
-        </div>
+        <HelpFeedback slug={slug} articleId={article.id} className="mt-12" />
 
         {previous || next ? (
-          <nav aria-label="More in this collection" className="mt-12 grid gap-2 sm:grid-cols-2">
+          <nav aria-label="More in this collection" className="mt-3.5 grid gap-2 sm:grid-cols-2">
             {previous ? <StepLink article={previous} direction="previous" /> : null}
             {next ? <StepLink article={next} direction="next" /> : null}
           </nav>
