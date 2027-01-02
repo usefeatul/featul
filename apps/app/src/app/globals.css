@@ -343,6 +343,10 @@ body .color-picker .react-colorful__pointer {
     & .portal-columns {
       grid-template-columns: minmax(0, 1fr);
     }
+    /* The help center's collection and contents rails fold away too. */
+    & .help-columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
     /* A folded label stays readable to screen readers. */
     & .peek-label {
       position: absolute;

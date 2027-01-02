@@ -37,11 +37,12 @@ export function HelpShell({
     <section className={cn("flex flex-1 flex-col pt-2 sm:pt-4", notion.font)}>
       <div
         className={cn(
-          "grid flex-1 grid-cols-1 gap-10 md:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-12",
+          // help-columns and peek-fold: the rails fold away while the side peek is open (globals.css).
+          "help-columns grid flex-1 grid-cols-1 gap-10 md:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-12",
           aside ? "lg:grid-cols-[15.5rem_minmax(0,1fr)_12rem]" : "lg:grid-cols-[15.5rem_minmax(0,1fr)]",
         )}
       >
-        <aside className="hidden md:block">
+        <aside className="peek-fold hidden md:block">
           <div
             data-help-rail
             className="sticky top-20 -mx-1 max-h-[calc(100dvh-6rem)] space-y-5 overflow-y-auto px-1 pb-6 [scrollbar-width:none]"
@@ -54,7 +55,7 @@ export function HelpShell({
         <div className="min-w-0">{children}</div>
 
         {aside ? (
-          <aside className="hidden lg:block">
+          <aside className="peek-fold hidden lg:block">
             <div className="sticky top-20">{aside}</div>
           </aside>
         ) : null}
