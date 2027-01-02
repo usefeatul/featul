@@ -12,6 +12,8 @@ import { AccountIcon } from "@/components/global/icons";
 import SignIn from "@/components/auth/SignIn";
 import SignUp from "@/components/auth/SignUp";
 import type { AuthMode } from "@/types/auth";
+import { usePhone } from "@/hooks/usePhone";
+import SubdomainAuthSheet from "./SubdomainAuthSheet";
 
 export default function SubdomainAuthModal({
   open,
@@ -26,7 +28,13 @@ export default function SubdomainAuthModal({
   redirectTo?: string;
   onModeChange: (mode: AuthMode) => void;
 }) {
+  const phone = usePhone();
   const title = mode === "sign-in" ? "Sign in" : "Sign up";
+
+  // Phones get a bottom sheet with one flow for signing in and signing up.
+  if (phone) {
+    return <SubdomainAuthSheet open={open} onOpenChange={onOpenChange} redirectTo={redirectTo} />;
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

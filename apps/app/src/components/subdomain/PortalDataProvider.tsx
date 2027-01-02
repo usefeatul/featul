@@ -6,6 +6,7 @@ import type { PortalBoard, PortalStatusCounts } from "@/app/[subdomain]/data"
 export type PortalData = {
   subdomain: string
   workspaceName: string
+  workspaceLogo?: string | null
   boards: PortalBoard[]
   statusCounts: PortalStatusCounts
   totalPosts: number
@@ -26,6 +27,11 @@ export function PortalDataProvider({
   children: React.ReactNode
 }) {
   return <PortalDataContext.Provider value={value}>{children}</PortalDataContext.Provider>
+}
+
+/** The same data, or null outside a portal (such as a dialog rendered elsewhere). */
+export function usePortalDataMaybe(): PortalData | null {
+  return React.useContext(PortalDataContext)
 }
 
 export function usePortalData(): PortalData {

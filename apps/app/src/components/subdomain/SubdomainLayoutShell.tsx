@@ -83,6 +83,7 @@ export function SubdomainLayoutShell({
           value={{
             subdomain,
             workspaceName: workspace.name,
+            workspaceLogo: workspace.logo,
             boards,
             statusCounts,
             totalPosts,
