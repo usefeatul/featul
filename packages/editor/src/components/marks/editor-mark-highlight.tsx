@@ -5,7 +5,6 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@featul/ui/components/popover";
-import { overlayDialogClass, overlayInnerClass, overlayRoundedClass, overlayRoundedInnerClass } from "@featul/ui/lib/overlay";
 import { cn } from "@featul/ui/lib/utils";
 import { useCurrentEditor, useEditorState } from "@tiptap/react";
 import { ChevronDownIcon, Highlighter } from "lucide-react";
@@ -101,14 +100,9 @@ export const EditorMarkHighlight = ({
 					</PopoverTrigger>
 				</EditorTip>
 				<PopoverContent
-					unstyled
+					list
 					align="start"
-					className={cn(
-						overlayDialogClass,
-						overlayRoundedClass,
-						"z-[100] flex w-80 flex-col gap-2 text-popover-foreground outline-hidden",
-						"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-					)}
+					className="z-[100]"
 					onOpenAutoFocus={(event) => event.preventDefault()}
 					side="bottom"
 					sideOffset={8}
@@ -121,11 +115,7 @@ export const EditorMarkHighlight = ({
 						}
 					}}
 				>
-					<div className="flex items-center gap-2 px-2 py-0.5 text-sm font-normal">
-						<Highlighter className="size-3.5 text-primary" />
-						Highlight
-					</div>
-					<div className={cn(overlayInnerClass, overlayRoundedInnerClass, "px-4 py-3")}>
+					<div className="w-64 p-3">
 						<ColorPicker
 							color={currentHighlight}
 							onChange={handleColorChange}
@@ -176,14 +166,9 @@ export const EditorMarkHighlight = ({
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent
-				unstyled
+				list
 				align="start"
-				className={cn(
-					overlayDialogClass,
-					overlayRoundedClass,
-					"z-[100] flex w-80 flex-col gap-2 text-popover-foreground outline-hidden",
-					"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-				)}
+				className="z-[100]"
 				onOpenAutoFocus={(event) => event.preventDefault()}
 				side="bottom"
 				sideOffset={8}
@@ -196,11 +181,7 @@ export const EditorMarkHighlight = ({
 					}
 				}}
 			>
-				<div className="flex items-center gap-2 px-2 py-0.5 text-sm font-normal">
-					<Highlighter className="size-3.5 text-primary" />
-					Highlight
-				</div>
-				<div className={cn(overlayInnerClass, overlayRoundedInnerClass, "px-4 py-3")}>
+				<div className="w-64 p-3">
 					<ColorPicker
 						color={currentHighlight}
 						onChange={handleColorChange}

@@ -7,19 +7,18 @@ import {
   Popover,
   PopoverAnchor,
   PopoverContent,
-  PopoverList,
-  PopoverListItem,
 } from "@featul/ui/components/popover";
-import { overlayDialogClass, overlayInnerClass, overlayRoundedClass, overlayRoundedInnerClass } from "@featul/ui/lib/overlay";
 import { cn } from "@featul/ui/lib/utils";
-import { AtSign } from "lucide-react";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import { menuRowActiveClass, menuRowClass } from "../../components/ui/menu";
 import type { MentionSuggestionItem } from "../../types";
 
 export type EditorMentionMenuProps = {
   items: MentionSuggestionItem[];
   command: (item: MentionSuggestionItem) => void;
   isLoading?: boolean;
+  /** Where the typed "@" is. */
+  clientRect?: (() => DOMRect | null) | null;
 };
 
 const getInitials = (value: string) =>
@@ -38,6 +37,7 @@ export const EditorMentionMenu = ({
   items,
   command,
   isLoading,
+  clientRect,
 }: EditorMentionMenuProps) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
@@ -66,27 +66,23 @@ export const EditorMentionMenu = ({
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (items.length === 0) return;
-
-      switch (event.key) {
-        case "ArrowDown":
-          event.preventDefault();
-          setSelectedIndex((prev) => (prev + 1) % items.length);
-          break;
-        case "ArrowUp":
-          event.preventDefault();
-          setSelectedIndex((prev) => (prev - 1 + items.length) % items.length);
-          break;
-        case "Enter":
-          event.preventDefault();
-          selectItem(selectedIndex);
-          break;
-      }
+      if (isLoading || items.length === 0 || event.isComposing) return;
+      if (event.key === "ArrowDown") setSelectedIndex((prev) => (prev + 1) % items.length);
+      else if (event.key === "ArrowUp") setSelectedIndex((prev) => (prev - 1 + items.length) % items.length);
+      else if (event.key === "Enter") selectItem(selectedIndex);
+      else return;
+      event.preventDefault();
+      event.stopPropagation();
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [items, selectedIndex]);
+    // Before the editor, which would keep these keys to itself.
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [items, selectedIndex, isLoading]);
+
+  const rect = useRef(clientRect);
+  rect.current = clientRect;
+  const anchor = useRef({ getBoundingClientRect: () => rect.current?.() ?? new DOMRect() });
 
   if (isLoading) {
     return null;
@@ -94,78 +90,53 @@ export const EditorMentionMenu = ({
 
   return (
     <Popover open={true}>
-      <PopoverAnchor asChild>
-        <div
-          style={{
-            position: "absolute",
-            width: 1,
-            height: 1,
-            top: 0,
-            left: 0,
-          }}
-        />
-      </PopoverAnchor>
+      <PopoverAnchor virtualRef={anchor} />
       <PopoverContent
         id="mention-command"
-        unstyled
+        list
         side="bottom"
         align="start"
-        sideOffset={8}
+        sideOffset={6}
         onOpenAutoFocus={(event) => event.preventDefault()}
-        className={cn(
-          overlayDialogClass,
-          overlayRoundedClass,
-          "z-50 flex w-max min-w-0 max-w-[min(20rem,calc(100vw-2rem))] flex-col gap-2 text-popover-foreground outline-hidden",
-          "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2",
-        )}
       >
-        <div className="flex items-center gap-2 px-2 py-0.5 text-sm font-normal">
-          <AtSign className="size-3.5 text-primary" />
-          Mention
-        </div>
-        <div className={cn(overlayInnerClass, overlayRoundedInnerClass, "p-1")}>
-          {items.length === 0 ? (
-            <div className="flex w-full items-center justify-center px-3 py-4 text-sm text-accent">
-              No people found
-            </div>
-          ) : (
-            <PopoverList
-              ref={listRef}
-              className="flex max-h-[260px] w-full flex-col overflow-y-auto"
-            >
-              {items.map((item, index) => (
-                <PopoverListItem
-                  key={item.id}
-                  ref={(el: HTMLButtonElement | null) => {
-                    itemRefs.current[index] = el;
-                  }}
-                  className={cn(
-                    "gap-2 text-sm",
-                    selectedIndex === index && "bg-muted/40",
-                  )}
-                  onClick={() => selectItem(index)}
-                  onMouseDown={(event: MouseEvent<HTMLButtonElement>) =>
-                    event.preventDefault()
-                  }
-                  onMouseEnter={() => setSelectedIndex(index)}
-                  data-selected={selectedIndex === index}
-                >
-                  <Avatar className="size-7 rounded-md">
-                    <AvatarImage src={item.avatarUrl ?? undefined} />
-                    <AvatarFallback className="rounded-md text-[11px]">
-                      {getInitials(item.label)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0">
-                    <span className="block whitespace-nowrap font-medium leading-none">
-                      {item.label}
-                    </span>
-                  </div>
-                </PopoverListItem>
-              ))}
-            </PopoverList>
-          )}
-        </div>
+        {items.length === 0 ? (
+          <div className="px-3 py-2 text-[13px] text-muted-foreground">
+            No people found
+          </div>
+        ) : (
+          <div
+            ref={listRef}
+            aria-label="People"
+            className="flex max-h-64 flex-col gap-0.5 overflow-y-auto p-1"
+            role="listbox"
+          >
+            {items.map((item, index) => (
+              <button
+                key={item.id}
+                ref={(el) => {
+                  itemRefs.current[index] = el;
+                }}
+                aria-selected={selectedIndex === index}
+                className={cn(menuRowClass, "gap-2", selectedIndex === index && menuRowActiveClass)}
+                onClick={() => selectItem(index)}
+                onMouseDown={(event) => event.preventDefault()}
+                onMouseMove={() => setSelectedIndex(index)}
+                data-selected={selectedIndex === index}
+                role="option"
+                tabIndex={-1}
+                type="button"
+              >
+                <Avatar className="size-5 rounded-md">
+                  <AvatarImage src={item.avatarUrl ?? undefined} />
+                  <AvatarFallback className="rounded-md text-[9px]">
+                    {getInitials(item.label)}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="max-w-60 truncate">{item.label}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   );
@@ -181,7 +152,7 @@ export const handleMentionNavigation = (event: KeyboardEvent) => {
     if (mentionCommand) {
       if (event.key === "Enter") {
         const selectedItem = mentionCommand.querySelector<HTMLElement>(
-          '[data-selected="true"], button[data-slot="popover-list-item"]',
+          '[data-selected="true"]',
         );
 
         if (selectedItem) {
@@ -192,7 +163,7 @@ export const handleMentionNavigation = (event: KeyboardEvent) => {
         }
 
         const firstItem = mentionCommand.querySelector<HTMLElement>(
-          'button[data-slot="popover-list-item"]',
+          "button",
         );
 
         if (firstItem) {

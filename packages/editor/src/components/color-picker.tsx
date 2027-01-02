@@ -86,12 +86,12 @@ export const ColorPicker = ({
       </div>
 
       {/* Preset Colors */}
-      <div className="flex items-center gap-1 flex-wrap">
+      <div className="grid grid-cols-8 gap-1.5">
         {PRESET_COLORS.map((presetColor) => (
           <EditorTip key={presetColor} label={presetColor}>
             <button
               className={cn(
-                "size-8 rounded-md border transition-colors",
+                "aspect-square w-full cursor-pointer rounded-[0.5rem] border transition-colors",
                 color === presetColor
                   ? "border-primary ring-2 ring-primary/20"
                   : "border-border hover:border-primary/50"

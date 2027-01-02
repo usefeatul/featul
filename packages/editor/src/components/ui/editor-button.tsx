@@ -2,8 +2,10 @@ import { EditorTip } from "./editor-tip";
 import { Button } from "@featul/ui/components/button";
 import { cn } from "@featul/ui/lib/utils";
 import { useCurrentEditor } from "@tiptap/react";
-import { CheckIcon, RemoveFormattingIcon } from "lucide-react";
+import { RemoveFormattingIcon } from "lucide-react";
 import type { EditorButtonProps } from "../../types";
+import { CheckIcon } from "./glyphs";
+import { menuRowClass } from "./menu";
 
 /**
  * Base Button Component for Editor Toolbar
@@ -16,14 +18,23 @@ export const BubbleMenuButton = ({
 	icon: Icon,
 	hideName,
 }: EditorButtonProps) => {
+	// With its name it is a row of a menu, which draws the highlight behind it.
+	if (!hideName) {
+		return (
+			<button className={menuRowClass} onClick={() => command()} type="button">
+				<Icon className="shrink-0 text-muted-foreground" size={16} />
+				<span className="flex-1 pr-4">{name}</span>
+				{isActive() ? <CheckIcon className="shrink-0" size={14} /> : null}
+			</button>
+		);
+	}
+
 	return (
-		<EditorTip label={name} off={!hideName}>
+		<EditorTip label={name}>
 			<Button
+				aria-pressed={isActive() || undefined}
 				className={cn(
-					"flex h-8.5 items-center gap-1.5 px-2.5 text-xs font-medium",
-					hideName
-						? "w-8.5 justify-center px-0 rounded-md"
-						: "w-full justify-between rounded-none",
+					"flex size-8.5 items-center justify-center rounded-md px-0",
 					isActive()
 						? "text-foreground"
 						: "text-muted-foreground hover:text-foreground",
@@ -39,10 +50,6 @@ export const BubbleMenuButton = ({
 					)}
 					size={14}
 				/>
-				{!hideName && <span className="truncate flex-1 text-left">{name}</span>}
-				{isActive() && !hideName && (
-					<CheckIcon className="shrink-0 text-blue-600 ml-auto" size={14} />
-				)}
 			</Button>
 		</EditorTip>
 	);

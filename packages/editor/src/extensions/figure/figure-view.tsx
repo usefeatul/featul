@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { MediaFrame } from "../../components/blocks/media-frame";
 import { EditorNodeViewWrapper } from "../../components/shared/node-view-wrapper";
 import { AltTextIcon, CopyIcon, ReplaceIcon, TrashIcon, WidthIcon } from "../../components/ui/glyphs";
-import { fieldClass, MenuItem, MenuSeparator, MenuSub } from "../../components/ui/menu";
+import { menuFieldClass, MenuItem, MenuSeparator, MenuSub } from "../../components/ui/menu";
 import { deleteBlock, duplicateBlock } from "../../lib/blocks";
 import { getSafeImageSrc } from "../../lib/safe-url";
 import { asAlign, asWidth } from "../shared/media";
@@ -47,7 +47,7 @@ export const FigureView = ({ node, updateAttributes, editor, getPos }: NodeViewP
 						<MenuSub icon={AltTextIcon} label="Alt text">
 							<input
 								aria-label="Alt text"
-								className={`${fieldClass} w-60`}
+								className={`${menuFieldClass} w-60 px-2 py-1.5`}
 								defaultValue={alt ?? ""}
 								onChange={(event) => updateAttributes({ alt: event.target.value })}
 								onKeyDown={(event) => {

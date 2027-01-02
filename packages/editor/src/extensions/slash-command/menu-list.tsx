@@ -1,7 +1,7 @@
 import { Popover, PopoverAnchor, PopoverContent } from "@featul/ui/components/popover";
 import { cn } from "@featul/ui/lib/utils";
 import { type ComponentType, useEffect, useMemo, useRef, useState } from "react";
-import { menuMutedClass, menuRowActiveClass, menuSurfaceClass } from "../../components/ui/menu";
+import { menuLabelClass, menuMutedClass, menuRowActiveClass, menuRowClass, menuRuleClass } from "../../components/ui/menu";
 import type { EditorSlashMenuProps, SuggestionItem } from "../../types";
 
 /** The open menu's keyboard handling. The caret stays in the page, so keys arrive through the editor. */
@@ -9,8 +9,6 @@ let onMenuKey: ((event: KeyboardEvent) => boolean) | null = null;
 
 /** Gives the arrows and Enter to the slash menu while it is open. True when it used the key. */
 export const handleCommandNavigation = (event: KeyboardEvent): boolean => onMenuKey?.(event) ?? false;
-
-const ruleClass = "border-t border-[#37352F]/[0.09] dark:border-white/[0.07]";
 
 /** Notion's slash menu: blocks by group, each with a tile, a hint and what to type instead. */
 export const EditorSlashMenu = ({ items, editor, range, clientRect, ready, onDismiss }: EditorSlashMenuProps) => {
@@ -68,8 +66,9 @@ export const EditorSlashMenu = ({ items, editor, range, clientRect, ready, onDis
 			<PopoverAnchor virtualRef={anchor} />
 			<PopoverContent
 				align="start"
-				className={cn(menuSurfaceClass, "w-max max-w-[calc(100vw-16px)] overflow-hidden")}
+				className="max-w-[calc(100vw-16px)]"
 				id="slash-command"
+				list
 				onCloseAutoFocus={(event) => event.preventDefault()}
 				onPointerDownOutside={() => onDismiss?.()}
 				// Radix takes Escape before the editor sees it.
@@ -77,7 +76,6 @@ export const EditorSlashMenu = ({ items, editor, range, clientRect, ready, onDis
 				onOpenAutoFocus={(event) => event.preventDefault()}
 				side="bottom"
 				sideOffset={6}
-				unstyled
 				updatePositionStrategy="always"
 			>
 				<div
@@ -87,8 +85,9 @@ export const EditorSlashMenu = ({ items, editor, range, clientRect, ready, onDis
 					role="listbox"
 				>
 					{groups.map(([name, group], index) => (
-						<div aria-label={name} className={cn("p-1", index > 0 && ruleClass)} key={name} role="group">
-							<p className={cn("m-0 px-2 pt-1 pb-1.5 text-xs font-medium", menuMutedClass)}>{name}</p>
+						<div aria-label={name} className="p-1" key={name} role="group">
+							{index > 0 ? <div className={cn(menuRuleClass, "-mx-1 -mt-1 mb-1")} /> : null}
+							<p className={menuLabelClass}>{name}</p>
 							{group.map((item) => {
 								const at = ordered.indexOf(item);
 								const Icon = item.icon as ComponentType<{ className?: string }>;
@@ -96,7 +95,8 @@ export const EditorSlashMenu = ({ items, editor, range, clientRect, ready, onDis
 									<button
 										aria-selected={at === active}
 										className={cn(
-											"flex h-11 w-full min-w-76 cursor-pointer items-center gap-2.5 rounded-[0.25rem] border-0 bg-transparent px-2 text-left text-inherit outline-none",
+											menuRowClass,
+											"h-11 min-w-76 gap-2.5 py-0",
 											at === active && menuRowActiveClass,
 										)}
 										key={item.title}
@@ -108,11 +108,11 @@ export const EditorSlashMenu = ({ items, editor, range, clientRect, ready, onDis
 										tabIndex={-1}
 										type="button"
 									>
-										<span className="flex size-8 shrink-0 items-center justify-center rounded-[0.25rem] bg-white ring-1 ring-inset ring-[#37352F]/[0.12] dark:bg-white/[0.04] dark:ring-white/[0.09]">
+										<span className="flex size-8 shrink-0 items-center justify-center rounded-[0.5rem] bg-white ring-1 ring-inset ring-[#37352F]/[0.12] dark:bg-white/[0.04] dark:ring-white/[0.09]">
 											<Icon className="size-4" />
 										</span>
 										<span className="min-w-0 flex-1">
-											<span className="block text-sm leading-[18px]">{item.title}</span>
+											<span className="block leading-[18px]">{item.title}</span>
 											<span className={cn("block truncate text-xs leading-4", menuMutedClass)}>{item.description}</span>
 										</span>
 										{item.shortcut ? <span className={cn("pl-4 text-xs", menuMutedClass)}>{item.shortcut}</span> : null}
@@ -122,10 +122,11 @@ export const EditorSlashMenu = ({ items, editor, range, clientRect, ready, onDis
 						</div>
 					))}
 					{ordered.length === 0 ? (
-						<p className={cn("m-0 min-w-76 px-3 py-2.5 text-sm", menuMutedClass)}>No results</p>
+						<p className={cn("m-0 min-w-76 px-3 py-2.5 text-[13px]", menuMutedClass)}>No results</p>
 					) : null}
 				</div>
-				<div className={cn("flex h-8 shrink-0 items-center justify-between px-3 text-xs", ruleClass, menuMutedClass)}>
+				<div className={menuRuleClass} />
+				<div className={cn("flex h-8 shrink-0 items-center justify-between px-3 text-xs", menuMutedClass)}>
 					<span>Type '/' on the page</span>
 					<span>esc</span>
 				</div>

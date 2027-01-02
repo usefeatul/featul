@@ -19,7 +19,7 @@ import {
 	TrashIcon,
 	TurnIntoIcon,
 } from "../ui/glyphs";
-import { ColorMenuItems, fieldClass, MenuContent, MenuItem, menuMutedClass, MenuSeparator, MenuSub } from "../ui/menu";
+import { ColorMenuItems, MenuContent, menuFieldClass, MenuItem, menuMutedClass, MenuSeparator, MenuSub } from "../ui/menu";
 import { TURN_TARGETS } from "./turn-targets";
 
 const modKey =
@@ -120,10 +120,10 @@ export function BlockMenu({ editor, pos }: { editor: Editor; pos: number }) {
 
 	return (
 		<MenuContent onKeyDownCapture={onKeyDown} side="bottom">
-			<div className="pb-1">
+			<div className="-mx-1 -mt-1">
 				<input
 					aria-label="Search actions"
-					className={fieldClass}
+					className={menuFieldClass}
 					onChange={(event) => setQuery(event.target.value)}
 					onKeyDown={onFieldKeyDown}
 					placeholder="Search actions…"
@@ -131,6 +131,7 @@ export function BlockMenu({ editor, pos }: { editor: Editor; pos: number }) {
 					value={query}
 				/>
 			</div>
+			<MenuSeparator className="mt-0" />
 			{text ? (
 				<>
 					{found.turn.map(turnItem)}
@@ -144,7 +145,7 @@ export function BlockMenu({ editor, pos }: { editor: Editor; pos: number }) {
 							{color.label} background
 						</MenuItem>
 					))}
-					{none ? <p className={cn("m-0 px-2 py-1 text-sm", menuMutedClass)}>No actions found</p> : null}
+					{none ? <p className={cn("m-0 px-2 py-1.5 text-[13px]", menuMutedClass)}>No actions found</p> : null}
 				</>
 			) : (
 				<>

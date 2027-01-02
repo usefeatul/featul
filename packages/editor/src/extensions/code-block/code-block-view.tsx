@@ -16,15 +16,15 @@ import {
 	WrapIcon,
 } from "../../components/ui/glyphs";
 import {
-	fieldClass,
+	menuFieldClass,
 	Menu,
 	MenuContent,
 	MenuItem,
 	menuMutedClass,
 	menuRowActiveClass,
 	menuRowClass,
+	menuRuleClass,
 	MenuSeparator,
-	menuSurfaceClass,
 } from "../../components/ui/menu";
 import { deleteBlock } from "../../lib/blocks";
 import { CODE_LANGUAGES, languageId, languageLabel, lineNumbers } from "./languages";
@@ -227,28 +227,26 @@ function LanguagePicker({
 			</PopoverTrigger>
 			<PopoverContent
 				align="start"
-				className={cn(menuSurfaceClass, "w-max p-1")}
+				list
 				onCloseAutoFocus={(event) => event.preventDefault()}
-				unstyled
 			>
-				<div className="p-1 pb-1.5">
-					<input
-						aria-label="Search for a language"
-						className={fieldClass}
-						onChange={(event) => {
-							setQuery(event.target.value);
-							setActive(0);
-						}}
-						onKeyDown={onKeyDown}
-						placeholder="Search for a language…"
-						value={query}
-					/>
-				</div>
-				<div aria-label="Languages" className="flex max-h-56 flex-col overflow-y-auto" ref={list} role="listbox">
+				<input
+					aria-label="Search for a language"
+					className={menuFieldClass}
+					onChange={(event) => {
+						setQuery(event.target.value);
+						setActive(0);
+					}}
+					onKeyDown={onKeyDown}
+					placeholder="Search for a language…"
+					value={query}
+				/>
+				<div className={menuRuleClass} />
+				<div aria-label="Languages" className="flex max-h-60 flex-col overflow-y-auto p-1 empty:hidden" ref={list} role="listbox">
 					{found.map((item, index) => (
 						<button
 							aria-selected={item.id === current}
-							className={cn(menuRowClass, "border-0 bg-transparent text-inherit", index === active && menuRowActiveClass)}
+							className={cn(menuRowClass, index === active && menuRowActiveClass)}
 							key={item.id}
 							onClick={() => pick(item.id)}
 							onMouseMove={() => setActive(index)}
@@ -268,7 +266,7 @@ function LanguagePicker({
 						</button>
 					))}
 				</div>
-				{found.length === 0 ? <p className={cn("m-0 px-2 py-1 text-sm", menuMutedClass)}>No languages found</p> : null}
+				{found.length === 0 ? <p className={cn("m-0 px-3 py-2 text-[13px]", menuMutedClass)}>No languages found</p> : null}
 			</PopoverContent>
 		</Popover>
 	);

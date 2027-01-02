@@ -6,12 +6,10 @@ import {
 	PopoverListItem,
 	PopoverTrigger,
 } from "@featul/ui/components/popover";
-import { overlayInnerClass, overlayDialogClass, overlayRoundedClass, overlayRoundedInnerClass } from "@featul/ui/lib/overlay";
 import { cn } from "@featul/ui/lib/utils";
 import { useCurrentEditor } from "@tiptap/react";
 import { ChevronDownIcon } from "lucide-react";
-import type { HTMLAttributes, ReactNode } from "react";
-import { useState } from "react";
+import { Children, type HTMLAttributes, type MouseEvent, type ReactNode, useState } from "react";
 
 export type EditorSelectorProps = HTMLAttributes<HTMLDivElement> & {
 	open?: boolean;
@@ -62,8 +60,8 @@ export const EditorSelector = ({
 					className={cn(
 						"flex h-8.5 items-center justify-center gap-1.5 rounded-md px-2.5",
 						open
-							? "bg-muted text-foreground"
-							: "text-muted-foreground hover:bg-muted hover:text-foreground",
+							? "text-foreground"
+							: "text-muted-foreground hover:text-foreground",
 					)}
 					size="sm"
 					type="button"
@@ -83,15 +81,9 @@ export const EditorSelector = ({
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent
-				unstyled
+				list
 				align="start"
-				className={cn(
-					overlayDialogClass,
-					overlayRoundedClass,
-					"z-[100] flex w-fit min-w-0 flex-col text-popover-foreground outline-hidden [&_[data-slot=button]]:!rounded-none",
-					"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-					className,
-				)}
+				className={cn("z-[100]", className)}
 				side="bottom"
 				sideOffset={8}
 				onInteractOutside={(e) => {
@@ -104,36 +96,20 @@ export const EditorSelector = ({
 				}}
 				{...props}
 			>
-				<div className={cn(overlayInnerClass, overlayRoundedInnerClass, "p-1")}>
-				<PopoverList>
-					{Array.isArray(children)
-						? children.map((child, index) => (
-								<PopoverListItem
-									key={index}
-									as="div"
-									className="p-0 bg-transparent hover:bg-transparent dark:hover:bg-transparent [&>span]:hidden"
-									onClick={(e: React.MouseEvent) => {
-										e.stopPropagation();
-										onOpenChange(false);
-									}}
-								>
-									{child}
-								</PopoverListItem>
-							))
-						: children && (
-								<PopoverListItem
-									as="div"
-									className="p-0 bg-transparent hover:bg-transparent dark:hover:bg-transparent [&>span]:hidden"
-									onClick={(e: React.MouseEvent) => {
-										e.stopPropagation();
-										onOpenChange(false);
-									}}
-								>
-									{children}
-								</PopoverListItem>
-							)}
+				<PopoverList className="sm:max-h-80">
+					{Children.map(children, (child) => (
+						<PopoverListItem
+							as="div"
+							className="p-0"
+							onClick={(event: MouseEvent) => {
+								event.stopPropagation();
+								onOpenChange(false);
+							}}
+						>
+							{child}
+						</PopoverListItem>
+					))}
 				</PopoverList>
-				</div>
 			</PopoverContent>
 		</Popover>
 	);

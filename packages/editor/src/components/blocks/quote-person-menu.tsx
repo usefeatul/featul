@@ -1,9 +1,8 @@
 import { Popover, PopoverAnchor, PopoverContent } from "@featul/ui/components/popover";
-import { cn } from "@featul/ui/lib/utils";
 import type { Editor } from "@tiptap/core";
 import { type KeyboardEvent, useRef } from "react";
 import { asPersonText, QUOTE_PERSON_EVENT } from "../../extensions/callout/quote-person";
-import { fieldClass, menuSurfaceClass } from "../ui/menu";
+import { menuFieldClass, menuRuleClass } from "../ui/menu";
 import { useBlockPopover } from "./use-block-popover";
 
 /** Opens under a quote's last line: who said it. The quote updates while typing. */
@@ -28,22 +27,22 @@ export function QuotePersonMenu({ editor, container }: { editor: Editor; contain
 			<PopoverContent
 				align="start"
 				aria-label="Who said it"
-				className={cn(menuSurfaceClass, "flex w-max flex-col gap-1.5 p-2")}
+				list
 				onCloseAutoFocus={(event) => event.preventDefault()}
-				unstyled
 			>
 				<input
 					aria-label="Name"
-					className={cn(fieldClass, "h-8 w-56")}
+					className={`${menuFieldClass} w-56`}
 					maxLength={120}
 					onChange={(event) => setAttrs({ author: event.target.value })}
 					onKeyDown={onEnter(() => role.current?.focus())}
 					placeholder="Name"
 					value={asPersonText(node?.attrs.author)}
 				/>
+				<div className={menuRuleClass} />
 				<input
 					aria-label="Role or company"
-					className={cn(fieldClass, "h-8 w-56")}
+					className={`${menuFieldClass} w-56`}
 					maxLength={120}
 					onChange={(event) => setAttrs({ role: event.target.value })}
 					onKeyDown={onEnter(close)}

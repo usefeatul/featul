@@ -109,6 +109,7 @@
 
 [data-slot="popover-content"][data-variant="list"],
 [data-slot="dropdown-menu-content"],
+[data-slot="dropdown-menu-sub-content"],
 [data-slot="select-content"] {
   border-radius: calc(var(--control-radius) + 4px);
   corner-shape: round;

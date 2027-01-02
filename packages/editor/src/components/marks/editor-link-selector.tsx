@@ -1,4 +1,5 @@
 import { EditorTip } from "../ui/editor-tip";
+import { menuButtonsClass } from "../ui/menu";
 import { Button } from "@featul/ui/components/button";
 import {
 	Popover,
@@ -11,7 +12,6 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@featul/ui/components/tooltip";
-import { overlayDialogClass, overlayInnerClass, overlayRoundedClass, overlayRoundedInnerClass } from "@featul/ui/lib/overlay";
 import { cn } from "@featul/ui/lib/utils";
 import { useCurrentEditor } from "@tiptap/react";
 import {
@@ -44,10 +44,13 @@ export type EditorLinkSelectorProps = {
  * ```
  */
 export const EditorLinkSelector = ({
-	open,
-	onOpenChange,
+	open: controlledOpen,
+	onOpenChange: controlledOnOpenChange,
 }: EditorLinkSelectorProps) => {
 	const { editor } = useCurrentEditor();
+	const [internalOpen, setInternalOpen] = useState(false);
+	const open = controlledOpen ?? internalOpen;
+	const onOpenChange = controlledOnOpenChange ?? setInternalOpen;
 	const [url, setUrl] = useState<string>("");
 	const [openInNewTab, setOpenInNewTab] = useState(true);
 	const inputReference = useRef<HTMLInputElement>(null);
@@ -85,7 +88,7 @@ export const EditorLinkSelector = ({
 					target: openInNewTab ? "_blank" : "_self",
 				})
 				.run();
-			onOpenChange?.(false);
+			onOpenChange(false);
 		}
 	};
 
@@ -111,26 +114,17 @@ export const EditorLinkSelector = ({
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent
-				unstyled
+				list
 				align="start"
 				onOpenAutoFocus={(event) => event.preventDefault()}
 				sideOffset={8}
-				className={cn(
-					overlayDialogClass,
-					overlayRoundedClass,
-					"z-[100] flex w-fit flex-col gap-2 text-popover-foreground outline-hidden",
-					"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-				)}
+				className="z-[100]"
 			>
-				<div className="flex items-center gap-2 px-2 py-0.5 text-sm font-normal">
-					<Link className="size-3.5 text-primary" />
-					Link
-				</div>
-				<div className={cn(overlayInnerClass, overlayRoundedInnerClass, "flex items-center p-1")}>
+				<div className={cn("p-1", menuButtonsClass)}>
 					<form className="flex items-center gap-0.5" onSubmit={handleSubmit}>
 						<input
 							aria-label="Link URL"
-							className="h-8.5 min-w-[220px] flex-1 rounded-md border border-border/70 bg-background px-2.5 text-sm leading-none outline-none ml-1"
+							className="min-w-[220px] flex-1 border-0 bg-transparent px-2 text-[13px] outline-none placeholder:text-muted-foreground"
 							onChange={(event) => setUrl(event.target.value)}
 							placeholder="Paste or type link"
 							ref={inputReference}
@@ -153,7 +147,7 @@ export const EditorLinkSelector = ({
 														target: openInNewTab ? "_blank" : "_self",
 													})
 													.run();
-												onOpenChange?.(false);
+												onOpenChange(false);
 											}
 										}}
 										size="sm"
@@ -168,7 +162,7 @@ export const EditorLinkSelector = ({
 										className="h-8.5 w-8.5 rounded-md px-0 text-destructive hover:text-destructive"
 										onClick={() => {
 											editor.chain().focus().unsetLink().run();
-											onOpenChange?.(false);
+											onOpenChange(false);
 										}}
 										size="sm"
 										type="button"
@@ -193,7 +187,7 @@ export const EditorLinkSelector = ({
 													target: openInNewTab ? "_blank" : "_self",
 												})
 												.run();
-											onOpenChange?.(false);
+											onOpenChange(false);
 										}
 									}}
 									size="sm"
@@ -211,10 +205,12 @@ export const EditorLinkSelector = ({
 						<Tooltip>
 							<TooltipTrigger asChild>
 								<Button
+									aria-label="Open in new tab"
+									aria-pressed={openInNewTab}
 									className={cn(
 										"h-8.5 w-8.5 rounded-md px-0",
 										openInNewTab
-											? "bg-muted text-foreground"
+											? "text-foreground"
 											: "text-muted-foreground hover:text-foreground",
 									)}
 									onClick={() => setOpenInNewTab(!openInNewTab)}

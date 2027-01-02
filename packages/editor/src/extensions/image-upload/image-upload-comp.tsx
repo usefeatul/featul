@@ -200,7 +200,7 @@ export const ImageUploadComp = ({
 			</button>
 
 			{showPanel ? (
-				<div className={cn(menuSurfaceClass, "mt-1.5 rounded-[6px]! text-sm")} id={panelId}>
+				<div className={cn(menuSurfaceClass, "mt-1.5 text-sm")} id={panelId}>
 					<div
 						aria-label="Add an image"
 						className="flex gap-4 border-b border-[#37352F]/[0.09] px-3.5 dark:border-white/[0.09]"
