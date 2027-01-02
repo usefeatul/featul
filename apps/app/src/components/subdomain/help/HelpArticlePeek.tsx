@@ -71,7 +71,13 @@ function Host({ workspaceSlug }: { workspaceSlug: string }) {
     <>
       {createPortal(
         <PeekDoor>
-          {slug ? <ArticlePeek key={slug} workspaceSlug={workspaceSlug} slug={slug} locale={locale} onOpen={open} onClose={close} /> : null}
+          {slug ? (
+            <>
+              <ArticlePeek key={slug} workspaceSlug={workspaceSlug} slug={slug} locale={locale} onOpen={open} onClose={close} />
+              {/* Outside the article, so it stays put (and keeps its state) while stepping through sources. */}
+              <AnswerPill slug={slug} onOpen={open} onClose={close} />
+            </>
+          ) : null}
         </PeekDoor>,
         target,
       )}
@@ -80,6 +86,14 @@ function Host({ workspaceSlug }: { workspaceSlug: string }) {
       ) : null}
     </>
   );
+}
+
+/** The answer the article was opened from, when it was. */
+function AnswerPill({ slug, onOpen, onClose }: { slug: string; onOpen: (slug: string) => void; onClose: () => void }) {
+  const trail = useHelpAnswerTrail((state) => state.trail);
+  if (!trail) return null;
+  const currentId = trail.cited.find((c) => c.slug === slug)?.id ?? trail.sources.find((s) => s.slug === slug)?.id ?? "";
+  return <HelpAnswerPill trail={trail} currentId={currentId} onOpen={(next) => onOpen(next)} onClose={onClose} />;
 }
 
 function ArticlePeek({
@@ -188,7 +202,6 @@ function ArticlePeek({
         <PeekState kind="article" reason={isError ? "error" : "gone"} onRetry={() => void refetch()} retrying={isFetching} onClose={onClose} />
       )}
 
-      {trail && article ? <HelpAnswerPill trail={trail} currentId={article.id} onOpen={(next) => onOpen(next)} onClose={onClose} /> : null}
     </aside>
   );
 }
