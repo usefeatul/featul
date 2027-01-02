@@ -5,7 +5,7 @@ import Link from "next/link";
 import { cn } from "@featul/ui/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@featul/ui/components/avatar";
 import { Popover, PopoverContent, PopoverList, PopoverListItem, PopoverTrigger } from "@featul/ui/components/popover";
-import { Copy, ShareIcon } from "@/components/global/icons";
+import { Bell, CheckIcon, Copy, ShareIcon } from "@/components/global/icons";
 import RoleBadge from "@/components/global/RoleBadge";
 import StatusIcon from "@/components/requests/StatusIcon";
 import { ChangelogRenderer } from "@/components/changelog/ChangelogRenderer";
@@ -20,6 +20,8 @@ import { Step, barTextClass } from "../portal/PageBar";
 import { copyPostLink, sharePostLink } from "../request/actions/RequestShareAction";
 import { PeekTip } from "@/components/requests/page/PeekTip";
 import { PortalFlagChips } from "../portal/flags";
+import { usePortalData } from "../PortalDataProvider";
+import { useChangelogSubscription } from "./ChangelogSubscribeBar";
 
 function Row({
   icon,
@@ -80,9 +82,31 @@ function isPlainClick(event: React.MouseEvent) {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 
+/** The blue check on the shipped ideas' folder tab. */
+function ShippedTabIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" className="size-3.5 shrink-0">
+      <circle cx="8" cy="8" r="7" className="fill-[#337EA9] dark:fill-[#5FA4CF]" />
+      <path d="M4.8 8.2l2.1 2.1 4.3-4.6" fill="none" stroke="white" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** "5 ideas from your board made it into this update, with 226 votes between them." */
+function shippedLine(posts: PortalChangelogEntry["relatedPosts"]) {
+  const count = posts.length;
+  const votes = posts.reduce((sum, post) => sum + (post.upvotes ?? 0), 0);
+  const ideas = count === 1 ? "1 idea from your board made" : `${count} ideas from your board made`;
+  if (votes === 0) return `${ideas} it into this update.`;
+  const voteWords = `${votes.toLocaleString("en-US")} ${votes === 1 ? "vote" : "votes"}`;
+  return count === 1 ? `${ideas} it into this update, with ${voteWords}.` : `${ideas} it into this update, with ${voteWords} between them.`;
+}
+
 /**
- * The ideas an update shipped. Given onOpenIdea, a click opens the idea in the side peek where
- * there is room (with Open on hover, as on the feedback list); otherwise each goes to its page.
+ * The ideas an update shipped, as a blue card under a "Shipped from your ideas" folder tab (Paper
+ * "Portal · Changelog entry page · round 2", option A). Given onOpenIdea, a click opens the idea
+ * in the side peek where there is room (with Open on hover, as on the feedback list); otherwise
+ * each goes to its page.
  */
 function ShippedIdeas({
   entry,
@@ -94,56 +118,105 @@ function ShippedIdeas({
   onOpenIdea?: (slug: string) => void;
 }) {
   if (entry.relatedPosts.length === 0) return null;
+  const tint = "bg-[#E3F0F6] dark:bg-[#1B3340]";
+  const blue = "text-[#2B6A8E] dark:text-[#9CC9E6]";
   return (
-    <section aria-label="Shipped from your ideas" className="rounded-lg bg-[#37352F]/[0.035] pt-2.5 pb-1.5 dark:bg-white/[0.04]">
-      <h2 className={cn("m-0 px-3 pb-1 text-[13px] font-medium leading-4", notion.label)}>Shipped from your ideas</h2>
-      <ul className="m-0 list-none p-0 px-1">
-        {entry.relatedPosts.map((post) => {
-          const open = (event: React.MouseEvent) => {
-            if (!onOpenIdea || !isPlainClick(event) || !canPeek()) return;
-            event.preventDefault();
-            onOpenIdea(post.slug);
-          };
-          return (
-            <li
-              key={post.id}
-              className={cn(
-                "group relative flex h-[34px] min-w-0 items-center gap-2.5 rounded-[6px] px-2 text-sm leading-[18px] transition-colors",
-                notion.text,
-                notion.hover,
-                peekedIdea === post.slug && peekedRowClass,
-              )}
-            >
-              <Link
-                href={`/board/p/${encodeURIComponent(post.slug)}`}
-                onClick={open}
-                aria-label={post.title}
-                className="absolute inset-0 rounded-[6px] focus-visible:outline-2 focus-visible:outline-ring"
-              />
-              <StatusIcon status={post.roadmapStatus ?? "completed"} className="size-4 shrink-0" />
-              <span className="min-w-0 flex-1 truncate">{post.title}</span>
-              {onOpenIdea ? (
-                <PeekTip>
-                  <button
-                    type="button"
-                    aria-label={`Open ${post.title} in side peek`}
-                    onClick={() => onOpenIdea(post.slug)}
-                    className={cn(rowButtonClass, "ml-0 max-lg:hidden! group-hover:flex", notion.label)}
-                  >
-                    <SidePeekIcon className="size-[11px]" />
-                    Open
-                  </button>
-                </PeekTip>
-              ) : null}
-              {typeof post.upvotes === "number" ? (
-                <span className={cn("shrink-0 text-[13px] tabular-nums", notion.label)}>
-                  {post.upvotes.toLocaleString("en-US")} {post.upvotes === 1 ? "vote" : "votes"}
-                </span>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+    <section aria-labelledby={`shipped-${entry.id}`} className="mt-4 flex flex-col">
+      <h2
+        id={`shipped-${entry.id}`}
+        className={cn("m-0 inline-flex items-center gap-1.5 self-start rounded-t-lg px-3.5 pb-1.5 pt-2 text-[13px] font-semibold leading-[18px]", tint, blue)}
+      >
+        <ShippedTabIcon />
+        Shipped from your ideas
+      </h2>
+      <div className={cn("flex flex-col rounded-b-[10px] rounded-tr-[10px] px-2.5 pb-2.5 pt-3", tint)}>
+        <p className={cn("m-0 px-2 pb-2.5 text-sm leading-5", blue)}>{shippedLine(entry.relatedPosts)}</p>
+        <ul className="m-0 flex list-none flex-col rounded-lg bg-background p-1">
+          {entry.relatedPosts.map((post) => {
+            const open = (event: React.MouseEvent) => {
+              if (!onOpenIdea || !isPlainClick(event) || !canPeek()) return;
+              event.preventDefault();
+              onOpenIdea(post.slug);
+            };
+            return (
+              <li
+                key={post.id}
+                className={cn(
+                  "group relative flex h-9 min-w-0 items-center gap-2.5 rounded-[6px] px-2.5 text-sm font-medium leading-[18px] transition-colors",
+                  notion.text,
+                  notion.hover,
+                  peekedIdea === post.slug && peekedRowClass,
+                )}
+              >
+                <Link
+                  href={`/board/p/${encodeURIComponent(post.slug)}`}
+                  onClick={open}
+                  aria-label={post.title}
+                  className="absolute inset-0 rounded-[6px] focus-visible:outline-2 focus-visible:outline-ring"
+                />
+                <StatusIcon status={post.roadmapStatus ?? "completed"} className="size-4 shrink-0" />
+                <span className="min-w-0 flex-1 truncate">{post.title}</span>
+                {onOpenIdea ? (
+                  <PeekTip>
+                    <button
+                      type="button"
+                      aria-label={`Open ${post.title} in side peek`}
+                      onClick={() => onOpenIdea(post.slug)}
+                      className={cn(rowButtonClass, "ml-0 max-lg:hidden! group-hover:flex", notion.label)}
+                    >
+                      <SidePeekIcon className="size-[11px]" />
+                      Open
+                    </button>
+                  </PeekTip>
+                ) : null}
+                {typeof post.upvotes === "number" ? (
+                  <span className={cn("shrink-0 text-[13px] font-normal tabular-nums", notion.label)}>
+                    {post.upvotes.toLocaleString("en-US")} {post.upvotes === 1 ? "vote" : "votes"}
+                  </span>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/** The last thing on an update: a grey callout to get the next one by email. */
+function SubscribeCallout() {
+  const { subdomain } = usePortalData();
+  const { subscribed, pending, toggle, authModal } = useChangelogSubscription(subdomain);
+  return (
+    <section
+      aria-label="Get updates by email"
+      className="mt-2 flex flex-col gap-3 rounded-[10px] bg-[#37352F]/[0.035] px-[18px] py-4 sm:flex-row sm:items-center sm:gap-3.5 dark:bg-white/[0.04]"
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-3.5">
+        <Bell aria-hidden className={cn("size-[18px] shrink-0", notion.icon)} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <p className={cn("m-0 text-sm font-semibold leading-5", notion.text)}>
+            {subscribed ? "You'll get the next update by email" : "Get the next update by email"}
+          </p>
+          <p className={cn("m-0 text-[13px] leading-[18px]", notion.label)}>One short email when something ships. No spam.</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={toggle}
+        disabled={pending}
+        aria-pressed={subscribed}
+        className={cn(
+          "inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 max-sm:w-full rounded-lg px-3.5 text-sm font-medium leading-[18px] transition-colors focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-60 [&_svg]:size-3.5",
+          subscribed
+            ? cn("bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/[0.07] dark:hover:bg-white/[0.1]", notion.text)
+            : "bg-[#37352F] text-white hover:bg-[#2F2E2A] dark:bg-[#E6E6E5] dark:text-[#191919] dark:hover:bg-white",
+        )}
+      >
+        {subscribed ? <CheckIcon /> : null}
+        {subscribed ? "Subscribed" : "Subscribe"}
+      </button>
+      {authModal}
     </section>
   );
 }
@@ -238,7 +311,7 @@ export function EntryBar({
 
 /**
  * A changelog update laid out as a Notion page: title, properties (type, published, authors,
- * ideas shipped), then the cover, the text and the ideas it shipped.
+ * ideas shipped), then the cover, the text, the ideas it shipped and a way to get the next one.
  */
 export function ChangelogEntryPage({
   entry,
@@ -310,6 +383,7 @@ export function ChangelogEntryPage({
           <p className="m-0 text-base leading-[26px]">{entry.summary}</p>
         ) : null}
         <ShippedIdeas entry={entry} peekedIdea={peekedIdea} onOpenIdea={onOpenIdea} />
+        <SubscribeCallout />
       </div>
     </article>
   );
