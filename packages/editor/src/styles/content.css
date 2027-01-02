@@ -165,16 +165,74 @@
 	list-style-type: decimal;
 }
 
-/* Quote: a plain bar. */
+/* Quote: a flat card, with who said it underneath. */
 .ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote {
 	position: relative;
 	margin: 0.5em 0;
-	padding: 0 0 0 0.875rem;
+	padding: 0.875rem 1rem;
 	border: 0;
-	border-left: 3px solid currentColor;
-	border-radius: 0;
-	background: none;
-	color: inherit;
+	border-radius: 3px;
+	background: var(--content-callout);
+	color: var(--content-body);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .quote-text > :last-child {
+	margin-bottom: 0;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .quote-person {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.125rem 0.5rem;
+	margin-top: 0.625rem;
+	font-size: 0.8125rem;
+	line-height: 1.5rem;
+	color: var(--content-muted);
+	overflow-wrap: anywhere;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .quote-face {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 50%;
+	background: #3a5a78;
+	color: #fff;
+	font-size: 0.6875rem;
+	font-weight: 600;
+	line-height: 1;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .quote-name {
+	color: var(--content-fg);
+	font-weight: 500;
+}
+
+/* While writing, the line opens its fields. Its hint is not text, so copying a quote leaves it out. */
+.ProseMirror[contenteditable="true"] .quote-person {
+	width: fit-content;
+	margin-left: -0.375rem;
+	margin-bottom: -0.25rem;
+	padding: 0.125rem 0.375rem;
+	border-radius: 4px;
+	cursor: pointer;
+	user-select: none;
+}
+
+.ProseMirror[contenteditable="true"] .quote-person:hover {
+	background: rgba(135, 131, 120, 0.15);
+}
+
+.quote-person[data-empty]::before {
+	content: "Add who said it";
+}
+
+.ProseMirror[contenteditable="false"] .quote-person[data-empty] {
+	display: none;
 }
 
 /* Callout: a flat tile with an icon. The colour fills the tile; the text keeps its own. */

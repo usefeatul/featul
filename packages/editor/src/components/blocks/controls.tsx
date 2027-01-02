@@ -10,6 +10,7 @@ import { GripIcon, PlusIcon } from "../ui/glyphs";
 import { Menu } from "../ui/menu";
 import { BlockMenu } from "./block-menu";
 import { CalloutIconMenu } from "./callout-icon-menu";
+import { QuotePersonMenu } from "./quote-person-menu";
 
 const WIDTH = 42;
 const HEIGHT = 24;
@@ -81,6 +82,7 @@ export function EditorBlockControls() {
 		<>
 			{createPortal(<Controls container={container} editor={editor} />, container)}
 			<CalloutIconMenu container={container} editor={editor} />
+			<QuotePersonMenu container={container} editor={editor} />
 		</>
 	);
 }

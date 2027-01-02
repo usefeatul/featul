@@ -1,5 +1,7 @@
 /** Compares two versions of an article line by line, the way a reader would see the change. */
 
+import { personLine } from "./markdown";
+
 type Node = {
   type?: string;
   text?: string;
@@ -49,6 +51,7 @@ function walk(node: Node, lines: DocLine[], context: { kind?: "quote"; depth: nu
       return;
     case "blockquote":
       children.forEach((child) => walk(child, lines, { ...context, kind: "quote" }));
+      push(lines, { kind: "quote", text: personLine(node) && `— ${personLine(node)}`, level: 0 });
       return;
     case "bulletList":
     case "orderedList":

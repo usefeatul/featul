@@ -44,6 +44,15 @@ describe("tiptapToMarkdown", () => {
     );
   });
 
+  test("names who said a quote, but not on a callout", () => {
+    const attrs = { author: "Maya Ross", role: "Product lead" };
+    const content = [p(text("Nine times."))];
+    expect(tiptapToMarkdown(doc({ type: "blockquote", attrs: { ...attrs, variant: "quote" }, content }))).toBe(
+      "> Nine times.\n>\n> — Maya Ross, Product lead",
+    );
+    expect(tiptapToMarkdown(doc({ type: "blockquote", attrs, content }))).toBe("> Nine times.");
+  });
+
   test("keeps heading levels and makes relative links absolute", () => {
     const md = tiptapToMarkdown(
       doc({ type: "heading", attrs: { level: 2 }, content: [text("Options")] }, p(text("See "), text("setup", [{ type: "link", attrs: { href: "/help/articles/setup" } }]))),

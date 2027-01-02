@@ -53,6 +53,12 @@ function image(node: Node) {
   return src ? `![${escapeText(str(node.attrs?.alt))}](${src})` : "";
 }
 
+/** Who said a quote, as "Name, role". A callout has nobody. */
+export function personLine(node: { attrs?: Record<string, unknown> | null }): string {
+  if (node.attrs?.variant !== "quote") return "";
+  return [node.attrs.author, node.attrs.role].map((part) => str(part).trim()).filter(Boolean).join(", ");
+}
+
 /** Indents every line after the first, for the body of a list item. */
 function indent(text: string, by: string) {
   return text
@@ -99,11 +105,15 @@ function block(node: Node): string {
     }
     case "taskList":
       return list(node, (_, item) => (item.attrs?.checked ? "- [x] " : "- [ ] "));
-    case "blockquote":
-      return blocks(node.content)
+    case "blockquote": {
+      const person = personLine(node);
+      return [blocks(node.content), person && escapeText(`— ${person}`)]
+        .filter(Boolean)
+        .join("\n\n")
         .split("\n")
         .map((line) => (line ? `> ${line}` : ">"))
         .join("\n");
+    }
     case "codeBlock": {
       const code = (node.content ?? []).map((child) => child.text ?? "").join("");
       const fence = code.includes("```") ? "~~~" : "```";
