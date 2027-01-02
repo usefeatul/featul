@@ -1,7 +1,5 @@
-import { offset } from "@floating-ui/dom";
 import { cn } from "@featul/ui/lib/utils";
 import { Color } from "@tiptap/extension-color";
-import { DragHandle } from "@tiptap/extension-drag-handle";
 import { FileHandler } from "@tiptap/extension-file-handler";
 import { Highlight } from "@tiptap/extension-highlight";
 import { Image } from "@tiptap/extension-image";
@@ -12,10 +10,11 @@ import { Superscript } from "@tiptap/extension-superscript";
 import TextAlign from "@tiptap/extension-text-align";
 import { TextStyleKit } from "@tiptap/extension-text-style";
 import Typography from "@tiptap/extension-typography";
-import { Youtube } from "@tiptap/extension-youtube";
 import { CharacterCount, Placeholder } from "@tiptap/extensions";
 import { Markdown } from "@tiptap/markdown";
 import StarterKit from "@tiptap/starter-kit";
+import { BlockKeys } from "./block-keys";
+import { Callout } from "./callout/callout";
 import { CodeBlock } from "./code-block/code-block";
 import { Figure } from "./figure/figure";
 import { getSafeImageSrc } from "../lib/safe-url";
@@ -29,9 +28,11 @@ import { TableHeader } from "./table/table-header";
 import { TableRow } from "./table/table-row";
 import { Twitter } from "./twitter/twitter";
 import { TwitterUpload } from "./twitter/twitter-upload";
+import { Youtube } from "./youtube/youtube";
 import { YouTubeUpload } from "./youtube/youtube-upload";
 import "../styles/task-list.css";
 import "../styles/editor.css";
+import "../styles/content.css";
 
 import type { ImageUploadOptions, MentionSuggestionSource } from "../types";
 
@@ -62,15 +63,13 @@ export const ExtensionKit = ({
   mentionSuggestions,
   additionalSlashSuggestions,
 }: ExtensionKitOptions = {}) => {
-  let dragHandleElement: HTMLElement | null = null;
-
   return [
     // Markdown extension for parsing and serializing markdown
     Markdown,
 
-    // StarterKit with customizations. Node styling lives in styles/editor.css (the content
-    // design), so these configs carry behaviour only, not utility classes.
+    // StarterKit with customizations. Node styling lives in styles/content.css, so these configs carry behaviour only, not utility classes.
     StarterKit.configure({
+      blockquote: false, // Callout is the blockquote here
       codeBlock: false, // Using custom CodeBlock with syntax highlighting
       heading: {
         levels: [1, 2, 3],
@@ -91,39 +90,26 @@ export const ExtensionKit = ({
         openOnClick: false,
       },
       dropcursor: {
-        color: "var(--border)",
-        width: 4,
+        color: "#2383E2",
+        width: 3,
       },
     }),
 
     // Typography for smart quotes, dashes, etc.
     Typography,
 
-    // Placeholder - shows on the currently focused empty paragraph
+    // Hint on the empty line holding the caret
     Placeholder.configure({
+      includeChildren: true,
       showOnlyCurrent: true,
-      placeholder: ({ editor }) => {
-        if (!editor) {
-          return placeholder ?? "";
-        }
-
-        // Hide placeholder inside tables, blockquotes, code blocks, and lists
-        if (
-          editor.isActive("table") ||
-          editor.isActive("tableCell") ||
-          editor.isActive("tableHeader") ||
-          editor.isActive("blockquote") ||
-          editor.isActive("codeBlock") ||
-          editor.isActive("bulletList") ||
-          editor.isActive("orderedList") ||
-          editor.isActive("taskList") ||
-          editor.isActive("listItem") ||
-          editor.isActive("taskItem")
-        ) {
-          return "";
-        }
-
-        return placeholder ?? "";
+      placeholder: ({ editor, node, pos }) => {
+        if (node.type.name === "heading") return `Heading ${node.attrs.level}`;
+        if (node.type.name !== "paragraph") return "";
+        const parent = editor.state.doc.resolve(Math.min(pos, editor.state.doc.content.size)).parent.type.name;
+        if (parent === "taskItem") return "To-do";
+        if (parent === "listItem") return "List";
+        if (parent !== "doc") return "";
+        return placeholder ?? "Press / for commands";
       },
     }),
 
@@ -153,37 +139,14 @@ export const ExtensionKit = ({
     // Slash command
     configureSlashCommand(additionalSlashSuggestions),
 
-    // Enables selecting a range of nodes, required by drag-handle block reordering
+    // Enables selecting a range of blocks
     NodeRange,
 
-    // Block drag handle for reordering content by drag-and-drop
-    DragHandle.configure({
-      computePositionConfig: {
-        // Center handle vertically on the current block for cleaner alignment
-        placement: "left",
-        // Keep handle hit-area adjacent to content so it doesn't disappear on move-to-drag
-        middleware: [offset(0)],
-      },
-      onNodeChange: ({ node }) => {
-        if (!dragHandleElement) {
-          return;
-        }
-        dragHandleElement.dataset.visible = node ? "true" : "false";
-      },
-      render: () => {
-        const element = document.createElement("div");
-        dragHandleElement = element;
-        element.classList.add("drag-handle");
-        element.setAttribute("role", "button");
-        element.setAttribute("aria-label", "Drag to reorder block");
-        element.title = "Drag to reorder";
-        element.dataset.visible = "false";
-        // Prevent initial paint at (0,0) before the extension computes a valid position.
-        element.style.visibility = "hidden";
-        element.style.pointerEvents = "none";
-        return element;
-      },
-    }),
+    // Callouts and quotes
+    Callout,
+
+    // Duplicate, tick and outdent from the keyboard
+    BlockKeys,
 
     // Table extensions
     Table,

@@ -20,6 +20,10 @@ export type SuggestionItem = {
     description: string;
     icon: EditorIcon;
     searchTerms: string[];
+    /** Heading it is listed under. */
+    group?: string;
+    /** What to type for it instead, e.g. "#". */
+    shortcut?: string;
     command: (props: { editor: Editor; range: Range }) => void;
 };
 
@@ -42,7 +46,11 @@ export type EditorSlashMenuProps = {
     command: (item: SuggestionItem) => void;
     editor: Editor;
     range: Range;
-    isLoading?: boolean;
+    /** Where the typed "/" is. */
+    clientRect?: (() => DOMRect | null) | null;
+    onDismiss?: () => void;
+    /** The first list has arrived. */
+    ready?: boolean;
 };
 
 /**

@@ -1,310 +1,202 @@
-import { EditorTip } from "../../components/ui/editor-tip";
-import { Button } from "@featul/ui/components/button";
-import { Input } from "@featul/ui/components/input";
 import { LoaderIcon } from "@featul/ui/icons/loader";
-import { ImageIcon } from "@featul/ui/icons/image";
-import { overlayDialogClass, overlayInnerClass, overlayRoundedClass, overlayRoundedInnerClass } from "@featul/ui/lib/overlay";
 import { cn } from "@featul/ui/lib/utils";
-import { CheckIcon, XIcon } from "lucide-react";
-import type { ChangeEvent } from "react";
-import { useCallback, useEffect, useState } from "react";
-import type { MediaItem } from "../../types";
-import { useDropZone, useFileUpload, useUploader } from "./hooks";
-
-// Simple URL validation
-const isValidUrl = (url: string): boolean => {
-	try {
-		new URL(url);
-		return true;
-	} catch {
-		return false;
-	}
-};
+import { useEffect, useRef, useState } from "react";
+import { ImageIcon } from "../../components/ui/glyphs";
+import { fieldClass } from "../../components/ui/menu";
+import { blockButtonClass, blockRowClass } from "../../components/ui/row";
+import { getSafeImageSrc } from "../../lib/safe-url";
+import { useDropZone, useUploader } from "./hooks";
 
 export type ImageUploadCompProps = {
 	initialFile?: File;
 	onUpload: (url: string) => void;
-	onCancel: () => void;
+	onRemove: () => void;
 	upload: (file: File) => Promise<string>;
-	media?: MediaItem[];
-	fetchMedia?: () => Promise<MediaItem[]>;
 	onError?: (error: Error) => void;
 };
 
-export const ImageUploadComp = ({
-	initialFile,
-	onUpload,
-	onCancel,
-	upload,
-	media: providedMedia,
-	fetchMedia,
-	onError,
-}: ImageUploadCompProps) => {
-	const [showEmbedInput, setShowEmbedInput] = useState(false);
-	const [embedUrl, setEmbedUrl] = useState("");
-	const [urlError, setUrlError] = useState<string | null>(null);
-	const [isValidatingUrl, setIsValidatingUrl] = useState(false);
-	const [_isGalleryOpen, setIsGalleryOpen] = useState(false);
-	const [media, setMedia] = useState<MediaItem[] | undefined>(providedMedia);
-	const [_isLoadingMedia, setIsLoadingMedia] = useState(false);
+const TABS = [
+	{ id: "upload", label: "Upload" },
+	{ id: "link", label: "Embed link" },
+] as const;
+
+/** An empty image: a grey row that opens in place into Upload and Embed link. */
+export const ImageUploadComp = ({ initialFile, onUpload, onRemove, upload, onError }: ImageUploadCompProps) => {
+	const [open, setOpen] = useState(false);
+	const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("upload");
+	const [link, setLink] = useState("");
+	const [problem, setProblem] = useState<string | null>(null);
+	const [checking, setChecking] = useState(false);
+	const root = useRef<HTMLDivElement>(null);
+	const file = useRef<HTMLInputElement>(null);
+	const started = useRef(false);
 
 	const { loading, uploadImage } = useUploader({ onUpload, upload, onError });
-	const { handleUploadClick, ref } = useFileUpload();
-	const { draggedInside, onDrop, onDragEnter, onDragLeave, onDragOver } =
-		useDropZone({
-			uploader: uploadImage,
-		});
+	const { draggedInside, ...dropZone } = useDropZone({ uploader: uploadImage });
 
-	// Fetch media if fetchMedia function is provided
+	// A dropped or pasted file starts on its own, once.
 	useEffect(() => {
-		if (fetchMedia && !providedMedia) {
-			setIsLoadingMedia(true);
-			fetchMedia()
-				.then((fetchedMedia) => {
-					setMedia(fetchedMedia);
-				})
-				.catch(() => {
-					setMedia([]);
-				})
-				.finally(() => {
-					setIsLoadingMedia(false);
-				});
-		}
-	}, [fetchMedia, providedMedia]);
-
-	// Update media when providedMedia changes
-	useEffect(() => {
-		if (providedMedia) {
-			setMedia(providedMedia);
-		}
-	}, [providedMedia]);
-
-	// Auto-upload if initialFile is provided
-	useEffect(() => {
-		if (initialFile) {
-			uploadImage(initialFile);
-		}
+		if (!initialFile || started.current) return;
+		started.current = true;
+		void uploadImage(initialFile);
 	}, [initialFile, uploadImage]);
 
-	const onFileChange = useCallback(
-		(e: ChangeEvent<HTMLInputElement>) => {
-			const file = e.target.files?.[0];
-			if (file) {
-				uploadImage(file);
-			}
-		},
-		[uploadImage],
-	);
+	// Clicking anywhere else folds the block back into its row.
+	useEffect(() => {
+		if (!open) return;
+		const onPress = (event: PointerEvent) => {
+			if (!root.current?.contains(event.target as Node)) setOpen(false);
+		};
+		document.addEventListener("pointerdown", onPress);
+		return () => document.removeEventListener("pointerdown", onPress);
+	}, [open]);
 
-	const handleDrop = useCallback(
-		(e: React.DragEvent<HTMLDivElement>) => {
-			onDrop(e);
-		},
-		[onDrop],
-	);
-
-	const handleEmbedUrl = useCallback(
-		async (url: string) => {
-			if (!url) {
-				return;
-			}
-
-			setIsValidatingUrl(true);
-			setUrlError(null);
-
-			if (!isValidUrl(url)) {
-				setUrlError("Please enter a valid URL");
-				setIsValidatingUrl(false);
-				return;
-			}
-
-			const img = new Image();
-			img.onload = () => {
-				onUpload(url);
-				setEmbedUrl("");
-				setShowEmbedInput(false);
-				setIsValidatingUrl(false);
-			};
-			img.onerror = () => {
-				setUrlError("Invalid image URL");
-				setIsValidatingUrl(false);
-			};
-			img.src = url;
-		},
-		[onUpload],
-	);
-
-	const handleDropzoneClick = useCallback(() => {
-		handleUploadClick();
-	}, [handleUploadClick]);
-
-	const handleDropzoneKeyDown = useCallback(
-		(e: React.KeyboardEvent<HTMLDivElement>) => {
-			if (e.key === "Enter" || e.key === " ") {
-				e.preventDefault();
-				handleUploadClick();
-			}
-		},
-		[handleUploadClick],
-	);
-
-	// Get dropzone text based on drag state
-	const getDropzoneText = () => {
-		if (draggedInside) {
-			return "Drop image here";
+	const embed = () => {
+		const src = getSafeImageSrc(link);
+		if (!src) {
+			setProblem("Paste a full https:// link to an image.");
+			return;
 		}
-		return "Drag and drop or click to upload";
+		setChecking(true);
+		const image = new Image();
+		image.onload = () => {
+			setChecking(false);
+			onUpload(src);
+		};
+		image.onerror = () => {
+			setChecking(false);
+			setProblem("That link didn't load an image.");
+		};
+		image.src = src;
 	};
 
-	return (
-		<div className={cn(overlayDialogClass, overlayRoundedClass, "flex flex-col gap-2")}>
-			<div className="flex items-center gap-2 px-2 py-0.5 text-sm font-normal">
-				<ImageIcon className="size-3.5 text-primary" />
-				Upload or embed an image
-			</div>
-
-			<div className={cn(overlayInnerClass, overlayRoundedInnerClass, "px-4 py-3")}>
-				{/* Dropzone or Uploading state */}
-				{loading ? (
-					<div className="flex min-h-[120px] flex-1 flex-col items-center justify-center">
-						<LoaderIcon className="size-5 animate-spin text-muted-foreground" />
-						<p className="text-muted-foreground text-base mt-2">Uploading...</p>
-					</div>
-				) : (
-					// biome-ignore lint/a11y/useSemanticElements: Dropzone requires div for drag-and-drop functionality
-					<div
-						aria-label="Upload image by clicking or dragging and dropping"
-						className={cn(
-							"flex min-h-[140px] flex-1 cursor-pointer flex-col items-center justify-center rounded-md border border-dashed transition-colors",
-							draggedInside
-								? "border-primary bg-primary/5"
-								: "border-muted-foreground/25 hover:border-muted-foreground/50",
-						)}
-						onClick={handleDropzoneClick}
-						onDragEnter={onDragEnter}
-						onDragLeave={onDragLeave}
-						onDragOver={onDragOver}
-						onDrop={handleDrop}
-						onKeyDown={handleDropzoneKeyDown}
-						role="button"
-						tabIndex={0}
-					>
-						<p
-							className={cn(
-								"text-center text-base",
-								draggedInside ? "text-primary" : "text-accent",
-							)}
-						>
-							{getDropzoneText()}
-						</p>
-						<input
-							accept="image/*"
-							aria-label="Upload image"
-							className="sr-only size-0 overflow-hidden opacity-0"
-							onChange={onFileChange}
-							ref={ref}
-							type="file"
-						/>
-					</div>
-				)}
-
-				{/* Footer actions */}
-				<div className="flex items-center justify-between mt-4 gap-4">
-					{showEmbedInput ? (
-						<div className="flex flex-1 items-center gap-2">
-							<Input
-								aria-invalid={urlError ? true : undefined}
-								className="flex-1 h-8 text-sm placeholder:text-accent dark:placeholder:text-accent"
-								disabled={isValidatingUrl || loading}
-								onChange={({ target }) => {
-									setEmbedUrl(target.value);
-									setUrlError(null);
-								}}
-								onKeyDown={(e) => {
-									if (
-										e.key === "Enter" &&
-										embedUrl &&
-										!isValidatingUrl &&
-										!loading
-									) {
-										handleEmbedUrl(embedUrl);
-									}
-								}}
-								placeholder="Paste image URL"
-								value={embedUrl}
-							/>
-							<EditorTip label="Add image">
-								<Button
-									className="shrink-0"
-									disabled={!embedUrl || isValidatingUrl || loading}
-									onClick={() => handleEmbedUrl(embedUrl)}
-									size="sm"
-									type="button"
-								>
-									{isValidatingUrl ? (
-										<LoaderIcon className="size-4 animate-spin" />
-									) : (
-										<CheckIcon className="size-4" />
-									)}
-								</Button>
-							</EditorTip>
-							<EditorTip label="Cancel">
-								<Button
-									className="shrink-0"
-									disabled={loading}
-									onClick={() => {
-										setShowEmbedInput(false);
-										setEmbedUrl("");
-										setUrlError(null);
-									}}
-									size="sm"
-									type="button"
-									variant="card"
-								>
-									<XIcon className="size-4" />
-								</Button>
-							</EditorTip>
-						</div>
-					) : (
-						<div className="flex items-center gap-2">
-							{(media !== undefined || fetchMedia) && (
-								<Button
-									className="shrink-0"
-									disabled={loading}
-									onClick={() => setIsGalleryOpen(true)}
-									size="sm"
-									type="button"
-									variant="card"
-								>
-									Gallery
-								</Button>
-							)}
-							<Button
-								className="shrink-0"
-								disabled={loading}
-								onClick={() => setShowEmbedInput(true)}
-								size="sm"
-								type="button"
-							>
-								Embed URL
-							</Button>
-						</div>
+	if (!open || loading || draggedInside) {
+		return (
+			<div {...dropZone} ref={root}>
+				<button
+					className={cn(
+						blockRowClass,
+						"cursor-pointer border-0 outline-none transition-colors hover:bg-[#EFEEEB] focus-visible:ring-1 focus-visible:ring-[#2383E2] dark:hover:bg-[#2C2C2C]",
+						draggedInside &&
+							"bg-[#2383E2]/[0.1] text-[#2383E2] ring-1 ring-inset ring-[#2383E2]/60 hover:bg-[#2383E2]/[0.1] dark:bg-[#2383E2]/[0.14] dark:text-[#8EC5F8] [&_*]:pointer-events-none",
+						loading && "cursor-default",
 					)}
-					<Button
-						className="shrink-0"
-						disabled={loading}
-						onClick={onCancel}
-						size="sm"
-						type="button"
-						variant="card"
-					>
-						Cancel
-					</Button>
-				</div>
-				{urlError && (
-					<p className="text-destructive text-xs mt-2">{urlError}</p>
-				)}
+					data-block-row=""
+					disabled={loading}
+					onClick={() => setOpen(true)}
+					onKeyDown={(event) => {
+						if (event.key !== "Backspace" && event.key !== "Delete") return;
+						event.preventDefault();
+						onRemove();
+					}}
+					type="button"
+				>
+					{loading ? (
+						<LoaderIcon className="size-4.5 shrink-0 animate-spin" />
+					) : (
+						<ImageIcon className="shrink-0" size={18} />
+					)}
+					{loading ? "Uploading…" : draggedInside ? "Drop to upload" : "Add an image"}
+				</button>
 			</div>
+		);
+	}
+
+	return (
+		<div
+			{...dropZone}
+			className="rounded-[0.25rem] bg-[#F7F6F3] text-sm ring-1 ring-inset ring-[#37352F]/[0.09] dark:bg-[#202020] dark:ring-white/[0.09]"
+			onKeyDown={(event) => {
+				if (event.key !== "Escape") return;
+				event.stopPropagation();
+				setOpen(false);
+			}}
+			ref={root}
+		>
+			<div
+				aria-label="Add an image"
+				data-block-row=""
+				className="flex gap-1 border-b border-[#37352F]/[0.09] px-2 dark:border-white/[0.09]"
+				role="tablist"
+			>
+				{TABS.map(({ id, label }) => (
+					<button
+						aria-selected={tab === id}
+						className={cn(
+							"-mb-px cursor-pointer border-0 border-b-2 border-solid bg-transparent px-1.5 py-2 text-sm outline-none focus-visible:text-[#2383E2]",
+							tab === id
+								? "border-[#37352F] text-[#37352F] dark:border-[#E6E6E6] dark:text-[#E6E6E6]"
+								: "border-transparent text-[#787774] hover:text-[#37352F] dark:text-[#9B9B9B] dark:hover:text-[#D4D4D4]",
+						)}
+						key={id}
+						onClick={() => {
+							setTab(id);
+							setProblem(null);
+						}}
+						role="tab"
+						type="button"
+					>
+						{label}
+					</button>
+				))}
+			</div>
+			<div className="flex flex-col gap-2.5 p-3.5 text-center" role="tabpanel">
+				{tab === "upload" ? (
+					<button
+						// biome-ignore lint/a11y/noAutofocus: the block was just opened to do this
+						autoFocus
+						className={cn(blockButtonClass, "h-8 w-full border-0")}
+						onClick={() => file.current?.click()}
+						type="button"
+					>
+						Upload file
+					</button>
+				) : (
+					<>
+						<input
+							aria-invalid={problem ? true : undefined}
+							aria-label="Image link"
+							// biome-ignore lint/a11y/noAutofocus: the tab was just opened to do this
+							autoFocus
+							className={cn(fieldClass, "h-8 px-2.5", problem && "ring-[#E16259] focus:ring-[#E16259] dark:focus:ring-[#E16259]")}
+							onChange={(event) => {
+								setLink(event.target.value);
+								setProblem(null);
+							}}
+							onKeyDown={(event) => {
+								if (event.key !== "Enter") return;
+								event.preventDefault();
+								if (link.trim() && !checking) embed();
+							}}
+							placeholder="Paste the image link…"
+							value={link}
+						/>
+						<button
+							className={cn(blockButtonClass, "h-8 w-full border-0")}
+							disabled={!link.trim() || checking}
+							onClick={embed}
+							type="button"
+						>
+							{checking ? <LoaderIcon className="size-4 animate-spin" /> : "Embed image"}
+						</button>
+					</>
+				)}
+				<p className={cn("m-0 text-xs", problem ? "text-[#D44C47] dark:text-[#E16259]" : "text-[#787774] dark:text-[#7F7F7F]")}>
+					{problem ?? (tab === "upload" ? "The maximum size per file is 5 MB." : "Works with any image on the web.")}
+				</p>
+			</div>
+			<input
+				accept="image/*"
+				aria-label="Upload image"
+				hidden
+				onChange={(event) => {
+					const picked = event.target.files?.[0];
+					event.target.value = "";
+					if (picked) void uploadImage(picked);
+				}}
+				ref={file}
+				type="file"
+			/>
 		</div>
 	);
 };

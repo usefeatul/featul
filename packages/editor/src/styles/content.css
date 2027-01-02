@@ -1,0 +1,615 @@
+/*
+ * The full editor's blocks, and the same blocks wherever they are published (changelog, help
+ * center, widget): Notion's blocks in Notion's palette. Loaded with the extension kit, on top of
+ * editor.css. Comments and request descriptions share .ProseMirror but have their own styles, so
+ * every rule here skips them; :where() keeps that from adding specificity.
+ */
+
+/* On the root, not .ProseMirror, because the block menus are portaled out of the page. */
+:root {
+	--block-gray: #787774;
+	--block-gray-bg: #ebeced;
+	--block-brown: #9f6b53;
+	--block-brown-bg: #f4eeee;
+	--block-orange: #d9730d;
+	--block-orange-bg: #fbecdd;
+	--block-yellow: #cb912f;
+	--block-yellow-bg: #fbf3db;
+	--block-green: #448361;
+	--block-green-bg: #edf3ec;
+	--block-blue: #337ea9;
+	--block-blue-bg: #e7f3f8;
+	--block-purple: #9065b0;
+	--block-purple-bg: #f4f0f7;
+	--block-pink: #c14c8a;
+	--block-pink-bg: #f9eef3;
+	--block-red: #d44c47;
+	--block-red-bg: #fdebec;
+}
+
+.dark {
+	--block-gray: #9b9b9b;
+	--block-gray-bg: #2f2f2f;
+	--block-brown: #ba856f;
+	--block-brown-bg: #4a3228;
+	--block-orange: #c77d48;
+	--block-orange-bg: #5c3b23;
+	--block-yellow: #ca984d;
+	--block-yellow-bg: #564328;
+	--block-green: #529e72;
+	--block-green-bg: #243d30;
+	--block-blue: #5e9fd8;
+	--block-blue-bg: #143a4e;
+	--block-purple: #9d68d3;
+	--block-purple-bg: #3c2d49;
+	--block-pink: #d15796;
+	--block-pink-bg: #4e2c3c;
+	--block-red: #ff7369;
+	--block-red-bg: #522e2a;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) {
+	--content-fg: #37352f;
+	--content-body: #37352f;
+	--content-muted: #787774;
+	--content-faint: #c7c6c4;
+	--content-rule: #e9e9e7;
+	--content-tint: rgba(55, 53, 47, 0.04);
+	--content-callout: #f1f1ef;
+	--content-code: #f7f6f3;
+	--content-check: #2383e2;
+	--content-selected: rgba(35, 131, 226, 0.14);
+
+	position: relative;
+	font-size: 1rem;
+	line-height: 1.625;
+}
+
+.dark .ProseMirror:where(:not(.comment-rich, .description-rich)) {
+	--content-fg: #e6e6e6;
+	--content-body: #d4d4d4;
+	--content-muted: #9b9b9b;
+	--content-faint: #5a5a5a;
+	--content-rule: #2f2f2f;
+	--content-tint: rgba(255, 255, 255, 0.035);
+	--content-callout: #252525;
+	--content-code: #232323;
+	--content-selected: rgba(35, 131, 226, 0.28);
+}
+
+/* Text and headings: Notion's sizes, in em so a host can scale them together. */
+.ProseMirror:where(:not(.comment-rich, .description-rich)) p {
+	margin: 0 0 0.5em;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) :is(h1, h2, h3) {
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) h1 {
+	margin: 1.1em 0 0.25em;
+	font-size: 1.875em;
+	line-height: 1.27;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) h2 {
+	margin: 1em 0 0.2em;
+	font-size: 1.5em;
+	line-height: 1.33;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) h3 {
+	margin: 0.9em 0 0.2em;
+	font-size: 1.25em;
+	line-height: 1.4;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) > :first-child {
+	margin-top: 0;
+}
+
+/* Lists: a 24px marker lane, markers in the text colour that change with each level. */
+.ProseMirror:where(:not(.comment-rich, .description-rich)) :is(ul, ol) {
+	margin: 0.125em 0 0.5em;
+	padding-left: 1.5rem;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) :is(ul, ol) :is(ul, ol) {
+	margin: 0.125em 0 0;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) li {
+	margin: 0.125em 0;
+	padding-left: 0.125rem;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) li > p {
+	margin: 0;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) li::marker {
+	color: inherit;
+	font-size: 1em;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) ul {
+	list-style-type: disc;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) ul ul {
+	list-style-type: circle;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) ul ul ul {
+	list-style-type: square;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) ul ul ul ul {
+	list-style-type: disc;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) ol {
+	list-style-type: decimal;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) ol ol {
+	list-style-type: lower-alpha;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) ol ol ol {
+	list-style-type: lower-roman;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) ol ol ol ol {
+	list-style-type: decimal;
+}
+
+/* Quote: a plain bar. */
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote {
+	position: relative;
+	margin: 0.5em 0;
+	padding: 0 0 0 0.875rem;
+	border: 0;
+	border-left: 3px solid currentColor;
+	border-radius: 0;
+	background: none;
+	color: inherit;
+}
+
+/* Callout: a flat tile with an icon. The colour fills the tile; the text keeps its own. */
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-callout] {
+	padding: 0.875rem 1rem 0.875rem 2.75rem;
+	border: 0;
+	border-radius: 3px;
+	background: var(--callout-bg, var(--content-callout));
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-callout]::before {
+	content: "";
+	position: absolute;
+	top: calc(0.875rem + 0.8125em - 0.5625rem);
+	left: 0.9375rem;
+	width: 1.125rem;
+	height: 1.125rem;
+	background: var(--callout-icon, var(--content-muted));
+	mask-position: center;
+	mask-size: contain;
+	mask-repeat: no-repeat;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote > :last-child {
+	margin-bottom: 0;
+}
+
+.callout-icon {
+	display: block;
+	width: 1.125rem;
+	height: 1.125rem;
+	background: currentColor;
+	mask-position: center;
+	mask-size: contain;
+	mask-repeat: no-repeat;
+}
+
+/* The editor lays a button over the icon to change it. */
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .callout-icon-button {
+	position: absolute;
+	top: calc(0.875rem + 0.8125em - 0.75rem);
+	left: 0.75rem;
+	width: 1.5rem;
+	height: 1.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	cursor: pointer;
+	user-select: none;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .callout-icon-button:is(:hover, :focus-visible) {
+	outline: none;
+	background: rgba(135, 131, 120, 0.25);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-icon="info"]::before,
+.callout-icon[data-icon="info"] {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-4,48a12,12,0,1,1-12,12A12,12,0,0,1,124,72Zm12,112a16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40a8,8,0,0,1,0,16Z'/%3E%3C/svg%3E");
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-4,48a12,12,0,1,1-12,12A12,12,0,0,1,124,72Zm12,112a16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40a8,8,0,0,1,0,16Z'/%3E%3C/svg%3E");
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-icon="tip"]::before,
+.callout-icon[data-icon="tip"] {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-32.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z'/%3E%3C/svg%3E");
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-32.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z'/%3E%3C/svg%3E");
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-icon="warning"]::before,
+.callout-icon[data-icon="warning"] {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z'/%3E%3C/svg%3E");
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z'/%3E%3C/svg%3E");
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-icon="success"]::before,
+.callout-icon[data-icon="success"] {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E");
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E");
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-icon="error"]::before,
+.callout-icon[data-icon="error"] {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm37.66,130.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32L139.31,128Z'/%3E%3C/svg%3E");
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm37.66,130.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32L139.31,128Z'/%3E%3C/svg%3E");
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-icon="question"]::before,
+.callout-icon[data-icon="question"] {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,168a12,12,0,1,1,12-12A12,12,0,0,1,128,192Zm8-48.72V144a8,8,0,0,1-16,0v-8a8,8,0,0,1,8-8c13.23,0,24-9,24-20s-10.77-20-24-20-24,9-24,20v4a8,8,0,0,1-16,0v-4c0-19.85,17.94-36,40-36s40,16.15,40,36C168,125.38,154.24,139.93,136,143.28Z'/%3E%3C/svg%3E");
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,168a12,12,0,1,1,12-12A12,12,0,0,1,128,192Zm8-48.72V144a8,8,0,0,1-16,0v-8a8,8,0,0,1,8-8c13.23,0,24-9,24-20s-10.77-20-24-20-24,9-24,20v4a8,8,0,0,1-16,0v-4c0-19.85,17.94-36,40-36s40,16.15,40,36C168,125.38,154.24,139.93,136,143.28Z'/%3E%3C/svg%3E");
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-icon="news"]::before,
+.callout-icon[data-icon="news"] {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M200,72H160.2c-2.91-.17-53.62-3.74-101.91-44.24A16,16,0,0,0,32,40V200a16,16,0,0,0,26.29,12.25c37.77-31.68,77-40.76,93.71-43.3v31.72A16,16,0,0,0,159.12,214l11,7.33A16,16,0,0,0,194.5,212l11.77-44.36A48,48,0,0,0,200,72ZM179,207.89l0,.11-11-7.33V168h21.6ZM200,152H168V88h32a32,32,0,1,1,0,64Z'/%3E%3C/svg%3E");
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M200,72H160.2c-2.91-.17-53.62-3.74-101.91-44.24A16,16,0,0,0,32,40V200a16,16,0,0,0,26.29,12.25c37.77-31.68,77-40.76,93.71-43.3v31.72A16,16,0,0,0,159.12,214l11,7.33A16,16,0,0,0,194.5,212l11.77-44.36A48,48,0,0,0,200,72ZM179,207.89l0,.11-11-7.33V168h21.6ZM200,152H168V88h32a32,32,0,1,1,0,64Z'/%3E%3C/svg%3E");
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-icon="pin"]::before,
+.callout-icon[data-icon="pin"] {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M235.33,104l-53.47,53.65c4.56,12.67,6.45,33.89-13.19,60A15.93,15.93,0,0,1,157,224c-.38,0-.75,0-1.13,0a16,16,0,0,1-11.32-4.69L96.29,171,53.66,213.66a8,8,0,0,1-11.32-11.32L85,159.71l-48.3-48.3A16,16,0,0,1,38,87.63c25.42-20.51,49.75-16.48,60.4-13.14L152,20.7a16,16,0,0,1,22.63,0l60.69,60.68A16,16,0,0,1,235.33,104Z'/%3E%3C/svg%3E");
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M235.33,104l-53.47,53.65c4.56,12.67,6.45,33.89-13.19,60A15.93,15.93,0,0,1,157,224c-.38,0-.75,0-1.13,0a16,16,0,0,1-11.32-4.69L96.29,171,53.66,213.66a8,8,0,0,1-11.32-11.32L85,159.71l-48.3-48.3A16,16,0,0,1,38,87.63c25.42-20.51,49.75-16.48,60.4-13.14L152,20.7a16,16,0,0,1,22.63,0l60.69,60.68A16,16,0,0,1,235.33,104Z'/%3E%3C/svg%3E");
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-icon="lock"]::before,
+.callout-icon[data-icon="lock"] {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm-80,84a12,12,0,1,1,12-12A12,12,0,0,1,128,164Zm32-84H96V56a32,32,0,0,1,64,0Z'/%3E%3C/svg%3E");
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm-80,84a12,12,0,1,1,12-12A12,12,0,0,1,128,164Zm32-84H96V56a32,32,0,0,1,64,0Z'/%3E%3C/svg%3E");
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-icon="star"]::before,
+.callout-icon[data-icon="star"] {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z'/%3E%3C/svg%3E");
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z'/%3E%3C/svg%3E");
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-icon="fire"]::before,
+.callout-icon[data-icon="fire"] {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M143.38,17.85a8,8,0,0,0-12.63,3.41l-22,60.41L84.59,58.26a8,8,0,0,0-11.93.89C51,87.53,40,116.08,40,144a88,88,0,0,0,176,0C216,84.55,165.21,36,143.38,17.85Zm40.51,135.49a57.6,57.6,0,0,1-46.56,46.55A7.65,7.65,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z'/%3E%3C/svg%3E");
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M143.38,17.85a8,8,0,0,0-12.63,3.41l-22,60.41L84.59,58.26a8,8,0,0,0-11.93.89C51,87.53,40,116.08,40,144a88,88,0,0,0,176,0C216,84.55,165.21,36,143.38,17.85Zm40.51,135.49a57.6,57.6,0,0,1-46.56,46.55A7.65,7.65,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z'/%3E%3C/svg%3E");
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-icon="rocket"]::before,
+.callout-icon[data-icon="rocket"] {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M152,224a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h32A8,8,0,0,1,152,224Zm71.62-68.17-12.36,55.63a16,16,0,0,1-25.51,9.11L158.51,200h-61L70.25,220.57a16,16,0,0,1-25.51-9.11L32.38,155.83a16.09,16.09,0,0,1,3.32-13.71l28.56-34.26a123.07,123.07,0,0,1,8.57-36.67c12.9-32.34,36-52.63,45.37-59.85a16,16,0,0,1,19.6,0c9.34,7.22,32.47,27.51,45.37,59.85a123.07,123.07,0,0,1,8.57,36.67l28.56,34.26A16.09,16.09,0,0,1,223.62,155.83Zm-139.23,34Q68.28,160.5,64.83,132.16L48,152.36,60.36,208l.18-.13ZM140,100a12,12,0,1,0-12,12A12,12,0,0,0,140,100Zm68,52.36-16.83-20.2q-3.42,28.28-19.56,57.69l23.85,18,.18.13Z'/%3E%3C/svg%3E");
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M152,224a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h32A8,8,0,0,1,152,224Zm71.62-68.17-12.36,55.63a16,16,0,0,1-25.51,9.11L158.51,200h-61L70.25,220.57a16,16,0,0,1-25.51-9.11L32.38,155.83a16.09,16.09,0,0,1,3.32-13.71l28.56-34.26a123.07,123.07,0,0,1,8.57-36.67c12.9-32.34,36-52.63,45.37-59.85a16,16,0,0,1,19.6,0c9.34,7.22,32.47,27.51,45.37,59.85a123.07,123.07,0,0,1,8.57,36.67l28.56,34.26A16.09,16.09,0,0,1,223.62,155.83Zm-139.23,34Q68.28,160.5,64.83,132.16L48,152.36,60.36,208l.18-.13ZM140,100a12,12,0,1,0-12,12A12,12,0,0,0,140,100Zm68,52.36-16.83-20.2q-3.42,28.28-19.56,57.69l23.85,18,.18.13Z'/%3E%3C/svg%3E");
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-color="gray"] {
+	--callout-bg: var(--block-gray-bg);
+	--callout-icon: var(--block-gray);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-color="brown"] {
+	--callout-bg: var(--block-brown-bg);
+	--callout-icon: var(--block-brown);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-color="orange"] {
+	--callout-bg: var(--block-orange-bg);
+	--callout-icon: var(--block-orange);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-color="yellow"] {
+	--callout-bg: var(--block-yellow-bg);
+	--callout-icon: var(--block-yellow);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-color="green"] {
+	--callout-bg: var(--block-green-bg);
+	--callout-icon: var(--block-green);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-color="blue"] {
+	--callout-bg: var(--block-blue-bg);
+	--callout-icon: var(--block-blue);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-color="purple"] {
+	--callout-bg: var(--block-purple-bg);
+	--callout-icon: var(--block-purple);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-color="pink"] {
+	--callout-bg: var(--block-pink-bg);
+	--callout-icon: var(--block-pink);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-color="red"] {
+	--callout-bg: var(--block-red-bg);
+	--callout-icon: var(--block-red);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-text-color="gray"] {
+	color: var(--block-gray);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-text-color="brown"] {
+	color: var(--block-brown);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-text-color="orange"] {
+	color: var(--block-orange);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-text-color="yellow"] {
+	color: var(--block-yellow);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-text-color="green"] {
+	color: var(--block-green);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-text-color="blue"] {
+	color: var(--block-blue);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-text-color="purple"] {
+	color: var(--block-purple);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-text-color="pink"] {
+	color: var(--block-pink);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) blockquote[data-text-color="red"] {
+	color: var(--block-red);
+}
+
+/* Code: one flat surface. Language, copy and options sit in the top padding and show on hover. */
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .featul-code {
+	position: relative;
+	margin: 0.5em 0;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) pre {
+	display: flex;
+	margin: 0;
+	padding: 2rem 1rem 2rem 1.5rem;
+	overflow-x: auto;
+	border: 0;
+	border-radius: 4px;
+	background: var(--content-code);
+	color: var(--content-body);
+	font-size: 0.84375rem;
+	line-height: 1.375rem;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) pre code {
+	flex: 1 0 auto;
+	min-width: 0;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .featul-code[data-wrap] pre code {
+	flex: 1 1 0;
+	white-space: pre-wrap !important;
+	overflow-wrap: anywhere;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .featul-code-lines {
+	flex: none;
+	min-width: 1.25rem;
+	margin-right: 1rem;
+	color: var(--content-muted);
+	opacity: 0.7;
+	text-align: right;
+	white-space: pre;
+	user-select: none;
+	pointer-events: none;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .featul-code-caption {
+	margin-top: 0.375rem;
+	color: var(--content-muted);
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .featul-code-copy {
+	position: absolute;
+	top: 0.375rem;
+	right: 0.375rem;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	height: 1.5rem;
+	padding: 0 0.5rem;
+	border: 0;
+	border-radius: 4px;
+	background: color-mix(in oklab, var(--content-code), var(--content-fg) 6%);
+	color: var(--content-muted);
+	font-family: var(--font-sans, inherit);
+	font-size: 0.75rem;
+	line-height: 1;
+	opacity: 0;
+	cursor: pointer;
+	transition: opacity 120ms ease, color 120ms ease;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .featul-code-copy::before {
+	content: "";
+	width: 0.75rem;
+	height: 0.75rem;
+	background: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32Zm-8,128H176V88a8,8,0,0,0-8-8H96V48H208Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .featul-code-copy[data-copied]::before {
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z'/%3E%3C/svg%3E");
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .featul-code:hover .featul-code-copy,
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .featul-code-copy:is(:focus-visible, [data-copied]) {
+	opacity: 1;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .featul-code-copy:hover {
+	color: var(--content-fg);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .featul-code-copy:focus-visible {
+	outline: 2px solid var(--content-check);
+}
+
+@media (hover: none) {
+	.ProseMirror:where(:not(.comment-rich, .description-rich)) .featul-code-copy {
+		opacity: 1;
+	}
+}
+
+/* Pictures and videos share one frame: width and alignment come from the block. */
+.ProseMirror:where(:not(.comment-rich, .description-rich)) :is(figure, .featul-media) {
+	position: relative;
+	max-width: 100%;
+	margin-block: 0;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) :is(.featul-figure-node, div[data-youtube-video], div[data-twitter]) {
+	margin: 0.75em 0;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) img {
+	max-width: 100%;
+	height: auto;
+	margin: 0;
+	border: 0;
+	border-radius: 2px;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) div[data-youtube-video] iframe {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	height: auto;
+	aspect-ratio: 16 / 9;
+	border: 0;
+	border-radius: 2px;
+	background: var(--content-code);
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) :is(figcaption, .featul-media-caption) {
+	margin: 0.375rem 0 0;
+	color: var(--content-muted);
+	font-size: 0.875rem;
+	font-style: normal;
+	line-height: 1.25rem;
+	text-align: left;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) figcaption:empty {
+	display: none;
+}
+
+/* A selected block gets Notion's blue wash, over whatever it holds. */
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .ProseMirror-selectednode {
+	position: relative;
+	outline: none;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .ProseMirror-selectednode::after {
+	content: "";
+	position: absolute;
+	inset: -1px -2px;
+	z-index: 1;
+	border-radius: 3px;
+	background: var(--content-selected);
+	pointer-events: none;
+}
+
+/* Not while typing in a field inside it, e.g. a video's link. */
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .ProseMirror-selectednode:focus-within::after {
+	display: none;
+}
+
+/* Hints on the empty line holding the caret. */
+.ProseMirror:where(:not(.comment-rich, .description-rich)) :is(p, h1, h2, h3).is-empty::before {
+	content: attr(data-placeholder);
+	float: left;
+	height: 0;
+	color: var(--content-faint);
+	pointer-events: none;
+}
+
+.ProseMirror:where(:not(.comment-rich, .description-rich)) .slash-query.is-empty::after {
+	content: attr(data-decoration-content);
+	color: var(--content-faint);
+}
+
+/* The bare + and grip beside the hovered block (components/blocks/controls.tsx). */
+.featul-block-controls {
+	position: absolute;
+	z-index: 30;
+	display: flex;
+	height: 1.5rem;
+	color: rgba(55, 53, 47, 0.4);
+	user-select: none;
+}
+
+.dark .featul-block-controls {
+	color: #6b6b6b;
+}
+
+.featul-block-controls button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.25rem;
+	height: 1.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+}
+
+.featul-block-controls button[draggable="true"] {
+	width: 1.125rem;
+	cursor: grab;
+}
+
+.featul-block-controls button:is(:hover, :focus-visible, [data-state="open"]) {
+	outline: none;
+	background: rgba(55, 53, 47, 0.06);
+	color: rgba(55, 53, 47, 0.65);
+}
+
+.dark .featul-block-controls button:is(:hover, :focus-visible, [data-state="open"]) {
+	background: rgba(255, 255, 255, 0.08);
+	color: #bdbdbd;
+}
+
+@media (hover: none) {
+	.featul-block-controls {
+		display: none;
+	}
+}

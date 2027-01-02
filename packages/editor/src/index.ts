@@ -28,6 +28,7 @@ export type {
   // Legacy-compatible types
 } from "./components";
 export {
+  EditorBlockControls,
   EditorBubbleMenu,
   EditorContext,
   EditorLinkSelector,
@@ -72,10 +73,8 @@ export {
   SlashCommand,
   Table,
   TableCell,
-  TableColumnMenu,
   TableHeader,
   TableRow,
-  TableRowMenu,
 } from "./extensions";
 export type { ExtensionKitOptions } from "./extensions";
 export { ExtensionKit } from "./extensions";

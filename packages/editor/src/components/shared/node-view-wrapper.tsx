@@ -7,13 +7,14 @@ interface EditorNodeViewWrapperProps extends NodeViewWrapperProps {
     className?: string;
 }
 
+/** Typography styles text inside blocks; controls and cards inside one opt out of it. */
 export const EditorNodeViewWrapper = ({
     children,
     className,
     ...props
 }: EditorNodeViewWrapperProps) => {
     return (
-        <NodeViewWrapper className={cn("py-6", className)} {...props}>
+        <NodeViewWrapper className={cn("not-prose my-2", className)} contentEditable={false} {...props}>
             {children}
         </NodeViewWrapper>
     );

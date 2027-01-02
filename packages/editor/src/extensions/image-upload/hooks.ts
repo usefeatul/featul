@@ -1,16 +1,6 @@
 import { toast } from "sonner";
 import type { DragEvent } from "react";
-import { useCallback, useRef, useState } from "react";
-
-export const useFileUpload = () => {
-  const fileInput = useRef<HTMLInputElement>(null);
-
-  const handleUploadClick = useCallback(() => {
-    fileInput.current?.click();
-  }, []);
-
-  return { ref: fileInput, handleUploadClick };
-};
+import { useCallback, useState } from "react";
 
 export const useUploader = ({
   onUpload,
@@ -101,7 +91,9 @@ export const useDropZone = ({
     setDraggedInside(true);
   }, []);
 
-  const onDragLeave = useCallback(() => {
+  const onDragLeave = useCallback((e: DragEvent<HTMLDivElement>) => {
+    // Moving onto a child of the block is still inside it.
+    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
     setDraggedInside(false);
   }, []);
 

@@ -33,9 +33,7 @@ export const EditorProvider = ({
 	return (
 		<TiptapEditorProvider
 			editorProps={{
-				handleKeyDown: (_view, event) => {
-					handleCommandNavigation(event);
-				},
+				handleKeyDown: (_view, event) => handleCommandNavigation(event),
 			}}
 			extensions={[...defaultExtensions, ...(extensions ?? [])]}
 			immediatelyRender={false}
@@ -92,9 +90,7 @@ export function useFeatulEditor(options: useFeatulEditorOptions) {
 	const editor = useEditor({
 		immediatelyRender: false,
 		editorProps: {
-			handleKeyDown: (_view, event) => {
-				handleCommandNavigation(event);
-			},
+			handleKeyDown: (_view, event) => handleCommandNavigation(event),
 			...restOptions.editorProps,
 		},
 		extensions: [...defaultExtensions, ...extensions],

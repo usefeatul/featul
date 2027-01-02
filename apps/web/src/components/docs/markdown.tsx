@@ -3,7 +3,7 @@ import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import rehypeHighlight from "rehype-highlight"
 import { DocsCodeBlock } from "./code-block"
-import "@featul/editor/styles/editor.css"
+import "./content.css"
 import { tableClass, tableWrapClass } from "@/components/landing/shared"
 import { cn } from "@featul/ui/lib/utils"
 
@@ -34,12 +34,11 @@ function extractTextFromChildren(children: React.ReactNode): string {
   return ""
 }
 
-// Element styling (headings, callouts, code...) is the shared content design in
-// @featul/editor's editor.css, the same one help articles render with; this only sets the
-// reading container. Tables use the marketing site's shared table style instead.
+// Element styling (headings, callouts, code...) is in content.css; this only sets the reading
+// container. Tables use the marketing site's shared table style instead.
 const proseClass = "ProseMirror prose dark:prose-invert max-w-none focus:outline-none"
 
-// The site's card shapes over editor.css (unlayered, so these need `!`): code frames are 8px
+// The site's card shapes over content.css (unlayered, so these need `!`): code frames are 8px
 // mats with a 4px inset, and quotes are calm sky callouts.
 const chromeClass = cn(
   "[&_pre]:rounded-lg! [&_pre]:border-white! [&_pre]:[box-shadow:#FFFFFF_0_1.5px_0_inset,#E6DCC6_0_-1px_0_inset,#DDD3BC_0_0_0_1px,#5C4A2A1F_0_2px_4px_-2px]!",

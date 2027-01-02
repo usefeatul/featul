@@ -14,7 +14,7 @@ export function EditorTip({
 	off,
 	children,
 }: {
-	label: string;
+	label: React.ReactNode;
 	off?: boolean;
 	children: React.ReactElement;
 }) {
@@ -26,5 +26,18 @@ export function EditorTip({
 				{label}
 			</TooltipContent>
 		</Tooltip>
+	);
+}
+
+/** Notion's two-line tip: what each gesture does. */
+export function TipLines({ lines }: { lines: [string, string][] }) {
+	return (
+		<span className="flex flex-col gap-0.5 text-left">
+			{lines.map(([action, rest]) => (
+				<span key={action}>
+					{action} <span className="opacity-60">{rest}</span>
+				</span>
+			))}
+		</span>
 	);
 }

@@ -36,7 +36,7 @@ function runSlashCommand(
 export function getChangelogAiSlashSuggestions(
   handlers: SlashAiHandlers,
 ): SuggestionItem[] {
-  return [
+  const items: SuggestionItem[] = [
     {
       title: "AI Assistant",
       description: "Open the changelog chat.",
@@ -133,4 +133,6 @@ export function getChangelogAiSlashSuggestions(
         ),
     },
   ];
+
+  return items.map((item) => ({ ...item, group: "AI" }));
 }

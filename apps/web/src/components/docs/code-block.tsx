@@ -33,7 +33,7 @@ export function languageLabel(language: string | undefined) {
   return LANGUAGE_LABELS[language.toLowerCase()] ?? language.charAt(0).toUpperCase() + language.slice(1)
 }
 
-/** The help article code frame: editor.css draws the header from `data-language` and styles the copy button. */
+/** The docs code frame: content.css draws the header from `data-language` and styles the copy button. */
 export function DocsCodeBlock({ language, children }: { language?: string; children: ReactNode }) {
   const preRef = useRef<HTMLPreElement>(null)
   const [copied, setCopied] = useState(false)

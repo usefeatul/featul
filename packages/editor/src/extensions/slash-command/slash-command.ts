@@ -1,16 +1,8 @@
-import {
-	autoUpdate,
-	computePosition,
-	flip,
-	offset,
-	shift,
-	type VirtualElement,
-} from "@floating-ui/dom";
 import { mergeAttributes, Node } from "@tiptap/core";
 import type { DOMOutputSpec, Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { PluginKey } from "@tiptap/pm/state";
 import { ReactRenderer } from "@tiptap/react";
-import Suggestion, { type SuggestionOptions } from "@tiptap/suggestion";
+import Suggestion, { exitSuggestion, type SuggestionOptions } from "@tiptap/suggestion";
 import Fuse from "fuse.js";
 import type { EditorSlashMenuProps, SlashNodeAttrs } from "../../types";
 import { defaultSlashSuggestions } from "./groups";
@@ -275,7 +267,7 @@ export const SlashCommand = Node.create<SlashOptions>({
 });
 
 /**
- * Configure slash command with default suggestions and Floating UI renderer
+ * Configure slash command with the default blocks, plus any the app adds
  */
 export const configureSlashCommand = (
   additionalSlashSuggestions?: import("../../types").AdditionalSlashSuggestionsSource,
@@ -292,7 +284,7 @@ export const configureSlashCommand = (
 						? await additionalSlashSuggestions({ editor, query })
 						: (additionalSlashSuggestions ?? []);
 
-				const items = [...extraItems, ...defaultItems];
+				const items = [...defaultItems, ...extraItems];
 
 				if (!query) {
 					return items;
@@ -309,87 +301,33 @@ export const configureSlashCommand = (
 				return results.map((result) => result.item);
 			},
 			char: "/",
+			decorationClass: "slash-query",
+			decorationContent: "Filter…",
 			render: () => {
-				let component: ReactRenderer<EditorSlashMenuProps>;
-				let cleanup: (() => void) | undefined;
+				let component: ReactRenderer<EditorSlashMenuProps> | undefined;
+
+				// The plugin calls this for Escape too, so it is the only place that cleans up.
+				const close = () => {
+					component?.element.remove();
+					component?.destroy();
+					component = undefined;
+				};
 
 				return {
-					onStart: (onStartProps) => {
-						// Clean up any existing component first (prevents double rendering in Strict Mode)
-						if (component) {
-							if (cleanup) {
-								cleanup();
-							}
-							if (component.element.parentNode) {
-								component.element.parentNode.removeChild(component.element);
-							}
-							component.destroy();
-						}
-
+					onStart: (props) => {
+						close();
 						component = new ReactRenderer(EditorSlashMenu, {
-							props: {
-								...onStartProps,
-								isLoading: true,
-							},
-							editor: onStartProps.editor,
+							props: { ...props, onDismiss: () => exitSuggestion(props.editor.view, SlashPluginKey) },
+							editor: props.editor,
 						});
-
-						const referenceElement: VirtualElement = {
-							getBoundingClientRect: () =>
-								onStartProps.clientRect?.() || new DOMRect(),
-						};
-
-						// Use Floating UI for positioning (Tiptap v3)
-						cleanup = autoUpdate(referenceElement, component.element, () => {
-							computePosition(referenceElement, component.element, {
-								placement: "bottom-start",
-								middleware: [offset(6), flip(), shift({ padding: 8 })],
-							}).then(({ x, y }) => {
-								Object.assign(component.element.style, {
-									left: `${x}px`,
-									top: `${y}px`,
-									position: "absolute",
-								});
-								// Only show component after positioning is calculated
-								component.updateProps({ isLoading: false });
-							});
-						});
-
-						// Only append if not already in DOM (prevents duplicates)
-						if (!component.element.parentNode) {
-							document.body.appendChild(component.element);
-						}
+						document.body.appendChild(component.element);
 					},
-
-					onUpdate(onUpdateProps) {
-						component.updateProps(onUpdateProps);
+					// Each key press first reports an empty list while it searches; keep the last one up.
+					onUpdate: (props) => {
+						if (!props.loading) component?.updateProps({ ...props, ready: true });
 					},
-
-					onKeyDown(onKeyDownProps) {
-						if (onKeyDownProps.event.key === "Escape") {
-							if (cleanup) {
-								cleanup();
-							}
-							if (component.element.parentNode) {
-								component.element.parentNode.removeChild(component.element);
-							}
-							component.destroy();
-
-							return true;
-						}
-
-						return handleCommandNavigation(onKeyDownProps.event) ?? false;
-					},
-
-					onExit() {
-						if (cleanup) {
-							cleanup();
-						}
-						if (component.element.parentNode) {
-							component.element.parentNode.removeChild(component.element);
-						}
-						component.destroy();
-					},
+					onKeyDown: ({ event }) => event.key !== "Escape" && handleCommandNavigation(event),
+					onExit: close,
 				};
 			},
 		},

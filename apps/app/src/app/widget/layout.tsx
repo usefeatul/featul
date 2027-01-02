@@ -22,7 +22,7 @@ export default function WidgetLayout({ children }: { children: React.ReactNode }
         html {
           font-size: 16px;
         }
-        /* Shared content design (editor.css) in the widget's own palette. */
+        /* Shared content design (content.css) in the widget's own palette. */
         .widget-shell .ProseMirror,
         .dark .widget-shell .ProseMirror {
           --content-fg: rgb(var(--widget-fg));
@@ -32,6 +32,18 @@ export default function WidgetLayout({ children }: { children: React.ReactNode }
           --content-rule: rgb(var(--widget-fg) / 0.12);
           --content-tint: rgb(var(--widget-fg) / 0.04);
           --content-surface: rgb(var(--widget-fg) / 0.02);
+          --content-callout: rgb(var(--widget-fg) / 0.06);
+          --content-code: rgb(var(--widget-fg) / 0.05);
+          font-size: 0.9375rem;
+        }
+        .widget-shell .ProseMirror h1 {
+          font-size: 1.4em;
+        }
+        .widget-shell .ProseMirror h2 {
+          font-size: 1.25em;
+        }
+        .widget-shell .ProseMirror h3 {
+          font-size: 1.1em;
         }
         .widget-shell .ProseMirror :is(.tableScroll, .tableWrapper) table {
           font-size: 12px;

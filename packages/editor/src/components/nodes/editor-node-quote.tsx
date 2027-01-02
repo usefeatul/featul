@@ -27,16 +27,15 @@ export const EditorNodeQuote = ({ hideName = false }: EditorNodeQuoteProps) => {
   return (
     <BubbleMenuButton
       command={() =>
-        editor
-          .chain()
-          .focus()
-          .toggleNode("paragraph", "paragraph")
-          .toggleBlockquote()
-          .run()
+        editor.isActive("blockquote", { variant: "quote" })
+          ? editor.chain().focus().lift("blockquote").run()
+          : editor.isActive("blockquote")
+            ? editor.chain().focus().updateAttributes("blockquote", { variant: "quote" }).run()
+            : editor.chain().focus().wrapIn("blockquote", { variant: "quote" }).run()
       }
       hideName={hideName}
       icon={TextQuoteIcon}
-      isActive={() => editor.isActive("blockquote") ?? false}
+      isActive={() => editor.isActive("blockquote", { variant: "quote" })}
       name="Quote"
     />
   );

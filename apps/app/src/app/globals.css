@@ -6,6 +6,9 @@
 @import "tw-animate-css";
 @import "@featul/ui/globals.css";
 
+/* The editor is its own package, which Tailwind does not look through by itself. */
+@source "../../../../packages/editor/src/**/*.{ts,tsx}";
+
 /* One corner radius for every control, tag and badge across the dashboard, portal and widget.
    These overrides are local to this app; other shared-package consumers retain their own
    radius scale. Zero-radius joins and inherited corners stay intact. Card frames size
@@ -180,10 +183,7 @@ tbody tr[data-slot="table-row"] > td:last-child {
 /* The editor also ships plain CSS outside Tailwind's utility layer. */
 body .color-picker .react-colorful__saturation,
 body .color-picker .react-colorful__hue,
-body .color-picker .react-colorful__pointer,
-body .ProseMirror table,
-body .drag-handle::before,
-body .drag-handle::after {
+body .color-picker .react-colorful__pointer {
   border-radius: var(--radius-lg);
 }
 

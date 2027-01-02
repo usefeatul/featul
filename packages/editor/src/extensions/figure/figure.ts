@@ -1,6 +1,7 @@
 import type { CommandProps } from "@tiptap/core";
 import { mergeAttributes, Node } from "@tiptap/core";
 import { ReactNodeViewRenderer } from "@tiptap/react";
+import { asAlign, asWidth, mediaStyle } from "../shared/media";
 import { FigureView } from "./figure-view";
 import { getSafeHttpUrlFromString, getSafeImageSrc } from "../../lib/safe-url";
 
@@ -135,7 +136,11 @@ export const Figure = Node.create({
   },
 
   renderHTML({ HTMLAttributes }) {
-    const { src, alt, href, caption, ...figureAttrs } = HTMLAttributes;
+    const { src, alt, href, caption, ...attrs } = HTMLAttributes;
+    const figureAttrs = {
+      ...attrs,
+      style: mediaStyle(asWidth(attrs["data-width"]), asAlign(attrs["data-align"])),
+    };
 
     // Prepare img attributes
     const imgAttrs: Record<string, string> = {};

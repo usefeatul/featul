@@ -1,44 +1,8 @@
 /** biome-ignore-all lint/style/useConsistentTypeDefinitions: <> */
 import { mergeAttributes, Node, nodePasteRule } from "@tiptap/core";
-import {
-	NodeViewWrapper,
-	ReactNodeViewRenderer,
-	type ReactNodeViewRendererOptions,
-} from "@tiptap/react";
-import { Tweet } from "react-tweet";
-import {
-	extractTweetId,
-	normalizeTwitterUrl,
-	TWITTER_URL_GLOBAL_REGEX,
-} from "./twitter-utils";
-
-const TweetComponent = ({
-	node,
-}: {
-	node: Partial<ReactNodeViewRendererOptions>;
-}) => {
-	const attrs = node?.attrs;
-	const url =
-		attrs &&
-		typeof attrs === "object" &&
-		"src" in attrs &&
-		typeof attrs.src === "string"
-			? attrs.src
-			: null;
-	const tweetId = url ? extractTweetId(url) : null;
-
-	if (!tweetId) {
-		return null;
-	}
-
-	return (
-		<NodeViewWrapper className="my-5">
-			<div data-twitter="">
-				<Tweet id={tweetId} />
-			</div>
-		</NodeViewWrapper>
-	);
-};
+import { ReactNodeViewRenderer } from "@tiptap/react";
+import { normalizeTwitterUrl, TWITTER_URL_GLOBAL_REGEX } from "./twitter-utils";
+import { TwitterView } from "./twitter-view";
 
 export interface TwitterOptions {
 	/**
@@ -99,7 +63,7 @@ export const Twitter = Node.create<TwitterOptions>({
 	},
 
 	addNodeView() {
-		return ReactNodeViewRenderer(TweetComponent, {
+		return ReactNodeViewRenderer(TwitterView, {
 			attrs: this.options.HTMLAttributes,
 		});
 	},

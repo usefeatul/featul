@@ -52,7 +52,7 @@ const barTextButton = cn(
 
 /** The text in Notion's sizes; the editor's own rules cover the rest. */
 export const articleProse =
-  "[&_.ProseMirror]:border-none [&_.ProseMirror]:outline-none [&_.ProseMirror:focus]:ring-0 [&_.prose]:min-h-[120px] [&_.prose]:text-base [&_.prose]:leading-[26px] [&_.prose_h2]:mt-4 [&_.prose_h2]:mb-1.5 [&_.prose_h2]:text-xl [&_.prose_h2]:leading-7 [&_.prose_p]:my-1";
+  "[&_.ProseMirror]:border-none [&_.ProseMirror]:outline-none [&_.ProseMirror:focus]:ring-0 [&_.prose]:min-h-[120px] [&_.prose]:text-base [&_.prose]:leading-[26px]";
 
 type ArticleEditorProps = {
   workspaceSlug: string;

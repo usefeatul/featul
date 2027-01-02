@@ -13,6 +13,7 @@ export {
     ExtensionKit,
     type ExtensionKitOptions,
 } from "./extensions/extension-kit";
+export { Callout } from "./extensions/callout/callout";
 export { Figure } from "./extensions/figure/figure";
 export { ImageUpload } from "./extensions/image-upload/image-upload";
 export { MarkdownInput } from "./extensions/markdown-input/markdown-input";
@@ -27,8 +28,6 @@ export { Table } from "./extensions/table/table";
 export { TableCell } from "./extensions/table/table-cell";
 export { TableHeader } from "./extensions/table/table-header";
 export { TableRow } from "./extensions/table/table-row";
-export { TableColumnMenu } from "./extensions/table/menus/table-column/table-column-menu";
-export { TableRowMenu } from "./extensions/table/menus/table-row/table-row-menu";
 export { TwitterUpload } from "./extensions/twitter/twitter-upload";
 export { Twitter } from "./extensions/twitter/twitter";
 export { YouTubeUpload } from "./extensions/youtube/youtube-upload";

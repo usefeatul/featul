@@ -8,6 +8,7 @@ export {
     useFeatulEditor,
 
 } from "./components/editor-provider";
+export { EditorBlockControls } from "./components/blocks/controls";
 export { EditorTableMenus } from "./components/editor-table-menus";
 export {
     EditorStaticContent,

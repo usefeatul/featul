@@ -1,6 +1,7 @@
 "use client";
 
 import {
+	EditorBlockControls,
 	EditorBubbleMenu,
 	EditorClearFormatting,
 	EditorContext,
@@ -125,6 +126,7 @@ function FeedEditorMenus({ onAiSelection }: { onAiSelection?: () => void }) {
 				<TiptapEditorContent editor={contentEditor} />
 			</div>
 
+			<EditorBlockControls />
 			<EditorTableMenus />
 		</>
 	);
@@ -176,7 +178,7 @@ export const FeedEditor = forwardRef(
 	(
 		{
 			initialContent,
-			placeholder = 'start typing or press "/" for command',
+			placeholder = "Press / for commands",
 			className,
 			onUpdate,
 			editable = true,

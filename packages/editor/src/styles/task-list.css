@@ -1,19 +1,24 @@
+/* To-dos: Notion's square box in a 24px lane. Full editor only, so nothing here needs scoping. */
 .ProseMirror {
   ul[data-type="taskList"] {
     list-style: none;
-    margin: 0.75em 0 1em;
+    margin: 0.125em 0 0.5em;
     padding: 0;
 
     p {
       margin: 0;
     }
 
-    li {
+    ul[data-type="taskList"] {
+      margin: 0.125em 0 0;
+    }
+
+    > li {
       display: flex;
       align-items: flex-start;
-      gap: 0.6rem;
-      margin: 0.35em 0;
-      padding: 0;
+      gap: 0.375rem;
+      margin: 0.125em 0;
+      padding: 0.125rem 0;
 
       &::marker {
         content: none;
@@ -23,7 +28,10 @@
         flex: 0 0 auto;
         display: flex;
         align-items: center;
-        height: 1.75em;
+        justify-content: center;
+        width: 1.5rem;
+        height: 1.625em;
+        border-radius: 4px;
         user-select: none;
       }
 
@@ -32,11 +40,11 @@
         min-width: 0;
       }
 
-      /* Done items fade back instead of shouting with a strike only. */
-      &[data-checked="true"] > div {
+      /* Only the item's own line: a ticked parent leaves its open sub-items alone. */
+      &[data-checked="true"] > div > p {
         color: var(--content-muted);
         text-decoration: line-through;
-        text-decoration-color: color-mix(in oklab, var(--content-muted) 60%, transparent);
+        text-decoration-color: currentColor;
       }
     }
 
@@ -47,26 +55,24 @@
       width: 1rem;
       height: 1rem;
       margin: 0;
-      border: 1px solid color-mix(in oklab, var(--content-fg) 25%, transparent);
-      border-radius: 0.3rem;
-      background: var(--content-surface);
+      border: 1.5px solid var(--content-muted);
+      border-radius: 3px;
+      background: none;
       cursor: pointer;
-      transition: background-color 120ms ease, border-color 120ms ease;
     }
 
     input[type="checkbox"]::after {
       content: "";
-      width: 0.55rem;
-      height: 0.55rem;
-      background: var(--primary-foreground, white);
-      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+      width: 0.75rem;
+      height: 0.75rem;
+      background: white;
+      clip-path: polygon(14% 44%, 5% 53%, 38% 86%, 95% 27%, 86% 18%, 38% 68%);
       transform: scale(0);
-      transition: transform 120ms ease;
     }
 
     input[type="checkbox"]:checked {
-      border-color: var(--content-accent);
-      background: var(--content-accent);
+      border-color: var(--content-check);
+      background: var(--content-check);
     }
 
     input[type="checkbox"]:checked::after {
@@ -74,12 +80,16 @@
     }
 
     input[type="checkbox"]:focus-visible {
-      outline: 2px solid var(--content-accent);
+      outline: 2px solid var(--content-check);
       outline-offset: 2px;
     }
+  }
 
-    input[type="checkbox"]:disabled {
-      cursor: default;
-    }
+  &[contenteditable="true"] ul[data-type="taskList"] > li > label:hover {
+    background: rgba(135, 131, 120, 0.15);
+  }
+
+  &[contenteditable="false"] input[type="checkbox"] {
+    cursor: default;
   }
 }

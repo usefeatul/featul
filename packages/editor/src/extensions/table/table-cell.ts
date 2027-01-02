@@ -1,8 +1,5 @@
 import { mergeAttributes, Node } from "@tiptap/core";
-import { Plugin } from "@tiptap/pm/state";
-import { Decoration, DecorationSet } from "@tiptap/pm/view";
-
-import { getCellsInColumn, isRowSelected, selectRow } from "./utils";
+import { colorAttribute } from "../../lib/colors";
 
 export type TableCellOptions = {
   HTMLAttributes: Record<string, unknown>;
@@ -67,68 +64,7 @@ export const TableCell = Node.create<TableCellOptions>({
       style: {
         default: null,
       },
+      color: colorAttribute("color", "data-color"),
     };
-  },
-
-  addProseMirrorPlugins() {
-    return [
-      new Plugin({
-        props: {
-          decorations: (state) => {
-            const { isEditable } = this.editor;
-
-            if (!isEditable) {
-              return DecorationSet.empty;
-            }
-
-            const { doc, selection } = state;
-            const decorations: Decoration[] = [];
-            const cells = getCellsInColumn(0)(selection);
-
-            if (cells) {
-              let index = 0;
-              for (const { pos } of cells) {
-                const currentIndex = index;
-                decorations.push(
-                  Decoration.widget(pos + 1, () => {
-                    const rowSelected = isRowSelected(currentIndex)(selection);
-                    let className = "grip-row";
-
-                    if (rowSelected) {
-                      className += " selected";
-                    }
-
-                    if (currentIndex === 0) {
-                      className += " first";
-                    }
-
-                    if (currentIndex === cells.length - 1) {
-                      className += " last";
-                    }
-
-                    const grip = document.createElement("a");
-
-                    grip.className = className;
-                    grip.addEventListener("mousedown", (event) => {
-                      event.preventDefault();
-                      event.stopImmediatePropagation();
-
-                      this.editor.view.dispatch(
-                        selectRow(currentIndex)(this.editor.state.tr)
-                      );
-                    });
-
-                    return grip;
-                  })
-                );
-                index += 1;
-              }
-            }
-
-            return DecorationSet.create(doc, decorations);
-          },
-        },
-      }),
-    ];
   },
 });
