@@ -11,7 +11,8 @@ import { helpArticleHref, helpCollectionHref, helpIconColor } from "./content";
 
 /**
  * Every help page: the sidebar of collections on the left (search on top), the page in the
- * middle, and on articles a narrow column on the right. Phones lose the sidebar.
+ * middle, and on articles a narrow column on the right. Phones lose the sidebar. The home leaves
+ * the sidebar's search out, since its own big ask box sits right beside it.
  */
 export function HelpShell({
   slug,
@@ -20,6 +21,7 @@ export function HelpShell({
   currentCollectionId,
   activeArticleId,
   aside,
+  search = true,
   children,
 }: {
   slug: string;
@@ -28,6 +30,7 @@ export function HelpShell({
   currentCollectionId?: string | null;
   activeArticleId?: string;
   aside?: React.ReactNode;
+  search?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -43,7 +46,7 @@ export function HelpShell({
             data-help-rail
             className="sticky top-20 -mx-1 max-h-[calc(100dvh-6rem)] space-y-5 overflow-y-auto px-1 pb-6 [scrollbar-width:none]"
           >
-            <HelpSearch slug={slug} size="sm" askAi={askAi} />
+            {search ? <HelpSearch slug={slug} size="sm" askAi={askAi} /> : null}
             <HelpNavTree tree={tree} currentCollectionId={currentCollectionId} activeArticleId={activeArticleId} />
           </div>
         </aside>

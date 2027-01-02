@@ -18,7 +18,18 @@ const buttonClass = cn(
  * The end of a collection (Paper "Portal · Help collection page", option 1): a blue card under a
  * "Can't find what you need?" folder tab, to ask AI (when the plan has it) or ask on the board.
  */
-export function HelpCantFind({ slug, askAi, className }: { slug: string; askAi: boolean; className?: string }) {
+export function HelpCantFind({
+  slug,
+  askAi,
+  source = "these articles",
+  className,
+}: {
+  slug: string;
+  askAi: boolean;
+  /** Where the AI answer comes from, in the card's sentence. */
+  source?: string;
+  className?: string;
+}) {
   const [asking, setAsking] = React.useState(false);
   return (
     <section aria-labelledby="help-cant-find" className={cn("flex flex-col", className)}>
@@ -32,7 +43,7 @@ export function HelpCantFind({ slug, askAi, className }: { slug: string; askAi: 
       <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-b-[10px] rounded-tr-[10px] p-3.5 sm:pl-4", tint)}>
         <p className={cn("m-0 min-w-0 flex-1 basis-64 text-sm leading-5", blue)}>
           {askAi
-            ? "Ask a question and get an answer from these articles, or post it on the board for the team."
+            ? `Ask a question and get an answer from ${source}, or post it on the board for the team.`
             : "Post your question on the board and the team will answer."}
         </p>
         <div className="flex items-center gap-1.5">

@@ -67,9 +67,14 @@ export type HelpTree = {
   uncategorized: HelpArticleLink[];
 };
 
+/** An article on the home's "Recently updated" list. */
+export type HelpRecentArticle = HelpArticleLink & { updatedAt: Date; collectionName: string | null };
+
 export type HelpHomeData = HelpTree & {
   workspace: HelpPageWorkspace;
-  popular: Array<HelpArticleLink & { collectionName: string | null }>;
+  /** The newest articles by last change, and each collection's newest change (by collection id). */
+  recent: HelpRecentArticle[];
+  collectionUpdatedAt: Record<string, Date>;
 };
 
 /** An article in a collection's table: when it last changed and how long it takes to read. */
@@ -231,22 +236,23 @@ export async function getHelpHomeData(
   const ws = await findHelpPageWorkspace(db, slug);
   if (!ws) return null;
 
-  const [tree, popular] = await Promise.all([
+  const [tree, byUpdate] = await Promise.all([
     loadHelpTree(db, ws.id),
     db
-      .select({ ...linkColumns, collectionName: helpCollection.name })
+      .select({ ...linkColumns, updatedAt: helpArticle.updatedAt, collectionName: helpCollection.name })
       .from(helpArticle)
       .leftJoin(helpCollection, eq(helpArticle.collectionId, helpCollection.id))
       .where(and(eq(helpArticle.workspaceId, ws.id), published))
-      .orderBy(
-        desc(helpArticle.viewCount),
-        desc(helpArticle.helpfulCount),
-        ...articleOrder,
-      )
-      .limit(5),
+      .orderBy(desc(helpArticle.updatedAt)) as Promise<HelpRecentArticle[]>,
   ]);
 
-  return { workspace: ws, ...tree, popular };
+  // Newest first, so the first article seen for a collection carries its last change.
+  const collectionUpdatedAt: Record<string, Date> = {};
+  for (const a of byUpdate) {
+    if (a.collectionId && !collectionUpdatedAt[a.collectionId]) collectionUpdatedAt[a.collectionId] = a.updatedAt;
+  }
+
+  return { workspace: ws, ...tree, recent: byUpdate.slice(0, 5), collectionUpdatedAt };
 }
 
 export async function getHelpCollectionPageData(
